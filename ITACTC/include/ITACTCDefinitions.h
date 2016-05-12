@@ -1,0 +1,33 @@
+/*
+* ----------------------------------------------------------------
+*
+*		ITA core libs
+*		(c) Copyright Institute of Technical Acoustics (ITA)
+*		RWTH Aachen University, Germany, 2015-2016
+*
+* ----------------------------------------------------------------
+*				    ____  __________  _______
+*				   //  / //__   ___/ //  _   |
+*				  //  /    //  /    //  /_|  |
+*				 //  /    //  /    //  ___   |
+*				//__/    //__/    //__/   |__|
+*
+* ----------------------------------------------------------------
+*
+*/
+// $Id: ITACTCDefinitions.h 2900 2012-09-17 08:42:42Z stienen $
+
+#ifndef INCLUDE_WATCHER_ITA_CTC_DEFINITIONS
+#define INCLUDE_WATCHER_ITA_CTC_DEFINITIONS
+
+#ifdef ITA_CTC_DLL
+	#ifdef ITA_CTC_EXPORT
+		#define ITA_CTC_API __declspec(dllexport)
+	#else
+		#define ITA_CTC_API __declspec(dllimport)
+	#endif
+#else
+	#define ITA_CTC_API
+#endif
+
+#endif // INCLUDE_WATCHER_ITA_CTC_DEFINITIONS
