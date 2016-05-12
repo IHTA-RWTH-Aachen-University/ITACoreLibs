@@ -1,0 +1,203 @@
+#include <algorithm>
+#include <stdio.h>
+#include <string.h>
+#include <string>
+
+#include <ITAException.h>
+#include <ITAAudiofileReader.h>
+#include <ITAAudiofileWriter.h>
+
+#include <DSMBCConvolver.h>
+#include <DSMBCFilter.h>
+#include <DSMBCFilterPool.h>
+#include <ITAFunctors.h>
+#include <ITANumericUtils.h>
+#include <ITAStringUtils.h>
+
+using namespace std;
+
+ITAAudiofileReader *pInputReader=NULL, *pFilterReader=NULL;
+ITAAudiofileWriter *pOutputWriter=NULL;
+vector<float*> vpfInputData;
+vector<float*> vpfOutputData;
+vector<float*> vpfFilterData;
+
+void test1() {
+	// Einfaches Durchfalten. Kein Austausch
+	const int m=16;
+	const int n=8;
+	const int b=4;
+	int o = uprmul(m+n-1, b);
+
+	float* s = new float[m];
+	float* h = new float[n];
+	float* g = new float[o];
+
+	memset(s, 0, m*sizeof(float));
+	memset(h, 0, n*sizeof(float));
+	memset(g, 0, o*sizeof(float));
+
+	for (int i=0; i<(m>>1); i++) s[i] = 1;
+	for (int i=0; i<(n>>1); i++) h[i] = 1;
+
+	DSMBCConvolver* conv = new DSMBCConvolver(b, n);
+
+	DSMBCFilter* filter1 = new DSMBCFilter(b, n);
+	filter1->load(h, n);
+
+	conv->exchangeFilter(filter1);
+
+	int j=0;
+	for (int i=0; i<uprdiv(o,b); i++) {
+	//for (int i=0; i<1; i++) {
+		conv->process(s+j, g+j);
+		j += b;
+	}
+
+	delete conv;
+	delete filter1;
+
+	delete[] s;
+	delete[] h;
+	delete[] g;
+}
+
+void test2() {
+	// Einfaches Durchfalten. Einblenden
+	const int m=16;
+	const int n=8;
+	const int b=4;
+	int o = uprmul(m+n-1, b);
+
+	float* s = new float[m];
+	float* h = new float[n];
+	float* g = new float[o];
+
+	memset(s, 0, m*sizeof(float));
+	memset(h, 0, n*sizeof(float));
+	memset(g, 0, o*sizeof(float));
+
+	for (int i=0; i<(m>>1); i++) s[i] = 1;
+	for (int i=0; i<(n>>1); i++) h[i] = 1;
+
+	DSMBCConvolver* conv = new DSMBCConvolver(b, n);
+	conv->setFilterExchangeMode(DSMBCConvolver::CROSSFADE_LINEAR);
+	conv->setFilterCrossfadeLength(3);
+
+	DSMBCFilter* filter1 = new DSMBCFilter(b, n);
+	//conv->destroyFilter(filter1);
+	filter1->load(h, n);
+
+	conv->exchangeFilter(filter1);
+
+	int j=0;
+	for (int i=0; i<uprdiv(o,b); i++) {
+	//for (int i=0; i<1; i++) {
+		conv->process(s, g);
+		j += b;
+	}
+
+	delete conv;
+	delete filter1;
+
+	delete[] s;
+	delete[] h;
+	delete[] g;
+}
+
+void test3() {
+	// Einfaches Durchfalten. Einblenden
+	const int m=16;
+	const int n=8;
+	const int b=4;
+	int o = uprmul(m+n-1, b);
+
+	float* s = new float[m];
+	float* h1 = new float[n];
+	float* h2 = new float[n];
+	float* g = new float[o];
+
+	memset(s, 0, m*sizeof(float));
+	memset(h1, 0, n*sizeof(float));
+	memset(h2, 0, n*sizeof(float));
+	memset(g, 0, o*sizeof(float));
+
+	for (int i=0; i<(m>>1); i++) s[i] = 1;
+	for (int i=0; i<(n>>1); i++) h1[i] = 1;
+	h2[n-1] = 1;
+
+	DSMBCConvolver* conv = new DSMBCConvolver(b, n);
+	conv->setFilterExchangeMode(DSMBCConvolver::CROSSFADE_LINEAR);
+	conv->setFilterCrossfadeLength(3);
+
+	DSMBCFilterPool* pool = new DSMBCFilterPool(b, n, 0);
+	DSMBCFilter* filter1 = pool->requestFilter();
+	DSMBCFilter* filter2 = pool->requestFilter();
+	//conv->destroyFilter(filter1);
+	filter1->load(h1, n);
+	filter2->load(h2, n);
+
+	conv->exchangeFilter(filter1);
+
+	int j=0;
+	for (int i=0; i<uprdiv(o,b); i++) {
+	//for (int i=0; i<1; i++) {
+		if (i == 1) conv->exchangeFilter(filter2);
+		//                               vvv f�r Bereichspr�fung auf s 
+		conv->process(s, g);
+		j += b;
+	}
+
+	//writeAudiofile("out.wav", g, o, 44100);
+	printf("s = (%s)\n", FloatArrayToString(s, m, 1).c_str());
+	printf("h1 = (%s)\n", FloatArrayToString(h1, n, 1).c_str());
+	printf("h2 = (%s)\n", FloatArrayToString(h2, n, 1).c_str());
+	printf("g = (%s)\n", FloatArrayToString(g, m+n-1, 1).c_str());
+
+
+	delete conv;
+	delete pool;
+
+	delete[] s;
+	delete[] h1;
+	delete[] h2;
+	delete[] g;
+}
+
+void test_filterpool() {
+	// Einfaches Durchfalten. Einblenden
+	const int b=8;
+	const int n=8;
+	float* s = new float[n];
+
+	DSMBCConvolver* conv = new DSMBCConvolver(b, n);
+	DSMBCFilterPool* pool = new DSMBCFilterPool(b, n, 0);
+
+	DSMBCFilter* f1 = pool->requestFilter();
+	conv->exchangeFilter(f1);
+	conv->process(s, s);
+	f1->release();
+
+	DSMBCFilter* f2 = pool->requestFilter();
+	conv->exchangeFilter(f2);
+	conv->process(s, s);
+
+	DSMBCFilter* f3 = pool->requestFilter();
+	conv->exchangeFilter(f2);
+	conv->process(s, s);
+
+	delete conv;
+	delete pool;
+
+	delete[] s;
+}
+
+int main(int argc, char* argv[]) {
+
+	test1();
+	//test2();
+	//test3();
+	//test_filterpool();
+	return 0;
+}
+

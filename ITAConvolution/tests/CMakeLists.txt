@@ -1,0 +1,32 @@
+cmake_minimum_required( VERSION 2.8 )
+
+if( NOT ITACONVOLUTION_COMMON_BUILD )
+
+	project( ITAConvolutionTests )
+	list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
+	include( VistaCommon )
+	
+endif()
+
+vista_use_package( ITAConvolution REQUIRED FIND_DEPENDENCIES )
+
+add_definitions( -DITA_BASE_DLL -DITA_FFT_DLL -DITA_CONVOLUTION_DLL )
+
+add_executable( ITAConvolutionTest "ITAConvolutionTest.cpp" )
+target_link_libraries( ITAConvolutionTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITAConvolutionTest )
+vista_install( ITAConvolutionTest )
+vista_create_default_info_file( ITAConvolutionTest )
+
+set_property( TARGET ITAConvolutionTest PROPERTY FOLDER "ITATests/ITAConvolution" )
+
+
+add_executable( DSMBCTest "DSMBCTest.cpp" )
+target_link_libraries( DSMBCTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( DSMBCTest )
+vista_install( DSMBCTest )
+vista_create_default_info_file( DSMBCTest )
+
+set_property( TARGET DSMBCTest PROPERTY FOLDER "ITATests/ITAConvolution" )
