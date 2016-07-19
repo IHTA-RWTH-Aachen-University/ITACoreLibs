@@ -21,7 +21,7 @@ ITANCTC::ITANCTC( const Config& oNCTCConfig )
 	, m_pHRIR( NULL )
 {
 	m_fBeta = float( 1e-4 );
-	m_fDelayTime = float( m_oConfig.iCTCFilterLength / m_oConfig.dSampleRate / 2.0f );
+
 	m_iOptimization = m_oConfig.iOptimization;
 
 	m_oHeadPose.vPos.SetToZeroVector();
@@ -30,12 +30,13 @@ ITANCTC::ITANCTC( const Config& oNCTCConfig )
 	//m_oHeadPose.qOrient.SetToNeutralQuaternion();
 
 	m_sfCTC_temp.init( 2, m_oConfig.iCTCFilterLength, true );
-
+	
 	int iDFTSize = m_oConfig.iCTCFilterLength+1;
 	for( int n=0; n<GetN(); n++ )
 	{
 		m_vdWeights.push_back( 1.0f );
 		m_vpHRTFs.push_back( new ITAHDFTSpectra( m_oConfig.dSampleRate, 2, iDFTSize, true ) );
+		m_vfDelayTime.push_back( float( m_oConfig.iCTCFilterLength / m_oConfig.dSampleRate / 2.0f ) );
 	}
 
 	for( int i=0; i<2; i++ )
@@ -65,19 +66,14 @@ ITANCTC::~ITANCTC()
 
 	delete t, det;
 
-	for (int i = m_voImageSources.size()-1; i >= 0 ; i--)
-	{
-		for (int j = m_voImageSources[i]->size()-1; j >= 0 ; j--)
-			delete m_voImageSources[i]->at(j);
-	}
-		
-	for (int i = m_oCaveWalls.size()-1; i >= 0 ; i--)
-	{
-		delete m_oCaveWalls[i];
-	}
+	for( size_t i = 0; i < m_voImageSources.size(); i++ )
+		for( size_t j = 0; j < m_voImageSources[ i ]->size(); j++ )
+			delete m_voImageSources[ i ]->at( j );
 
-	 
+	for( size_t i = 0; i < m_oCaveWalls.size(); i++ )
+		delete m_oCaveWalls[ i ];
 
+	return;
 }
 
 const ITANCTC::Config& ITANCTC::GetConfig() const
@@ -185,14 +181,14 @@ void ITANCTC::CalculateBRIR( const Pose& oLoudspeakerPose, ITASampleFrame& sfBRI
 void ITANCTC::GenerateImageSources()
 {
 	// create list of all wall vertices
-	m_voCaveVertices.push_back(new VistaVector3D(-2.626,0,2.625)); 
-	m_voCaveVertices.push_back(new VistaVector3D(2.626,0,2.625));
-	m_voCaveVertices.push_back(new VistaVector3D(2.626,0,-2.625));
-	m_voCaveVertices.push_back(new VistaVector3D(-2.626,0,-2.625));
-	m_voCaveVertices.push_back(new VistaVector3D(-2.626,3.3,2.625)); 
-	m_voCaveVertices.push_back(new VistaVector3D(2.626,3.3,2.625));
-	m_voCaveVertices.push_back(new VistaVector3D(2.626,3.3,-2.625));
-	m_voCaveVertices.push_back(new VistaVector3D(-2.626,3.3,-2.625));
+	m_voCaveVertices.push_back(new VistaVector3D(-2.626f,0.0f,2.625f)); 
+	m_voCaveVertices.push_back(new VistaVector3D(2.626f,0.0f,2.625f));
+	m_voCaveVertices.push_back(new VistaVector3D(2.626f,0.0f,-2.625f));
+	m_voCaveVertices.push_back(new VistaVector3D(-2.626f,0.0f,-2.625f));
+	m_voCaveVertices.push_back(new VistaVector3D(-2.626f,3.3f,2.625f)); 
+	m_voCaveVertices.push_back(new VistaVector3D(2.626f,3.3f,2.625f));
+	m_voCaveVertices.push_back(new VistaVector3D(2.626f,3.3f,-2.625f));
+	m_voCaveVertices.push_back(new VistaVector3D(-2.626f,3.3f,-2.625f));
 	// right handed coordinate system!
 	m_oCaveWalls.push_back(new ITANCTC::Wall(0,1,2,3,VistaVector3D(0,1,0),m_voCaveVertices)); // ground
 	m_oCaveWalls.push_back(new ITANCTC::Wall(0,3,7,4,VistaVector3D(1,0,0),m_voCaveVertices)); // left wall
@@ -440,13 +436,13 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		m_sfCTC_temp.div_scalar( float( m_sfCTC_temp.length() ) );
 
 		// Shift the CTC filter according to desired delay
-		int iShiftSamples = int( m_oConfig.dSampleRate * m_fDelayTime );
-		if( m_fDelayTime < 0.0f )
+		int iShiftSamples = int( m_oConfig.dSampleRate * m_vfDelayTime[ n ] );
+		if( m_vfDelayTime[ n ] < 0.0f )
 			iShiftSamples = m_sfCTC_temp.length() / 2; // if invalid, shift by half length
 		sfTargetData_shift.cyclic_write( m_sfCTC_temp, m_sfCTC_temp.length(), 0, iShiftSamples );
 		
-		m_fft.execute( sfTargetData_shift[0].data(), (*pCTCFilter)[0]->data() );
-		m_fft.execute( sfTargetData_shift[1].data(), (*pCTCFilter)[1]->data() );
+		m_fft.execute( sfTargetData_shift[ 0 ].data(), ( *pCTCFilter )[ 0 ]->data() );
+		m_fft.execute( sfTargetData_shift[ 1 ].data(), ( *pCTCFilter )[ 1 ]->data() );
 
 		//pCTCFilter->Export( "CTCFilter_shift_" + IntToString( n+1 ) );
 	}
@@ -503,9 +499,20 @@ void ITANCTC::SetBeta( float fBeta )
 {
 	m_fBeta = fBeta;
 }
-void ITANCTC::SetDelayTime( float fDelay )
+
+void ITANCTC::SetDelayTime( float fDelayTime )
 {
-	m_fDelayTime = fDelay;
+	for( int n = 0; n < GetN(); n++ )
+		m_vfDelayTime[ n ] = fDelayTime;
+}
+
+void ITANCTC::SetDelayTime( std::vector< float > vfDelayTime )
+{
+	if( int( vfDelayTime.size() ) != GetN() )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Provide as many delay values as channels for NCTC" );
+
+	for( int n = 0; n < GetN(); n++ )
+		m_vfDelayTime[ n ] = vfDelayTime[ n ];
 }
 
 float ITANCTC::GetBeta()
@@ -513,9 +520,12 @@ float ITANCTC::GetBeta()
 	return m_fBeta;
 }
 
-float ITANCTC::GetDelay()
+std::vector< float > ITANCTC::GetDelayTime()
 {
-	return m_fDelayTime;
+	std::vector< float > vfDelayTime( GetN() );
+	for( int n = 0; n < GetN(); n++ )
+		vfDelayTime[ n ] = m_vfDelayTime[ n ];
+	return vfDelayTime;
 }
 
 void ITANCTC::SetOptimization( int iOptimization )

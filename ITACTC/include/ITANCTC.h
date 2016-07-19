@@ -208,13 +208,28 @@ public:
 	/**
 	  * \return Delay in seconds
 	  */
-	float GetDelay();
+	std::vector< float > GetDelayTime();
 
-	//! Set additional delay parameter in seconds
+	//! Set additional delay parameter in seconds (affects all channels)
 	/**
-	  * \param fDelay Set the beta fading parameter
+      * The default value is half of the filter length.
+      *
+      * @note Will overwrite existing individual values.
+	  *
+	  * @param fDelayTime Set the time delay (all channels)
 	  */
-	void SetDelayTime( float fDelay );
+	void SetDelayTime( float fDelayTime );
+
+	//! Set delay parameter in seconds for each loudspeaker channel individually
+	/**
+	  * The CTC filter set for each channel (loudspeaker) will be delayd by given time. This is
+	  * helpful to overcome latency issues with different types of loudspeakers.
+	  *
+      * The default value is half of the filter length.
+      *
+	  * \param vfDelayTime Set the time delay (each channel/loudspeaker individually)
+	  */
+	void SetDelayTime( std::vector< float > vfDelayTime );
 	
 	//! Sets the optimization
 	/**
@@ -282,14 +297,14 @@ private:
 	const Config m_oConfig;			//!< CTC Configuration
 
 	ITAAtomicFloat m_fBeta;			//!< Beta parameter (regularization)
-	ITAAtomicFloat m_fDelayTime;		//!< Add a delay [seconds] to the resulting CTC filter
+	std::vector< float > m_vfDelayTime;	//!< Add a delay [seconds] to the resulting CTC filter (individual channels)
 	ITAAtomicInt m_iOptimization;	//!< Optimization (see Config enum)
 	const DAFFContentIR* m_pHRIR;	//!< HRIR dataset pointer
 	
 	Pose m_oHeadPose;				//!< Current head Pose data
-	std::vector<std::vector<Config::ImageSource*>*> m_voImageSources;	//!< Image Source Data
-	std::vector<Wall*> m_oCaveWalls; //!< CAVE walls data
-	std::vector<VistaVector3D*> m_voCaveVertices; //!< contains all corner indices of all CAVE walls
+	std::vector< std::vector< Config::ImageSource* >* > m_voImageSources;	//!< Image Source Data
+	std::vector< Wall* > m_oCaveWalls; //!< CAVE walls data
+	std::vector< VistaVector3D* > m_voCaveVertices; //!< contains all corner indices of all CAVE walls
 
 	ITAFFT m_fft, m_ifft;			//!< Internal FFT and IFFT transformations
 	ITASampleFrame m_sfCTC_temp;	//!< Internal CTC helper
