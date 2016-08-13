@@ -19,6 +19,8 @@
 #ifndef INCLUDE_WATCHER_ITA_LOG
 #define INCLUDE_WATCHER_ITA_LOG
 
+#include "ITABaseDefinitions.h"
+
 //! Ausgabe-Direktiven
 enum
 {
