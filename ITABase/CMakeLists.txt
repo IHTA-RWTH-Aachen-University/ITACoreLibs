@@ -45,6 +45,7 @@ include_directories( "include" )
 set( ITABaseHeader
 	"include/ITAASCIITable.h"
 	"include/ITABaseDefinitions.h"
+	"include/ITABlockMath.h"
 	"include/ITABufferedAudioFileWriter.h"
 	"include/ITAClock.h"
 	"include/ITAConstants.h"
@@ -77,6 +78,7 @@ set( ITABaseHeader
 	)
 set( ITABaseSources
 	"src/ITAASCIITable.cpp"
+	"src/ITABlockMath.cpp"
 	"src/ITABufferedAudioFileWriter.cpp"
 	"src/ITAClock.cpp"
 	"src/ITACriticalSection.cpp"
