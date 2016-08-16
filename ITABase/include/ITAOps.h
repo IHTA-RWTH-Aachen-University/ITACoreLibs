@@ -124,7 +124,7 @@ void ITA_BASE_API Insert_scaled(
 	const float fScaleFactor);
 
 //! Fügt das Einzelfilter in das Gesamtfilter mit Skalierung ein
-void Insert_scaled(
+void ITA_BASE_API Insert_scaled(
 	const std::vector<float> &pfSource, 
 	std::vector<float> &pfDest, 
 	const unsigned int uiDestinationOffset, 
