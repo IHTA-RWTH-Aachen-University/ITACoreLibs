@@ -25,16 +25,20 @@ if( NOT DEFINED ITA_BASE_WITH_SNDFILE )
 endif( NOT DEFINED ITA_BASE_WITH_SNDFILE )
 
 if( NOT DEFINED ITA_BASE_WITH_OLD_ATOMICS )
-	set( ITA_BASE_WITH_OLD_ATOMICS OFF CACHE BOOL "Build with legacy atomic code for non-C++11 compatible compilers" )
+	set( ITA_BASE_WITH_OLD_ATOMICS OFF CACHE BOOL "Build with old atomic code for non-C++11 compatible compilers" )
 endif( NOT DEFINED ITA_BASE_WITH_OLD_ATOMICS )
 
 if( NOT DEFINED ITA_BASE_WITH_REGULAR_EXPRESSIONS )
-	set( ITA_BASE_WITH_REGULAR_EXPRESSIONS OFF CACHE BOOL "Build with legacy regular expressions code for string manipulation" )
+	set( ITA_BASE_WITH_REGULAR_EXPRESSIONS OFF CACHE BOOL "Build with old regular expressions code for string manipulation" )
 endif( NOT DEFINED ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 
 if( NOT DEFINED ITA_BASE_WITH_CONFIG_OLD_IMPL )
-	set( ITA_BASE_WITH_CONFIG_OLD_IMPL OFF CACHE BOOL "Build with legacy INI file configuration implementation (uses legacy regular expressions)" )
+	set( ITA_BASE_WITH_CONFIG_OLD_IMPL OFF CACHE BOOL "Build with old INI file configuration implementation (uses legacy regular expressions)" )
 endif( NOT DEFINED ITA_BASE_WITH_CONFIG_OLD_IMPL )
+
+if( NOT DEFINED ITA_BASE_WITH_OLD_RAVEN_OPS )
+	set( ITA_BASE_WITH_OLD_RAVEN_OPS OFF CACHE BOOL "Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility)" )
+endif( NOT DEFINED ITA_BASE_WITH_OLD_RAVEN_OPS )
 
 
 # includes
@@ -63,7 +67,6 @@ set( ITABaseHeader
 	"include/ITALog.h"
 	"include/ITAMutex.h"
 	"include/ITANumericUtils.h"
-	"include/ITAOps.h"
 	"include/ITASampleBuffer.h"
 	"include/ITASampleFrame.h"
 	"include/ITASampleTypeConversion.h"
@@ -96,7 +99,6 @@ set( ITABaseSources
 	"src/ITALog.cpp"
 	"src/ITAMutex.cpp"
 	"src/ITANumericUtils.cpp"
-	"src/ITAOps.cpp"
 	"src/ITASampleBuffer.cpp"
 	"src/ITASampleFrame.cpp"
 	"src/ITASampleTypeConversion.cpp"
@@ -132,13 +134,18 @@ else( VIPP_FOUND AND ITA_BASE_WITH_FASTMATH_IPP )
 endif( VIPP_FOUND AND ITA_BASE_WITH_FASTMATH_IPP )
 
 if( ITA_BASE_WITH_OLD_ATOMICS )
-	set( ITABaseHeader "${ITABaseHeader}" "include/ITAAtomicOps.h" "include/ITAAtomicPrimitives.h")
+	set( ITABaseHeader "${ITABaseHeader}" "include/ITAAtomicOps.h" "include/ITAAtomicPrimitives.h" )
 	if( WIN32 )
 		set( ITABaseSources "${ITABaseSources}" "src/ITAAtomicOpsWin32Impl.cpp" )
 	else( WIN32 )
 		set( ITABaseSources "${ITABaseSources}" "src/ITAAtomicOpsGCCBuiltinsImpl.cpp" )
 	endif( WIN32 )
 endif( ITA_BASE_WITH_OLD_ATOMICS )
+
+if( ITA_BASE_WITH_OLD_RAVEN_OPS )
+	set( ITABaseHeader "${ITABaseHeader}" "include/ITAOps.h" )
+	set( ITABaseSources "${ITABaseSources}" "src/ITAOps.cpp" )
+endif( ITA_BASE_WITH_OLD_RAVEN_OPS )
 
 if( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 	list( APPEND ITABaseHeader "include/ITAConfigUtils.h" )
