@@ -109,6 +109,10 @@ public:
 	{
 	public:
 
+		enum
+		{
+			OPTIMIZATION_NONE = 0, //!< No optimization in filter design
+		};
 
 		int N;					//!< Number of loudspeakers
 		int iCTCFilterLength;	//!< CTC filter taps, i.e. 4096

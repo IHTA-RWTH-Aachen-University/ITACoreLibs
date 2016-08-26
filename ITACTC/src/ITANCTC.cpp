@@ -159,7 +159,7 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		switch( m_iOptimization )
 		{
 			// Here comes more if ready ... see feature/room_compensation branch
-		case 0:
+		case Config::OPTIMIZATION_NONE:
 			default:
 				if( AddHRIR( GetLoudspeakerPose( n+1 ), m_sfCTC_temp, bOutOfRange ) == false )
 					return false;
