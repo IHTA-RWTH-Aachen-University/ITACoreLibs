@@ -71,7 +71,6 @@ set( ITABaseHeader
 	"include/ITASimpleConvolution.h"
 	"include/ITAStopWatch.h"
 	"include/ITAStringUtils.h"
-	"include/ITATimer.h"
 	"include/ITATimeSeriesAnalyzer.h"
 	"include/ITATypes.h"
 	"include/ITAUncopyable.h"
@@ -100,7 +99,6 @@ set( ITABaseSources
 	"src/ITASampleTypeConversion.cpp"
 	"src/ITASimpleConvolution.cpp"
 	"src/ITAStopWatch.cpp"
-	"src/ITATimer.cpp"
 	"src/ITAWinPCClock.cpp"
 	"src/spline.cpp"
 	)
@@ -108,8 +106,8 @@ set( ITABaseSources
 
 # Win32 implementations
 if( WIN32 )
-	list( APPEND ${ITABaseHeader} "include/ITAHPT.h" "include/ITAMutex.h" )
-	list( APPEND ${ITABaseHeader} "src/ITAHPT.cpp" "include/ITAMutex.h" )
+	list( APPEND ${ITABaseHeader} "include/ITAHPT.h" "include/ITAMutex.h" "include/ITATimer.h" )
+	list( APPEND ${ITABaseHeader} "src/ITAHPT.cpp" "src/ITAMutex.cpp" "src/ITATimer.cpp" )
 endif( WIN32 )
 
 if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  )

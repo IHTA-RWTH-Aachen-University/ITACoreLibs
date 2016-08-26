@@ -10,13 +10,17 @@ endif()
 
 vista_use_package( ITABase REQUIRED )
 
-add_definitions( -DITA_BASE_DLL )
+if( WIN32 )
+	add_definitions( -DITA_BASE_DLL )
+endif( WIN32 )
 
-add_executable( SampleBufferTest SampleBufferTest.cpp )
-target_link_libraries( SampleBufferTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+if( VFOUND_SNDFILE AND ITA_BASE_WITH_SNDFILE )
+	add_executable( SampleBufferTest SampleBufferTest.cpp )
+	target_link_libraries( SampleBufferTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 
-vista_configure_app( SampleBufferTest )
-vista_install( SampleBufferTest )
-vista_create_default_info_file( SampleBufferTest )
+	vista_configure_app( SampleBufferTest )
+	vista_install( SampleBufferTest )
+	vista_create_default_info_file( SampleBufferTest )
 
-set_property( TARGET SampleBufferTest PROPERTY FOLDER "ITATests/ITABase" )
+	set_property( TARGET SampleBufferTest PROPERTY FOLDER "ITATests/ITABase" )
+endif( VFOUND_SNDFILE AND ITA_BASE_WITH_SNDFILE )
