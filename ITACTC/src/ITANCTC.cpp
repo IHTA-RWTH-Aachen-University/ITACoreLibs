@@ -23,6 +23,7 @@ ITANCTC::ITANCTC( const Config& oNCTCConfig )
 	m_fBeta = float( 1e-4 );
 
 	m_iOptimization = m_oConfig.iOptimization;
+	m_fSweetSpotWideningFactor = m_oConfig.fSweetSpotWideningFactor;
 
 	m_oHeadPose.vPos.SetToZeroVector();
 	m_oHeadPose.vView.SetValues( 0, 0, -1.0f );
@@ -188,7 +189,9 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 	ITAHDFTSpectrum* d = (*m_vpHelper2x2[1])[1];
 
 	// Least-squares minimization: C = WH*(HWH*-\beta)^-1
-	//  using H* as the hermitian (complex conjugated) transpose of H
+	// using H* as the hermitian (complex conjugated) transpose of H
+
+	// @todo: jst/mko sweet spot widening ...
 
 	int iDFTSize = m_oConfig.iCTCFilterLength+1;
 	for( int n=0; n<GetN(); n++ )
@@ -353,6 +356,21 @@ void ITANCTC::SetBeta( float fBeta )
 	m_fBeta = fBeta;
 }
 
+float ITANCTC::GetBeta()
+{
+	return m_fBeta;
+}
+
+void ITANCTC::SetSweetSpotWideningFactor( float fFactor )
+{
+	m_fSweetSpotWideningFactor = fFactor;
+}
+
+float ITANCTC::GetSweetSpotWideningFactor()
+{
+	return m_fSweetSpotWideningFactor;
+}
+
 void ITANCTC::SetDelayTime( float fDelayTime )
 {
 	for( int n = 0; n < GetN(); n++ )
@@ -366,11 +384,6 @@ void ITANCTC::SetDelayTime( std::vector< float > vfDelayTime )
 
 	for( int n = 0; n < GetN(); n++ )
 		m_vfDelayTime[ n ] = vfDelayTime[ n ];
-}
-
-float ITANCTC::GetBeta()
-{
-	return m_fBeta;
 }
 
 std::vector< float > ITANCTC::GetDelayTime()
