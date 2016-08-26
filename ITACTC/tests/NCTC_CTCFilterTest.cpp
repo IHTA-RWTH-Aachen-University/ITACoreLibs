@@ -23,7 +23,7 @@ int main( int argc, char* argv[] )
 	oNCTCConfig.dSampleRate = 44.1e3;
 	oNCTCConfig.fSpeedOfSound = 344.0f;
 	//oNCTCConfig.iOptimization = ITANCTC::Config::OPTIMIZATION_NONE;
-	oNCTCConfig.iOptimization = ITANCTC::Config::OPTIMIZATION_AIXCAVE_FULLY_CLOSED;
+	//oNCTCConfig.iOptimization = ITANCTC::Config::OPTIMIZATION_AIXCAVE_FULLY_CLOSED;
 
 	// 4 loudspeaker configuration (square with LS in corners facing center point)
 	/*float fHeight = 3.2f; // meter

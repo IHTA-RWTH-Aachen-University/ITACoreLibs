@@ -22,6 +22,7 @@
 
 #include <ITACTCDefinitions.h>
 
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -95,23 +96,6 @@ public:
 	};
 
 
-	//! Data class that describes a single wall
-	/**
-	  * A Wall is described by four vertices (VistaVector3D), one for each
-	  * corner of the wall and a VistaPlane.  
-	  */
-	class ITA_CTC_API Wall
-	{
-	public:
-		Wall(const int ivertind1,const int ivertind2,const int ivertind3,const int ivertind4,const VistaVector3D& voNormVector, const std::vector<VistaVector3D*>& voCaveVertices);
-		~Wall();
-		bool calculateIntersection(const VistaRay& ray, VistaVector3D& intersectionPoint);
-		//VistaPlane m_oWallPlane;
-		VistaVector3D m_norm;
-		std::vector<VistaVector3D*> m_voCornerVertices;
-	};
-
-
 	//! NCTC configuration data class
 	/**
 	  * This static configuration data has to be passed
@@ -125,19 +109,12 @@ public:
 	{
 	public:
 
-		enum
-		{
-			OPTIMIZATION_NONE = 0,					//!< No optimization
-			OPTIMIZATION_AIXCAVE_FULLY_CLOSED,		//!< aixCAVE early reflection compensation (closed door)
-			OPTIMIZATION_AIXCAVE_PARTIALLY_OPEN,	//!< aixCAVE early reflection compensation (partially opened door)
-			OPTIMIZATION_AIXCAVE_OPEN,				//!< aixCAVE early reflection compensation (opened door)
-		};
 
 		int N;					//!< Number of loudspeakers
 		int iCTCFilterLength;	//!< CTC filter taps, i.e. 4096
 		double dSampleRate;		//!< Sampling rate
 		float fSpeedOfSound;	//!< Speed of sound, m/s
-		int iOptimization;		//!< Optimizartion, i.e. aixCAVE early reflection compensation, see optimization enumeration above
+		int iOptimization;		//!< Optimization algorithm (future work, see features/room_compensation)
 
 		class ITA_CTC_API Loudspeaker
 		{
@@ -148,17 +125,6 @@ public:
 			const DAFFContentDFT* pDirectivity;	//!< Directivity data
 		};
 		std::vector< Loudspeaker > voLoudspeaker; //!< Loudspeaker of this setup
-
-		class ImageSource:public Loudspeaker
-		{
-		public:
-			ImageSource();
-			ImageSource(const Pose& oStaticPose, int order);
-			ImageSource(int order);
-			int m_order; //!< Order of Reflection of this VS
-			int m_iReflectedWallIdx; //!< index of wall this VS was reflected on
-			const ImageSource* m_oParentVS; //!< pointer to parent VS
-		};
 
 	};
 
@@ -289,22 +255,19 @@ public:
 	bool CalculateFilter( std::vector< ITAHDFTSpectra* >& vpSpectra );
 
 	//! Calculate the Wiener-Hopf factorization
-	void WienerHopfFactorization(ITAHDFTSpectrum* voSpecIn, ITAHDFTSpectrum* voSpecOutPlus, ITAHDFTSpectrum* voSpecOutMinus);
+	void WienerHopfFactorization( ITAHDFTSpectrum* voSpecIn, ITAHDFTSpectrum* voSpecOutPlus, ITAHDFTSpectrum* voSpecOutMinus );
 
 protected:
 
 private:
 	const Config m_oConfig;			//!< CTC Configuration
 
-	ITAAtomicFloat m_fBeta;			//!< Beta parameter (regularization)
+	std::atomic< float > m_fBeta;		//!< Beta parameter (regularization)
 	std::vector< float > m_vfDelayTime;	//!< Add a delay [seconds] to the resulting CTC filter (individual channels)
-	ITAAtomicInt m_iOptimization;	//!< Optimization (see Config enum)
+	std::atomic <int > m_iOptimization;	//!< Optimization (see Config enum)
 	const DAFFContentIR* m_pHRIR;	//!< HRIR dataset pointer
 	
 	Pose m_oHeadPose;				//!< Current head Pose data
-	std::vector< std::vector< Config::ImageSource* >* > m_voImageSources;	//!< Image Source Data
-	std::vector< Wall* > m_oCaveWalls; //!< CAVE walls data
-	std::vector< VistaVector3D* > m_voCaveVertices; //!< contains all corner indices of all CAVE walls
 
 	ITAFFT m_fft, m_ifft;			//!< Internal FFT and IFFT transformations
 	ITASampleFrame m_sfCTC_temp;	//!< Internal CTC helper
@@ -317,17 +280,13 @@ private:
 
 	//! Adds a HRIR into the target filter
 	/**
-	  * @param oLoudspeakerPose	Pose of loudspeaker (or virtual source)
-	  * @param bOutOfRange	Indicator if the HRIR data for the required position is out of range
-	  * @param sfTargetIR	Target impulse response, where the HRIR will be placed by mul-adding with given gain
-	  *
-	  * @return True, if samples from HRIR could be copied into target filter, false, if target filter is too short
-	  */
+	* @param oLoudspeakerPose	Pose of loudspeaker (or virtual source)
+	* @param bOutOfRange	Indicator if the HRIR data for the required position is out of range
+	* @param sfTargetIR	Target impulse response, where the HRIR will be placed by mul-adding with given gain
+	*
+	* @return True, if samples from HRIR could be copied into target filter, false, if target filter is too short
+	*/
 	bool AddHRIR( const Pose& oLoudspeakerPose, ITASampleFrame& sfTargetIR, bool& bOutOfRange, double dGain = 1.0f ) const;
-	void CalculateBRIR( const Pose& oLoudspeakerPose, ITASampleFrame& sfBRIR, bool& bOutOfRange, const int loudspeakerID  ) const;
-	void GenerateImageSources(); //!< Calculate all image sources for a fixed geometry
-	void propagateVS(const Config::ImageSource* parent, std::vector<Config::ImageSource*>* thisSpeakersVS); //!< recursiv helper function for function "GenerateImageSources()"
-	void DetermineVisibleImageSources(const Pose& oHeadPose ,std::vector<Config::ImageSource*>* thisSpeakersVS,std::vector<Config::ImageSource*>* visibleVS ) const; //!< Determine which image sources are visibile for a given user position
 
 	friend class ITACTCStreamFilter;
 };
