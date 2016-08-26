@@ -4,6 +4,7 @@
 
 #include <ITAException.h>
 
+#include <string>
 #include <cmath>
 #include <float.h>
 #include <sstream>

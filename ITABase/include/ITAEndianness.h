@@ -23,6 +23,8 @@
 // ITABase
 #include <ITABaseDefinitions.h>
 
+#include <stddef.h>
+
 //! Literals for Endianness
 enum ITA_BASE_API
 {

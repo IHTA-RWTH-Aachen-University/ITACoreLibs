@@ -22,6 +22,7 @@
 
 // ITABase
 #include <ITABaseDefinitions.h>
+#include <stddef.h>
 
 //! Converts signed integer 16-Bit -> single precision floating point (32-Bit)
 void ITA_BASE_API stc_sint16_to_float(float* dest, const short* src, size_t count, int input_stride = 1, int output_stride = 1);

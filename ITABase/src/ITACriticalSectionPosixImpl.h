@@ -3,7 +3,7 @@
 #ifndef INCLUDE_WATCHER_ITA_CRITICALSECTION_POSIXIMPL
 #define INCLUDE_WATCHER_ITA_CRITICALSECTION_POSIXIMPL
 
-#include <ITACriticalSectionImpl.h>
+#include "ITACriticalSectionImpl.h"
 #include <pthread.h>
 
 /*

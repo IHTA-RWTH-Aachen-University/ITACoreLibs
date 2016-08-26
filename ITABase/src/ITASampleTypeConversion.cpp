@@ -1,6 +1,8 @@
 #include <ITASampleTypeConversion.h>
 #include <ITAEndianness.h>
 
+#include <stddef.h>
+
 void stc_sint16_to_float(float* dest, const short* src, size_t count, int input_stride, int output_stride)
 {
 	for (size_t i=0; i<count; i++)

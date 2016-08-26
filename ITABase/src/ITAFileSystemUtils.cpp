@@ -1,4 +1,4 @@
-#include <ITAFilesystemUtils.h>
+#include <ITAFileSystemUtils.h>
 
 #if defined(WIN32) || defined(PLATFORM_X64)
 #include <windows.h>

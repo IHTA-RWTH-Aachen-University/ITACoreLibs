@@ -63,9 +63,7 @@ set( ITABaseHeader
 	"include/ITAFileSystemUtils.h"
 	"include/ITAHDFTSpectrum.h"
 	"include/ITAFunctors.h"
-	"include/ITAHPT.h"
 	"include/ITALog.h"
-	"include/ITAMutex.h"
 	"include/ITANumericUtils.h"
 	"include/ITASampleBuffer.h"
 	"include/ITASampleFrame.h"
@@ -95,9 +93,7 @@ set( ITABaseSources
 	"src/ITAFade.cpp"
 	"src/ITAFileSystemUtils.cpp"
 	"src/ITAHDFTSpectrum.cpp"
-	"src/ITAHPT.cpp"
 	"src/ITALog.cpp"
-	"src/ITAMutex.cpp"
 	"src/ITANumericUtils.cpp"
 	"src/ITASampleBuffer.cpp"
 	"src/ITASampleFrame.cpp"
@@ -108,6 +104,13 @@ set( ITABaseSources
 	"src/ITAWinPCClock.cpp"
 	"src/spline.cpp"
 	)
+
+
+# Win32 implementations
+if( WIN32 )
+	list( APPEND ${ITABaseHeader} "include/ITAHPT.h" "include/ITAMutex.h" )
+	list( APPEND ${ITABaseHeader} "src/ITAHPT.cpp" "include/ITAMutex.h" )
+endif( WIN32 )
 
 if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  )
 	set( ITABaseHeader "${ITABaseHeader}"
@@ -173,6 +176,8 @@ endif( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 # Windows DLL compiler flags
 if( WIN32 )
 	add_definitions( -DITA_BASE_DLL -DITA_BASE_EXPORT )
+else( WIN32 )
+	#add_definitions( -std=c++0x )
 endif( WIN32)
 
 

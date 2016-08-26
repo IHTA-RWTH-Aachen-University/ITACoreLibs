@@ -1,4 +1,4 @@
-#include <ITABufferedAudiofileWriter.h>
+#include <ITABufferedAudioFileWriter.h>
 
 #include <ITAException.h>
 #include <ITASampleFrame.h>

@@ -6,6 +6,7 @@
 #include <assert.h>
 #include <math.h>
 #include <sstream>
+#include <memory.h>
 
 #include <ITAException.h>
 #include <ITAFade.h>
@@ -101,6 +102,7 @@ namespace CRels
 		}
 	}
 
+	// Complex-valued multiply-accumulate
 	// Complex-valued multiply-accumulate
 	// Semantic: srcdest[i] += src1[i]*src2[i]
 	void fm_cmuladd_f32(float* srcdest, const float* src1, const float* src2, int count) {
@@ -590,7 +592,6 @@ ITASampleBuffer& ITASampleBuffer::operator=(const ITASampleBuffer& rhs) {
 
 	if (m_pParent)
 	{
-		if (rhs.m_iLength != m_iLength)
 			ITA_EXCEPT1(MODAL_EXCEPTION, "Assignment impossible. Would change length, but sample buffer is part of a parent sample frame.");
 	}
 
