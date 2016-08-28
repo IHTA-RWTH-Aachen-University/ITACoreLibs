@@ -106,9 +106,10 @@ set( ITABaseSources
 
 # Win32 implementations
 if( WIN32 )
-	list( APPEND ${ITABaseHeader} "include/ITAHPT.h" "include/ITAMutex.h" "include/ITATimer.h" )
-	list( APPEND ${ITABaseHeader} "src/ITAHPT.cpp" "src/ITAMutex.cpp" "src/ITATimer.cpp" )
+	list( APPEND ITABaseHeader "include/ITAHPT.h" "include/ITAMutex.h" "include/ITATimer.h" )
+	list( APPEND ITABaseSources "src/ITAHPT.cpp" "src/ITAMutex.cpp" "src/ITATimer.cpp" )
 endif( WIN32 )
+
 
 if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  )
 	set( ITABaseHeader "${ITABaseHeader}"
