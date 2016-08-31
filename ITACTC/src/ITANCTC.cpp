@@ -23,8 +23,7 @@ ITANCTC::ITANCTC( const Config& oNCTCConfig )
 	m_fBeta = float( 1e-4 );
 
 	m_iOptimization = m_oConfig.iOptimization;
-	m_fCrossTalkCancellationFactor = m_oConfig.fCrossTalkCancellationFactor;
-	m_fWaveIncidenceAngleCompensationFactor = m_oConfig.fWaveIncidenceAngleCompensationFactor;
+	m_fSweetSpotWideningFactor = m_oConfig.fSweetSpotWideningFactor;
 
 	m_oHeadPose.vPos.SetToZeroVector();
 	m_oHeadPose.vView.SetValues( 0, 0, -1.0f );
@@ -362,24 +361,14 @@ float ITANCTC::GetBeta()
 	return m_fBeta;
 }
 
-void ITANCTC::SetCrossTalkCancellationFactor( float fFactor )
+void ITANCTC::SetSweetSpotWideningFactor( float fFactor )
 {
-	m_fCrossTalkCancellationFactor = fFactor;
+	m_fSweetSpotWideningFactor = fFactor;
 }
 
-float ITANCTC::GetCrossTalkCancellationFactor()
+float ITANCTC::GetSweetSpotWideningFactor()
 {
-	return m_fCrossTalkCancellationFactor;
-}
-
-void ITANCTC::SetWaveIncidenceAngleCompensationFactor( float fFactor )
-{
-	m_fWaveIncidenceAngleCompensationFactor = fFactor;
-}
-
-float ITANCTC::GetWaveIncidenceAngleCompensation()
-{
-	return m_fWaveIncidenceAngleCompensationFactor;
+	return m_fSweetSpotWideningFactor;
 }
 
 void ITANCTC::SetDelayTime( float fDelayTime )
