@@ -119,7 +119,6 @@ public:
 		double dSampleRate;		//!< Sampling rate
 		float fSpeedOfSound;	//!< Speed of sound, m/s
 		int iOptimization;		//!< Optimization algorithm (future work, see features/room_compensation)
-		float fSweetSpotWideningFactor; //!< Factor for sweet spot widening (none = 0.0, max_wide = 1.0)
 
 		class ITA_CTC_API Loudspeaker
 		{
@@ -174,18 +173,6 @@ public:
 	* \param fBeta Set the beta regularization parameter
 	*/
 	void SetBeta( float fBeta );
-
-	//! Get sweet spot widening factor
-	/**
-	* \return Factor [0..1]
-	*/
-	float GetSweetSpotWideningFactor();
-
-	//! Set sweet spot widening parameter
-	/**
-	* \param fFactor number between [0..1] (none: 0, max range = 1.0)
-	*/
-	void SetSweetSpotWideningFactor( float fFactor );
 
 	//! Get additional delay parameter
 	/**
@@ -282,7 +269,6 @@ private:
 	std::atomic< float > m_fBeta;		//!< Beta parameter (regularization)
 	std::vector< float > m_vfDelayTime;	//!< Add a delay [seconds] to the resulting CTC filter (individual channels)
 	std::atomic <int > m_iOptimization;	//!< Optimization (see Config enum)
-	std::atomic< float > m_fSweetSpotWideningFactor;		//!< Factor for sweet spot widening (none = 0.0, max_wide = 1.0)
 	const DAFFContentIR* m_pHRIR;	//!< HRIR dataset pointer
 	
 	Pose m_oHeadPose;				//!< Current head Pose data

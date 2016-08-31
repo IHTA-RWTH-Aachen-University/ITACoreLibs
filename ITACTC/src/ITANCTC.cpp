@@ -23,7 +23,6 @@ ITANCTC::ITANCTC( const Config& oNCTCConfig )
 	m_fBeta = float( 1e-4 );
 
 	m_iOptimization = m_oConfig.iOptimization;
-	m_fSweetSpotWideningFactor = m_oConfig.fSweetSpotWideningFactor;
 
 	m_oHeadPose.vPos.SetToZeroVector();
 	m_oHeadPose.vView.SetValues( 0, 0, -1.0f );
@@ -359,16 +358,6 @@ void ITANCTC::SetBeta( float fBeta )
 float ITANCTC::GetBeta()
 {
 	return m_fBeta;
-}
-
-void ITANCTC::SetSweetSpotWideningFactor( float fFactor )
-{
-	m_fSweetSpotWideningFactor = fFactor;
-}
-
-float ITANCTC::GetSweetSpotWideningFactor()
-{
-	return m_fSweetSpotWideningFactor;
 }
 
 void ITANCTC::SetDelayTime( float fDelayTime )
