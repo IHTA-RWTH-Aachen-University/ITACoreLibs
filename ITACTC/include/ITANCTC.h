@@ -125,10 +125,16 @@ public:
 		class ITA_CTC_API Loudspeaker
 		{
 		public:
+			enum
+			{
+				LEFT_SIDE = 1,
+				RIGHT_SIDE = 2
+			};
 			Loudspeaker();
 			Loudspeaker( const Pose& oStaticPose );
 			Pose oPose;							//!< Pose of loudspeaker
 			const DAFFContentDFT* pDirectivity;	//!< Directivity data
+			int iSide;
 		};
 		std::vector< Loudspeaker > voLoudspeaker; //!< Loudspeaker of this setup
 
@@ -162,6 +168,7 @@ public:
 	/**
 	  * \return Static configuration parameters
 	  */
+
 	const Config& GetConfig() const;
 
 	//! Get beta parameter
@@ -309,7 +316,7 @@ private:
 	std::vector< ITAHDFTSpectra* > m_vpHelper2x2;	//!< Two-by-two helper matrix
 	ITAHDFTSpectrum* t;		//!< Helper
 	ITAHDFTSpectrum* det;	//!< Helper
-
+	int GetLoudspeakerSide(int);
 	//! Adds a HRIR into the target filter
 	/**
 	* @param oLoudspeakerPose	Pose of loudspeaker (or virtual source)
