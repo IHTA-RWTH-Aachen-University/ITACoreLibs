@@ -114,6 +114,8 @@ public:
 			OPTIMIZATION_NONE = 0, //!< No optimization in filter design
 		};
 
+		Config();
+
 		int N;					//!< Number of loudspeakers
 		int iCTCFilterLength;	//!< CTC filter taps, i.e. 4096
 		double dSampleRate;		//!< Sampling rate
@@ -127,8 +129,9 @@ public:
 		public:
 			enum
 			{
-				LEFT_SIDE = 1,
-				RIGHT_SIDE = 2
+				SIDE_NOT_SPECIFIED = 0, //!@ Side of the loudspeaker not specified
+				LEFT_SIDE = 1,          //!@ Loudspeaker is left from listener viewpoint
+				RIGHT_SIDE = 2,         //!@ Loudspeaker is right from listener viewpoint
 			};
 			Loudspeaker();
 			Loudspeaker( const Pose& oStaticPose );
