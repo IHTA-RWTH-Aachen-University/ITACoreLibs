@@ -451,6 +451,16 @@ std::string ITAHDFTSpectrum::toString() {
 	return s;
 }
 
+float ITAHDFTSpectrum::getEnergy() const
+{
+	float energy=0;
+	for (int i = 0; i < m_iSize; i++) {
+		float mags = cabsf(m_pfData[2 * i], m_pfData[2 * i + 1]);
+		energy += mags*mags;
+	}
+	return energy/((float)m_iSize);
+}
+
 void ITAHDFTSpectrum::copy( const ITAHDFTSpectrum* pSource )
 {
 	// TODO: FastMath? Jetzt gibt es Probleme mit SIMD-Alignment?

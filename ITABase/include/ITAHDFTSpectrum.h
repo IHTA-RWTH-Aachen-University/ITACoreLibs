@@ -207,7 +207,14 @@ public:
 
 	//! Zeichenkette mit den Werten zurückgeben
 	std::string toString();
-	
+
+	//! Calculates the energy of the spectrum
+	/**
+	* Returns the energy of a HDFTSpectrum as a float
+	*/
+	float getEnergy() const;
+
+
 private:
 	int m_iSize;
 	int m_iDFTSize;			
