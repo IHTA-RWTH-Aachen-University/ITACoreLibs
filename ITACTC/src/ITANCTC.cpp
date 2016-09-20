@@ -260,7 +260,7 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		(*pHRTF)[1]->mul(m_fWaveIncidenceAngleCompensationFactor);
 		(*pHRTF)[1]->exp();
 		
-		float fEnergyCompensation = powf(HRTFEnergy[1], (1 - m_fWaveIncidenceAngleCompensationFactor));
+		fEnergyCompensation = powf(HRTFEnergy[1], (1 - m_fWaveIncidenceAngleCompensationFactor));
 		(*pHRTF)[1]->mul(fEnergyCompensation);
 
 
