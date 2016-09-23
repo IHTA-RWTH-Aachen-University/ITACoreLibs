@@ -24,6 +24,10 @@ if( NOT DEFINED ITA_CTC_WITH_QUAD_CTC )
 	set( ITA_CTC_WITH_QUAD_CTC OFF CACHE BOOL "Build support for quad-loudspeaker Crosstalk-Cancellation (deprecated)" )
 endif( NOT DEFINED ITA_CTC_WITH_QUAD_CTC )
 
+if( NOT DEFINED ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE )
+	set( ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE OFF CACHE BOOL "Export HRIR input,, intermediate results and final CTC filter set to harddrive (as multi-channel WAV files)" )
+endif( NOT DEFINED ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE )
+
 
 # includes
 include_directories( "include" )
@@ -52,6 +56,10 @@ if( ITA_CTC_WITH_QUAD_CTC )
 	set( ITACTCHeader "${ITACTCHeader}"	"include/ITAQuadCTC.h" "include/ITAQuadCTCStreamFilter.h" )
 	set( ITACTCSources "${ITACTCSources}" "src/ITAQuadCTC.cpp" "src/ITAQuadCTCStreamFilter.cpp" )
 endif( ITA_CTC_WITH_QUAD_CTC )
+
+if( ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE )
+	add_definitions( -DNCTC_EXPORT_FILTER_TO_HARDDRIVE )
+endif( ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE )
 
 
 # compiler

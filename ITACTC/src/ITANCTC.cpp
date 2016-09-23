@@ -226,7 +226,9 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		m_fft.execute( m_sfCTC_temp[ 0 ].data(), ( *pHRTF )[ 0 ]->data() );
 		m_fft.execute( m_sfCTC_temp[ 1 ].data(), ( *pHRTF )[ 1 ]->data() );
 
-		//pHRTF->Export( "BRIR_CalculateFilter_LS" + IntToString( n+1 ) );
+#ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
+		pHRTF->Export( "HRIR_LS" + IntToString( n+1 ) + "_RAW" );
+#endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
 	}
 
 	/* Matrix to be inverted (as two-by-two row vector)
@@ -403,7 +405,10 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		t->mul( fWeight * fRightChannelCTC );
 		( *pCTCFilter )[ 1 ]->add( t );
 
-		//pCTCFilter->Export( "CTCFilter_noshift_" + IntToString( n+1 ) );
+#ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
+		pCTCFilter->Export( "CTCFilter_noshift_" + IntToString( n+1 ) );
+#endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE 
+
 
 		// Time-shift
 
@@ -422,7 +427,9 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		m_fft.execute( sfTargetData_shift[ 0 ].data(), ( *pCTCFilter )[ 0 ]->data() );
 		m_fft.execute( sfTargetData_shift[ 1 ].data(), ( *pCTCFilter )[ 1 ]->data() );
 
-		//pCTCFilter->Export( "CTCFilter_shift_" + IntToString( n+1 ) );
+#ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
+		pCTCFilter->Export( "CTCFilter_shift_" + IntToString( n+1 ) );
+#endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
 	}
 
 	return true;
