@@ -55,7 +55,7 @@ void ITANCTCStreamFilter::SetInputDatasource( ITADatasource* pdsInput )
 {
 	if( pdsInput )
 	{
-		if( pdsInput->GetSamplerate() != oConfig.dSampleRate )
+		if( pdsInput->GetSampleRate() != oConfig.dSampleRate )
 			ITA_EXCEPT1(INVALID_PARAMETER, "Datasource has different samplerate");
 
 		if( pdsInput->GetNumberOfChannels() != 2 )

@@ -100,7 +100,7 @@ void ITAHDFTSpectra::Export( const std::string& sFilePath, bool bNormalize/*=fal
 	if( getFilenameSuffix( sFilePath ).empty() )
 		sFilePathComplete += ".wav";
 
-	writeAudiofile( correctPath( sFilePathComplete ), &sfTargetData, ITA_FLOAT );
+	writeAudiofile( correctPath( sFilePathComplete ), &sfTargetData, GetSampleRate(), ITAQuantization::ITA_FLOAT );
 
 	return;
 }
