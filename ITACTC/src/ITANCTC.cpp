@@ -285,7 +285,11 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		assert( fEnergy > 0 );
 		fEnergyCompensation = powf( fEnergy, ( 1 - m_fWaveIncidenceAngleCompensationFactor ) );
 		( *pHRTF )[ 1 ]->mul( fEnergyCompensation );
-		
+
+
+#ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
+		pHRTF->Export( "HRIR_LS" + IntToString( n + 1 ) + "_WICKed" );
+#endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
 
 		//  --- CTC compensation factor + weighting ---
 		
