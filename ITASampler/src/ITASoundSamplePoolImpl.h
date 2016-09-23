@@ -16,7 +16,7 @@ public:
 	~ITASoundSamplePoolImpl();
 
 	int GetMaximumNumberOfChannels() const;
-	double GetSamplerate() const;
+	double GetSampleRate() const;
 	int CreateSample(const float* pfData, int iLength, double dSamplerate, std::string sName="");
 	int CreateSample(const float* pfLeftChannelData, const float* pfRightChannelData, int iLength, double dSamplerate, std::string sName="");
 	int CreateSample(const float** ppfChannelData, int iNumChannels, int iLength, double dSamplerate, std::string sName="");
@@ -32,7 +32,7 @@ private:
 	SampleMap m_mSamples;							// Kontainer für Sound Samples (ID -> Instanz)
 	ITACriticalSection m_csSamples;					// Lokales Lock für den Sample-Container
 
-	double m_dSamplerate;							// Abtastrate [Hz]
+	double m_dSampleRate;							// Abtastrate [Hz]
 	int m_iMaxNumberOfChannels;						// Maximale Kanalanzahl
 
 	static int m_iSampleIDCount;					// Globaler Zähler für Sample-IDs

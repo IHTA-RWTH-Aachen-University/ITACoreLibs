@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) {
 
 		// Viervierteltakt!
 		double bpm = 220;
-		ITASampleClock sclock(sampler->GetSamplerate(), 4*60.0/bpm);
+		ITASampleClock sclock(sampler->GetSampleRate(), 4*60.0/bpm);
 		sampler->SetSampleClock(&sclock);
 
 		const int TRACK_CRASH = sampler->AddStereoTrack();
@@ -83,58 +83,58 @@ int main(int argc, char* argv[]) {
 
 		for (int i=0; i<100; i++) {
 			
-			if (randmatch(1/8.0)) sampler->AddPlaybackBySamplecount(SAMPLE_CRASH, TRACK_CRASH, t + 0*N4);
+			if( randmatch( 1 / 8.0 ) ) sampler->AddPlaybackBySamplecount( SAMPLE_CRASH, TRACK_CRASH, int( t + 0 * N4 ) );
 			
 			double HH_ACCENT_GAIN = 0;
 			double HH_NORMAL_GAIN = -12;
 
 			// HiHat hinzufügen (On-beats akzentuiert)
 			for (int j=0; j<8; j++) {
-				sampler->AddPlaybackBySamplecount(SAMPLE_HIHAT, TRACK_HIHAT, t + j*N8,
+				sampler->AddPlaybackBySamplecount(SAMPLE_HIHAT, TRACK_HIHAT, int(t + j*N8), false,
 					                 db20_to_ratio(j%3 == 0 ? HH_ACCENT_GAIN : HH_NORMAL_GAIN));
 				
 			}
 
-			sampler->AddPlaybackBySamplecount(SAMPLE_KICK, TRACK_KICK, t + 0*N4);
+			sampler->AddPlaybackBySamplecount( SAMPLE_KICK, TRACK_KICK, int( t + 0 * N4 ) );
 			if (!randmatch(1/10.0))
 				// Snare auf 3
-				sampler->AddPlaybackBySamplecount(SAMPLE_SNARE, TRACK_SNARE, t + 4*N8);
+				sampler->AddPlaybackBySamplecount( SAMPLE_SNARE, TRACK_SNARE, int( t + 4 * N8 ) );
 			else
 				if (randmatch(1/2.0)) {
 					// Snare auf 3, 3+ (zweiter etwas leiser)
-					sampler->AddPlaybackBySamplecount(SAMPLE_SNARE, TRACK_SNARE, t + 4*N8);
-					sampler->AddPlaybackBySamplecount(SAMPLE_SNARE, TRACK_SNARE, t + 5*N8, db20_to_ratio(-3));
+				sampler->AddPlaybackBySamplecount( SAMPLE_SNARE, TRACK_SNARE, int( t + 4 * N8 ) );
+				sampler->AddPlaybackBySamplecount( SAMPLE_SNARE, TRACK_SNARE, int( t + 5 * N8 ) , false, db20_to_ratio( -3 ) );
 				} else {
 					// Versetzte Snare
-					sampler->AddPlaybackBySamplecount(SAMPLE_SNARE, TRACK_SNARE, t + (4+randdisp())*N8);
+				sampler->AddPlaybackBySamplecount( SAMPLE_SNARE, TRACK_SNARE, int( t + ( 4 + randdisp() )*N8 ) );
 				}
 
 
 			// Zufall: 4+ auf der Basstrommel (etwas leiser)
-			if (randmatch(1/4.0)) sampler->AddPlaybackBySamplecount(SAMPLE_KICK, TRACK_KICK, t + 7*N8, db20_to_ratio(-3));
+			if( randmatch( 1 / 4.0 ) ) sampler->AddPlaybackBySamplecount( SAMPLE_KICK, TRACK_KICK, int( t + 7 * N8 ), false, db20_to_ratio( -3 ) );
 			// Zufall: 1+ auf der Basstrommel (etwas leiser)
-			if (randmatch(1/6.0)) sampler->AddPlaybackBySamplecount(SAMPLE_KICK, TRACK_KICK, t + 1*N8, db20_to_ratio(-1));
+			if( randmatch( 1 / 6.0 ) ) sampler->AddPlaybackBySamplecount( SAMPLE_KICK, TRACK_KICK, int( t + 1 * N8 ), false, db20_to_ratio( -1 ) );
 			
 
 			if (randmatch(1/2.0)) 
-				sampler->AddPlaybackBySamplecount(SAMPLE_TOM1 + irandx(3), TRACK_TOMS, t + (2+randdisp())*N8);
+				sampler->AddPlaybackBySamplecount( SAMPLE_TOM1 + irandx( 3 ), TRACK_TOMS, int( t + ( 2 + randdisp() )*N8 ) );
 			else {
 				if (randmatch(1/4.0)) {
 					double u = irandx(2)==0 ? N8 : N16;
 					double p = irandx(10);
 					int j;
 					for (j=0; j<irandx(80); j++)
-						sampler->AddPlaybackBySamplecount(SAMPLE_TOM1 + irandx(3), TRACK_TOMS, t + (j+p)*u, randgain());
+						sampler->AddPlaybackBySamplecount( SAMPLE_TOM1 + irandx( 3 ), TRACK_TOMS, int( t + ( j + p )*u), false, randgain() );
 
 					if (randmatch(0.75))
-						sampler->AddPlaybackBySamplecount(SAMPLE_CRASH, TRACK_CRASH, t + (j+p+1)*u, randgain());
+						sampler->AddPlaybackBySamplecount( SAMPLE_CRASH, TRACK_CRASH, int( t + ( j + p + 1 )*u), false, randgain() );
 				}
 			}
 
 			t += 1;
 		}
 		
-		WriteFromDatasourceToFile(sampler, "out.wav", 60*sampler->GetSamplerate(), 1.0, false, false);
+		WriteFromDatasourceToFile( sampler, "out.wav", int( 60 * sampler->GetSampleRate() ), 1.0f, false, false );
 
 		delete sampler;
 	} catch (ITAException& e) {

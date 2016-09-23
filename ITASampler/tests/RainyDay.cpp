@@ -136,10 +136,10 @@ int main( int argc, char* argv[] )
 		int iBinauralTrackID = pSampler->AddStereoTrack();
 
 		ITASampleFrame oRainDropSignal( "SingleWaterDrip2_short.wav" );
-		int iBinauralSampleID = pPool->CreateSample( oRainDropSignal[0].data(), oRainDropSignal[0].data(), oRainDropSignal.length(), pPool->GetSamplerate(), "RainDrop" );
+		int iBinauralSampleID = pPool->CreateSample( oRainDropSignal[0].data(), oRainDropSignal[0].data(), oRainDropSignal.length(), pPool->GetSampleRate(), "RainDrop" );
 
 		ITASampleFrame oRainNoiseSignal( "whitenoise.wav" );
-		int iNoiseSampleID = pPool->CreateSample( oRainNoiseSignal[ 0 ].data(), oRainNoiseSignal[ 0 ].data(), oRainNoiseSignal.length(), pPool->GetSamplerate(), "RainDrop" );
+		int iNoiseSampleID = pPool->CreateSample( oRainNoiseSignal[ 0 ].data(), oRainNoiseSignal[ 0 ].data(), oRainNoiseSignal.length(), pPool->GetSampleRate(), "RainDrop" );
 		
 		pSampler->AddPlaybackByTimecode( iNoiseSampleID, iBinauralTrackID, 0, false, 0.03f );
 
@@ -164,7 +164,7 @@ int main( int argc, char* argv[] )
 
 		pRainMaker->Run();
 
-		ITAStreamProbe oOutputDumper( pSampler, "out.wav", ITA_FLOAT );
+		ITAStreamProbe oOutputDumper( pSampler, "out.wav", ITAQuantization::ITA_FLOAT );
 
 		ITAsioInitializeLibrary();
 		ITAsioInitializeDriver( "ASIO4ALL v2" );

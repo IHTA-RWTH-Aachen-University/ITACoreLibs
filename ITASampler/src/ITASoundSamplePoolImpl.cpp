@@ -25,7 +25,7 @@ ITACriticalSection ITASoundSamplePoolImpl::m_csSampleIDCount;
 
 ITASoundSamplePoolImpl::ITASoundSamplePoolImpl(int iMaxNumberOfChannels, double dSamplerate) {
 	m_iMaxNumberOfChannels = iMaxNumberOfChannels;
-	m_dSamplerate = dSamplerate;
+	m_dSampleRate = dSamplerate;
 }
 
 ITASoundSamplePoolImpl::~ITASoundSamplePoolImpl() {
@@ -47,8 +47,8 @@ int ITASoundSamplePoolImpl::GetMaximumNumberOfChannels() const {
 	return m_iMaxNumberOfChannels;
 }
 
-double ITASoundSamplePoolImpl::GetSamplerate() const {
-	return m_dSamplerate;
+double ITASoundSamplePoolImpl::GetSampleRate() const {
+	return m_dSampleRate;
 }
 
 int ITASoundSamplePoolImpl::CreateSample(const float* pfData, int iLength, double dSamplerate, std::string sName) {
@@ -62,7 +62,7 @@ int ITASoundSamplePoolImpl::CreateSample(const float* pfLeftChannelData, const f
 }
 
 int ITASoundSamplePoolImpl::CreateSample(const float** ppfChannelData, int iNumChannels, int iLength, double dSamplerate, std::string sName) {
-	if (dSamplerate != m_dSamplerate)
+	if (dSamplerate != m_dSampleRate)
 		ITA_EXCEPT1(INVALID_PARAMETER, "Invalid sampling rate");
 
 	if (iNumChannels > m_iMaxNumberOfChannels)
@@ -99,7 +99,7 @@ int ITASoundSamplePoolImpl::LoadSample(const std::string& sFilename, std::string
 		}
 
 	// Versuchen das Sample zu laden
-	ITASoundSampleImpl* pSample = new ITASoundSampleImpl(sFilename, m_iMaxNumberOfChannels, m_dSamplerate, sName);
+	ITASoundSampleImpl* pSample = new ITASoundSampleImpl(sFilename, m_iMaxNumberOfChannels, m_dSampleRate, sName);
 
 	m_csSampleIDCount.enter();
 	int iSampleID = m_iSampleIDCount++;

@@ -27,12 +27,12 @@ ITASoundSampleImpl::ITASoundSampleImpl(const std::string& sFilename, int iMaxNum
 : m_sName(sName), m_sFilename(sFilename), m_iLength(0), m_iPlaybackRefCount(0), m_bOriginFile(true) {
 	ITAAudiofileReader* pReader = ITAAudiofileReader::create(sFilename);
 
-	if (pReader->getDomain() != ITA_TIME_DOMAIN) {
+	if (pReader->getDomain() != ITADomain::ITA_TIME_DOMAIN) {
 		delete pReader;
 		ITA_EXCEPT1(INVALID_PARAMETER, "Audiofile is not in time domain");
 	}
 
-	if (pReader->getNumberOfChannels() > (unsigned) iMaxNumberOfChannels) {
+	if (pReader->getNumberOfChannels() > iMaxNumberOfChannels) {
 		delete pReader;
 		ITA_EXCEPT1(INVALID_PARAMETER, "Audiofile has too much channels");
 	}

@@ -65,7 +65,7 @@ public:
 	virtual int GetMaximumNumberOfChannels() const=0;
 
 	//! Abtastrate [Hz] zurückgeben
-	virtual double GetSamplerate() const=0;
+	virtual double GetSampleRate() const=0;
 
 	//! Mono-Sample aus Puffer erzeugen
 	virtual int CreateSample(const float* pfData, int iLength, double dSamplerate, std::string sName="")=0;

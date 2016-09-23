@@ -46,7 +46,7 @@ ITASoundSamplerImpl::ITASoundSamplerImpl(int iOutputChannels, double dSamplerate
 	m_dMasterGain = 1.0;
 
 	// Standard Sampleclock = 1s Raster
-	m_pDefaultSampleClock = new ITASampleClock(ITADatasourceRealization::m_dSamplerate, 1.0);
+	m_pDefaultSampleClock = new ITASampleClock(ITADatasourceRealization::m_dSampleRate, 1.0);
 	m_pSampleClock = m_pDefaultSampleClock;
 
 	if (pSamplePool) {
@@ -639,8 +639,8 @@ unsigned int ITASoundSamplerImpl::GetNumberOfChannels() const {
 	return ITADatasourceRealization::GetNumberOfChannels();
 }
 
-double ITASoundSamplerImpl::GetSamplerate() const {
-	return ITADatasourceRealization::GetSamplerate();
+double ITASoundSamplerImpl::GetSampleRate() const {
+	return ITADatasourceRealization::GetSampleRate();
 }
 
 const float* ITASoundSamplerImpl::GetBlockPointer(unsigned int uiChannel, const ITAStreamInfo* pStreamInfo) {
