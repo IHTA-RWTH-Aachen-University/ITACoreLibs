@@ -1,40 +1,40 @@
 /*
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  ITAFileIO  C++-Bibliothek zum Lesen und Schreiben von Audiodateien   |
-   |                                                                       |
-   |  (c) Copyright Institut für technische Akustik (ITA)                  |
-   |      RWTH Aachen University of Technology                             |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  File:     libsndfileAudiofileWriter.h                                |
-   |  Purpose:  Schreiber-Realisierung mittels libsndfile                  |
-   |  Authors:  Frank Wefers                                               |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
+* ----------------------------------------------------------------
+*
+*		ITA core libs
+*		(c) Copyright Institute of Technical Acoustics (ITA)
+*		RWTH Aachen University, Germany, 2015-2016
+*
+* ----------------------------------------------------------------
+*				    ____  __________  _______
+*				   //  / //__   ___/ //  _   |
+*				  //  /    //  /    //  /_|  |
+*				 //  /    //  /    //  ___   |
+*				//__/    //__/    //__/   |__|
+*
+* ----------------------------------------------------------------
+*
 */
-// $Id: libsndfileAudiofileWriter.h,v 1.3 2006-05-21 12:29:29 wefers Exp $
 
-#ifndef __LIBSNDFILE_AUDIOFILEWRITER_INCLUDED__
-#define __LIBSNDFILE_AUDIOFILEWRITER_INCLUDED__
+#ifndef INCLUDE_WATCHER_LIBSNDFILE_AUDIOFILEWRITER
+#define INCLUDE_WATCHER_LIBSNDFILE_AUDIOFILEWRITER
 
 #include "ITAAudiofileWriter.h"
 #include <sndfile.h>
 
-class libsndfileAudiofileWriter : public ITAAudiofileWriter {
+class libsndfileAudiofileWriter : public ITAAudiofileWriter
+{
 public:
-	libsndfileAudiofileWriter(std::string sFilename,
-		                      const ITAAudiofileProperties& props);
+	libsndfileAudiofileWriter( const std::string& sFilePath, const ITAAudiofileProperties& props );
 	~libsndfileAudiofileWriter();
 
-	void write(unsigned int uiLength, std::vector<const float*> vpfSource);
+	void write( int iLength, std::vector< const float* > vpfSource );
 
 private:
-	ITAAudiofileProperties _props;		// Eigenschaften
-	SNDFILE* _sf;						// Handle des Sndfile
-	unsigned int _uiWriteBufferSize;	// Größe des Schreibpuffers
-	float* _pfWriteBuffer;				// Schreibpuffer für das Interleaving
+	ITAAudiofileProperties m_props;		//!@ Properties
+	SNDFILE* _sf;						//!@ SndFile handle
+	int m_iWriteBufferSize;				//!@ Size of buffer
+	float* m_pfWriteBuffer;				//!@ Write buffer (channel-interleaved)
 };
 
-#endif
+#endif // INCLUDE_WATCHER_LIBSNDFILE_AUDIOFILEWRITER

@@ -1,50 +1,37 @@
-/*
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  ITAFileIO  C++-Bibliothek zum Lesen und Schreiben von Audiodateien   |
-   |                                                                       |
-   |  (c) Copyright Institut f�r technische Akustik (ITA)                  |
-   |      RWTH Aachen University of Technology                             |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  File:     ITAAudiofileCommon.cpp                                     |
-   |  Purpose:  Grundlegende Datentypdefinitionen und Hilfsfunktionen      |
-   |  Authors:  Frank Wefers                                               |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-*/
-// $Id: ITAAudiofileCommon.cpp,v 1.6 2009-12-23 10:05:20 fwefers Exp $
-
 #include "ITAAudiofileCommon.h"
 
 #include <cstdio>
 
-std::string toString(ITAQuantization eQuantization) {
-	switch (eQuantization) {
-	case ITA_INT16: return "Ganzzahlen 16-Bit";
-	case ITA_INT20: return "Ganzzahlen 20-Bit";
-	case ITA_INT24: return "Ganzzahlen 24-Bit";
-	case ITA_INT32: return "Ganzzahlen 32-Bit";
-	case ITA_FLOAT: return "Fließkomma 32-Bit";
-	case ITA_DOUBLE: return "Fließkomma 64-Bit";
-	default: return "Unbekannt";
+std::string toString( ITAQuantization eQuantization )
+{
+	switch( eQuantization )
+	{
+	case ITAQuantization::ITA_INT16: return "Integer with 16-Bit";
+	case ITAQuantization::ITA_INT20: return "Integer with 20-Bit";
+	case ITAQuantization::ITA_INT24: return "Integer with 24-Bit";
+	case ITAQuantization::ITA_INT32: return "Integer with 32-Bit";
+	case ITAQuantization::ITA_FLOAT: return "Floating point with 32-Bit";
+	case ITAQuantization::ITA_DOUBLE: return "Floating point with 64-Bit";
+	default: return "Unkown";
 	}
 }
 
-std::string toString(ITADomain eDomain) {
-	return (eDomain == ITA_TIME_DOMAIN ? "Zeitbereich" : "Frequenzbereich");
+std::string toString( ITADomain eDomain )
+{
+	return ( eDomain == ITADomain::ITA_TIME_DOMAIN ? "Zeitbereich" : "Frequenzbereich" );
 }
 
-void print(const ITAAudiofileProperties& props) {
-	printf("%s | %0.1f Hz | %d Kanäle | %s | Länge: %d Samples",
-		   toString(props.eDomain).c_str(),
-		   props.dSamplerate,
-		   props.uiChannels,
-		   toString(props.eQuantization).c_str(),
-		   props.uiLength);
-	if (!props.sComment.empty())
-		printf(" | Kommentar: \"%s\"", props.sComment.c_str());
-	printf("\n");
-}
+void print( const ITAAudiofileProperties& props )
+{
+	printf( "%s | %0.1f Hz | %i channels | %s | length: %i Samples",
+		toString( props.eDomain ).c_str(),
+		props.dSampleRate,
+		props.iChannels,
+		toString( props.eQuantization ).c_str(),
+		props.iLength );
 
+	if( !props.sComment.empty() )
+		printf( " | Comment: \"%s\"", props.sComment.c_str() );
+	
+	printf( "\n" );
+}

@@ -7,71 +7,77 @@
 
 #include "libsndfileAudiofileReader.h"
 
-ITAAudiofileReader* ITAAudiofileReader::create(std::string sFilename)
+ITAAudiofileReader* ITAAudiofileReader::create( const std::string& sFilePath )
 {
-	VistaFileSystemFile oFile( sFilename );
+	VistaFileSystemFile oFile( sFilePath );
 	// Check if the file exists
-	if( oFile.Exists() == false ) 
-		ITA_EXCEPT1(FILE_NOT_FOUND, std::string("Audiofile \"") + sFilename + std::string("\" not found"));
-		
-	return new libsndfileAudiofileReader(sFilename);
+	if( oFile.Exists() == false )
+		ITA_EXCEPT1( FILE_NOT_FOUND, std::string( "Audiofile \"" ) + sFilePath + std::string( "\" not found" ) );
+
+	return new libsndfileAudiofileReader( sFilePath );
 }
 
 ITAAudiofileReader::~ITAAudiofileReader() { };
 
-ITAAudiofileProperties ITAAudiofileReader::getAudiofileProperties() const {
+ITAAudiofileProperties ITAAudiofileReader::getAudiofileProperties() const
+{
 	ITAAudiofileProperties result;
-	result.dSamplerate = _dSamplerate;
-	result.eDomain = _eDomain;
-	result.eQuantization = _eQuantization;
-	result.sComment = _sComment;
-	result.uiChannels = _uiChannels;
-	result.uiLength = _uiLength;
+	result.dSampleRate = m_dSampleRate;
+	result.eDomain = m_eDomain;
+	result.eQuantization = m_eQuantization;
+	result.sComment = m_sComment;
+	result.iChannels = m_iChannels;
+	result.iLength = m_iLength;
 	return result;
 }
 
-ITAQuantization ITAAudiofileReader::getQuantization() const { return _eQuantization; }
-ITADomain ITAAudiofileReader::getDomain() const { return _eDomain; }
-unsigned int ITAAudiofileReader::getNumberOfChannels() const { return _uiChannels; }
-double ITAAudiofileReader::getSamplerate() const { return _dSamplerate; }
-unsigned int ITAAudiofileReader::getLength() const { return _uiLength; }
-unsigned int ITAAudiofileReader::getCursor() const { return _uiCursor; }
-std::string ITAAudiofileReader::getComment() const { return _sComment; }
+ITAQuantization ITAAudiofileReader::getQuantization() const { return m_eQuantization; }
+ITADomain ITAAudiofileReader::getDomain() const { return m_eDomain; }
+int ITAAudiofileReader::getNumberOfChannels() const { return m_iChannels; }
+double ITAAudiofileReader::getSamplerate() const { return m_dSampleRate; }
+int ITAAudiofileReader::getLength() const { return m_iLength; }
+int ITAAudiofileReader::getCursor() const { return m_iCursor; }
+std::string ITAAudiofileReader::getComment() const { return m_sComment; }
 
-std::vector<float*> ITAAudiofileReader::read(unsigned int uiLength) {
+std::vector<float*> ITAAudiofileReader::read( int uiLength )
+{
 	// Fehler mit der Länge bereits vor dem Allozieren abfangen!
-	if (uiLength > (_uiLength - _uiCursor))
-		ITA_EXCEPT1(IO_ERROR, "Versuch über das Ende der Datei hinaus zu lesen");
+	if( uiLength > ( m_iLength - m_iCursor ) )
+		ITA_EXCEPT1( IO_ERROR, "Versuch über das Ende der Datei hinaus zu lesen" );
 
 	// Puffer allozieren
 	std::vector<float*> vpfResult;
-	for (unsigned int i=0; i<_uiChannels; i++)
-		vpfResult.push_back(new float[uiLength]);
+	for( int i = 0; i < m_iChannels; i++ )
+		vpfResult.push_back( new float[ uiLength ] );
 
 	// Daten lesen
 	try {
-		read(uiLength, vpfResult);
-	} catch (...) {
-		for (unsigned int i=0; i<vpfResult.size(); i++) delete[] vpfResult[i];
+		read( uiLength, vpfResult );
+	}
+	catch( ... ) {
+		for( unsigned int i = 0; i < vpfResult.size(); i++ ) delete[] vpfResult[ i ];
 		throw;
 	}
 
 	return vpfResult;
 }
 
-void sneakAudiofile(std::string sFilename, ITAAudiofileProperties& props) {
-	ITAAudiofileReader* pReader = ITAAudiofileReader::create(sFilename);
+void sneakAudiofile( const std::string& sFilePath, ITAAudiofileProperties& props )
+{
+	ITAAudiofileReader* pReader = ITAAudiofileReader::create( sFilePath );
 	props = pReader->getAudiofileProperties();
 	delete pReader;
 }
 
-std::vector<float*> readAudiofile(std::string sFilename, ITAAudiofileProperties& props) {
-	ITAAudiofileReader* pReader = ITAAudiofileReader::create(sFilename);
+std::vector<float*> readAudiofile( const std::string& sFilePath, ITAAudiofileProperties& props )
+{
+	ITAAudiofileReader* pReader = ITAAudiofileReader::create( sFilePath );
 	props = pReader->getAudiofileProperties();
 	std::vector<float*> vpfResult;
 	try {
-		vpfResult = pReader->read(pReader->getLength());
-	} catch (...) {
+		vpfResult = pReader->read( pReader->getLength() );
+	}
+	catch( ... ) {
 		delete pReader;
 		throw;
 	}
@@ -79,12 +85,14 @@ std::vector<float*> readAudiofile(std::string sFilename, ITAAudiofileProperties&
 	return vpfResult;
 }
 
-void readAudiofile(std::string sFilename, ITAAudiofileProperties& props, std::vector<float*>& vpfData) {
-	ITAAudiofileReader* pReader = ITAAudiofileReader::create(sFilename);
+void readAudiofile( const std::string& sFilePath, ITAAudiofileProperties& props, std::vector<float*>& vpfData )
+{
+	ITAAudiofileReader* pReader = ITAAudiofileReader::create( sFilePath );
 	props = pReader->getAudiofileProperties();
 	try {
-		pReader->read(pReader->getLength(), vpfData);
-	} catch (...) {
+		pReader->read( pReader->getLength(), vpfData );
+	}
+	catch( ... ) {
 		delete pReader;
 		throw;
 	}

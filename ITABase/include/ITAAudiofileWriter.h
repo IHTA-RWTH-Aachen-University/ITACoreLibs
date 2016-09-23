@@ -15,7 +15,6 @@
 * ----------------------------------------------------------------
 *
 */
-// $Id: ITAAudiofileWriter.h,v 1.5 2010-02-22 09:53:46 schluetter Exp $
 
 #ifndef INCLUDE_WATHER_ITA_AUDIOFILE_WRITER
 #define INCLUDE_WATHER_ITA_AUDIOFILE_WRITER
@@ -37,15 +36,8 @@ class ITASampleFrame;
 class ITA_BASE_API ITAAudiofileWriter
 {
 public:
-	//! Factory-Method (Lader erzeugen)
-	/**
-	 * \note Das Feld uiLength in props wird ignoriert!
-	 * \note Gibt niemals NULL zurück. Löst aber ggf. eine ITAException aus
-	 */
-	static ITAAudiofileWriter* create(std::string sFilename,
-		                              const ITAAudiofileProperties& props);
-
-	//! Destruktor
+	//! Factory-Method
+	static ITAAudiofileWriter* create( const std::string& sFilePath, const ITAAudiofileProperties& props );
 	virtual ~ITAAudiofileWriter();
 
 	//! Schreiben
@@ -61,55 +53,52 @@ public:
 	 * indem man in den Vektor Nullzeiger einf�gt. Ist ein Zeiger Null,
 	 * so ignoriert der Schreiber diesen und belegt den korrespondierenden
 	 * Kanal mit Nullsamples.
-	 * 
+	 *
 	 * \param uiLength   Anzahl der zu lesenden Samples
 	 * \param vpfSource  Vektor mit Zeigern auf die Puffer,
 	 *                   aus denen die Daten gelesen werden sollen.
 	 *
 	 * \note Im Fehlerfall l�st die Methode eine Ausnahme des Typs ITAException aus
 	 */
-	virtual void write(unsigned int uiLength, std::vector<const float*> vpfSource)=0;
+	virtual void write( int iLength, std::vector< const float* > vpfSource ) = 0;
 
 	//! Schreiben
 	/**
 	 * Variante ohne const-Pointer.
 	 */
-	virtual void write(unsigned int uiLength, std::vector<float*> vpfSource);
+	virtual void write( int iLength, std::vector< float* > vpfSource );
 
 	//! Schreiben (SampleFrame)
 	/**
 	 * Diese Variante schreibt einen kompletten SampleFrame in die Datei
 	 */
-	virtual void write(const ITASampleFrame* psfSource);
+	virtual void write( const ITASampleFrame* psfSource );
 
 	//! Schreiben (SampleFrame)
 	/**
 	 * Diese Variante schreibt einen SampleFrame in die Datei, wobei
 	 * die Anzahl Samples und der Startoffset im Frame gesetzt werden können.
 	 */
-	virtual void write(const ITASampleFrame* psfSource, int iNumSamples, int iOffset=0);
+	virtual void write( const ITASampleFrame* psfSource, int iNumSamples, int iOffset = 0 );
 };
 
 //! Inhalte von Puffer in Audiodatei schreiben
 /**
  * \note Hier muss die L�nge in props explizit angegeben werden!
  */
-ITA_BASE_API void writeAudiofile(std::string sFilename, const ITAAudiofileProperties& props, std::vector<const float*>& vpfSource);
-ITA_BASE_API void writeAudiofile(std::string sFilename, const ITAAudiofileProperties& props, std::vector<float*>& vpfSource);
+ITA_BASE_API void writeAudiofile( const std::string& sFilename, const ITAAudiofileProperties& props, std::vector< const float* >& vpfSource );
+ITA_BASE_API void writeAudiofile( const std::string& sFilename, const ITAAudiofileProperties& props, std::vector< float* >& vpfSource );
 
 //! Mono-Zeitsignal in Audiodatei schreiben
-ITA_BASE_API void writeAudiofile(std::string sFilename, const float* pfData, unsigned int uiLength, double dSamplerate, ITAQuantization eQuantization=ITA_INT16);
+ITA_BASE_API void writeAudiofile( const std::string& sFilename, const float* pfData, int iLength, double dSampleRate, ITAQuantization eQuantization = ITAQuantization::ITA_FLOAT );
 
 //! Stereo-Zeitsignal in Audiodatei schreiben
-ITA_BASE_API void writeAudiofile(std::string sFilename, const float* pfDataCh0, const float* pfDataCh1, unsigned int uiLength, double dSamplerate, ITAQuantization eQuantization=ITA_INT16);
+ITA_BASE_API void writeAudiofile( const std::string& sFilename, const float* pfDataCh0, const float* pfDataCh1, int iLength, double dSampleRate, ITAQuantization eQuantization = ITAQuantization::ITA_FLOAT );
 
 //! Inhalt eines Samplebuffer in Audiodatei schreiben
-ITA_BASE_API void writeAudiofile(std::string sFilename, const ITASampleBuffer* psbData, double dSamplerate, ITAQuantization eQuantization=ITA_INT16);
+ITA_BASE_API void writeAudiofile( const std::string& sFilename, const ITASampleBuffer* psbData, double dSampleRate, ITAQuantization eQuantization = ITAQuantization::ITA_FLOAT );
 
 //! Inhalt eines Sampleframe in Audiodatei schreiben
-ITA_BASE_API void writeAudiofile(std::string sFilename, const ITASampleFrame* psfData, double dSamplerate, ITAQuantization eQuantization=ITA_INT16);
-
-//! Inhalt eines Sampleframe in Audiodatei schreiben (mit SampleRate von SampleFrame)
-//ITA_BASE_API void writeAudiofile(std::string sFilename, const ITASampleFrame* psfData, ITAQuantization eQuantization=ITA_INT16);
+ITA_BASE_API void writeAudiofile( const std::string& sFilename, const ITASampleFrame* psfData, double dSampleRate, ITAQuantization eQuantization = ITAQuantization::ITA_FLOAT );
 
 #endif // INCLUDE_WATHER_ITA_AUDIOFILE_WRITER

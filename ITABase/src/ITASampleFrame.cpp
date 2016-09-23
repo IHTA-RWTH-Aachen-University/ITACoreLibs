@@ -78,15 +78,15 @@ void ITASampleFrame::Load( const std::string& sFileName )
 		// Datei öffnen
 		pReader = ITAAudiofileReader::create( sFileName );
 		ITAAudiofileProperties oProps = pReader->getAudiofileProperties();
-		init( ( int ) oProps.uiChannels, ( int ) oProps.uiLength, false );
+		init( ( int ) oProps.iChannels, ( int ) oProps.iLength, false );
 
 		// Zielzeiger zusammenstellen
-		std::vector<float*> vpfDest( oProps.uiChannels );
-		for( unsigned int i = 0; i < oProps.uiChannels; i++ )
+		std::vector<float*> vpfDest( oProps.iChannels );
+		for( int i = 0; i < oProps.iChannels; i++ )
 			vpfDest[ i ] = m_vChannels[ i ].GetData();
 
 		// Daten einlesen
-		pReader->read( oProps.uiLength, vpfDest );
+		pReader->read( oProps.iLength, vpfDest );
 
 	}
 	catch( ... ) {

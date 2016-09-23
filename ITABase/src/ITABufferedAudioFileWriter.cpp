@@ -12,23 +12,24 @@
 class ITABufferedAudiofileWriterImpl : public ITABufferedAudiofileWriter
 {
 public:
-	inline ITABufferedAudiofileWriterImpl(std::string sFilename,
-		                           const ITAAudiofileProperties& props,
-								   double dInitialBufferSizeSeconds,
-								   double dGrowBufferSizeSeconds)
-	: m_pWriter(NULL)
+	inline ITABufferedAudiofileWriterImpl( const std::string& sFilePath,
+		const ITAAudiofileProperties& props,
+		double dInitialBufferSizeSeconds,
+		double dGrowBufferSizeSeconds )
+		: m_pWriter( NULL )
 	{
 		// Zunächst versuchen den regulären (ungepufferten) Schreiber aufzusetzen
-		m_pWriter = ITAAudiofileWriter::create(sFilename, props);
+		m_pWriter = ITAAudiofileWriter::create( sFilePath, props );
 
 		// Initialen Chunk anlegen
-		m_iInitialBufferSizeSamples = (int) ceil( dInitialBufferSizeSeconds*props.dSamplerate );
-		m_iGrowBufferSizeSamples = (int)  ceil( dGrowBufferSizeSeconds*props.dSamplerate );
+		m_iInitialBufferSizeSamples = (int) ceil( dInitialBufferSizeSeconds*props.dSampleRate );
+		m_iGrowBufferSizeSamples = (int)  ceil( dGrowBufferSizeSeconds*props.dSampleRate );
 
-		m_lpChunks.push_back( new Chunk( (int) props.uiChannels, m_iInitialBufferSizeSamples ) );
+		m_lpChunks.push_back( new Chunk( (int) props.iChannels, m_iInitialBufferSizeSamples ) );
 	}
 
-	inline virtual ~ITABufferedAudiofileWriterImpl() {
+	inline virtual ~ITABufferedAudiofileWriterImpl()
+	{
 		// Alle Chunks schreiben und freigeben
 		for (std::list<Chunk*>::iterator it=m_lpChunks.begin(); it!=m_lpChunks.end(); ++it) {
 			Chunk* pChunk = (*it);
@@ -43,16 +44,17 @@ public:
 		delete m_pWriter;
 	}
 
-	inline virtual void write( unsigned int uiLength, std::vector<const float*> vpfSource ) {
+	inline virtual void write( int iLength, std::vector<const float*> vpfSource )
+	{
 		// Korrekte Anzahl Kanäle
 		int iChannels = m_lpChunks.back()->m_sfSamples.channels();
 		if ((int) vpfSource.size() != iChannels)
 			ITA_EXCEPT1(INVALID_PARAMETER, "Wrong number of channels in source data");
 
-		if (uiLength == 0) return;
+		if( iLength == 0 ) return;
 		
 		int iWritten = 0;
-		int iTotal = (int) uiLength;
+		int iTotal = iLength;
 		int iRemain = iTotal;
 		
 		while (iWritten < iTotal) {
@@ -102,10 +104,10 @@ private:
 };
 
 
-ITABufferedAudiofileWriter* ITABufferedAudiofileWriter::create(const std::string& sFilename,
+ITABufferedAudiofileWriter* ITABufferedAudiofileWriter::create(const std::string& sFilePath,
 													           const ITAAudiofileProperties& props,
 													           double dInitialBufferSizeSeconds,
 													           double dGrowBufferSizeSeconds)
 {
-	return new ITABufferedAudiofileWriterImpl(sFilename, props, dInitialBufferSizeSeconds, dGrowBufferSizeSeconds);
+	return new ITABufferedAudiofileWriterImpl( sFilePath, props, dInitialBufferSizeSeconds, dGrowBufferSizeSeconds );
 }

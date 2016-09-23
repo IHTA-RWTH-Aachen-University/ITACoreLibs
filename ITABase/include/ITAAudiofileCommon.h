@@ -24,7 +24,8 @@
 
 #include <string>
 
-ITA_BASE_API typedef enum
+//! Quantization type
+ITA_BASE_API enum struct ITAQuantization
 {
 	ITA_UNKNOWN_QUANTIZATION,
 	ITA_INT16,
@@ -33,32 +34,43 @@ ITA_BASE_API typedef enum
 	ITA_INT32,
 	ITA_FLOAT,
 	ITA_DOUBLE
-} ITAQuantization;
+};
 
-// Name einer Quantisierung als Zeichenkette (Deutsch) zurückgeben
-ITA_BASE_API  std::string toString(ITAQuantization eQuantization);
+//! Return quantization as human readible string
+ITA_BASE_API std::string toString( ITAQuantization eQuantization );
 
-ITA_BASE_API typedef enum
+//! Domain type
+ITA_BASE_API enum struct ITADomain
 {
 	ITA_UNKNOWN_DOMAIN,
 	ITA_TIME_DOMAIN,
-	ITA_FREQUENCY_DOMAIN
-} ITADomain;
+	ITA_FREQUENCY_DOMAIN,
+	ITA_SPHERICAL_HARMONICS_DOMAIN,
+};
 
-// Name einer Domäne als Zeichenkette (Deutsch) zurückgeben
-ITA_BASE_API std::string toString(ITADomain eDomain);
+//! Return domain as human readible string
+ITA_BASE_API std::string toString( ITADomain eDomain );
 
-ITA_BASE_API  typedef struct
+struct ITA_BASE_API ITAAudiofileProperties
 {
+	inline ITAAudiofileProperties()
+	{
+		eQuantization = ITAQuantization::ITA_FLOAT;
+		eDomain = ITADomain::ITA_TIME_DOMAIN;
+		iChannels = -1;
+		dSampleRate = 44100.0f;
+		iLength = -1;
+	};
+
 	ITAQuantization eQuantization;
 	ITADomain eDomain;
-	unsigned int uiChannels;
-	double dSamplerate;
-	unsigned int uiLength;
+	int iChannels;
+	double dSampleRate;
+	int iLength;
 	std::string sComment;
-} ITAAudiofileProperties;
+} ;
 
-//! Audiodateieigenschaften auf der Konsole ausgeben
-ITA_BASE_API void print(const ITAAudiofileProperties& props);
+//! Print audio file properties to console
+ITA_BASE_API void print( const ITAAudiofileProperties& props );
 
 #endif // INCLUDE_WATCHER_ITA_AUDIOFILE_COMMON
