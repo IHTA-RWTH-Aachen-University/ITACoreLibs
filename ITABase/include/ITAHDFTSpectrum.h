@@ -123,7 +123,7 @@ public:
 	void setCoeffsMP(int iOffset, int iCount, float fMagnitude, float fPhase);
 
 	//! Betragswert setzen, vorhandene Phasen erhalten
-	void setMagnitudePreservePhase(int iIndex, float fMagnitude);
+	void setMagnitudePreservePhase( int iIndex, float fMagnitude );
 	void setMagnitudesPreservePhases(float fMagnitude);
 	void setMagnitudesPreservePhases(int iOffset, int iCount, float fMagnitude);
 
@@ -154,7 +154,10 @@ public:
 
 	//! Betragsspektrum berechnen und in gegebenes Array speichern
 	// Zeiger dürfen Null sein
-	void calcMagnitudes(float* pfMagnitudes);
+	void calcMagnitudes( float* pfMagnitudes ) const;
+	
+	//! Calculates magnitude from real and imaginary part for a given frequency bin
+	float calcMagnitude( int iIndex ) const;
 
 	//! Phasenspektrum berechnen und in gegebenes Array speichern
 	// Zeiger dürfen Null sein

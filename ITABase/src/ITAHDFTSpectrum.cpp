@@ -338,10 +338,19 @@ void ITAHDFTSpectrum::div( const ITAHDFTSpectrum* pSource )
 	return;
 }
 
-void ITAHDFTSpectrum::calcMagnitudes(float* pfMagnitudes) {
-	if (pfMagnitudes)
-		for (int i=0; i<m_iSize; i++)
-			pfMagnitudes[i] = cabsf(m_pfData[2*i], m_pfData[2*i+1]);
+float ITAHDFTSpectrum::calcMagnitude( int iIndex ) const
+{
+	if( iIndex >= m_iDFTSize )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Index out of range" );
+
+	return cabsf( m_pfData[ 2 * iIndex ], m_pfData[ 2 * iIndex + 1 ] );
+}
+
+void ITAHDFTSpectrum::calcMagnitudes( float* pfMagnitudes ) const
+{
+	if( pfMagnitudes )
+		for( int i = 0; i < m_iSize; i++ )
+			pfMagnitudes[ i ] = calcMagnitude( i );
 }
 
 void ITAHDFTSpectrum::calcPhases(float* pfPhases) {

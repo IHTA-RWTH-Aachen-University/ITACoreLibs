@@ -173,7 +173,7 @@ ITA_BASE_API double ratio_to_db20(double r);
    +------------------------------------+ */
 
 //! Betrag einer komplexen Zahl berechnen
-ITA_BASE_API float cabsf(float re, float im);
+ITA_BASE_API float cabsf( float re, float im );
 
 //! Phase einer komplexen Zahl berechnen
 ITA_BASE_API float canglef(float re, float im);
