@@ -10,6 +10,10 @@ vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITADataSources REQUIRED FIND_DEPENDENCIES )
 
 
+if( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+	set( ITA_CORE_LIBS_BUILD_STATIC OFF CACHE BOOL "Build all ITA core libs in static mode" )
+endif( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+
 # includes
 include_directories( "include" )
 
@@ -42,8 +46,12 @@ set( ITASamplerSources
 	)
 
 
-# compiler
-add_definitions( -DITA_BASE_DLL -DITA_SAMPLER_DLL -DITA_SAMPLER_EXPORT )
+# compiler settings
+if( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_SAMPLER_EXPORT )
+else( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_BASE_STATIC -ITA_DATA_SOURCES_STATIC -DITA_SAMPLER_STATIC )
+endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker

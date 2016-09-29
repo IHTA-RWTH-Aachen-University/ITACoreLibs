@@ -13,7 +13,11 @@ vista_use_package( ITASampler REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITADataSources REQUIRED )
 vista_use_package( OpenDAFF QUIET )
 
-add_definitions( -DITA_BASE_DLL -DITA_SAMPLER_DLL -DIEEE754_64FLOAT=1 )
+
+add_definitions( -DIEEE754_64FLOAT=1 )
+if( ITA_CORE_LIBS_BUILD_STATIC AND DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_BASE_STATIC -DITA_SAMPLER_STATIC )
+endif( ITA_CORE_LIBS_BUILD_STATIC AND DEFINED ITA_CORE_LIBS_BUILD_STATIC  )
 
 
 add_executable( DrumsOnKeyboard DrumsOnKeyboard.cpp )
