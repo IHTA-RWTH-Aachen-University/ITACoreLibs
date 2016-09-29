@@ -75,7 +75,7 @@ endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
-add_library( ITACTC SHARED ${ITACTCHeader} ${ITACTCSources} )
+add_library( ITACTC ${ITACTCHeader} ${ITACTCSources} )
 target_link_libraries( ITACTC ${VISTA_USE_PACKAGE_LIBRARIES} )
 
 
