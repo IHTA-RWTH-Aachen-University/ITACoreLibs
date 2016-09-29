@@ -10,6 +10,11 @@ vista_use_package( ITABASE REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
 vista_use_package( TBB REQUIRED )
 
+
+if( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+	set( ITA_CORE_LIBS_BUILD_STATIC OFF CACHE BOOL "Build all ITA core libs in static mode" )
+endif( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+
 # includes
 include_directories( "include" )
 
@@ -33,12 +38,16 @@ set( ITAConvolutionSources
 	)	
 
 
-# compiler
-add_definitions( -DITA_BASE_DLL -DITA_FFT_DLL -DITA_CONVOLUTION_DLL -DITA_CONVOLUTION_EXPORT )
+# compiler settings
+if( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_CONVOLUTION_EXPORT )
+else( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_FFT_STATIC -DITA_BASE_STATIC -DITA_CONVOLUTION_STATIC )
+endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
-add_library( ITAConvolution SHARED ${ITAConvolutionHeader} ${ITAConvolutionSources} )
+add_library( ITAConvolution ${ITAConvolutionHeader} ${ITAConvolutionSources} )
 target_link_libraries( ITAConvolution ${VISTA_USE_PACKAGE_LIBRARIES} )
 
 

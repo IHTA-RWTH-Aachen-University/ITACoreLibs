@@ -20,14 +20,14 @@
 #ifndef INCLUDE_WATCHER_ITA_CONVOLUTION_DEFINITIONS
 #define INCLUDE_WATCHER_ITA_CONVOLUTION_DEFINITIONS
 
-#ifdef ITA_CONVOLUTION_DLL
-#ifdef ITA_CONVOLUTION_EXPORT
-#define ITA_CONVOLUTION_API __declspec(dllexport)
+#if ( defined WIN32 ) && !( defined ITA_CONVOLUTION_STATIC )
+ #ifdef ITA_CONVOLUTION_EXPORT
+  #define ITA_CONVOLUTION_API __declspec( dllexport )
+ #else
+  #define ITA_CONVOLUTION_API __declspec( dllimport )
+ #endif
 #else
-#define ITA_CONVOLUTION_API __declspec(dllimport)
-#endif
-#else
-#define ITA_CONVOLUTION_API
+ #define ITA_CONVOLUTION_API
 #endif
 
 #endif // INCLUDE_WATCHER_ITA_CONVOLUTION_DEFINITIONS
