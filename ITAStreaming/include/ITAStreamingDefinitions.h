@@ -15,22 +15,18 @@
 * ----------------------------------------------------------------
 *
 */
-// $Id: ITABaseDefinitions.h 2900 2012-09-17 08:42:42Z fwefers $
 
 #ifndef INCLUDE_WATCHER_ITA_STREAMING_DEFINITIONS
 #define INCLUDE_WATCHER_ITA_STREAMING_DEFINITIONS
 
-// Import-/Export-Konventionen für die Bibliothek definieren
-#ifdef ITA_STREAMING_DLL
-	// Dynamische Bibliothek
-	#ifdef ITA_STREAMING_EXPORT
-		#define ITA_STREAMING_API __declspec(dllexport)
-	#else
-		#define ITA_STREAMING_API __declspec(dllimport)
-	#endif
+#if ( defined WIN32 ) && !( defined ITA_STREAMING_STATIC )
+#ifdef ITA_STREAMING_EXPORT
+#define ITA_STREAMING_API __declspec( dllexport )
 #else
-	// Statische Bibliothek
-	#define ITA_STREAMING_API
+#define ITA_STREAMING_API __declspec( dllimport )
+#endif
+#else
+#define ITA_STREAMING_API
 #endif
 
 #endif // INCLUDE_WATCHER_ITA_STREAMING_DEFINITIONS

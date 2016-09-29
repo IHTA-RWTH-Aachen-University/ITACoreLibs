@@ -10,6 +10,10 @@ vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ASIO )
 vista_use_package( Portaudio )
 
+if( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+	set( ITA_CORE_LIBS_BUILD_STATIC OFF CACHE BOOL "Build all ITA core libs in static mode" )
+endif( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+
 if( NOT DEFINED ITA_STREAMING_WITH_BACKEND_ASIO )
 	set( ITA_STREAMING_WITH_BACKEND_ASIO ${VASIO_FOUND} CACHE BOOL "Build with ASIO for audio streaming" )
 endif( NOT DEFINED ITA_STREAMING_WITH_BACKEND_ASIO )
@@ -67,7 +71,13 @@ endif( ITA_STREAMING_WITH_BACKEND_VIRTUAL )
 	
 
 # compiler
-add_definitions( -DITA_BASE_DLL -DITA_STREAMING_DLL -DITA_STREAMING_EXPORT )
+
+# compiler settings
+if( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_STREAMING_EXPORT )
+else( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_BASE_STATIC -ITA_STREAMING_STATIC )
+endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
