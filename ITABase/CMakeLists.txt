@@ -172,16 +172,18 @@ if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 endif( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 
 
-# Windows DLL compiler flags
-if( WIN32 )
-	add_definitions( -DITA_BASE_DLL -DITA_BASE_EXPORT )
-else( WIN32 )
-	#add_definitions( -std=c++0x )
-endif( WIN32)
+# ITA defaults to shared library build mode, so extra definition is required if you want to build against a static library
+if( NOT DEFINED BUILD_SHARED_LIBS OR BUILD_SHARED_LIBS )
+	add_definitions( -DITA_BASE_EXPORT )
+	message( "Building shared ITABase library" )
+else( NOT DEFINED BUILD_SHARED_LIBS OR BUILD_SHARED_LIBS )
+	add_definitions( -DITA_BASE_STATIC )
+	message( "Building static ITABase library" )
+endif( NOT DEFINED BUILD_SHARED_LIBS OR BUILD_SHARED_LIBS )
 
 
 # linker
-add_library( ITABase SHARED ${ITABaseHeader} ${ITABaseSources} )
+add_library( ITABase ${ITABaseHeader} ${ITABaseSources} )
 target_link_libraries( ITABase ${VISTA_USE_PACKAGE_LIBRARIES} )
 
 

@@ -15,19 +15,18 @@
 * ----------------------------------------------------------------
 *
 */
-// $Id: ITABaseDefinitions.h 2900 2012-09-17 08:42:42Z fwefers $
 
 #ifndef INCLUDE_WATCHER_ITA_BASE_DEFINITIONS
 #define INCLUDE_WATCHER_ITA_BASE_DEFINITIONS
 
-#ifdef ITA_BASE_DLL
-	#ifdef ITA_BASE_EXPORT
-		#define ITA_BASE_API __declspec(dllexport)
-	#else
-		#define ITA_BASE_API __declspec(dllimport)
-	#endif
+#if ( defined WIN32 ) && !( defined ITA_BASE_STATIC )
+ #ifdef ITA_BASE_EXPORT
+  #define ITA_BASE_API __declspec( dllexport )
+ #else
+  #define ITA_BASE_API __declspec( dllimport )
+ #endif
 #else
-	#define ITA_BASE_API
+ #define ITA_BASE_API
 #endif
 
 #endif // INCLUDE_WATCHER_ITA_BASE_DEFINITIONS

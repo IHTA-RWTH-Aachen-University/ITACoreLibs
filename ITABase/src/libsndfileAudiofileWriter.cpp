@@ -100,26 +100,26 @@ void libsndfileAudiofileWriter::write( int iLength, std::vector<const float*> vp
 
 	// Testen: Alle Zeiger im Vektor = Nullzeiger?
 	bool bNull = true;
-	for( unsigned int i = 0; i < vpfSource.size(); i++ )
+	for( size_t i = 0; i < vpfSource.size(); i++ )
 		if( vpfSource[ i ] ) bNull = false;
 	if( bNull ) return;
 
 	// Schreibpuffer mit den notwendigen Nullsamples füllen
-	for( unsigned int i = 0; i < vpfSource.size(); i++ )
+	for( size_t i = 0; i < vpfSource.size(); i++ )
 		if( !vpfSource[ i ] )
-			for( unsigned int j = 0; j < std::min( iLength, m_iWriteBufferSize ); j++ )
+			for( int j = 0; j < std::min( iLength, m_iWriteBufferSize ); j++ )
 				m_pfWriteBuffer[ j*m_props.iChannels + i ] = 0;
 
 	int n = 0;	// Anzahl geschriebene Samples
 	while( n < iLength ) {
 		// Wieviele Samples werden in diesem Durchgang geschrieben?
-		unsigned int k = std::min( iLength - n, m_iWriteBufferSize );
+		int k = std::min( iLength - n, m_iWriteBufferSize );
 
 		// Daten zusammenstellen (interleaven)
-		for( unsigned int i = 0; i < vpfSource.size(); i++ )
+		for( size_t i = 0; i < vpfSource.size(); i++ )
 			if( vpfSource[ i ] ) {
 			const float* pfData = vpfSource[ i ];
-			for( unsigned int j = 0; j < k; j++ )
+			for( size_t j = 0; j < k; j++ )
 				m_pfWriteBuffer[ j*m_props.iChannels + i ] = pfData[ n + j ];
 			}
 
