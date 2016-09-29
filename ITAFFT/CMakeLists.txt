@@ -62,10 +62,8 @@ endif( ITA_FFT_WITH_INTEL_MKL10 )
 # compiler settings
 if( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_FFT_EXPORT )
-	message( "Building shared ITAFFT library" )
 else( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_FFT_STATIC -DITA_BASE_STATIC )
-	message( "Building static ITAFFT library" )
 endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
