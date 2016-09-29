@@ -12,6 +12,10 @@ vista_use_package( ITADataSources REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAConvolution REQUIRED FIND_DEPENDENCIES )
 vista_use_package( OpenDAFF REQUIRED )
 
+if( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+	set( ITA_CORE_LIBS_BUILD_STATIC OFF CACHE BOOL "Build all ITA core libs in static mode" )
+endif( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+
 if( NOT DEFINED ITA_CTC_WITH_DUAL_CTC )
 	set( ITA_CTC_WITH_DUAL_CTC OFF CACHE BOOL "Build support for Crosstalk-Cancellation with arbitrary loudspeaker number and pose" )
 endif( NOT DEFINED ITA_CTC_WITH_DUAL_CTC )
@@ -62,8 +66,12 @@ if( ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE )
 endif( ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE )
 
 
-# compiler
-add_definitions( -DITA_BASE_DLL -DITA_FFT_DLL -DITA_CONVOLUTION_DLL -DITA_CTC_DLL -DITA_CTC_EXPORT )
+# compiler settings
+if( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_CTC_EXPORT )
+else( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_FFT_STATIC -DITA_BASE_STATIC -DITA_CONVOLUTION_STATIC )
+endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
