@@ -55,7 +55,7 @@ endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
-add_library( ITASampler SHARED ${ITASamplerHeader} ${ITASamplerSources} )
+add_library( ITASampler ${ITASamplerHeader} ${ITASamplerSources} )
 target_link_libraries( ITASampler ${VISTA_USE_PACKAGE_LIBRARIES} )
 
 
