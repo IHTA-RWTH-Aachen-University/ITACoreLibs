@@ -81,7 +81,7 @@ endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
-add_library( ITAStreaming SHARED ${ITAStreamingHeader} ${ITAStreamingSources} )
+add_library( ITAStreaming ${ITAStreamingHeader} ${ITAStreamingSources} )
 target_link_libraries( ITAStreaming ${VISTA_USE_PACKAGE_LIBRARIES} )
 
 
