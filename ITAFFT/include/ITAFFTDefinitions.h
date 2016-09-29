@@ -20,14 +20,14 @@
 #ifndef INCLUDE_WATCHER_ITA_FFT_DEFINITIONS
 #define INCLUDE_WATCHER_ITA_FFT_DEFINITIONS
 
-#ifdef ITA_FFT_DLL
-#ifdef ITA_FFT_EXPORT
-#define ITA_FFT_API __declspec(dllexport)
+#if ( defined WIN32 ) && !( defined ITA_FFT_STATIC )
+ #ifdef ITA_FFT_EXPORT
+  #define ITA_FFT_API __declspec( dllexport )
+ #else
+  #define ITA_FFT_API __declspec( dllimport )
+ #endif
 #else
-#define ITA_FFT_API __declspec(dllimport)
-#endif
-#else
-#define ITA_FFT_API
+ #define ITA_FFT_API
 #endif
 
 #endif // INCLUDE_WATCHER_ITA_FFT_DEFINITIONS

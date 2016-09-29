@@ -10,7 +10,10 @@ endif()
 
 vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
 
-add_definitions( -DITA_BASE_DLL -DITA_FFT_DLL )
+if( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_BASE_STATIC -DITA_FFT_STATIC )
+	message( "Linking FFT tests against static ITA core libs" )
+endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 add_executable( ITAFFTTest test.cpp )
 target_link_libraries( ITAFFTTest ${VISTA_USE_PACKAGE_LIBRARIES} )

@@ -11,6 +11,10 @@ vista_use_package( FFTW )
 vista_use_package( MKL )
 #vista_find_package( FFTS )
 
+if( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+	set( ITA_CORE_LIBS_BUILD_STATIC OFF CACHE BOOL "Build all ITA core libs in static mode" )
+endif( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+
 if( NOT DEFINED ITA_FFT_WITH_FFTW3 )
 	set( ITA_FFT_WITH_FFTW3 ON CACHE BOOL "Build with FFTW3 for fast fourier transforms" )
 endif( NOT DEFINED ITA_FFT_WITH_FFTW3 )
@@ -55,12 +59,18 @@ if( ITA_FFT_WITH_INTEL_MKL10 )
 endif( ITA_FFT_WITH_INTEL_MKL10 )
 	
 
-# compiler
-add_definitions( -DITA_BASE_DLL -DITA_FFT_DLL -DITA_FFT_EXPORT )
+# compiler settings
+if( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_FFT_EXPORT )
+	message( "Building shared ITAFFT library" )
+else( NOT ITA_CORE_LIBS_BUILD_STATIC )
+	add_definitions( -DITA_FFT_STATIC -DITA_BASE_STATIC )
+	message( "Building static ITAFFT library" )
+endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
-add_library( ITAFFT SHARED ${ITAFFTHeader} ${ITAFFTSources} )
+add_library( ITAFFT ${ITAFFTHeader} ${ITAFFTSources} )
 target_link_libraries( ITAFFT ${VISTA_USE_PACKAGE_LIBRARIES} )
 
 
