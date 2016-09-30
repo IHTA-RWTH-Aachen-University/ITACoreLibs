@@ -15,7 +15,8 @@ class ITADatasourceRealization;
 class ITASoundSampleImpl;
 class ITASoundSamplePoolImpl;
 
-class ITASoundSamplerImpl : public ITASoundSampler, private ITADatasourceRealization {
+class ITASoundSamplerImpl : public ITASoundSampler, private ITADatasourceRealization
+{
 public:
 	ITASoundSamplerImpl(int iOutputChannels, double dSamplerate, int iBlocklength, ITASoundSamplePool* pSamplepool=NULL);
 	~ITASoundSamplerImpl();
@@ -74,7 +75,8 @@ public:
 
 private:
 	// Interne Datenklasse die Spuren beschreibt
-	class Track {
+	class Track
+	{
 	public:
 		std::string sName;
 		int iChannels;							// Anzahl Kanäle
@@ -82,9 +84,10 @@ private:
 		std::vector<int> viChannelRoutings;		// Ausgabe Kanäle der einzelnen Spurkanäle
 		std::vector<double> vdChannelGains;		// Lautstärken der Spurkanäle
 
-		Track() {}
+		inline Track() {}
 
-		Track(int iChannels) {
+		inline Track( int iChannels )
+		{
 			/*
 			 *  Standardlautstärke für die Spur und alle ihre Kanäle = 0 dB.
 			 *  Standardmäßig werden die Kanäle der Spur linear auf die Ausgangskanäle abgebildet
