@@ -77,12 +77,19 @@ if( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_STREAMING_EXPORT )
 else( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_BASE_STATIC -ITA_STREAMING_STATIC )
+	set( BUILD_SHARED_LIBS_TEMP ${BUILD_SHARED_LIBS} )
+	if( BUILD_SHARED_LIBS )
+		set( BUILD_SHARED_LIBS OFF )
+		message( "Ignoring activated BUILD_SHARED_LIBS temporary because static ITA core libs requested" )
+	endif( BUILD_SHARED_LIBS )
 endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
 add_library( ITAStreaming ${ITAStreamingHeader} ${ITAStreamingSources} )
 target_link_libraries( ITAStreaming ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+set( BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS_TEMP} )
 
 
 # config
