@@ -6,7 +6,7 @@ list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
 include( VistaCommon )
 
 # dependencies
-vista_use_package( VistaCoreLibs REQUIRED FIND_DEPENDENCIES COMPONENTS VistaInterProcComm VistaTools )
+vista_use_package( VistaCoreLibs REQUIRED FIND_DEPENDENCIES COMPONENTS VistaBase VistaInterProcComm VistaTools )
 vista_use_package( sndfile )
 vista_use_package( IPP QUIET )
 vista_use_package( PCRE QUIET )
@@ -15,6 +15,10 @@ vista_use_package( SimpleIni QUIET )
 if( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
 	set( ITA_CORE_LIBS_BUILD_STATIC OFF CACHE BOOL "Build all ITA core libs in static mode" )
 endif( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
+
+if( NOT DEFINED ITA_VISTA_BUILD_STATIC )
+	set( ITA_VISTA_BUILD_STATIC OFF CACHE BOOL "Build against static ViSTA libraries" )
+endif( NOT DEFINED ITA_VISTA_BUILD_STATIC )
 
 if( NOT DEFINED ITA_BASE_WITH_FASTMATH_IPP )
 	set( ITA_BASE_WITH_FASTMATH_IPP OFF CACHE BOOL "Build with IPP implementation of fast math ops" )
@@ -175,6 +179,10 @@ if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 	list( APPEND ITABaseSources "src/ITAConfigUtilsWin32Impl.cpp" )
 endif( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 
+
+if( ITA_VISTA_BUILD_STATIC )
+	add_definitions( -DVISTABASE_STATIC -DVISTAMATH_STATIC -DVISTAASPECTS_STATIC -DVISTATOOLS_STATIC -DVISTAINTERPROCCOMM_STATIC )
+endif( ITA_VISTA_BUILD_STATIC )
 
 # ITA defaults to shared library build mode, so extra definition is required if you want to build against a static library
 if( NOT ITA_CORE_LIBS_BUILD_STATIC )
