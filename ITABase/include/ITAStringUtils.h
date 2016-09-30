@@ -66,7 +66,7 @@ ITA_BASE_API std::string toLowercase(const std::string& s);
 ITA_BASE_API std::string toUppercase(const std::string& s);
 
 //! bool nach std::string konvertieren
-ITA_BASE_API inline std::string BoolToString( bool bValue );
+ITA_BASE_API std::string BoolToString( bool bValue );
 
 //! int nach std::string konvertieren
 ITA_BASE_API std::string IntToString(int iValue);
@@ -149,7 +149,7 @@ ITA_BASE_API std::string StringArrayToString(const char** ppcValues, size_t coun
    +-------------------------------------------------------------+ */
 
 //! std::string nach bool parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
-ITA_BASE_API inline bool StringToBool(const std::string& s);
+ITA_BASE_API bool StringToBool(const std::string& s);
 
 //! std::string nach int parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
 ITA_BASE_API int StringToInt(const std::string& s);
@@ -164,7 +164,7 @@ ITA_BASE_API unsigned int StringToUInt(const std::string& s);
 //uint64_t StringToUInt64(const std::string& s);
 
 //! std::string nach float parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
-ITA_BASE_API inline float StringToFloat(const std::string& s);
+ITA_BASE_API float StringToFloat(const std::string& s);
 
 //! std::string nach double parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
 ITA_BASE_API double StringToDouble(const std::string& s);
