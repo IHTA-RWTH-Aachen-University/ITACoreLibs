@@ -181,12 +181,19 @@ if( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_BASE_EXPORT )
 else( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_BASE_STATIC )
+	set( BUILD_SHARED_LIBS_TEMP ${BUILD_SHARED_LIBS} )
+	if( BUILD_SHARED_LIBS )
+		set( BUILD_SHARED_LIBS OFF )
+		message( "Ignoring activated BUILD_SHARED_LIBS temporary because static ITA core libs requested" )
+	endif( BUILD_SHARED_LIBS )
 endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
 
 # linker
 add_library( ITABase ${ITABaseHeader} ${ITABaseSources} )
 target_link_libraries( ITABase ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+set( BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS_TEMP} )
 
 
 # configure
