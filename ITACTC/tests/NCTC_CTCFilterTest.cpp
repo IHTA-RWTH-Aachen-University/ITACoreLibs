@@ -1,5 +1,3 @@
-// $Id: ^NCTC_CTCFilterTest.cpp,v 1.1 2008-11-19 00:14:45 stienen Exp $
-
 #include <ITANCTC.h>
 #include <ITACTCUtils.h>
 

@@ -73,8 +73,9 @@ public:
 	  * of the object, they can also be set in yaw, pitch and
 	  * roll convention.
 	  */
-	struct ITA_CTC_API Pose
+	class ITA_CTC_API Pose
 	{
+	public:
 		inline Pose() {};
 
 		VistaVector3D vPos;			//!< Position vector
@@ -104,31 +105,39 @@ public:
 	  * the corresponding setters/getters
 	  *
 	  */
-	struct ITA_CTC_API Config
+	class ITA_CTC_API Config
 	{
-		inline Config()
-		{
-			voLoudspeaker.clear();
-		}
+	public:
 
 		enum
 		{
 			OPTIMIZATION_NONE = 0, //!< No optimization in filter design
 		};
 
+		Config();
+
 		int N;					//!< Number of loudspeakers
 		int iCTCFilterLength;	//!< CTC filter taps, i.e. 4096
 		double dSampleRate;		//!< Sampling rate
 		float fSpeedOfSound;	//!< Speed of sound, m/s
 		int iOptimization;		//!< Optimization algorithm (future work, see features/room_compensation)
+		float fCrossTalkCancellationFactor; //!< Factor for cross-talk cancellation (none = 0.0, full = 1.0)
+		float fWaveIncidenceAngleCompensationFactor; //!< Factor for cross-talk cancellation (none = 0.0, full = 1.0)
 
 		class ITA_CTC_API Loudspeaker
 		{
 		public:
+			enum
+			{
+				SIDE_NOT_SPECIFIED = 0, //!@ Side of the loudspeaker not specified
+				LEFT_SIDE = 1,          //!@ Loudspeaker is left from listener viewpoint
+				RIGHT_SIDE = 2,         //!@ Loudspeaker is right from listener viewpoint
+			};
 			Loudspeaker();
 			Loudspeaker( const Pose& oStaticPose );
 			Pose oPose;							//!< Pose of loudspeaker
 			const DAFFContentDFT* pDirectivity;	//!< Directivity data
+			int iSide;
 		};
 		std::vector< Loudspeaker > voLoudspeaker; //!< Loudspeaker of this setup
 
@@ -162,6 +171,7 @@ public:
 	/**
 	  * \return Static configuration parameters
 	  */
+
 	const Config& GetConfig() const;
 
 	//! Get beta parameter
@@ -175,6 +185,30 @@ public:
 	* \param fBeta Set the beta regularization parameter
 	*/
 	void SetBeta( float fBeta );
+
+	//! Get cross-talk cancellation factor
+	/**
+	* \return Factor [0..1]
+	*/
+	float GetCrossTalkCancellationFactor();
+
+	//! Set cross-talk cancellation factor
+	/**
+	* \param fFactor number between [0..1] (none: 0, max range = 1.0)
+	*/
+	void SetCrossTalkCancellationFactor( float fFactor );
+
+	//! Get cross-talk cancellation factor
+	/**
+	* \return Factor [0..1]
+	*/
+	float GetWaveIncidenceAngleCompensation();
+
+	//! Set cross-talk cancellation factor
+	/**
+	* \param fFactor number between [0..1] (none: 0, max range = 1.0)
+	*/
+	void SetWaveIncidenceAngleCompensationFactor( float fFactor );
 
 	//! Get additional delay parameter
 	/**
@@ -271,6 +305,8 @@ private:
 	std::atomic< float > m_fBeta;		//!< Beta parameter (regularization)
 	std::vector< float > m_vfDelayTime;	//!< Add a delay [seconds] to the resulting CTC filter (individual channels)
 	std::atomic <int > m_iOptimization;	//!< Optimization (see Config enum)
+	std::atomic< float > m_fCrossTalkCancellationFactor;		//!< Factor for cross-talk cancellation (none = 0.0, full = 1.0)
+	std::atomic< float > m_fWaveIncidenceAngleCompensationFactor;		//!< Factor for cross-talk cancellation (none = 0.0, full = 1.0)
 	const DAFFContentIR* m_pHRIR;	//!< HRIR dataset pointer
 	
 	Pose m_oHeadPose;				//!< Current head Pose data
@@ -283,7 +319,7 @@ private:
 	std::vector< ITAHDFTSpectra* > m_vpHelper2x2;	//!< Two-by-two helper matrix
 	ITAHDFTSpectrum* t;		//!< Helper
 	ITAHDFTSpectrum* det;	//!< Helper
-
+	int GetLoudspeakerSide(int);
 	//! Adds a HRIR into the target filter
 	/**
 	* @param oLoudspeakerPose	Pose of loudspeaker (or virtual source)
