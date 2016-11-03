@@ -180,8 +180,9 @@ void ITASampleFrame::zero() {
 	fill(0);
 }
 
-void ITASampleFrame::zero(int iOffset, int iCount, float fValue) {
-	fill(iOffset, iCount, 0);
+void ITASampleFrame::zero(int iOffset, int iCount )
+{
+	fill(iOffset, iCount, 0.0f);
 }
 
 void ITASampleFrame::identity() {
@@ -365,29 +366,39 @@ void ITASampleFrame::muladd_frame(const ITASampleFrame& sfSource, float fScalar,
 	muladd_frame( &sfSource, fScalar, iSrcOffset, iDestOffset, iCount );
 }
 
-float ITASampleFrame::findPeak(int* piChannel, int* piPeakIndex) {
-	if ((m_iChannels == 0) || (m_iLength == 0)) {
-		if (piChannel) *piChannel = 0;
-		if (piPeakIndex) *piPeakIndex = 0;
+float ITASampleFrame::findPeak(int* piChannel, int* piPeakIndex)
+{
+	if ((m_iChannels == 0) || (m_iLength == 0))
+	{
+		if (piChannel)
+			*piChannel = 0;
+		if (piPeakIndex)
+			*piPeakIndex = 0;
+
 		return 0;
 	}
 
 	float fPeak = 0;
 	int iChannel = 0;
-	int iPeakIndex;
+	int iPeakIndex = 0;
 
-	for (int i=0; i<m_iChannels; i++) {
+	for( int i = 0; i < m_iChannels; i++ )
+	{
 		int k;
-		float x = m_vChannels[i].FindPeak(&k);
-		if (x > fPeak) {
+		float x = m_vChannels[ i ].FindPeak( &k );
+		if( x > fPeak )
+		{
 			fPeak = x;
 			iChannel = i;
 			iPeakIndex = k;
 		}
 	}
 
-	if (piChannel) *piChannel = iChannel;
-	if (piPeakIndex) *piPeakIndex = iPeakIndex;
+	if (piChannel)
+		*piChannel = iChannel;
+
+	if (piPeakIndex)
+		*piPeakIndex = iPeakIndex;
 
 	return fPeak;
 }

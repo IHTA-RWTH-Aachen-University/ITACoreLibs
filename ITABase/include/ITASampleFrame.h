@@ -140,7 +140,7 @@ public:
 	void zero();
 
 	//! Setzt einen Bereich von Samples aller Kanäle zu Null
-	void zero(int iOffset, int iCount, float fValue);
+	void zero(int iOffset, int iCount);
 
 	//! Setzt Einheitsimpulse in jedem Kanal
 	void identity();
