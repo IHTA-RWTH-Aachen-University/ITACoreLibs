@@ -1,6 +1,6 @@
 ## ITABase
 
-ITABase is a C++ library with basic tools for virtual acoustics.
+ITABase is a C++ programming library with basic tools for digital audio processing.
 
 ### License
 
