@@ -134,8 +134,7 @@ template <class T> void ITABufferedDataLogger<T>::log(const T& oLogItem) {
 	m_vLogItems.push_back(oLogItem);
 }
 
-template <class T> void ITABufferedDataLogger<T>::store(std::string sFilename)
-{
+template <class T> void ITABufferedDataLogger<T>::store(const std::string& sFilename) {
 	std::ofstream os(sFilename.c_str(), std::ios::out | std::ios::trunc | std::ios::binary);
 	if (!os.is_open())
 		ITA_EXCEPT1(IO_ERROR, std::string("Could not create log output file \"") + sFilename + std::string("\""));

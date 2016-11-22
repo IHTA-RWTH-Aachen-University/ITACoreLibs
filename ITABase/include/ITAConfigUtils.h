@@ -201,6 +201,12 @@ ITA_BASE_API std::string INIFileReadString(const std::string& sINIFilename,
 							  const std::string& sKey,
 							  std::string sDefaultValue="");
 
+//! Mit Kommas getrennte Liste von Strings aus INI-Datei lesen
+ITA_BASE_API std::vector<std::string> INIFileReadStringList(const std::string& sINIFilename,
+											   const std::string& sSection,
+											   const std::string& sKey,
+									           char cSeparator=',');
+
 //! Mit Kommas getrennte Liste von int-Werten aus INI-Datei lesen und in template Enum-Typ konvertieren
 template <typename TEnum>
 std::vector<TEnum> INIFileReadEnumList(const std::string& sINIFilename,
@@ -241,11 +247,7 @@ ITA_BASE_API std::vector<double> INIFileReadDoubleList(const std::string& sINIFi
 										  const std::string& sKey,
 									      char cSeparator=',');
 
-//! Mit Kommas getrennte Liste von Strings aus INI-Datei lesen
-ITA_BASE_API std::vector<std::string> INIFileReadStringList(const std::string& sINIFilename,
-											   const std::string& sSection,
-											   const std::string& sKey,
-									           char cSeparator=',');
+
 
 /* +-----------------------------------------------------------------------------------------+
  * |                                                                                         |

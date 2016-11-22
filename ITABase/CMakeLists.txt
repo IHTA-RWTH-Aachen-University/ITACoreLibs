@@ -116,6 +116,10 @@ set( ITABaseSources
 if( WIN32 )
 	list( APPEND ITABaseHeader "include/ITAHPT.h" "include/ITAMutex.h" "include/ITATimer.h" )
 	list( APPEND ITABaseSources "src/ITAHPT.cpp" "src/ITAMutex.cpp" "src/ITATimer.cpp" )
+else( WIN32)
+	add_definitions( -DUSE_SIMPLEINI )
+	list( APPEND ITABaseSources "src/ITAPosixRealtimeClock.cpp" "src/simpleini/SimpleIni.h" "src/simpleini/ConvertUTF.h" "src/simpleini/ConvertUTF.c"  )
+	list( APPEND ITABaseSources "src/ITAConfigUtilsSimpleIniImpl.cpp" )
 endif( WIN32 )
 
 
@@ -162,15 +166,10 @@ if( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 	list( APPEND ITABaseSources "src/ITAConfigUtils.cpp" "src/ITAStringUtilsPCRE.cpp" )
 	add_definitions( -DPCRE_STATIC )
 else( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS )
-	list( APPEND ITABaseSources "src/ITAStringUtils.cpp" )
+	list( APPEND ITABaseSources "src/ITAConfigUtils.cpp" "src/ITAStringUtils.cpp" )
 endif( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 
-if( VSIMPLEINI_FOUND AND ITA_BASE_WITH_CONFIG_SIMPLE_INI )
-	if( NOT ITA_BASE_WITH_REGULAR_EXPRESSIONS )
-		message( FATAL_ERROR "ITABase old config implementation requires regular expressions. Please activate." )
-	endif( NOT ITA_BASE_WITH_REGULAR_EXPRESSIONS )
-	list( APPEND ITABaseSources "src/ITAConfigUtilsSimpleIniImpl.cpp" )
-endif( VSIMPLEINI_FOUND AND ITA_BASE_WITH_CONFIG_SIMPLE_INI )
+
 
 if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 	if( NOT ITA_BASE_WITH_REGULAR_EXPRESSIONS )
@@ -196,6 +195,10 @@ else( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	endif( BUILD_SHARED_LIBS )
 endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
 
+
+if( NOT WIN32 )
+	add_definitions( -std=gnu++11 )
+endif()
 
 # linker
 add_library( ITABase ${ITABaseHeader} ${ITABaseSources} )

@@ -90,10 +90,8 @@ void atomic_read32(volatile void* src, void* dest) {
 	*((int32_t*) dest) = __sync_val_compare_and_swap((volatile int32_t*) src, 0, 0);
 }
 
-bool atomic_cas32(volatile void* dest, void* expected_value, void* new_value)
-{
-	return __sync_bool_compare_and_swap( &dest, expected_value, new_value );
-	//return __sync_bool_compare_and_swap( (volatile int32_t*)dest, (int32_t*)expected_value, (int32_t*)new_value );
+bool atomic_cas32(volatile void* dest, void* expected_value, void* new_value) {
+	return __sync_bool_compare_and_swap((volatile int32_t*)dest, *(int32_t*)expected_value, *(int32_t*)new_value);
 }
 
 int atomic_inc_int(volatile int* dest) {

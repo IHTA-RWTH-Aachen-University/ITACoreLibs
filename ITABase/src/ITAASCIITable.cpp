@@ -5,7 +5,7 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
-#include <algorithm>
+
 
 #include <ITAStringUtils.h>
 

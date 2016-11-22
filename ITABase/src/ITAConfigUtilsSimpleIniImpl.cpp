@@ -21,9 +21,9 @@
 #ifdef USE_SIMPLEINI
 
 #include <ITAException.h>
-#include <ITAFilesystemUtils.h>
+#include <ITAFileSystemUtils.h>
 
-#include "../3rdParty/SimpleIni/SimpleIni.h"
+#include "simpleini/SimpleIni.h"
 
 //
 //// Bugfix (fwe): Falls kein Pfad und nur ein Dateinamen angebenen ist, muss .\ vorne angeh�ngt werden

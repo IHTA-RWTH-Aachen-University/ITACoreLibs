@@ -18,7 +18,7 @@ std::string toString( ITAQuantization eQuantization )
 
 std::string toString( ITADomain eDomain )
 {
-	return ( eDomain == ITADomain::ITA_TIME_DOMAIN ? "Zeitbereich" : "Frequenzbereich" );
+	return ( eDomain == ITADomain::ITA_TIME_DOMAIN ? "time domain" : "frequency domain" );
 }
 
 void print( const ITAAudiofileProperties& props )

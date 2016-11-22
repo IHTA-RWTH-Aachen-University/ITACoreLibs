@@ -26,7 +26,7 @@
 
 #include <string>
 #include <vector>
-
+#include <sstream>
 
 // Konvertierungsklasse
 class ITA_BASE_API ITAConversion

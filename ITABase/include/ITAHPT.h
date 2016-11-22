@@ -27,7 +27,13 @@
 #endif
 
 #include <string>
+#ifdef WIN32
 #include <windows.h>
+#else
+#include <stdio.h>
+#include <linux/types.h>
+#define __int64 int64_t
+#endif
 
 // Definition des Datentyps für Timerticks
 typedef __int64 ITATimerTicks;
