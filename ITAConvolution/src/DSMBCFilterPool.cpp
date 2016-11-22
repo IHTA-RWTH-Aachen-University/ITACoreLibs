@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdio>
 #include <DSMBCFilter.h>
+#include <ITADebug.h>
 #include <ITAFunctors.h>
 
 // Debug-Meldung ausgeben

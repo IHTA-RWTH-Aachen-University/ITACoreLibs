@@ -6,7 +6,7 @@ list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
 include( VistaCommon )
 
 # dependencies
-vista_use_package( ITABASE REQUIRED FIND_DEPENDENCIES )
+vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
 vista_use_package( TBB REQUIRED )
 
@@ -50,6 +50,12 @@ else( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	endif( BUILD_SHARED_LIBS )
 	set( BUILD_SHARED_LIBS OFF )
 endif( NOT ITA_CORE_LIBS_BUILD_STATIC )
+
+
+if( NOT WIN32 )
+	add_definitions( -std=gnu++11 )
+endif()
+
 
 
 # linker
