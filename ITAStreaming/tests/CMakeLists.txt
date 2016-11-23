@@ -23,4 +23,4 @@ vista_configure_app( StreamingComponentTest )
 vista_install( StreamingComponentTest )
 vista_create_default_info_file( StreamingComponentTest )
 
-set_property( TARGET StreamingComponentTest PROPERTY FOLDER "ITATests/ITAStreaming" )
+set_property( TARGET StreamingComponentTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAStreaming" )
