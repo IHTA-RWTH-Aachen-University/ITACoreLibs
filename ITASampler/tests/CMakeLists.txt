@@ -27,7 +27,7 @@ vista_configure_app( DrumsOnKeyboard )
 vista_install( DrumsOnKeyboard )
 vista_create_default_info_file( DrumsOnKeyboard )
 
-set_property( TARGET DrumsOnKeyboard PROPERTY FOLDER "ITATests/ITASampler" )
+set_property( TARGET DrumsOnKeyboard PROPERTY FOLDER "ITACoreLibs/Tests/ITASampler" )
 
 if( VOPENDAFF_FOUND )
 	add_executable( RainyDay RainyDay.cpp )
@@ -37,7 +37,7 @@ if( VOPENDAFF_FOUND )
 	vista_install( RainyDay )
 	vista_create_default_info_file( RainyDay )
 
-	set_property( TARGET RainyDay PROPERTY FOLDER "ITATests/ITASampler" )
+	set_property( TARGET RainyDay PROPERTY FOLDER "ITACoreLibs/Tests/ITASampler" )
 endif( VOPENDAFF_FOUND )
 
 add_executable( Tests Tests.cpp )
@@ -47,4 +47,4 @@ vista_configure_app( Tests )
 vista_install( Tests )
 vista_create_default_info_file( Tests )
 
-set_property( TARGET Tests PROPERTY FOLDER "ITATests/ITASampler" )
+set_property( TARGET Tests PROPERTY FOLDER "ITACoreLibs/Tests/ITASampler" )
