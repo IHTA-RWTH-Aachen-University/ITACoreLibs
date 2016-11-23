@@ -21,4 +21,4 @@ vista_configure_app( ITAFFTTest )
 vista_install( ITAFFTTest )
 vista_create_default_info_file( ITAFFTTest )
 
-set_property( TARGET ITAFFTTest PROPERTY FOLDER "ITATests/ITAFFT" )
+set_property( TARGET ITAFFTTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAFFT" )
