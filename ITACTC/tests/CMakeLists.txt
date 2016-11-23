@@ -32,7 +32,7 @@ if( ITA_CTC_WITH_N_CTC )
 	vista_install( NCTC_CTCFilterTest )
 	vista_create_default_info_file( NCTC_CTCFilterTest )
 
-	set_property( TARGET NCTC_CTCFilterTest PROPERTY FOLDER "ITATests/ITACTC" )
+	set_property( TARGET NCTC_CTCFilterTest PROPERTY FOLDER "ITACoreLibs/Tests/ITACTC" )
 	
 
 	#add_executable( NCTC_OnlineTest NCTC_OnlineTest.cpp )
@@ -42,7 +42,7 @@ if( ITA_CTC_WITH_N_CTC )
 	#vista_install( NCTC_OnlineTest )
 	#vista_create_default_info_file( NCTC_OnlineTest )
 
-	#set_property( TARGET NCTC_OnlineTest PROPERTY FOLDER "ITATests/ITACTC" )
+	#set_property( TARGET NCTC_OnlineTest PROPERTY FOLDER "ITACoreLibs/Tests/ITACTC" )
 
 endif( ITA_CTC_WITH_N_CTC )
 
