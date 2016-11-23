@@ -6,7 +6,7 @@
 #include <ITAException.h>
 #include <ITAFileDatasource.h>
 #include <ITAQuadCTCStreamfilter.h>
-#include <ITADatasourceUtils.h>
+#include <ITADataSourceUtils.h>
 #include <ITAsioInterface.h>
 
 int main(int argc, char* argv[]) {

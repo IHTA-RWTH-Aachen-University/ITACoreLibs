@@ -4,7 +4,7 @@
 #include <DSMBCConvolver.h>
 #include <ITAFileDatasource.h>
 #include <ITAQuadCTCStreamfilter.h>
-#include <ITADatasourceUtils.h>
+#include <ITADataSourceUtils.h>
 #include <ITAFileDatasink.h>
 #include <iostream>
 
