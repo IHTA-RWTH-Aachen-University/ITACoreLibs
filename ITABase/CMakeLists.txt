@@ -136,6 +136,7 @@ if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  )
 		"src/libsndfileAudiofileReader.cpp"
 		"src/libsndfileAudiofileWriter.cpp"
 		)
+		add_definitions( -DITABASE_WITH_SNDFILE )
 endif( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE )
 
 

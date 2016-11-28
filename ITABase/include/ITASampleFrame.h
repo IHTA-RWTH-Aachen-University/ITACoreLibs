@@ -116,7 +116,9 @@ public:
 	 */
 	void init( int iChannels, int iLength, bool bZeroinit);
 
-	void Load( const std::string& sFileName );
+	void Load( const std::string& sFilePath );
+	void Load( const std::string& sFilePath, double& dSampleRate );
+	void Store( const std::string& sFilePath, double dSampleRate = 44100.0f ) const;
 
 	//! Speicher freigeben
 	/**
