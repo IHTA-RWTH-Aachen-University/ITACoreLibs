@@ -1,12 +1,11 @@
-// $Id: ITACriticalSection.cpp 2825 2012-07-27 14:26:20Z stienen $
-
 #include "ITACriticalSection.h"
 
 #ifdef WIN32
 
 #include "ITACriticalSectionWin32Impl.h"
 
-ITACriticalSection::ITACriticalSection() {
+ITACriticalSection::ITACriticalSection()
+{
 	m_pImpl = new ITACriticalSectionWin32Impl;
 }
 
@@ -14,14 +13,16 @@ ITACriticalSection::ITACriticalSection() {
 
 #include "ITACriticalSectionPosixImpl.h"
 
-ITACriticalSection::ITACriticalSection() {
+ITACriticalSection::ITACriticalSection()
+{
 	m_pImpl = new ITACriticalSectionPosixImpl;
 }
 
 #endif // WIN32 / POSIX
 
 
-ITACriticalSection::ITACriticalSection(const ITACriticalSection& cs) {
+ITACriticalSection::ITACriticalSection( const ITACriticalSection& )
+{
 	/*
 	 *  [fwe 2009-12-15] Bugfix
 	 *
@@ -36,24 +37,29 @@ ITACriticalSection::ITACriticalSection(const ITACriticalSection& cs) {
 	 */
 }
 
-ITACriticalSection::~ITACriticalSection() {
+ITACriticalSection::~ITACriticalSection()
+{
 	delete m_pImpl;
 }
 
-bool ITACriticalSection::tryenter() const {
+bool ITACriticalSection::tryenter() const
+{
 	// Delegieren
 	return m_pImpl->tryenter();
 }
 
-void ITACriticalSection::enter() const {
+void ITACriticalSection::enter() const
+{
 	m_pImpl->enter();
 }
 
-void ITACriticalSection::leave() const {
+void ITACriticalSection::leave() const
+{
 	m_pImpl->leave();
 }
 
-ITACriticalSection& ITACriticalSection::operator=(const ITACriticalSection& rhs) {
+ITACriticalSection& ITACriticalSection::operator=( const ITACriticalSection& )
+{
 	/*
 	 *  Mann kann Critical sections nicht zuweisen, denn sie haben keinen wert.
 	 *  Wohl aber eine definierte Identität der erhalten bleiben muss.

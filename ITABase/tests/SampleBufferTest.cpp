@@ -26,10 +26,9 @@
 
 using namespace std;
 
-int main( int argc, char** argv )
+int main( int, char** )
 {
 	ITASampleBuffer sb;
-
 	
 	return 0;
 }

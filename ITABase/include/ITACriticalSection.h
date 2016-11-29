@@ -15,7 +15,6 @@
 * ----------------------------------------------------------------
 *
 */
-// $Id: ITACriticalSection.h 2971 2012-11-22 12:10:45Z stienen $
 
 #ifndef INCLUDE_WATCHER_ITA_CRITICALSECTION
 #define INCLUDE_WATCHER_ITA_CRITICALSECTION
@@ -46,7 +45,7 @@ public:
 	ITACriticalSection();
 
 	//! Kopierkonstruktor
-	ITACriticalSection(const ITACriticalSection& cs);
+	ITACriticalSection( const ITACriticalSection& cs );
 
 	//! Destruktor
 	virtual ~ITACriticalSection();
@@ -62,7 +61,7 @@ public:
 	virtual void enter() const;
 	virtual void leave() const;
 
-	ITACriticalSection& operator=(const ITACriticalSection& rhs);
+	ITACriticalSection& operator=( const ITACriticalSection& rhs );
 
 private:
 	ITACriticalSectionImpl* m_pImpl;
@@ -73,13 +72,22 @@ class ITA_BASE_API ITACriticalSectionLock
 {
 public:
 	//! Konstruktor. Betritt den kritischen Bereich.
-	ITACriticalSectionLock(const ITACriticalSection& cs) : m_cs(cs) { m_cs.enter(); }
+	inline ITACriticalSectionLock( const ITACriticalSection& cs )
+		: m_cs( cs )
+	{
+		m_cs.enter();
+	};
 
 	//! Destruktor. Verlässt den kritischen Bereich.
-	~ITACriticalSectionLock() { m_cs.leave(); }
+	~ITACriticalSectionLock()
+	{
+		m_cs.leave();
+	};
 
 private:
 	const ITACriticalSection& m_cs;
+
+	ITACriticalSectionLock& operator=( ITACriticalSectionLock& );
 };
 
 #endif // INCLUDE_WATCHER_ITA_CRITICALSECTION
