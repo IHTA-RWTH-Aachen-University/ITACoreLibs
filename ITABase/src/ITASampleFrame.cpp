@@ -78,6 +78,7 @@ void ITASampleFrame::Load( const std::string& sFilePath )
 
 void ITASampleFrame::Load( const std::string& sFilePath, double& dSampleRate )
 {
+#ifdef ITABASE_WITH_SNDFILE
 	ITAAudiofileReader* pReader( NULL );
 	try
 	{
@@ -105,14 +106,10 @@ void ITASampleFrame::Load( const std::string& sFilePath, double& dSampleRate )
 	}
 
 	delete pReader;
+#else
+	ITA_EXCEPT1( NOT_IMPLEMENTED, "ITASampleFrame::Store() function not available without libsndfile" );
+#endif
 }
-
-void ITASampleFrame::free()
-{
-	m_vChannels.clear();
-	m_iChannels = 0;
-	m_iLength = 0;
-};
 
 void ITASampleFrame::Store( const std::string& sFilePath, double dSamplingRate ) const
 {
@@ -147,6 +144,13 @@ void ITASampleFrame::Store( const std::string& sFilePath, double dSamplingRate )
 #endif
 
 }
+
+void ITASampleFrame::free()
+{
+	m_vChannels.clear();
+	m_iChannels = 0;
+	m_iLength = 0;
+};
 
 void ITASampleFrame::fill( float fValue )
 {
