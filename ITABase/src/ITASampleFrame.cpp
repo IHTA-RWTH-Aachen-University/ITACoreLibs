@@ -403,15 +403,16 @@ const ITASampleBuffer& ITASampleFrame::operator[](int iChannel) const {
 	return m_vChannels[iChannel];
 }
 
-ITASampleFrame& ITASampleFrame::operator=(const ITASampleFrame& rhs) {
-	// Selbstzuweisung abfangen
-	if (&rhs == this) return *this;
+ITASampleFrame& ITASampleFrame::operator=( const ITASampleFrame& rhs )
+{
+	// No self assignment
+	if( &rhs == this )
+		return *this;
 
-	// Neu allozieren
-	init( rhs.channels(), rhs.length(), false);
+	init( rhs.channels(), rhs.length(), false );
 
-	// Kanaldaten kopieren
-	for (int i=0; i<m_iChannels; i++) (*this)[i] = rhs[i];
+	for( int i = 0; i < m_iChannels; i++ )
+		( *this )[ i ].write( rhs[ i ], this->GetLength() );
 
 	return *this;
 }

@@ -12,16 +12,25 @@
 
 
 ITASampleBuffer::ITASampleBuffer()
-	: m_pParent( NULL ), m_iLength( 0 ), m_pfData( NULL ) {}
+	: m_pParent( NULL )
+	, m_iLength( 0 )
+	, m_pfData( NULL )
+{
+
+}
 
 ITASampleBuffer::ITASampleBuffer( int iLength, bool bZeroinit )
-	: m_pParent( NULL ), m_iLength( 0 ), m_pfData( NULL )
+	: m_pParent( NULL )
+	, m_iLength( 0 )
+	, m_pfData( NULL )
 {
 	Init( iLength, bZeroinit );
 }
 
 ITASampleBuffer::ITASampleBuffer( const ITASampleBuffer* pSource )
-	: m_pParent( NULL ), m_iLength( 0 ), m_pfData( NULL )
+	: m_pParent( NULL )
+	, m_iLength( 0 )
+	, m_pfData( NULL )
 {
 	*this = *pSource;
 }
