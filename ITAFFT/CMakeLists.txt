@@ -7,7 +7,7 @@ include( VistaCommon )
 
 # dependencies
 vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
-vista_use_package( FFTW )
+vista_use_package( fftw )
 vista_use_package( MKL )
 #vista_find_package( FFTS )
 
