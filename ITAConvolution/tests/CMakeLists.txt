@@ -21,7 +21,7 @@ vista_configure_app( ITAConvolutionTest )
 vista_install( ITAConvolutionTest )
 vista_create_default_info_file( ITAConvolutionTest )
 
-set_property( TARGET ITAConvolutionTest PROPERTY FOLDER "ITATests/ITAConvolution" )
+set_property( TARGET ITAConvolutionTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAConvolution" )
 
 
 add_executable( DSMBCTest "DSMBCTest.cpp" )
@@ -31,4 +31,4 @@ vista_configure_app( DSMBCTest )
 vista_install( DSMBCTest )
 vista_create_default_info_file( DSMBCTest )
 
-set_property( TARGET DSMBCTest PROPERTY FOLDER "ITATests/ITAConvolution" )
+set_property( TARGET DSMBCTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAConvolution" )
