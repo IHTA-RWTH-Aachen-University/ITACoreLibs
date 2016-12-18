@@ -42,9 +42,7 @@ public:
 	virtual ~CITANetAudioStream();
 
 	bool Connect( const std::string& sAddress, int iPort );
-	bool IsConnected() const;
-	std::string GetNetworkAddress() const;
-	int GetNetworkPort() const;
+	bool GetIsConnected() const;
 
 	int GetRingBufferSize() const;
 	
