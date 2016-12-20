@@ -19,6 +19,9 @@ std::string ITAException::ToString() const
 	case ITAException::NOT_IMPLEMENTED:
 		sError = "Not implemented";
 		break;
+	case ITAException::NETWORK_ERROR:
+		sError = "Network error";
+		break;
 	case ITAException::UNKNOWN:
 	default:
 		sError = "Unkown error";

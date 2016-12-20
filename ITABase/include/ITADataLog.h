@@ -32,7 +32,7 @@
 /**
  * Realisiert Formattierungsfunktionen für Konsolen-/Dateiausgabe
  */
-ITA_BASE_API class ITALogDataBase
+class ITALogDataBase
 {
 public:
 	inline virtual ~ITALogDataBase() {};

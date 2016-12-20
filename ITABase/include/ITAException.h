@@ -44,6 +44,7 @@ public:
 		PARSE_ERROR,
 		SYNTAX_ERROR,
 		CONFIG_ERROR,
+		NETWORK_ERROR,
 		LAST,
 	};
 
