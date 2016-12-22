@@ -49,9 +49,8 @@ namespace ITAConstants
 	static double HALF_PI_D_L = 1.5707963267948966192313216916397514f;
 
 	// Epsilon (distance quantization)
-	static float EPS_F_L = 1.0e-5f;
-	static double EPS_D_L = 1.0e-5f;
-
+	static float EPS_F_L = 1.0e-5f; // 10 micro meter
+	static double EPS_D_L = 1.0e-5f; // 10 micro meter
 
 	// Symbolische Konstante für den Verstärkungsfaktor -oo dB
 	/* TODO: Dies ist hardgecodet eine verdammt große Double-Zahl.
