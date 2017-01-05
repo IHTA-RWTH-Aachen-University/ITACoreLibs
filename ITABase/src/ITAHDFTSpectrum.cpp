@@ -1,21 +1,3 @@
-/*
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  ITAToolkit                                                           |
-   |                                                                       |
-   |  (c) Copyright Institut für technische Akustik (ITA)                  |
-   |      RWTH Aachen University of Technology                             |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  File:     ITAHDFTSpectrum.h                                          |
-   |  Purpose:  Klasse die symmetrische Half-size DFT-Spektren realisiert  |
-   |  Authors:  Frank Wefers                                               |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-*/
-// $Id: ITAHDFTSpectrum.cpp 3913 2015-01-06 12:42:15Z stienen $
-
 #include <ITAHDFTSpectrum.h>
 
 #include <ITAFastMath.h>

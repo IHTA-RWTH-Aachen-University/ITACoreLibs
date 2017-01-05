@@ -1,21 +1,3 @@
-/*
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  ITAToolkit                                                           |
-   |                                                                       |
-   |  (c) Copyright Institut für technische Akustik (ITA)                  |
-   |      RWTH Aachen University of Technology                             |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  File:     ITAConfigUtilsWin32Impl.cpp                                |
-   |  Purpose:  Implementierung einiger INI-Funktionen mittels Win32       |
-   |  Authors:  Frank Wefers, Jonas Stienen                                |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-*/
-// $Id: ITAConfigUtilsWin32Impl.cpp 3838 2014-11-27 21:50:38Z fwefers $
-
 #include "ITAConfigUtils.h"
 
 /*

@@ -1,5 +1,3 @@
-// $Id: ITAStopWatch.cpp 3923 2015-01-07 16:09:21Z pelzer $
-
 #include <ITAStopWatch.h>
 
 #include <ITAException.h>

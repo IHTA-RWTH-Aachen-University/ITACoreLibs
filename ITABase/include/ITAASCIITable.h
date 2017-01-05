@@ -1,20 +1,20 @@
 /*
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  ITAToolkit                                                           |
-   |                                                                       |
-   |  (c) Copyright Institut für technische Akustik (ITA)                  |
-   |      RWTH Aachen University of Technology                             |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  File:     ITAASCIITable.h                                            |
-   |  Purpose:  Klasse zur Darstellung von Tabellen als Zeichenketten      |
-   |  Authors:  Frank Wefers                                               |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-*/
-// $Id: ITAASCIITable.h 3881 2014-12-08 15:03:26Z fwefers $
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2017
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
 
 #ifndef INCLUDE_WATCHER_ITA_ASCII_TABLE
 #define INCLUDE_WATCHER_ITA_ASCII_TABLE

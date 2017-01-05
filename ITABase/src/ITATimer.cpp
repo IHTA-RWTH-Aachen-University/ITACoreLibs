@@ -1,5 +1,3 @@
-// $Id: ITATimer.cpp 2228 2011-12-28 12:52:40Z fwefers $
-
 #include <ITATimer.h>
 
 // STL Includes

@@ -1,5 +1,3 @@
-// $Id: ITAAudiofileReader.cpp,v 1.5 2008-03-20 13:28:39 fwefers Exp $
-
 #include <ITAAudiofileReader.h>
 
 #include <ITAException.h>

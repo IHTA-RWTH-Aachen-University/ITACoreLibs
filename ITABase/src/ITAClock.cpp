@@ -1,5 +1,3 @@
-// $Id: ITAClock.cpp 3303 2013-06-20 17:13:38Z stienen $
-
 #include "ITAClock.h"
 
 #ifndef WIN32

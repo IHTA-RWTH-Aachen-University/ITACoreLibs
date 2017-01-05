@@ -1,5 +1,3 @@
-// $Id: ITAHPT.cpp 2057 2011-10-24 20:08:48Z fwefers $
-
 #include <ITAHPT.h>
 
 // Unsichereres aber genaueres Timestamp Register (RDTSC) anstelle der Windows Performance Counters nutzen

@@ -1,6 +1,4 @@
-﻿// $Id: ITANumericUtils.cpp 4493 2016-01-28 09:31:21Z kohnen $
-
-#include <ITANumericUtils.h>
+﻿#include <ITANumericUtils.h>
 
 #include <ITAConstants.h>
 #include <ITAException.h>

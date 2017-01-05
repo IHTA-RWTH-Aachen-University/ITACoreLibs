@@ -3,7 +3,7 @@
 *
 *		ITA core libs
 *		(c) Copyright Institute of Technical Acoustics (ITA)
-*		RWTH Aachen University, Germany, 2015-2016
+*		RWTH Aachen University, Germany, 2015-2017
 *
 * ----------------------------------------------------------------
 *				    ____  __________  _______
@@ -15,7 +15,6 @@
 * ----------------------------------------------------------------
 *
 */
-// $Id: ITASampleFrame.h 4124 2015-07-14 13:00:26Z fwefers $
 
 #ifndef INCLUDE_WATCHER_ITA_SAMPLEFRAME
 #define INCLUDE_WATCHER_ITA_SAMPLEFRAME

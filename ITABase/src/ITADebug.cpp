@@ -1,21 +1,3 @@
-/*
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  ITAToolkit                                                           |
-   |                                                                       |
-   |  (c) Copyright Institut für technische Akustik (ITA)                  |
-   |      Aachen university of technology (RWTH), 2005-2011                |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  File:     ITADebug.cpp                                               |
-   |  Purpose:  Hilfsfunktionen fürs Debugging                             |
-   |  Authors:  Frank Wefers                                               |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-*/
-// $Id: $
-
 #include <ITADebug.h>
 
 #include <ITACriticalSection.h>
