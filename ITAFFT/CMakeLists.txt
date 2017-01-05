@@ -40,12 +40,14 @@ include_directories( "include" )
 set( ITAFFTHeader
 	include/ITAFFT.h
 	include/ITAFFTDefinitions.h
+	include/ITAFFTUtils.h
 	)
 set( ITAFFTSources
 	src/ITAFFT.cpp
 	src/ITAFFTBackend.h
 	src/ITAFFTFactory.h
 	src/ITAFFTRealization.h
+	src/ITAFFTUtils.cpp
 	)	
 
 if( ITA_FFT_WITH_FFTW3 )
