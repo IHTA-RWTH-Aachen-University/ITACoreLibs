@@ -114,7 +114,11 @@ public:
      * \param iLength	Länge [Anzahl Samples]
 	 * \param bZeroinit	Samples mit Nullen initialisieren?
 	 */
-	void init( int iChannels, int iLength, bool bZeroinit);
+	void Init( int iChannels, int iLength, bool bZeroinit );
+	inline void init( int iChannels, int iLength, bool bZeroinit )
+	{
+		return Init( iChannels, iLength, bZeroinit );
+	}
 
 	void Load( const std::string& sFilePath );
 	void Load( const std::string& sFilePath, double& dSampleRate );
@@ -294,7 +298,11 @@ public:
 	 *
 	 * \return Overall peak value that has been used for normalization (can be negative)
 	 */
-	float normalize();
+	float Normalize();
+	inline float normalize()
+	{
+		return Normalize();
+	};
 
 	//! Read/Write Indizierungsoperator für Zugriff auf Kanaldaten
 	ITASampleBuffer& operator[](int iChannel);

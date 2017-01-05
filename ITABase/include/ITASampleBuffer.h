@@ -301,6 +301,9 @@ public:
 	//! Negieren (Multiplikation mit -1 bzw. Phasendrehungum 180°)
 	void Negate();
 
+	//! Normalize data
+	void Normalize();
+
 	//! Read/Write Indizierungsoperator
 	float& operator[]( int iSample );
 

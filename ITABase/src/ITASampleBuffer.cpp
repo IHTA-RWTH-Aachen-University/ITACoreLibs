@@ -562,7 +562,13 @@ float ITASampleBuffer::FindPeak( int* piPeakIndex )
 
 void ITASampleBuffer::Negate()
 {
-	mul_scalar( -1 );
+	mul_scalar( -1.0f );
+}
+
+
+void ITASampleBuffer::Normalize()
+{
+	mul_scalar( FindPeak() );
 }
 
 float& ITASampleBuffer::operator[]( int iSample )
