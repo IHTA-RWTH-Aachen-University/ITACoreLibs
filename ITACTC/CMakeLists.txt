@@ -43,15 +43,8 @@ include_directories( "include" )
 
 
 # sources
-set( ITACTCHeader
-	"include/ITACTCDefinitions.h"
-	"include/ITACTCUtils.h"
-	"include/ITAHDFTSpectra.h"
-	)
-set( ITACTCSources
-	"src/ITACTCUtils.cpp"
-	"src/ITAHDFTSpectra.cpp"
-	)
+set( ITACTCHeader "include/ITACTCDefinitions.h" )
+set( ITACTCSources )
 
 if( ITA_CTC_WITH_DUAL_CTC )
 	set( ITACTCHeader "${ITACTCHeader}"	"include/ITADualCTC.h" "include/ITADualCTCStreamFilter.h" )

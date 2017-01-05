@@ -1,7 +1,6 @@
 // $Id: ITANCTC.cpp 2395 2012-04-20 06:58:52Z stienen $
 
 #include <ITANCTC.h>
-#include <ITACTCUtils.h>
 
 #include <assert.h>
 #include <complex>

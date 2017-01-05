@@ -1,15 +1,15 @@
 #include <ITANCTC.h>
-#include <ITACTCUtils.h>
 
 #include <ITAFilesystemUtils.h>
 #include <ITAStopwatch.h>
 #include <ITAStringUtils.h>
+#include <ITAFFTUtils.h>
 
 #include <DAFF.h>
 
 #include <iostream>
 
-int main( int argc, char* argv[] )
+int main( int, char** )
 {
 	// HRIR
 	//std::string sHRIRFileName = correctPath( "../../../../VAData/HRIR/ITA-Kunstkopf_HRIR_AP11_Pressure_Equalized_3x3_256.daff" );
@@ -110,7 +110,7 @@ int main( int argc, char* argv[] )
 	}
 
 	for( int i=0; i<ctc.GetN(); i++ )
-		vpCTCFilter[i]->Export( "CTCFilter_" + IntToString( i ) );
+		ITAFFTUtils::Export( vpCTCFilter[i], "CTCFilter_" + IntToString( i ) );
 
 	ITAStopWatch sw;
 	std::cout << "Starting loop ";
@@ -118,7 +118,7 @@ int main( int argc, char* argv[] )
 	{
 		sw.start();
 		ctc.CalculateFilter( vpCTCFilter );
-		double desr = sw.stop();
+		sw.stop();
 		if( i % 100 == 0 ) std::cout << ".";
 	}
 	std::cout << std::endl;
@@ -135,8 +135,8 @@ int main( int argc, char* argv[] )
 	// Export resulting filter set to WAV file
 	for( int n=0; n<ctc.GetN(); n++ )
 	{
-		vpCTCFilter[n]->Export( "CTCFilter_LS" + IntToString( int(n+1) ) );
-		vpHRTF[n]->Export("HRTFs_LS" + IntToString(int(n+1)));
+		ITAFFTUtils::Export( vpCTCFilter[ n ], "CTCFilter_LS" + IntToString( int( n + 1 ) ) );
+		ITAFFTUtils::Export( vpHRTF[ n ], "HRTFs_LS" + IntToString( int( n + 1 ) ) );
 	}
 	delete pHRIR;
 	
