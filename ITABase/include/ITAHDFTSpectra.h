@@ -92,6 +92,9 @@ public:
 	//! Copy from another Spectra
 	void CopyFrom(const ITAHDFTSpectra* otherSpectra);
 
+	//! Returns maximum energy from all spectra
+	float GetMaxEnergy( int* piChannelIndex = nullptr ) const;
+
 	//! Subscript operator gives direct access to spectrum channel
 	const ITAHDFTSpectrum* operator[]( const int ) const;
 	ITAHDFTSpectrum* operator[]( const int );
