@@ -1,6 +1,7 @@
 #include <ITAHDFTSpectra.h>
 
 #include <ITAAudiofileWriter.h>
+#include <ITAConstants.h>
 #include <ITAFilesystemUtils.h>
 #include <ITAHDFTSpectrum.h>
 #include <ITASampleFrame.h>
@@ -39,6 +40,23 @@ ITAHDFTSpectra::~ITAHDFTSpectra()
 {
 	for( size_t i=0; i<m_vpSpectra.size(); i++ )
 		delete m_vpSpectra[i];
+}
+
+float ITAHDFTSpectra::GetMaxEnergy( int* piIdx ) const
+{
+	float fEnergyTemp;
+	float fEnergyMax = -1.0f;
+	for (size_t n = 0; n < m_vpSpectra.size(); n++)
+	{
+		fEnergyTemp = m_vpSpectra[n]->getEnergy();
+		if (fEnergyTemp > fEnergyMax)
+		{
+			fEnergyMax = fEnergyTemp;
+			*piIdx = n;
+		}
+	}
+
+	return fEnergyMax;
 }
 
 void ITAHDFTSpectra::CopyFrom(const ITAHDFTSpectra *otherSpectra)
