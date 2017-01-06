@@ -52,7 +52,7 @@ float ITAHDFTSpectra::GetMaxEnergy( int* piIdx ) const
 		if (fEnergyTemp > fEnergyMax)
 		{
 			fEnergyMax = fEnergyTemp;
-			*piIdx = n;
+			*piIdx = int( n );
 		}
 	}
 
