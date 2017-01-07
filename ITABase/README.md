@@ -5,3 +5,7 @@ ITABase is a C++ programming library with basic tools for digital audio processi
 ### License
 
 See [LICENSE](LICENSE.md) file.
+
+### Quick build guide
+
+Follow instructions from Wiki pages of [ITABase](https://git.rwth-aachen.de/ita/ITABase/wikis/home) project.
