@@ -1,6 +1,7 @@
 ## ITABase
 
 ITABase is a C++ programming library with basic tools for digital audio processing.
+It is the fundamental component from [ITACoreLibs](https://git.rwth-aachen.de/ita/ITACoreLibs), a collection of C++ libraries for virtual acoustics.
 
 ### License
 
