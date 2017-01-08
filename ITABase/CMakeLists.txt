@@ -11,6 +11,7 @@ vista_use_package( sndfile )
 vista_use_package( IPP QUIET )
 vista_use_package( PCRE QUIET )
 vista_use_package( SimpleIni QUIET )
+vista_use_package( SPLINE QUIET )
 
 if( NOT DEFINED ITA_BASE_WITH_FASTMATH_IPP )
 	set( ITA_BASE_WITH_FASTMATH_IPP OFF CACHE BOOL "Build with IPP implementation of fast math ops" )
@@ -37,7 +38,7 @@ if( NOT DEFINED ITA_BASE_WITH_CONFIG_OLD_IMPL )
 endif( )
 
 if( NOT DEFINED ITA_BASE_WITH_OLD_RAVEN_OPS )
-	set( ITA_BASE_WITH_OLD_RAVEN_OPS OFF CACHE BOOL "Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility)" )
+	set( ITA_BASE_WITH_OLD_RAVEN_OPS OFF CACHE BOOL "Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility, adds GPL-licensed libs!)" )
 endif( )
 
 
@@ -76,7 +77,6 @@ set( ITABaseHeader
 	"include/ITATypes.h"
 	"include/ITAUncopyable.h"
 	"include/ITAWinPCClock.h"
-	"include/spline.h"
 	)
 set( ITABaseSources
 	"src/ITAASCIITable.cpp"
@@ -102,7 +102,6 @@ set( ITABaseSources
 	"src/ITASimpleConvolution.cpp"
 	"src/ITAStopWatch.cpp"
 	"src/ITAWinPCClock.cpp"
-	"src/spline.cpp"
 	)
 
 
@@ -152,6 +151,9 @@ endif( )
 if( ITA_BASE_WITH_OLD_RAVEN_OPS )
 	if( NOT ITA_BASE_WITH_CONFIG_OLD_IMPL )
 		message( FATAL_ERROR "ITABase old RAVEN ops requires regular expressions and old config implementation. Please activate." )
+	endif( )
+	if( NOT VSPLINE_FOUND )
+		message( FATAL_ERROR "ITABase old RAVEN ops requires SPLINE, which was not found. Please provide." )
 	endif( )
 	set( ITABaseHeader "${ITABaseHeader}" "include/ITAOps.h" )
 	set( ITABaseSources "${ITABaseSources}" "src/ITAOps.cpp" )
