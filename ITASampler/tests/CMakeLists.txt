@@ -1,12 +1,9 @@
 cmake_minimum_required( VERSION 2.8 )
 
-if( NOT ITASampler_COMMON_BUILD )
+project( ITASamplerTest )
+list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
+include( VistaCommon )
 
-	project( ITASamplerTest )
-	list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-	include( VistaCommon )
-	
-endif()
 
 vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITASampler REQUIRED FIND_DEPENDENCIES )
