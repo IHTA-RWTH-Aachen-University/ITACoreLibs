@@ -1,12 +1,9 @@
 cmake_minimum_required( VERSION 2.8 )
 
-if( NOT ITABASE_COMMON_BUILD )
+project( ITABaseTests )
+list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
+include( VistaCommon )
 
-	project( ITABaseTests )
-	list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-	include( VistaCommon )
-	
-endif()
 
 vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 
@@ -32,4 +29,4 @@ if( ITA_BASE_WITH_SNDFILE )
 
 	set_property( TARGET SampleFrameTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 	
-endif( ITA_BASE_WITH_SNDFILE )
+endif( )
