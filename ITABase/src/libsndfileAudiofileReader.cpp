@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <ITAException.h>
+#include <ITATypes.h>
 
 #include <algorithm>
 #include <sys/stat.h>

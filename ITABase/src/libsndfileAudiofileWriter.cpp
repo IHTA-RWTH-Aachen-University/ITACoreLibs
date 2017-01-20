@@ -1,6 +1,7 @@
 #include "libsndfileAudiofileWriter.h"
 
 #include <ITAException.h>
+#include <ITATypes.h>
 
 #include <algorithm>
 #include <locale>
@@ -61,7 +62,7 @@ libsndfileAudiofileWriter::libsndfileAudiofileWriter( const std::string& sFilePa
 		ITA_EXCEPT1( INVALID_PARAMETER, "Eigenschaften nicht unterstützt oder kompatibel" );
 
 	// Versuchen die Datei zu öffnen
-	if( !( _sf = sf_open( sFilePath.c_str(), SFM_WRITE, &info ) ) )
+	if( ( _sf = sf_open( sFilePath.c_str(), SFM_WRITE, &info ) ) == nullptr )
 		ITA_EXCEPT1( IO_ERROR, sf_strerror( _sf ) );
 
 	// Kommentar setzen

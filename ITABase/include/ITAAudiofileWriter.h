@@ -1,38 +1,34 @@
 /*
-* ----------------------------------------------------------------
-*
-*		ITA core libs
-*		(c) Copyright Institute of Technical Acoustics (ITA)
-*		RWTH Aachen University, Germany, 2015-2017
-*
-* ----------------------------------------------------------------
-*				    ____  __________  _______
-*				   //  / //__   ___/ //  _   |
-*				  //  /    //  /    //  /_|  |
-*				 //  /    //  /    //  ___   |
-*				//__/    //__/    //__/   |__|
-*
-* ----------------------------------------------------------------
-*
-*/
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2017
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
 
-#ifndef INCLUDE_WATHER_ITA_AUDIOFILE_WRITER
-#define INCLUDE_WATHER_ITA_AUDIOFILE_WRITER
+#ifndef INCLUDE_WATCHER_ITA_AUDIOFILE_WRITER
+#define INCLUDE_WATCHER_ITA_AUDIOFILE_WRITER
 
 #include <ITABaseDefinitions.h>
 #include <ITAAudiofileCommon.h>
 
-// Includes der Standard Template Library (STL)
 #include <string>
 #include <vector>
 
-// Vorwärtsdeklarationen
 class ITASampleBuffer;
 class ITASampleFrame;
 
-/**
- * Abstrakte Klasse welche allgemeine Schreiber für Audiodateien realisiert
- */
+//! Abstract class for writing audio files
 class ITA_BASE_API ITAAudiofileWriter
 {
 public:
@@ -82,10 +78,6 @@ public:
 	virtual void write( const ITASampleFrame* psfSource, int iNumSamples, int iOffset = 0 );
 };
 
-//! Inhalte von Puffer in Audiodatei schreiben
-/**
- * \note Hier muss die L�nge in props explizit angegeben werden!
- */
 ITA_BASE_API void writeAudiofile( const std::string& sFilename, const ITAAudiofileProperties& props, std::vector< const float* >& vpfSource );
 ITA_BASE_API void writeAudiofile( const std::string& sFilename, const ITAAudiofileProperties& props, std::vector< float* >& vpfSource );
 
@@ -101,4 +93,4 @@ ITA_BASE_API void writeAudiofile( const std::string& sFilename, const ITASampleB
 //! Inhalt eines Sampleframe in Audiodatei schreiben
 ITA_BASE_API void writeAudiofile( const std::string& sFilename, const ITASampleFrame* psfData, double dSampleRate, ITAQuantization eQuantization = ITAQuantization::ITA_FLOAT );
 
-#endif // INCLUDE_WATHER_ITA_AUDIOFILE_WRITER
+#endif // INCLUDE_WATCHER_ITA_AUDIOFILE_WRITER

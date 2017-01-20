@@ -1,71 +1,55 @@
 /*
-* ----------------------------------------------------------------
-*
-*		ITA core libs
-*		(c) Copyright Institute of Technical Acoustics (ITA)
-*		RWTH Aachen University, Germany, 2015-2017
-*
-* ----------------------------------------------------------------
-*				    ____  __________  _______
-*				   //  / //__   ___/ //  _   |
-*				  //  /    //  /    //  /_|  |
-*				 //  /    //  /    //  ___   |
-*				//__/    //__/    //__/   |__|
-*
-* ----------------------------------------------------------------
-*
-*/
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2017
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
 
-#ifndef INCLUDE_WATHER_ITA_AUDIOFILE_READER
-#define INCLUDE_WATHER_ITA_AUDIOFILE_READER
+#ifndef INCLUDE_WATCHER_ITA_AUDIOFILE_READER
+#define INCLUDE_WATCHER_ITA_AUDIOFILE_READER
 
 #include <ITABaseDefinitions.h>
 #include <ITAAudiofileCommon.h>
 
-// Includes der Standard Template Library (STL)
 #include <string>
 #include <vector>
 
-/**
- * Abstrakte Klasse welche allgemeine Leser für Audiodateien realisiert
- */
+//! Abstract reader interface for audio files
 class ITA_BASE_API ITAAudiofileReader
 {
 public:
-	//! Factory-Method (Lader erzeugen)
+	//! Factory-Method (creates loader)
 	/**
-	 * \note Gibt niemals NULL zurück. Löst aber ggf. eine ITAException aus
+	 * \note Never returns NULL but raises ITAException on error.
 	 */
 	static ITAAudiofileReader* create( const std::string& sFilePath );
-
-	//! Destruktor
 	virtual ~ITAAudiofileReader();
-
-	//! Eigenschaften zurückgeben
 	ITAAudiofileProperties getAudiofileProperties() const;
-
-	//! Quantisierungstyp zurückgeben
 	ITAQuantization getQuantization() const;
-
-	//! Domäne zurückgeben
 	ITADomain getDomain() const;
-
-	//! Anzahl der Kanäle zurückgeben
 	int getNumberOfChannels() const;
-
-	//! Samplerate zurückgeben
 	double getSamplerate() const;
 
-	//! Länge der Audiodatei in Samples zurückgeben
+	//! Returns absolute length of audio file in samples
 	int getLength() const;
 
-	//! Aktuelle Position in der Audiodatei zurückgeben
+	//! Returns current read cursor position
 	int getCursor() const;
 
-	//! Kommentar der Audio zurückgeben
 	std::string getComment() const;
 
-	//! An eine Position in der Datei springen
+	//! Seek to a specified position inside audio file
 	virtual void seek( int iOffset ) = 0;
 
 	//! Lesen und Zielpuffer erzeugen
@@ -120,4 +104,4 @@ ITA_BASE_API std::vector<float*> readAudiofile( const std::string& sFilePath, IT
 //! Audiodatei in Puffer laden (Puffer sind vorgegeben)
 ITA_BASE_API void readAudiofile( const std::string& sFilePath, ITAAudiofileProperties& props, std::vector< float* >& vpfData );
 
-#endif // INCLUDE_WATHER_ITA_AUDIOFILE_READER
+#endif // INCLUDE_WATCHER_ITA_AUDIOFILE_READER

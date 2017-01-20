@@ -101,6 +101,7 @@ set( ITABaseSources
 	"src/ITASampleTypeConversion.cpp"
 	"src/ITASimpleConvolution.cpp"
 	"src/ITAStopWatch.cpp"
+	"src/ITATypes.cpp"
 	"src/ITAWinPCClock.cpp"
 	)
 

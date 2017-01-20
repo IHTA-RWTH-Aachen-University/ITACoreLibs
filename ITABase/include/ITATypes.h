@@ -19,8 +19,39 @@
 #ifndef INCLUDE_WATCHER_ITA_TYPES
 #define INCLUDE_WATCHER_ITA_TYPES
 
-#ifdef WIN32
+#include <ITABaseDefinitions.h>
+#include <ITATypes.h>
 
+#include <string>
+
+//! Quantization type
+ITA_BASE_API enum struct ITAQuantization
+{
+	ITA_UNKNOWN_QUANTIZATION,
+	ITA_INT16,
+	ITA_INT20,
+	ITA_INT24,
+	ITA_INT32,
+	ITA_FLOAT,
+	ITA_DOUBLE
+};
+
+//! Return quantization as human readible string
+ITA_BASE_API std::string toString( ITAQuantization eQuantization );
+
+//! Domain type
+ITA_BASE_API enum struct ITADomain
+{
+	ITA_UNKNOWN_DOMAIN,
+	ITA_TIME_DOMAIN,
+	ITA_FREQUENCY_DOMAIN,
+	ITA_SPHERICAL_HARMONICS_DOMAIN,
+};
+
+//! Return domain as human readible string
+ITA_BASE_API std::string toString( ITADomain eDomain );
+
+#ifdef WIN32
 // Define necessary typedef from stdint.h for Microsoft compilers before Visual C++ 2010
 #if _MSC_VER < 1600
 

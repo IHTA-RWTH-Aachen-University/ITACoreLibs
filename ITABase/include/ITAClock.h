@@ -19,7 +19,6 @@
 #ifndef INCLUDE_WATCHER_ITA_CLOCK
 #define INCLUDE_WATCHER_ITA_CLOCK
 
-// ITABase
 #include <ITABaseDefinitions.h>
 
 #include <string>

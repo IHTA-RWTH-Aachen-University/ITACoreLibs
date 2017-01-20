@@ -174,7 +174,9 @@ bool listFilesInDirectory(const std::string& sPath, std::vector<std::string>& vs
 			vsFilenames.push_back(sFilename);
 	} while (FindNextFile(h, &oData) != 0);
 
+#ifdef DEBUG
 	DWORD dwError = GetLastError();
+#endif
 
 	FindClose(h);
 
