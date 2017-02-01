@@ -2,7 +2,7 @@
 
 #include <ITAAudiofileWriter.h>
 #include <ITAConstants.h>
-#include <ITAFilesystemUtils.h>
+#include <ITAFileSystemUtils.h>
 #include <ITAHDFTSpectrum.h>
 #include <ITASampleFrame.h>
 #include <ITAStringUtils.h>
