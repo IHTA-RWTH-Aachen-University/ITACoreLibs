@@ -28,7 +28,7 @@
 #include <ITAAtomicPrimitives.h>
 #include <ITAFFT.h>
 #include <ITASampleFrame.h>
-#include <ITAStopwatch.h>
+#include <ITAStopWatch.h>
 #include <ITAHDFTSpectra.h>
 
 #include <VistaBase/VistaVector3D.h>

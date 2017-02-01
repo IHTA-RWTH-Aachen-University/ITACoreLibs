@@ -264,12 +264,12 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		for( int i = 0; i < ( *pHRTF )[ 0 ]->getSize(); i++ )
 		{
 			float fMag = ( *pHRTF )[ 0 ]->calcMagnitude( i );
-			( *pHRTF )[ 0 ]->setMagnitudePreservePhase( i, std::powf( fMag, m_fWaveIncidenceAngleCompensationFactor ) );
+			( *pHRTF )[ 0 ]->setMagnitudePreservePhase( i, std::pow( fMag, m_fWaveIncidenceAngleCompensationFactor ) );
 		}
 
 		// Compensate initial HRTF energy when WICK is used (left channel)
 		assert( fEnergy > 0 );
-		float fEnergyCompensation = std::powf( fEnergy, ( 1 - m_fWaveIncidenceAngleCompensationFactor ) );
+		float fEnergyCompensation = std::pow( fEnergy, ( 1 - m_fWaveIncidenceAngleCompensationFactor ) );
 		( *pHRTF )[ 0 ]->mul( fEnergyCompensation );
 
 
@@ -280,12 +280,12 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		for( int i = 0; i < ( *pHRTF )[ 1 ]->getSize(); i++ )
 		{
 			float fMag = ( *pHRTF )[ 1 ]->calcMagnitude( i );
-			( *pHRTF )[ 1 ]->setMagnitudePreservePhase( i, std::powf( fMag, m_fWaveIncidenceAngleCompensationFactor ) );
+			( *pHRTF )[ 1 ]->setMagnitudePreservePhase( i, std::pow( fMag, m_fWaveIncidenceAngleCompensationFactor ) );
 		}
 
 		// Compensate initial HRTF energy when WICK is used (right channel)
 		assert( fEnergy > 0 );
-		fEnergyCompensation = std::powf( fEnergy, ( 1 - m_fWaveIncidenceAngleCompensationFactor ) );
+		fEnergyCompensation = std::pow( fEnergy, ( 1 - m_fWaveIncidenceAngleCompensationFactor ) );
 		( *pHRTF )[ 1 ]->mul( fEnergyCompensation );
 
 

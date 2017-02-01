@@ -67,6 +67,10 @@ else( )
 	add_definitions( -DITA_CTC_STATIC -DITA_CONVOLUTION_STATIC -DITA_FFT_STATIC -DITA_BASE_STATIC -DITA_DATA_SOURCES_STATIC )
 endif( )
 
+if( NOT WIN32 )
+        add_definitions( -std=gnu++11)
+endif( )
+
 
 # linker
 add_library( ITACTC ${ITACTCHeader} ${ITACTCSources} )
