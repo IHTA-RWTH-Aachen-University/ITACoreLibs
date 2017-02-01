@@ -7,8 +7,9 @@ include( VistaCommon )
 
 # dependencies
 vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
-vista_use_package( ASIO )
-vista_use_package( Portaudio )
+vista_use_package( ASIO QUIET )
+vista_use_package( Portaudio QUIET )
+vista_use_package( JACK QUIET )
 
 if( NOT DEFINED ITA_CORE_LIBS_BUILD_STATIC )
 	set( ITA_CORE_LIBS_BUILD_STATIC OFF CACHE BOOL "Build all ITA core libs in static mode" )
