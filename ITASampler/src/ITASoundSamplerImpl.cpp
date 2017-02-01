@@ -31,6 +31,8 @@
 #include <ITANumericUtils.h>
 #include <ITAStringUtils.h>
 
+#include <cstring>
+
 // Vorgabe: Anzahl Samples für Fading bei Pause/Fortsetzen einer Wiedergabe
 #define DEFAULT_PAUSE_FADE_LENGTH 256
 

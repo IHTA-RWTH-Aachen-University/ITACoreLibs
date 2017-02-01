@@ -1,15 +1,15 @@
-
 #ifndef INCLUDE_WATCHER_ITA_SOUND_SAMPLER_IMPL
 #define INCLUDE_WATCHER_ITA_SOUND_SAMPLER_IMPL
 
 #include <ITASoundSampler.h>
 
 #include <map>
+#include <string>
 #include <vector>
 
 #include "ITASoundSamplerSlotbuffer.h"
 #include <ITACriticalSection.h>
-#include <ITADatasourceRealization.h>
+#include <ITADataSourceRealization.h>
 
 class ITADatasourceRealization;
 class ITASoundSampleImpl;
@@ -84,7 +84,7 @@ private:
 		std::vector<int> viChannelRoutings;		// Ausgabe Kanäle der einzelnen Spurkanäle
 		std::vector<double> vdChannelGains;		// Lautstärken der Spurkanäle
 
-		inline Track() {}
+		inline Track() {};
 
 		inline Track( int iChannels )
 		{
