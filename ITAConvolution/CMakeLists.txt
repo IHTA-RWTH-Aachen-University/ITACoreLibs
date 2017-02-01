@@ -6,7 +6,7 @@ list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
 include( VistaCommon )
 
 # dependencies
-vista_use_package( ITABASE REQUIRED FIND_DEPENDENCIES )
+vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
 vista_use_package( TBB REQUIRED )
 
@@ -41,6 +41,10 @@ if( BUILD_SHARED_LIBS )
 	add_definitions( -DITA_CONVOLUTION_EXPORT )
 else( )
 	add_definitions( -DITA_CONVOLUTION_STATIC -DITA_FFT_STATIC -DITA_BASE_STATIC -DITA_DATA_SOURCES_STATIC )
+endif( )
+
+if( NOT WIN32 )
+	add_definitions( -std=gnu++11)
 endif( )
 
 
