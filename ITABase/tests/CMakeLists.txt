@@ -30,3 +30,6 @@ if( ITA_BASE_WITH_SNDFILE )
 	set_property( TARGET SampleFrameTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 	
 endif( )
+
+
+add_subdirectory( "VistaTests" )
