@@ -1,5 +1,3 @@
-// $Id: ITAConvolutionImpl.h,v 1.1 2010-04-21 21:15:14 fwefers Exp $
-
 #ifndef __ITA_CONVOLUTION_IMPL_H__
 #define __ITA_CONVOLUTION_IMPL_H__
 
