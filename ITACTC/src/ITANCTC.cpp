@@ -1,7 +1,4 @@
-// $Id: ITANCTC.cpp 2395 2012-04-20 06:58:52Z stienen $
-
 #include <ITANCTC.h>
-#include <ITACTCUtils.h>
 
 #include <assert.h>
 #include <complex>
@@ -15,6 +12,7 @@
 #include <ITAHDFTSpectrum.h>
 #include <ITANumericUtils.h>
 #include <ITAStringUtils.h>
+#include <ITAFFTUtils.h>
 
 ITANCTC::ITANCTC( const Config& oNCTCConfig )
 	: m_oConfig( oNCTCConfig )
@@ -227,7 +225,7 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		m_fft.execute( m_sfCTC_temp[ 1 ].data(), ( *pHRTF )[ 1 ]->data() );
 
 #ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
-		pHRTF->Export( "HRIR_LS" + IntToString( n+1 ) + "_RAW" );
+		ITAFFTUtils::Export(pHRTF, "HRIR_LS" + IntToString(n + 1) + "_RAW");
 #endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
 	}
 
@@ -292,7 +290,7 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 
 
 #ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
-		pHRTF->Export( "HRIR_LS" + IntToString( n + 1 ) + "_WICKed" );
+		ITAFFTUtils::Export(pHRTF, "HRIR_LS" + IntToString(n + 1) + "_WICKed");
 #endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
 
 		//  --- CTC compensation factor ---
@@ -311,7 +309,7 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		(*pHRTF)[1]->mul(fRightChannelCTC);
 		
 #ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
-		pHRTF->Export("HRIR_LS" + IntToString(n + 1) + "_WICKedPlusCTCFactor");
+		ITAFFTUtils::Export(pHRTF, "HRIR_LS" + IntToString(n + 1) + "_WICKedPlusCTCFactor");
 #endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
 		
 		//  --- Weighting ---
@@ -409,7 +407,7 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		( *pCTCFilter )[ 1 ]->add( t );
 
 #ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
-		pCTCFilter->Export( "CTCFilter_noshift_" + IntToString( n+1 ) );
+		ITAFFTUtils::Export(pCTCFilter, "CTCFilter_noshift_" + IntToString(n + 1));
 #endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE 
 
 
@@ -430,7 +428,7 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		m_fft.execute( sfTargetData_shift[ 1 ].data(), ( *pCTCFilter )[ 1 ]->data() );
 
 #ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
-		pCTCFilter->Export( "CTCFilter_shift_" + IntToString( n+1 ) );
+		ITAFFTUtils::Export(pCTCFilter, "CTCFilter_shift_" + IntToString(n + 1));
 #endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
 	}
 
