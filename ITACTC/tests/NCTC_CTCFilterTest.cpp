@@ -1,7 +1,7 @@
 #include <ITANCTC.h>
 
-#include <ITAFilesystemUtils.h>
-#include <ITAStopwatch.h>
+#include <ITAFileSystemUtils.h>
+#include <ITAStopWatch.h>
 #include <ITAStringUtils.h>
 #include <ITAFFTUtils.h>
 
