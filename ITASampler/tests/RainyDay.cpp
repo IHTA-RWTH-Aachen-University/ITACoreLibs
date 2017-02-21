@@ -5,7 +5,7 @@
 #include <ITADataSourceUtils.h>
 #include <ITAAsioInterface.h>
 #include <ITASampleFrame.h>
-#include <ITAStopSatch.h>
+#include <ITAStopWatch.h>
 #include <ITAConstants.h>
 
 // ITA sampler
