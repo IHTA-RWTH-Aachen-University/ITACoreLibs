@@ -2,7 +2,7 @@
 #include <ITASoundSampler.h>
 #include <ITASampleClock.h>
 #include <ITANumericUtils.h>
-#include <ITADatasourceUtils.h>
+#include <ITADataSourceUtils.h>
 #include <time.h>
 #include <iostream>
 

@@ -44,7 +44,7 @@ public:
 	 *
 	 * Hinweis: Die Sample-Daten werden kopiert.
 	 */
-	ITASoundSampleImpl::ITASoundSampleImpl(const float** ppfChannelData, int iNumberOfChannels, int iLength, std::string sName="");
+	ITASoundSampleImpl(const float** ppfChannelData, int iNumberOfChannels, int iLength, std::string sName="");
 
 	~ITASoundSampleImpl();
 

@@ -17,16 +17,18 @@ if( ITA_CORE_LIBS_BUILD_STATIC )
 endif( )
 
 
-add_executable( DrumsOnKeyboard DrumsOnKeyboard.cpp )
-target_link_libraries( DrumsOnKeyboard ${VISTA_USE_PACKAGE_LIBRARIES} )
+if( VASIO_FOUND )
+	add_executable( DrumsOnKeyboard DrumsOnKeyboard.cpp )
+	target_link_libraries( DrumsOnKeyboard ${VISTA_USE_PACKAGE_LIBRARIES} )
 
-vista_configure_app( DrumsOnKeyboard )
-vista_install( DrumsOnKeyboard )
-vista_create_default_info_file( DrumsOnKeyboard )
+	vista_configure_app( DrumsOnKeyboard )
+	vista_install( DrumsOnKeyboard )
+	vista_create_default_info_file( DrumsOnKeyboard )
 
-set_property( TARGET DrumsOnKeyboard PROPERTY FOLDER "ITACoreLibs/Tests/ITASampler" )
+	set_property( TARGET DrumsOnKeyboard PROPERTY FOLDER "ITACoreLibs/Tests/ITASampler" )
+endif( )
 
-if( VOPENDAFF_FOUND )
+if( VOPENDAFF_FOUND AND VASIO_FOUND )
 	add_executable( RainyDay RainyDay.cpp )
 	target_link_libraries( RainyDay ${VISTA_USE_PACKAGE_LIBRARIES} )
 

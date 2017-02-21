@@ -21,6 +21,7 @@
 #include <ITAException.h>
 #include <ITAFunctors.h>
 
+#include <cstring>
 #include <algorithm>
 
 ITASoundSampleImpl::ITASoundSampleImpl(const std::string& sFilename, int iMaxNumberOfChannels, double dRequiredSamplerate, std::string sName)

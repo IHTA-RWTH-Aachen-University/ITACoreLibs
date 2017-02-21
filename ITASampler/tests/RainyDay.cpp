@@ -2,10 +2,10 @@
 #include <ITAException.h>
 #include <ITASampleClock.h>
 #include <ITANumericUtils.h>
-#include <ITADatasourceUtils.h>
+#include <ITADataSourceUtils.h>
 #include <ITAAsioInterface.h>
 #include <ITASampleFrame.h>
-#include <ITAStopWatch.h>
+#include <ITAStopSatch.h>
 #include <ITAConstants.h>
 
 // ITA sampler
