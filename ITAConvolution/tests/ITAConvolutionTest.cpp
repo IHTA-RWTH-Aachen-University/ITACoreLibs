@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <cstring>
 
 #include <ITAAudiofileReader.h>
 #include <ITAAudiofileWriter.h>
