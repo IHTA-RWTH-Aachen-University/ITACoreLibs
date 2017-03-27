@@ -66,11 +66,7 @@ public:
 	/**
 	 * \note Wurde bereits die Zeitnahme gestartet, wird eine Ausnahme ausgelöst
 	 */
-	inline void start() 
-	{
-		m_dStart = m_pClock->getTime();
-		m_bStarted = true;
-	}
+	void start();
 
 	//! Zeitnahme stoppen
 	/**
