@@ -122,7 +122,8 @@ template< class T > void ITABufferedDataLogger< T >::setOutputFile( const std::s
 	m_sOutputFile = sFilename;
 };
 
-template< class T > void ITABufferedDataLogger< T >::clear() {
+template< class T > void ITABufferedDataLogger< T >::clear()
+{
 	m_vLogItems.clear();
 };
 
