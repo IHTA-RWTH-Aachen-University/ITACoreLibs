@@ -68,6 +68,10 @@ else( )
 	add_definitions( -DITA_BASE_STATIC -DITA_FFT_STATIC )
 endif( )
 
+if( NOT WIN32 )
+	add_definitions( -std=gnu++11 )
+endif( )
+
 
 # linker
 add_library( ITAFFT ${ITAFFTHeader} ${ITAFFTSources} )
