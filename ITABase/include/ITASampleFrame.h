@@ -16,8 +16,8 @@
 *
 */
 
-#ifndef INCLUDE_WATCHER_ITA_SAMPLEFRAME
-#define INCLUDE_WATCHER_ITA_SAMPLEFRAME
+#ifndef INCLUDE_WATCHER_ITA_SAMPLE_FRAME
+#define INCLUDE_WATCHER_ITA_SAMPLE_FRAME
 
 // ITABase
 #include <ITABaseDefinitions.h>
@@ -362,4 +362,4 @@ private:
 	typedef std::vector<ITASampleBuffer>::iterator ch_it;
 };
 
-#endif // INCLUDE_WATCHER_ITA_SAMPLEFRAME
+#endif // INCLUDE_WATCHER_ITA_SAMPLE_FRAME
