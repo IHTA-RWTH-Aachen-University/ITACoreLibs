@@ -114,10 +114,12 @@ public:
 	 * \param bZeroinit	Samples mit Nullen initialisieren?
 	 */
 	void Init( int iChannels, int iLength, bool bZeroinit );
+
+	//! Legacy Init with small caps style
 	inline void init( int iChannels, int iLength, bool bZeroinit )
 	{
 		return Init( iChannels, iLength, bZeroinit );
-	}
+	};
 
 	void Load( const std::string& sFilePath );
 	void Load( const std::string& sFilePath, double& dSampleRate );

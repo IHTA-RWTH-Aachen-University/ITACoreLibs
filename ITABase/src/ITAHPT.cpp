@@ -215,6 +215,6 @@ std::string convertTimeToHumanReadableString(double dSeconds) {
 		return buf;
 	}
 */
-	sprintf(buf, "%0.3f s ", dSeconds);
+	sprintf(buf, "%0.3f s", dSeconds);
 	return std::string(buf);
 }
