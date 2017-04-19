@@ -63,6 +63,13 @@ vista_create_default_info_file( ITAConvolution )
 set_property( TARGET ITAConvolution PROPERTY FOLDER "ITACoreLibs" )
 
 
+# apps
+if( ITA_CORE_LIBS_WITH_APPS )
+	set( ITACONVOLUTION_COMMON_BUILD TRUE )
+	add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/apps" )
+endif( )
+
+
 # tests
 if( ITA_CORE_LIBS_WITH_TESTS )
 	set( ITACONVOLUTION_COMMON_BUILD TRUE )
