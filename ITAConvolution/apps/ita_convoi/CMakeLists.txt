@@ -6,7 +6,11 @@ include( VistaCommon )
 
 vista_use_package( ITAConvolution REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITADataSources REQUIRED FIND_DEPENDENCIES )
-vista_use_package( VistaCoreLibs REQUIRED COMPONENTS VistaTools FIND_DEPENDENCIES )
+vista_use_package( VistaCoreLibs REQUIRED COMPONENTS VistaTools )
+
+if( NOT ITA_CORE_LIBS_INSTALL_WITH_DLLS )
+	set( ITA_CORE_LIBS_INSTALL_WITH_DLLS ON CACHE BOOL "Install ita_convoi with depending DLLs (use this switch with care)" )	
+endif( )
 
 if( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_BASE_STATIC -DITA_FFT_STATIC -DITA_CONVOLUTION_STATIC -DITA_DATA_SOURCES_STATIC )
@@ -28,3 +32,6 @@ vista_create_default_info_file( ita_convoi )
 
 set_property( TARGET ita_convoi PROPERTY FOLDER "ITACoreLibs/Apps/ITAConvolution" )
 
+if( ITA_CORE_LIBS_INSTALL_WITH_DLLS )
+	vista_install_all_dlls( bin )
+endif( )
