@@ -217,8 +217,8 @@ int main( int argc, char* argv[] )
 		case( 'm' ) :
 		{
 			// Toggle
-			oPatchBay.SetOutputMuted( iOutputID, !oPatchBay.IsOutputMuted( iOutputID ) );
-			if( oPatchBay.IsOutputMuted( iOutputID ) )
+			oMultiplier.SetMuted( !oMultiplier.IsMuted() );
+			if( oMultiplier.IsMuted() )
 				std::cout << "Output is now muted" <<  std::endl;
 			else
 				std::cout << "Output is loud" <<  std::endl;
@@ -226,17 +226,9 @@ int main( int argc, char* argv[] )
 		}
 		case( 'n' ) :
 		{
-			// Switch to next channel
-			if( iFilterChannels > 1 )
-			{
-				iCurrentIRChannelIndex = ( iCurrentIRChannelIndex + 1 ) % iFilterChannels;
-				ita_convio_exchange_channel( &oConvolver, sfIR, iCurrentIRChannelIndex );
-			}
-			else
-			{
-				std::cout << "Only one channel available, doing nothing." <<  std::endl;
-
-			}
+			// Switch to next (or only) channel
+			iCurrentIRChannelIndex = ( iCurrentIRChannelIndex + 1 ) % iFilterChannels;
+			ita_convio_exchange_channel( &oConvolver, sfIR, iCurrentIRChannelIndex );
 			break;
 		}
 		case( 'd' ) :

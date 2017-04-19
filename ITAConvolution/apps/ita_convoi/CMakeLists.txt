@@ -20,10 +20,11 @@ endif( )
 add_executable( ita_convoi "ita_convoi.cpp" )
 target_link_libraries( ita_convoi ${VISTA_USE_PACKAGE_LIBRARIES} )
 
+vista_set_target_msvc_arguments( ita_convoi "lang_short.wav rir_2s.wav" )
+
 vista_configure_app( ita_convoi )
 vista_install( ita_convoi )
 vista_create_default_info_file( ita_convoi )
 
 set_property( TARGET ita_convoi PROPERTY FOLDER "ITACoreLibs/Apps/ITAConvolution" )
 
-vista_set_target_msvc_arguments( ita_convoi "ita_demosound.wav" "unequal_dirac.wav" )
