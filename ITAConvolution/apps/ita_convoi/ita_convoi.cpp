@@ -23,7 +23,7 @@
 #include <ITAPortaudioInterface.h>
 #include <ITAAudiofileReader.h>
 #include <ITAStreamPatchBay.h>
-#include <ITADatasourceRealization.h>
+#include <ITADataSourceRealization.h>
 #include <ITAStreamMultiplier1N.h>
 #include <ITASampleFrame.h>
 
@@ -32,7 +32,12 @@
 #include <string>
 #include <iostream>
 #include <sstream>
+
+#ifdef WIN32
 #include <conio.h>
+#else
+#include <ncurses.h>
+#endif
 
 #include <VistaTools/VistaFileSystemFile.h>
 
