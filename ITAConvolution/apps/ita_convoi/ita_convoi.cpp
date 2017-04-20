@@ -149,7 +149,7 @@ int main( int argc, char* argv[] )
 	int iBlockLength = ITAPortaudioInterface::GetPreferredBufferSize();
 	if( argc > 3 )
 	{
-		iBlockLength = int( *argv[ 3 ] );
+		iBlockLength = atoi( argv[ 3 ] );
 	}
 
 	// Start audio streaming
@@ -157,8 +157,9 @@ int main( int argc, char* argv[] )
 	ITAPortaudioInterface oITAPA( dSamplingRate, iBlockLength );
 	int iPortaudioDeviceID = oITAPA.GetDefaultOutputDevice();
 	if( argc > 4 )
-		iPortaudioDeviceID = int( *argv[ 4 ] );
+		iPortaudioDeviceID = atoi( argv[ 4 ] );
 
+	std::cout << "Attempting to initialize Portaudio device with ID " << iPortaudioDeviceID << std::endl;
 	if( ( iError = oITAPA.Initialize( iPortaudioDeviceID ) ) != ITAPortaudioInterface::ITA_PA_NO_ERROR )
 	{
 		std::cerr << "Could not initialize Portaudio, encountered error: " << ITAPortaudioInterface::GetErrorCodeString( iError ) <<  std::endl;
