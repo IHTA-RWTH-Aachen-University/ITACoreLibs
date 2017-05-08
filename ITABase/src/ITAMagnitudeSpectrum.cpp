@@ -1,0 +1,41 @@
+﻿#include <ITAMagnitudeSpectrum.h>
+#include <ITAConstants.h>
+
+#include <numeric>
+
+CITAMagnitudeSpectrum::CITAMagnitudeSpectrum( const int nNumBands )
+	: CITASpectrum( nNumBands )
+{
+}
+
+void CITAMagnitudeSpectrum::SetIdentity()
+{
+	std::fill( m_vfValues.begin(), m_vfValues.end(), 0.0f );
+}
+
+void CITAMagnitudeSpectrum::SetZero()
+{
+	std::fill( m_vfValues.begin(), m_vfValues.end(), -std::numeric_limits< float >::infinity() );
+}
+
+bool CITAMagnitudeSpectrum::IsIdentity() const
+{
+	for( size_t n = 0; n < m_vfValues.size(); n++ )
+	{
+		if( m_vfValues[ n ] != 0.0f )
+			return false;
+	}
+
+	return true;
+}
+
+bool CITAMagnitudeSpectrum::IsZero() const
+{
+	for( size_t n = 0; n < m_vfValues.size(); n++ )
+	{
+		if( m_vfValues[ n ] != -std::numeric_limits< float >::infinity() )
+			return false;
+	}
+
+	return true;
+}

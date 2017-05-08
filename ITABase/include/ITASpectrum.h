@@ -1,0 +1,83 @@
+﻿/*
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2017
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
+
+#ifndef INCLUDE_WATCHER_ITA_SPECTRUM
+#define INCLUDE_WATCHER_ITA_SPECTRUM
+
+#include <ITABaseDefinitions.h>
+
+#include <string>
+#include <vector>
+
+//! Partly abstract scalar spectrum of arbitrary size and base frequencies
+/**
+  * Class for scalar spectra, intended to be used as a base class for decibel values (magnitudes) or 
+  * amplitude values (gains) or phase values (radiants, degrees) or group delays etc.
+  *
+  * Will raise CITAException on errors, also in constructor.
+  *
+  * @sa CITAHDFTSpectrum for complex-valued spectrum
+  *
+  */
+class ITA_BASE_API CITASpectrum
+{
+public:
+	CITASpectrum( const int nNumBands );
+	virtual inline ~CITASpectrum() {};
+
+	void SetName( const std::string& sVolatileName );
+	std::string GetName() const;
+
+	int GetNumBands() const;
+
+	const std::vector< float >& GetCenterFrequencies() const;
+	void SetCenterFrequencies( const std::vector< float >& vfCenterFrequencies );
+
+	void SetValues( const std::vector< float >& vfValues );
+	void SetValue( const int iFrequencyBandIndex, const float fValue );
+
+	virtual void SetIdentity() = 0;
+	virtual void SetZero() = 0;
+	virtual bool IsIdentity() const = 0;
+	virtual bool IsZero() const = 0;
+
+	//! Get a copy of the values (slow, do not use for read access)
+	std::vector< float > GetValuesCopy() const;
+
+	void Multiply( const float fFactor );
+	void Add( const float fSummand );
+	
+	//! Compare equality of values (ignores center frequencies, but requires matching number of bands)
+	virtual bool CompareEqualValues( const CITASpectrum& oOtherSpectrum, const float fThreshold = 10.0e-10 ) const = 0;
+	
+	//! Index operator for const values
+	const float& operator[]( int iFrequencyBandIndex ) const;
+
+	//! Index operator for actual values
+	float& operator[]( int iFrequencyBandIndex );
+
+
+protected:
+	std::vector< float > m_vfValues; //!< Scalar spectrum values of any kind
+	std::vector< float > m_vfCenterFrequencies; //!< Base or center frequencies for bands
+
+private:
+	std::string m_sName; //!< Volatile name for debugging / backtracking
+};
+
+#endif // INCLUDE_WATCHER_ITA_SPECTRUM
