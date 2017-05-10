@@ -8,6 +8,16 @@ CITAMagnitudeSpectrum::CITAMagnitudeSpectrum( const int nNumBands )
 {
 }
 
+void CITAMagnitudeSpectrum::SetMagnitudes( const std::vector< float >& vfMagnitudes )
+{
+	CITASpectrum::SetValues( vfMagnitudes );
+}
+
+void CITAMagnitudeSpectrum::SetMagnitude( const int iFrequencyBandIndex, const float fMagnitudeValue )
+{
+	CITASpectrum::SetValue( iFrequencyBandIndex, fMagnitudeValue );
+}
+
 void CITAMagnitudeSpectrum::SetIdentity()
 {
 	std::fill( m_vfValues.begin(), m_vfValues.end(), 0.0f );
@@ -39,3 +49,4 @@ bool CITAMagnitudeSpectrum::IsZero() const
 
 	return true;
 }
+

@@ -50,7 +50,7 @@ public:
 	bool IsIdentity() const;
 	bool IsZero() const;
 		
-	bool CompareEqual( const CITAMagnitudeSpectrum& oOtherSpectrum, const float fThreshold = 10.0e-10 ) const;
+	bool CompareEqualValues( const CITAMagnitudeSpectrum& oOtherSpectrum, const float fThreshold = 10.0e-10 ) const;
 };
 
 #endif // INCLUDE_WATCHER_ITA_MAGNITUDE_SPECTRUM

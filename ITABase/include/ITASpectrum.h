@@ -59,11 +59,20 @@ public:
 	//! Get a copy of the values (slow, do not use for read access)
 	std::vector< float > GetValuesCopy() const;
 
+	//! Scalar multiplication
 	void Multiply( const float fFactor );
+
+	//! Element-wise multiplication
+	void Multiply( const CITASpectrum& oOtherSpetrum );
+
+	//! Scalar addition
 	void Add( const float fSummand );
+
+	//! Element-wise addition
+	void Add( const CITASpectrum& oOtherSpetrum );
 	
 	//! Compare equality of values (ignores center frequencies, but requires matching number of bands)
-	virtual bool CompareEqualValues( const CITASpectrum& oOtherSpectrum, const float fThreshold = 10.0e-10 ) const = 0;
+	bool CompareEqualValues( const CITASpectrum& oOtherSpectrum, const float fThreshold = 10.0e-10 ) const;
 	
 	//! Index operator for const values
 	const float& operator[]( int iFrequencyBandIndex ) const;
