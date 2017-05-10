@@ -8,28 +8,38 @@ include( VistaCommon )
 vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 
 
-add_executable( SampleBufferTest SampleBufferTest.cpp )
-target_link_libraries( SampleBufferTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+add_executable( ITABaseSampleBufferTest ITABaseSampleBufferTest.cpp )
+target_link_libraries( ITABaseSampleBufferTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 
-vista_configure_app( SampleBufferTest )
-vista_install( SampleBufferTest )
-vista_create_default_info_file( SampleBufferTest )
+vista_configure_app( ITABaseSampleBufferTest )
+vista_install( ITABaseSampleBufferTest )
+vista_create_default_info_file( ITABaseSampleBufferTest )
 
-set_property( TARGET SampleBufferTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+set_property( TARGET ITABaseSampleBufferTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 
 
 if( ITA_BASE_WITH_SNDFILE )
 
-	add_executable( SampleFrameTest SampleFrameTest.cpp )
-	target_link_libraries( SampleFrameTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+	add_executable( ITABaseSampleFrameTest ITABaseSampleFrameTest.cpp )
+	target_link_libraries( ITABaseSampleFrameTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 
-	vista_configure_app( SampleFrameTest )
-	vista_install( SampleFrameTest )
-	vista_create_default_info_file( SampleFrameTest )
+	vista_configure_app( ITABaseSampleFrameTest )
+	vista_install( ITABaseSampleFrameTest )
+	vista_create_default_info_file( ITABaseSampleFrameTest )
 
-	set_property( TARGET SampleFrameTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+	set_property( TARGET ITABaseSampleFrameTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 	
 endif( )
+
+
+add_executable( ITABaseSpectrumTests ITABaseSpectrumTests.cpp )
+target_link_libraries( ITABaseSpectrumTests ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITABaseSpectrumTests )
+vista_install( ITABaseSpectrumTests )
+vista_create_default_info_file( ITABaseSpectrumTests )
+
+set_property( TARGET ITABaseSpectrumTests PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 
 
 add_subdirectory( "VistaTests" )

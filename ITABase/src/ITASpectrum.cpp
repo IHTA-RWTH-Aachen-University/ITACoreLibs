@@ -20,6 +20,16 @@ std::string CITASpectrum::GetName() const
 	return m_sName;
 }
 
+void CITASpectrum::SetValueUnit( std::string sUnit )
+{
+	m_sValueUnit = sUnit;
+}
+
+std::string CITASpectrum::GetValueUnit() const
+{
+	return m_sValueUnit;
+}
+
 int CITASpectrum::GetNumBands() const
 {
 	return int( m_vfCenterFrequencies.size() );
@@ -119,4 +129,21 @@ float& CITASpectrum::operator[]( int iFrequencyBandIndex )
 
 	float& rV( m_vfValues[ iFrequencyBandIndex ] );
 	return rV;
+}
+
+std::ostream& operator<<( std::ostream& os, const CITASpectrum& oSpectrum )
+{
+	std::string sName = "Unnamed spectrum";
+	if( !oSpectrum.GetName().empty() )
+		sName = oSpectrum.GetName();
+	os << "[ ITASpectrum ] '" << sName << "' spectrum with " << oSpectrum.GetNumBands() << " bands." << std::endl;
+
+	for( int n = 0; n < oSpectrum.GetNumBands(); n++ )
+	{
+		if( n > 0 )
+			os << ", ";
+		os << oSpectrum.GetCenterFrequencies()[ n ] << " Hz = " << oSpectrum[ n ] << " " << oSpectrum.GetValueUnit();
+	}
+
+	return os;
 }

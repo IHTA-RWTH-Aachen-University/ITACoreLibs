@@ -21,6 +21,7 @@
 
 #include <ITABaseDefinitions.h>
 
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,9 @@ public:
 
 	void SetName( const std::string& sVolatileName );
 	std::string GetName() const;
+
+	std::string GetValueUnit() const;
+	void SetValueUnit( std::string sUnit );
 
 	int GetNumBands() const;
 
@@ -79,14 +83,17 @@ public:
 
 	//! Index operator for actual values
 	float& operator[]( int iFrequencyBandIndex );
-
-
+	
 protected:
 	std::vector< float > m_vfValues; //!< Scalar spectrum values of any kind
 	std::vector< float > m_vfCenterFrequencies; //!< Base or center frequencies for bands
 
 private:
-	std::string m_sName; //!< Volatile name for debugging / backtracking
+	std::string m_sName; //!< Volatile name for output formatting
+	std::string m_sValueUnit; //!< Value unit, such as dB, dB(A) ... for output formatting.
 };
+
+//! STL stream output operator
+ITA_BASE_API std::ostream& operator<<( std::ostream& os, const CITASpectrum& oSpectrum );
 
 #endif // INCLUDE_WATCHER_ITA_SPECTRUM

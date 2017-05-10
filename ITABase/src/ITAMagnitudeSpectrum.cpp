@@ -6,6 +6,7 @@
 CITAMagnitudeSpectrum::CITAMagnitudeSpectrum( const int nNumBands )
 	: CITASpectrum( nNumBands )
 {
+	SetValueUnit( "dB" );
 }
 
 void CITAMagnitudeSpectrum::SetMagnitudes( const std::vector< float >& vfMagnitudes )
