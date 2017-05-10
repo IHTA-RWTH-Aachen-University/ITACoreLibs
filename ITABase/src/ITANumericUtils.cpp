@@ -3,6 +3,8 @@
 #include <ITAConstants.h>
 #include <ITAException.h>
 
+#include <numeric>
+
 using namespace ITAConstants;
 
 int getExp2(unsigned int x) {
@@ -117,26 +119,34 @@ float correctAngle360(float phi) {
 	return fmodf(phi, 360.0f);
 }
 
-double db10_to_ratio(double db) {
-	return (db == DECIBEL_MINUS_INFINITY ? 0 : pow(10, db/10.0));
+double db10_to_ratio( const double db )
+{
+	return ( db == -std::numeric_limits< double >::infinity() ? 0.0f : pow( 10.0f, db / 10.0f ) );
 }
 
-double ratio_to_db10(double r) {
-	if (r < 0) ITA_EXCEPT0(INVALID_PARAMETER);
-	return (r == 0 ? DECIBEL_MINUS_INFINITY : 10*log10(r));
+double db20_to_ratio( const double db )
+{
+	return ( db == -std::numeric_limits< double >::infinity() ? 0.0f : pow( 10.0f, db / 20.0f ) );
 }
 
-double db20_to_ratio(double db) {
-	return (db == DECIBEL_MINUS_INFINITY ? 0 : pow(10, db/20.0));
-}
-
-double ratio_to_db20( double r )
+double ratio_to_db10( const double r )
 {
 	if( r < 0.0f )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Conversion to decibel not possible for negative values" );
 
 	if( r == 0.0f )
-		return DECIBEL_MINUS_INFINITY;
+		return -std::numeric_limits< double >::infinity();
+	else
+		return 10.0f * log10( r );
+}
+
+double ratio_to_db20( const double r )
+{
+	if( r < 0.0f )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Conversion to decibel not possible for negative values" );
+
+	if( r == 0.0f )
+		return -std::numeric_limits< double >::infinity();
 	else
 		return 20.0f * log10( r );
 }

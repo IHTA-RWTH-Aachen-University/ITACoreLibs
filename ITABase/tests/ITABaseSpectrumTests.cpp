@@ -50,10 +50,20 @@ void test_ratio_to_db()
 	CITAThirdOctaveMagnitudeSpectrum oTOSpectrumConvertToRatio;
 	oTOSpectrumConvertToRatio.SetName( "Test unit gain spectrum to db" );
 	oTOSpectrumConvertToRatio.SetValueUnit( "(gain)" );
-	oTOSpectrumConvertToRatio.SetZero();
+	oTOSpectrumConvertToRatio.SetIdentity(); // db -> all zeros
 
 	for( int n = 0; n < oTOSpectrumConvertToRatio.GetNumBands(); n++ )
-		oTOSpectrumConvertToRatio[ n ] = ratio_to_db10( oTOSpectrumConvertToRatio[ n ] );
+		oTOSpectrumConvertToRatio[ n ] = ratio_to_db10( oTOSpectrumConvertToRatio[ n ] ); // zero to db -> -inf
+
+	oTOSpectrumConvertToRatio.SetValueUnit( "dB" );
+
+	cout << oTOSpectrumConvertToRatio << endl;
+
+	// Convert gains "1"
+	oTOSpectrumConvertToRatio.SetIdentity(); // db -> all zeros
+	oTOSpectrumConvertToRatio.Add( 1.0f ); // gains now all 1.0
+	for( int n = 0; n < oTOSpectrumConvertToRatio.GetNumBands(); n++ )
+		oTOSpectrumConvertToRatio[ n ] = ratio_to_db10( oTOSpectrumConvertToRatio[ n ] ); // ratio 1 to db -> 0
 
 	oTOSpectrumConvertToRatio.SetValueUnit( "dB" );
 
