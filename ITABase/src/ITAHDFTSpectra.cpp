@@ -14,7 +14,7 @@ ITAHDFTSpectra::ITAHDFTSpectra( const double dSampleRate, const int iNumChannels
 	if( iDFTSize < 1 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Invalid DFT size" );
 
-	for( int i=0; i<iNumChannels; i++ )
+	for( int i = 0; i < iNumChannels; i++ )
 		m_vpSpectra.push_back( new ITAHDFTSpectrum( dSampleRate, iDFTSize, bZeroInit ) );
 }
 
@@ -23,14 +23,14 @@ ITAHDFTSpectra::ITAHDFTSpectra( const std::vector< ITAHDFTSpectrum* >& vpSpectru
 	if( vpSpectrumVec.size() == 0 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "At least one DFT channel must be used" );
 
-	for( size_t i=0; i<vpSpectrumVec.size(); i++ )
+	for( size_t i = 0; i < vpSpectrumVec.size(); i++ )
 	{
-		const ITAHDFTSpectrum* pSpectrum( vpSpectrumVec[i] );
+		const ITAHDFTSpectrum* pSpectrum( vpSpectrumVec[ i ] );
 		if( pSpectrum->getDFTSize() <= 0 )
-			ITA_EXCEPT1( INVALID_PARAMETER, "Invalid DFT size in spectrum number " + IntToString( int(i) ) );
+			ITA_EXCEPT1( INVALID_PARAMETER, "Invalid DFT size in spectrum number " + IntToString( int( i ) ) );
 
 		if( pSpectrum->getSamplerate() <= 0 )
-			ITA_EXCEPT1( INVALID_PARAMETER, "Invalid sampling rate in spectrum number " + IntToString( int(i) ) );
+			ITA_EXCEPT1( INVALID_PARAMETER, "Invalid sampling rate in spectrum number " + IntToString( int( i ) ) );
 
 		m_vpSpectra.push_back( new ITAHDFTSpectrum( pSpectrum ) ); // copy
 	}
@@ -38,18 +38,18 @@ ITAHDFTSpectra::ITAHDFTSpectra( const std::vector< ITAHDFTSpectrum* >& vpSpectru
 
 ITAHDFTSpectra::~ITAHDFTSpectra()
 {
-	for( size_t i=0; i<m_vpSpectra.size(); i++ )
-		delete m_vpSpectra[i];
+	for( size_t i = 0; i < m_vpSpectra.size(); i++ )
+		delete m_vpSpectra[ i ];
 }
 
 float ITAHDFTSpectra::GetMaxEnergy( int* piIdx ) const
 {
 	float fEnergyTemp;
 	float fEnergyMax = -1.0f;
-	for (size_t n = 0; n < m_vpSpectra.size(); n++)
+	for( size_t n = 0; n < m_vpSpectra.size(); n++ )
 	{
-		fEnergyTemp = m_vpSpectra[n]->getEnergy();
-		if (fEnergyTemp > fEnergyMax)
+		fEnergyTemp = m_vpSpectra[ n ]->getEnergy();
+		if( fEnergyTemp > fEnergyMax )
 		{
 			fEnergyMax = fEnergyTemp;
 			*piIdx = int( n );
@@ -59,35 +59,35 @@ float ITAHDFTSpectra::GetMaxEnergy( int* piIdx ) const
 	return fEnergyMax;
 }
 
-void ITAHDFTSpectra::CopyFrom(const ITAHDFTSpectra *otherSpectra)
+void ITAHDFTSpectra::CopyFrom( const ITAHDFTSpectra *otherSpectra )
 {
-	int iNumChannels=otherSpectra->GetNumChannels();
-	
+	int iNumChannels = otherSpectra->GetNumChannels();
+
 	m_vpSpectra.clear();
-	
-	for( int i=0; i<iNumChannels; i++ )
+
+	for( int i = 0; i < iNumChannels; i++ )
 	{
-        //ITAHDFTSpectrum* tempSpectrum = new ITAHDFTSpectrum(double(otherSpectra->GetSampleRate()),int(otherSpectra->GetDFTSize()));
-        ITAHDFTSpectrum* tempSpectrum = new ITAHDFTSpectrum((*otherSpectra)[i]);
-        //tempSpectrum->copyFrom((*otherSpectra)[i]);
-		m_vpSpectra.push_back(tempSpectrum);
+		//ITAHDFTSpectrum* tempSpectrum = new ITAHDFTSpectrum(double(otherSpectra->GetSampleRate()),int(otherSpectra->GetDFTSize()));
+		ITAHDFTSpectrum* tempSpectrum = new ITAHDFTSpectrum( ( *otherSpectra )[ i ] );
+		//tempSpectrum->copyFrom((*otherSpectra)[i]);
+		m_vpSpectra.push_back( tempSpectrum );
 	}
 }
 
 void ITAHDFTSpectra::SetUnity()
 {
-	for( size_t i=0; i<m_vpSpectra.size(); i++ )
+	for( size_t i = 0; i < m_vpSpectra.size(); i++ )
 	{
-		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[i] );
+		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
 		pSpectrum->SetUnity();
 	}
 }
 
 void ITAHDFTSpectra::SetZero()
 {
-	for( size_t i=0; i<m_vpSpectra.size(); i++ )
+	for( size_t i = 0; i < m_vpSpectra.size(); i++ )
 	{
-		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[i] );
+		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
 		pSpectrum->mul( 0.0f );
 	}
 }
@@ -99,12 +99,12 @@ int ITAHDFTSpectra::GetNumChannels() const
 
 int ITAHDFTSpectra::GetDFTSize() const
 {
-	return m_vpSpectra[0]->getDFTSize();
+	return m_vpSpectra[ 0 ]->getDFTSize();
 }
 
 double ITAHDFTSpectra::GetSampleRate() const
 {
-	return m_vpSpectra[0]->getSamplerate();
+	return m_vpSpectra[ 0 ]->getSamplerate();
 }
 
 void ITAHDFTSpectra::add( const ITAHDFTSpectra* pSource )
@@ -112,10 +112,10 @@ void ITAHDFTSpectra::add( const ITAHDFTSpectra* pSource )
 	if( GetNumChannels() != pSource->GetNumChannels() )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Channel number mismatch" );
 
-	for( int i=0; i<GetNumChannels(); i++ )
+	for( int i = 0; i < GetNumChannels(); i++ )
 	{
-		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[i] );
-		const ITAHDFTSpectrum* pSourceSpectrum( (*pSource)[i] );
+		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
+		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
 		pSpectrum->add( pSourceSpectrum );
 	}
 
@@ -127,10 +127,10 @@ void ITAHDFTSpectra::sub( const ITAHDFTSpectra* pSource )
 	if( GetNumChannels() != pSource->GetNumChannels() )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Channel number mismatch" );
 
-	for( int i=0; i<GetNumChannels(); i++ )
+	for( int i = 0; i < GetNumChannels(); i++ )
 	{
-		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[i] );
-		const ITAHDFTSpectrum* pSourceSpectrum( (*pSource)[i] );
+		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
+		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
 		pSpectrum->sub( pSourceSpectrum );
 	}
 
@@ -142,10 +142,10 @@ void ITAHDFTSpectra::mul( const ITAHDFTSpectra* pSource )
 	if( GetNumChannels() != pSource->GetNumChannels() )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Channel number mismatch" );
 
-	for( int i=0; i<GetNumChannels(); i++ )
+	for( int i = 0; i < GetNumChannels(); i++ )
 	{
-		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[i] );
-		const ITAHDFTSpectrum* pSourceSpectrum( (*pSource)[i] );
+		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
+		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
 		pSpectrum->mul( pSourceSpectrum );
 	}
 
@@ -157,10 +157,10 @@ void ITAHDFTSpectra::mul_conj( const ITAHDFTSpectra* pSource )
 	if( GetNumChannels() != pSource->GetNumChannels() )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Channel number mismatch" );
 
-	for( int i=0; i<GetNumChannels(); i++ )
+	for( int i = 0; i < GetNumChannels(); i++ )
 	{
-		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[i] );
-		const ITAHDFTSpectrum* pSourceSpectrum( (*pSource)[i] );
+		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
+		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
 		pSpectrum->mul( pSourceSpectrum );
 	}
 
@@ -177,10 +177,10 @@ void ITAHDFTSpectra::div( const ITAHDFTSpectra* pSource )
 	if( GetNumChannels() != pSource->GetNumChannels() )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Channel number mismatch" );
 
-	for( int i=0; i<GetNumChannels(); i++ )
+	for( int i = 0; i < GetNumChannels(); i++ )
 	{
-		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[i] );
-		const ITAHDFTSpectrum* pSourceSpectrum( (*pSource)[i] );
+		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
+		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
 		pSpectrum->div( pSourceSpectrum );
 	}
 
@@ -189,9 +189,9 @@ void ITAHDFTSpectra::div( const ITAHDFTSpectra* pSource )
 
 const ITAHDFTSpectrum* ITAHDFTSpectra::operator[]( const int iIdx ) const
 {
-	return m_vpSpectra[iIdx];
+	return m_vpSpectra[ iIdx ];
 }
 ITAHDFTSpectrum* ITAHDFTSpectra::operator[]( const int iIdx )
 {
-	return m_vpSpectra[iIdx];
+	return m_vpSpectra[ iIdx ];
 }

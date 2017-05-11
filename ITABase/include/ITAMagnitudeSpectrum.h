@@ -40,7 +40,6 @@ public:
 	
 	std::vector< float > GetMagnitudesCopy() const;
 	const std::vector< float >& GetMagnitudes() const;
-	const std::vector< float >& GetFrequencies() const;
 
 	void SetMagnitudes( const std::vector< float >& vfMagnitudes );
 	void SetMagnitude( const int iFrequencyBandIndex, const float fMagnitudeValue );

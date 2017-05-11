@@ -11,8 +11,10 @@
 
 static ITAClock* pDefaultClock = NULL;
 
-ITAClock* ITAClock::getDefaultClock() {
-	if (!pDefaultClock) {
+ITAClock* ITAClock::getDefaultClock()
+{
+	if( !pDefaultClock )
+	{
 #ifdef WIN32
 		// Standard auf Windows-Systemen: Windows Performance Counters
 		pDefaultClock = ITAWinPCClock::getInstance();
@@ -22,7 +24,7 @@ ITAClock* ITAClock::getDefaultClock() {
 		pDefaultClock = ITAPosixRealtimeClock::getInstance();
 #endif
 		// Kein Standard-Zeitgeber für diese Plattform -> Ausnahme!
-		if (!pDefaultClock) ITA_EXCEPT1(NOT_IMPLEMENTED, "Could not create a default clock instance (activate HAVE_POSIX if available)");
+		if( !pDefaultClock ) ITA_EXCEPT1( NOT_IMPLEMENTED, "Could not create a default clock instance (activate HAVE_POSIX if available)" );
 	}
 
 	return pDefaultClock;

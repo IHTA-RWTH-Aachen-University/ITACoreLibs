@@ -50,37 +50,43 @@ ITAConversion g_oDefaultConversion( ITAConversion::STRICT_MODE | ITAConversion::
 
 // --------------------------------------------------------------------------
 
-std::string nTimes( std::string s, unsigned int n ) {
+std::string nTimes( std::string s, unsigned int n )
+{
 	std::string result;
 	for( unsigned int i = 0; i < n; i++ ) result += s;
 	return result;
 }
 
-std::string BoolToString( bool bValue ) {
+std::string BoolToString( bool bValue ) 
+{
 	std::stringstream ssStream;
 	ssStream << bValue;
 	return ssStream.str();
 }
 
-std::string IntToString( int iValue ) {
+std::string IntToString( int iValue )
+{
 	std::stringstream ssStream;
 	ssStream << iValue;
 	return ssStream.str();
 }
 
-std::string UIntToString( unsigned int uiValue ) {
+std::string UIntToString( unsigned int uiValue )
+{
 	std::stringstream ssStream;
 	ssStream << uiValue;
 	return ssStream.str();
 }
 
-std::string LongToString( unsigned int lValue ) {
+std::string LongToString( unsigned int lValue )
+{
 	std::stringstream ssStream;
 	ssStream << lValue;
 	return ssStream.str();
 }
 
-std::string Int64ToString( int64_t i64Value ) {
+std::string Int64ToString( int64_t i64Value )
+{
 	std::stringstream ssStream;
 	ssStream << i64Value;
 	return ssStream.str();

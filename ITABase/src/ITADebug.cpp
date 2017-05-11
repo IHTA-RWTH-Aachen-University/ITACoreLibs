@@ -11,19 +11,20 @@
 
 // Lock für den Puffer in den Ausgabe-Routinen
 static ITACriticalSection g_csDebugPrintf;
-static char g_pszDebugPrintfBuf[16384];
+static char g_pszDebugPrintfBuf[ 16384 ];
 
 #ifdef _DEBUG
 
-void DEBUG_PRINTF(const char * format, ... ) {
+void DEBUG_PRINTF( const char * format, ... )
+{
 
 	g_csDebugPrintf.enter();
 	va_list args;
-    va_start(args, format);
-	vsprintf_s(g_pszDebugPrintfBuf, DEBUG_PRINTF_BUFSIZE, format, args);
-	va_end(args);
+	va_start( args, format );
+	vsprintf_s( g_pszDebugPrintfBuf, DEBUG_PRINTF_BUFSIZE, format, args );
+	va_end( args );
 
-	OutputDebugStringA(g_pszDebugPrintfBuf);
+	OutputDebugStringA( g_pszDebugPrintfBuf );
 	g_csDebugPrintf.leave();
 }
 
@@ -50,23 +51,24 @@ void DEBUG_PRINTF(const char * format, ... ) {
  */
 
 typedef struct tagTHREADNAME_INFO {
-  DWORD dwType;			// must be 0x1000
-  LPCSTR szName;		// pointer to name (in user addr space)
-  DWORD dwThreadID;		// thread ID (-1=caller thread)
-  DWORD dwFlags;		// reserved for future use, must be zero
+	DWORD dwType;			// must be 0x1000
+	LPCSTR szName;		// pointer to name (in user addr space)
+	DWORD dwThreadID;		// thread ID (-1=caller thread)
+	DWORD dwFlags;		// reserved for future use, must be zero
 } THREADNAME_INFO;
 
-void SetThreadName(long lThreadID, const char* szThreadName) {
+void SetThreadName( long lThreadID, const char* szThreadName ) {
 	THREADNAME_INFO info;
 	{
 		info.dwType = 0x1000;
 		info.szName = szThreadName;
-		info.dwThreadID = (DWORD) lThreadID;
+		info.dwThreadID = ( DWORD ) lThreadID;
 		info.dwFlags = 0;
 	}
 	__try {
-		RaiseException( 0x406D1388, 0, sizeof(info)/sizeof(DWORD), (ULONG_PTR*) &info );
-	} __except (EXCEPTION_CONTINUE_EXECUTION) {}
+		RaiseException( 0x406D1388, 0, sizeof( info ) / sizeof( DWORD ), ( ULONG_PTR* ) &info );
+	}
+	__except( EXCEPTION_CONTINUE_EXECUTION ) {}
 }
 
 #endif // Win32

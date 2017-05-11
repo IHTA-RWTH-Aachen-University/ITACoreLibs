@@ -20,7 +20,8 @@ ITAStopWatch::ITAStopWatch()
 		start();
 		stop();
 		reset();
-		for( unsigned int i = 0; i < 100; i++ ) {
+		for( unsigned int i = 0; i < 100; i++ )
+		{
 			start();
 			stop();
 		}

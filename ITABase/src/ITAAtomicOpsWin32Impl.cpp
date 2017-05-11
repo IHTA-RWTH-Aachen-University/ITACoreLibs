@@ -3,12 +3,12 @@
 #define _WIN32_WINNT 0x0500 
 #include <windows.h>
 
-typedef union {
+typedef union
+{
 	LONG longValue;
 	float floatValue;
 } ConvLongFloat;
 
-//inline int atomic_read_int(volatile const int* src) {
 int atomic_read_int( volatile const int* src )
 {
 	/*
