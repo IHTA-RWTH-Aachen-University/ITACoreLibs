@@ -15,9 +15,9 @@
  * ----------------------------------------------------------------
  *
  */
-#include <DSMBCConvolver.h>
-#include <DSMBCFilter.h>
-#include <DSMBCFilterPool.h>
+#include <ITAUPConvolution.h>
+#include <ITAUPFilter.h>
+#include <ITAUPFilterPool.h>
 
 #include <ITAFileDataSource.h>
 #include <ITAPortaudioInterface.h>

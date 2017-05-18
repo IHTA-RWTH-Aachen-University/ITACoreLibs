@@ -7,9 +7,9 @@
 #include <ITAAudiofileReader.h>
 #include <ITAAudiofileWriter.h>
 
-#include <DSMBCConvolver.h>
-#include <DSMBCFilter.h>
-#include <DSMBCFilterPool.h>
+#include <ITAUPConvolution.h>
+#include <ITAUPFilter.h>
+#include <ITAUPFilterPool.h>
 #include <ITAFunctors.h>
 #include <ITANumericUtils.h>
 #include <ITAStringUtils.h>

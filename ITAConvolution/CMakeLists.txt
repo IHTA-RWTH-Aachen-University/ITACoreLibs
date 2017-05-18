@@ -5,6 +5,10 @@ project( ITAConvolution )
 list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
 include( VistaCommon )
 
+if( NOT DEFINED ITA_CONVOLUTION_UPCONV_WITH_POWER_SAVER )
+	set( ITA_CONVOLUTION_UPCONV_WITH_POWER_SAVER ON CACHE BOOL "Use power saving mode for uniform partitioned convolution (do not convolve blocks with zeros)" )
+endif( )
+
 # dependencies
 vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
@@ -16,20 +20,20 @@ include_directories( "include" )
 
 # sources
 set( ITAConvolutionHeader
-	include/DSMBCConvolver.h
-	include/DSMBCFilter.h
-	include/DSMBCFilterPool.h
-	include/DSMBCTrigger.h
-	include/ITAConvolution.h
-	include/ITAConvolutionDefinitions.h
+	"include/ITAUPConvolution.h"
+	"include/ITAUPFilter.h"
+	"include/ITAUPFilterPool.h"
+	"include/ITAUPTrigger.h"
+	"include/ITADirectConvolution.h"
+	"include/ITAConvolutionDefinitions.h"
 	)
 set( ITAConvolutionSources
-	src/DSMBCConvolver.cpp
-	src/DSMBCFilter.cpp
-	src/DSMBCFilterPool.cpp
-	src/ITAConvolution.cpp
-	src/ITAConvolutionImpl.cpp
-	src/ITAConvolutionImpl.h
+	"src/ITAUPConvolution.cpp"
+	"src/ITAUPFilter.cpp"
+	"src/ITAUPFilterPool.cpp"
+	"src/ITADirectConvolution.cpp"
+	"src/ITADirectConvolutionImpl.cpp"
+	"src/ITADirectConvolutionImpl.h"
 	)	
 
 
@@ -45,6 +49,10 @@ endif( )
 
 if( NOT WIN32 )
 	add_definitions( -std=gnu++11)
+endif( )
+
+if( ITA_CONVOLUTION_UPCONV_WITH_POWER_SAVER )
+	add_definitions( -DITA_CONVOLUTION_UPCONV_WITH_POWER_SAVER )
 endif( )
 
 

@@ -11,91 +11,96 @@
 #include <cassert>
 #include <cstring>
 
-// Leistungssparende Variante: Testen ob Filterkoeffizienten = 0 und nur effektive Teile falten.
-#define WITH_POWER_SAVER 1
 
-
-DSMBCFilter::DSMBCFilter(int iBlocklength, int iMaxFilterLength)
-: m_iBlocklength(iBlocklength)
-, m_pParent(NULL)
-, m_pFFT(NULL)
-, m_iNumEffectiveFilterParts(0)
-, m_oState(this)
+DSMBCFilter::DSMBCFilter( const int iBlocklength, const int iMaxFilterLength )
+	: m_iBlocklength( iBlocklength )
+	, m_pParent( NULL )
+	, m_pFFT( NULL )
+	, m_iNumEffectiveFilterParts( 0 )
+	, m_oState( this )
 {
-	m_iNumFilterParts = uprdiv(iMaxFilterLength, iBlocklength);
-	int iFreqCoeffs = iBlocklength+1;
+	m_iNumFilterParts = uprdiv( iMaxFilterLength, iBlocklength );
+	int iFreqCoeffs = iBlocklength + 1;
 
 	// Anzahl Filterteile bestimmen
-	m_vpfFreqData.resize(m_iNumFilterParts, NULL);
+	m_vpfFreqData.resize( m_iNumFilterParts, NULL );
 
 	// Datenpuffer allozieren
-	for (int i=0; i<m_iNumFilterParts; i++)
-		m_vpfFreqData[i] = fm_falloc(2*iFreqCoeffs, true);
+	for( int i = 0; i < m_iNumFilterParts; i++ )
+		m_vpfFreqData[ i ] = fm_falloc( 2 * iFreqCoeffs, true );
 
 	// FFT initial planen
-	m_pFFT = new ITAFFT(ITAFFT::FFT_R2C, 2*iBlocklength, m_vpfFreqData[0], m_vpfFreqData[0]);
+	m_pFFT = new ITAFFT( ITAFFT::FFT_R2C, 2 * iBlocklength, m_vpfFreqData[ 0 ], m_vpfFreqData[ 0 ] );
 }
 
-DSMBCFilter::~DSMBCFilter() {
+DSMBCFilter::~DSMBCFilter()
+{
 	// Datenpuffer freigeben
-	std::for_each(m_vpfFreqData.begin(), m_vpfFreqData.end(), fm_free);
+	std::for_each( m_vpfFreqData.begin(), m_vpfFreqData.end(), fm_free );
 
 	delete m_pFFT;
 }
 
-DSMBCFilterPool* DSMBCFilter::getParentFilterPool() const {
+DSMBCFilterPool* DSMBCFilter::getParentFilterPool() const
+{
 	return m_pParent;
 }
 
-void DSMBCFilter::release() {
-	if (m_pParent) m_pParent->releaseFilter(this);
+void DSMBCFilter::release()
+{
+	if( m_pParent ) m_pParent->releaseFilter( this );
 }
 
-bool DSMBCFilter::isInUse() const {
+bool DSMBCFilter::isInUse() const
+{
 	return m_oState.isInUse();
 }
 
-void DSMBCFilter::load(const float* pfFilterData, int iFilterLength) {
+void DSMBCFilter::load( const float* pfFilterData, const int iFilterLength )
+{
 	m_csReentrance.enter();
 
 	// Wichtig: Das Laden des Filter ist nur möglich,
 	//          wenn das Filter in keinem Falter aktuell benutzt wird
-	if (isInUse()) {
+	if( isInUse() )
+	{
 		m_csReentrance.leave();
-		ITA_EXCEPT1(MODAL_EXCEPTION, "Filter is placed for use or already in use");
+		ITA_EXCEPT1( MODAL_EXCEPTION, "Filter is placed for use or already in use" );
 	}
 
-	int iFreqCoeffs = m_iBlocklength+1;
+	int iFreqCoeffs = m_iBlocklength + 1;
 
 	// Sonderfall: Leeres Filter -> Leerer Teilspektren
-	if ((pfFilterData == NULL) || (iFilterLength == 0)) {
-		for (int i=0; i<m_iNumFilterParts; i++) fm_zero(m_vpfFreqData[i], iFreqCoeffs*2);
+	if( ( pfFilterData == NULL ) || ( iFilterLength == 0 ) )
+	{
+		for( int i = 0; i < m_iNumFilterParts; i++ ) fm_zero( m_vpfFreqData[ i ], iFreqCoeffs * 2 );
 		m_iNumEffectiveFilterParts = 0;
 		m_csReentrance.leave();
 		return;
 	}
 
 	// Filter segmentieren und transformieren
-	for (int i=0; i<m_iNumFilterParts; i++) {
+	for( int i = 0; i < m_iNumFilterParts; i++ ) {
 		// Zunächst den Zeitbereichspuffer links mit Nullen initialisieren
-		fm_zero(m_vpfFreqData[i], m_iBlocklength);
+		fm_zero( m_vpfFreqData[ i ], m_iBlocklength );
 
 		// Filterkoeffizienten des Teils in die rechte Pufferhälfte laden. Danach transformieren.
 		// Es ist müglich das die Restdaten kürzer sind als eine Blocklänge!
 
 		int iOffset = i*m_iBlocklength;	// Leseposition in der Impulsantwort
-		int iRemain = (std::max)(0, iFilterLength-iOffset);	// Anzahl verbleibende Filterkoeffizienten
-		
-#if (WITH_POWER_SAVER==1)
+		int iRemain = ( std::max )( 0, iFilterLength - iOffset );	// Anzahl verbleibende Filterkoeffizienten
+
+#ifdef ITA_CONVOLUTION_UPCONV_WITH_POWER_SAVER
 		// Test ob alle Filterkoeffizienten im Block Nullen sind (Schwelle: -200 dB = 10^-10)
 		const float ZERO_THRESHOLD = 0.0000000001F;
 		bool bZeros = true;
 
-		if (iRemain > 0) {
-			for (int k=0; k<std::min(iRemain, m_iBlocklength); k++) {
-				if (std::abs(pfFilterData[iOffset+k]) >= ZERO_THRESHOLD) {
+		if( iRemain > 0 )
+		{
+			for( int k = 0; k < std::min( iRemain, m_iBlocklength ); k++ ) {
+				if( std::abs( pfFilterData[ iOffset + k ] ) >= ZERO_THRESHOLD ) {
 					// Keine Nullen in diesem Block
-					m_iNumEffectiveFilterParts = i+1;
+					m_iNumEffectiveFilterParts = i + 1;
 					bZeros = false;
 					break;
 				}
@@ -108,80 +113,92 @@ void DSMBCFilter::load(const float* pfFilterData, int iFilterLength) {
 		// IFFT Normalisierungsfaktor
 		const float fScale = m_iBlocklength*2.0F;
 
-		if ((iRemain == 0) || bZeros) {
+		if( ( iRemain == 0 ) || bZeros )
+		{
 			// Block Nullen setzen
-			memset(m_vpfFreqData[i]+m_iBlocklength, 0, m_iBlocklength*sizeof(float));
-		} else {
-			if (iRemain < m_iBlocklength) {
+			memset( m_vpfFreqData[ i ] + m_iBlocklength, 0, m_iBlocklength*sizeof( float ) );
+		}
+		else
+		{
+			if( iRemain < m_iBlocklength )
+			{
 				// Weniger als ein ganzer Block Filterkoeffizienten
 				// (Normalisieren mit 1/2B da der Falter eine unnormalisierte IFFT benutzt)
 				//memcpy(m_vpfFreqData[i]+m_iBlocklength, pfFilterData+iOffset, iRemain*sizeof(float));
-				for (int k=0; k<iRemain; k++)
-					m_vpfFreqData[i][m_iBlocklength+k] = pfFilterData[iOffset+k]/fScale;
+				for( int k = 0; k < iRemain; k++ )
+					m_vpfFreqData[ i ][ m_iBlocklength + k ] = pfFilterData[ iOffset + k ] / fScale;
 
-				memset(m_vpfFreqData[i]+m_iBlocklength+iRemain, 0, (m_iBlocklength-iRemain)*sizeof(float));
-			} else {
+				memset( m_vpfFreqData[ i ] + m_iBlocklength + iRemain, 0, ( m_iBlocklength - iRemain )*sizeof( float ) );
+			}
+			else
+			{
 				// Ein ganzer Block Filterkoeffizienten
 				// Kopieren am Stück
 				// (Normalisieren mit 1/2B da der Falter eine unnormalisierte IFFT benutzt)
 				//memcpy(m_vpfFreqData[i]+m_iBlocklength, pfFilterData+iOffset, m_iBlocklength*sizeof(float));
-				for (int k=0; k<m_iBlocklength; k++)
-					m_vpfFreqData[i][m_iBlocklength+k] = pfFilterData[iOffset+k]/fScale;
+				for( int k = 0; k < m_iBlocklength; k++ )
+					m_vpfFreqData[ i ][ m_iBlocklength + k ] = pfFilterData[ iOffset + k ] / fScale;
 			}
 		}
 
 		// Daten in den Frequenzbereich transformieren (in-place)
-		m_pFFT->execute(m_vpfFreqData[i], m_vpfFreqData[i]);
+		m_pFFT->execute( m_vpfFreqData[ i ], m_vpfFreqData[ i ] );
 	}
 
-#if (WITH_POWER_SAVER!=1)
+#ifndef ITA_CONVOLUTION_UPCONV_WITH_POWER_SAVER
 	// Immer alle Teile falten
 	m_iNumEffectiveFilterParts = m_iNumFilterParts;
-#endif // !WITH_POWER_SAVER
+#endif
 
 	m_csReentrance.leave();
 }
 
-void DSMBCFilter::zeros() {
-	load(NULL, 0);
+void DSMBCFilter::zeros()
+{
+	load( NULL, 0 );
 }
 
-void  DSMBCFilter::identity() {
+void  DSMBCFilter::identity()
+{
 	zeros();
 	const float pfDirac[] = { 1 };
-	load(pfDirac, 1);
+	load( pfDirac, 1 );
 }
 
 // --= State class =--
 
-DSMBCFilter::State::State(DSMBCFilter* pParent) {
+DSMBCFilter::State::State( DSMBCFilter* pParent )
+{
 	m_pParent = pParent;
 	m_oState.iPrepRefCount = 0;
 	m_oState.iUseRefCount = 0;
 }
 
-bool DSMBCFilter::State::isInUse() const 
+bool DSMBCFilter::State::isInUse() const
 {
 	return ( 0 < m_oState.iPrepRefCount + m_oState.iUseRefCount );
 }
 
-void DSMBCFilter::State::addPrep() {
-	modifyState(1, 0);
+void DSMBCFilter::State::addPrep()
+{
+	modifyState( 1, 0 );
 }
 
-void DSMBCFilter::State::removePrep() {
-	modifyState(-1, 0);
+void DSMBCFilter::State::removePrep()
+{
+	modifyState( -1, 0 );
 }
 
-void DSMBCFilter::State::xchangePrep2Use() {
-	modifyState(-1, +1);
+void DSMBCFilter::State::xchangePrep2Use()
+{
+	modifyState( -1, +1 );
 }
 
 void DSMBCFilter::State::removeUse() {
-	modifyState(0, -1);
+	modifyState( 0, -1 );
 }
 
-void DSMBCFilter::State::modifyState(int16_t iPrepDelta, int16_t iUseDelta)
+void DSMBCFilter::State::modifyState( const int16_t iPrepDelta, const int16_t iUseDelta )
 {
 	m_oState.iPrepRefCount += iPrepDelta;
 	m_oState.iUseRefCount += iUseDelta;
