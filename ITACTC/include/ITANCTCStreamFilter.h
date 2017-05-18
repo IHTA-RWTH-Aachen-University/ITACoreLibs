@@ -26,10 +26,10 @@
 #include <ITADataSourceRealization.h>
 
 // Forward declarations
-class DSMBCConvolver;
-class DSMBCFilter;
-class DSMBCFilterPool;
-class DSMBCTrigger;
+class ITAUPConvolution;
+class ITAUPFilter;
+class ITAUPFilterPool;
+class ITAUPTrigger;
 class ITADatasource;
 class ITAHDFTSpectra;
 
@@ -47,7 +47,7 @@ public:
 		double dSampleRate;			//!< Audio processing sample rate
 		int iBlockLength;			//!< Audio processing block length
 		int iFilterLength;			//!< Length of filter
-		int iFilterExchangeMode;	//!< Exchange mode \see DSMBCConvolver
+		int iFilterExchangeMode;	//!< Exchange mode \see ITAUPConvolution
 		int iFilterCrossfadeLength;	//!< Filter exchange crossfade length
 
 	};
@@ -82,10 +82,10 @@ private:
 	ITADatasource* m_pdsInput;                      //!< Input data source
 	ITADatasourceRealization* m_pdsOutput;          //!< Output data source
 
-	DSMBCFilterPool* m_pFilterPool;                 //!< Filter Pool containing dropped, current and queued filters
-	DSMBCTrigger* m_pFilterExchangeTrigger;         //!< Trigger for filter exchange
+	ITAUPFilterPool* m_pFilterPool;                 //!< Filter Pool containing dropped, current and queued filters
+	ITAUPTrigger* m_pFilterExchangeTrigger;         //!< Trigger for filter exchange
 
-	std::vector< DSMBCConvolver* > m_vpConvolvers;	//!< 2*N individual block convolver for each CTC filter, even number = left binaural signal
+	std::vector< ITAUPConvolution* > m_vpConvolvers;	//!< 2*N individual block convolver for each CTC filter, even number = left binaural signal
 };
 
 #endif // INCLUDE_WATCHER_ITA_N_CTC_STREAMING_FILTER
