@@ -221,16 +221,19 @@ void CITASIMOVariableDelayLine::SetDelayTime( const int iCursorID, const float f
 	SetDelaySamples( iCursorID, fDelaySeconds * ( float ) m_dSampleRate );
 }
 
-void CITASIMOVariableDelayLine::ReadBlock( const int iID, ITASampleBuffer* psbOutput )
+void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer* psbOutput )
 {
+	if( !CursorExists( iCursorID ) )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
+
 	m_swProcess.start();
 
 	// Lokale Kopie des gewünschten Algorithmus (Atomare Membervariable)
 	int iAlgorithm = m_iSwitchingAlgorithm;
 
 	// Lokale Kopie der neuen Verzögerung
-	float fCurrentDelay = m_fCurrentDelay;
-	float fNewDelay = m_fNewDelay;
+	float fCurrentDelay = m_lUserCursors[ iCursorID ].fOldReadCursorSamples;
+	float fNewDelay = m_lUserCursors[ iCursorID ].fNewReadCursorSamples;
 
 	// --= Keine Änderung der Verzögerung (für rasant schnelle statische Szenen) =--
 
@@ -383,19 +386,14 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iID, ITASampleBuffer* psbOu
 	} // end case switch
 
 	// Neue Verzögerung speichern
-	m_fCurrentDelay = fNewDelay;
+	m_lUserCursors[ iCursorID ].fOldReadCursorSamples = fNewDelay;
 
 	// Schreibzeiger inkrementieren
 	// (Hinweis: Der Schreibzeiger ist immer Vielfaches der Blocklänge)
 	m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 
 	// Zeitnahme
-	double t = m_swProcess.stop();
-	if( t > m_iBlockLength / m_dSampleRate )
-	{
-		m_iNumberOfDropouts++;
-	}
-	
+	double t = m_swProcess.stop();	
 	return;
 }
 

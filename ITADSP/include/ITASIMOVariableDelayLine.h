@@ -29,6 +29,7 @@
 
 //! Vorwärtsdeklarationen
 class ITASampleBuffer;
+class ITASampleFrame;
 class IITAVDLInterpolationRoutine;
 
 //! Single-input multiple-output block-based variable delay line
