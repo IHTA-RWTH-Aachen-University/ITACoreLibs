@@ -223,7 +223,7 @@ ITAUPFilter* ITAUPConvolution::getActiveFilter()
 
 void ITAUPConvolution::exchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode, const int iCrossfadeLength )
 {
-	//DEBUG_PRINTF("[DSMBCConvolver 0x%08Xh] Exchanging to filter 0x%08Xh\n", this, pNewFilter);
+	//DEBUG_PRINTF("[ITAUPConvolution 0x%08Xh] Exchanging to filter 0x%08Xh\n", this, pNewFilter);
 
 	// Platzierung des Filter vermerken
 	if( pNewFilter )
@@ -327,7 +327,7 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 			// Wichtig: Ein Switching bei den Updates ist dominant
 			bForceSwitch |= ( xmode == SWITCH );
 
-			//DEBUG_PRINTF("[DSMBCConvolver 0x%08Xh] Popped next filter 0x%08Xh\n", this, Z);
+			//DEBUG_PRINTF("[ITAUPConvolution 0x%08Xh] Popped next filter 0x%08Xh\n", this, Z);
 			if( N ) N->m_oState.removePrep();
 			N = Z;
 		}

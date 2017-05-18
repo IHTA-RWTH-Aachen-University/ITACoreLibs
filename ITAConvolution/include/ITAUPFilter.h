@@ -34,7 +34,7 @@ class ITAFFT;
 
 /**
  * Diese Klasse realisiert Filter (d.h. Representationen von Impulsantworten im Frequenzbereich)
- * für DSMBCConvolver. Solche Filter haben einen Zustand: 1) unbenutzt oder 2) momentan in einem
+ * für ITAUPConvolution. Solche Filter haben einen Zustand: 1) unbenutzt oder 2) momentan in einem
  * Falter in Benutzung. Generell kann 1 Filter in beliebig vielen Faltern verwendet werden.
  * Seine Daten dürfen aber nur modifiziert werden, wenn es nicht in Benutzung ist.
  *

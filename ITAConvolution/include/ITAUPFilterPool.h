@@ -76,7 +76,7 @@ public:
 	/**
 	 * Ist das Filter nicht in Benutzung, so kann es sofort weiterbenutzt werden.
 	 * Ist das Filter in Benutzung, so wird es für die Weiterbenutzung freigebenen,
-	 * sobald es in einem Falter (DSMBCConvolver) nicht mehr in Benutzung ist
+	 * sobald es in einem Falter (ITAUPConvolution) nicht mehr in Benutzung ist
 	 */
 	void releaseFilter( ITAUPFilter* pFilter );
 

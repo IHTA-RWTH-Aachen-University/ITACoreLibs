@@ -42,11 +42,11 @@
 #include <VistaTools/VistaFileSystemFile.h>
 
 
-class ITAStreamConvolver : public ITADatasourceRealizationEventHandler, public DSMBCConvolver
+class ITAStreamConvolver : public ITADatasourceRealizationEventHandler, public ITAUPConvolution
 {
 public:
 	inline ITAStreamConvolver( const double dSampleRate, const int iBlockLength, const int iFilterLength )
-		: DSMBCConvolver( iBlockLength, iFilterLength )
+		: ITAUPConvolution( iBlockLength, iFilterLength )
 		, pdsInput( NULL )
 	{
 		m_pdsOutput = new ITADatasourceRealization( 1, dSampleRate, iBlockLength );
@@ -59,7 +59,7 @@ public:
 			ITA_EXCEPT1( MODAL_EXCEPTION, "Input data source not defined yet" );
 
 		const float* pfInputData = pdsInput->GetBlockPointer( 0, pStreamInfo );
-		process( pfInputData, getBlocklength(), m_pdsOutput->GetWritePointer( 0 ), getBlocklength(), DSMBCConvolver::OUTPUT_OVERWRITE );
+		process( pfInputData, getBlocklength(), m_pdsOutput->GetWritePointer( 0 ), getBlocklength(), ITAUPConvolution::OUTPUT_OVERWRITE );
 		m_pdsOutput->IncrementWritePointer();
 	};
 
@@ -303,7 +303,7 @@ std::string ita_convoi_commands()
 void ita_convio_exchange_channel( ITAStreamConvolver* pSC, const ITASampleFrame& sfIR, const int iChannelIndex )
 {
 	assert( sfIR.channels() > iChannelIndex );
-	DSMBCFilter* pFilter = pSC->requestFilter();
+	ITAUPFilter* pFilter = pSC->requestFilter();
 	pFilter->load( sfIR[ iChannelIndex ].GetData(), sfIR.GetLength() );
 	pSC->exchangeFilter( pFilter );
 	pSC->releaseFilter( pFilter );
@@ -313,7 +313,7 @@ void ita_convio_exchange_channel( ITAStreamConvolver* pSC, const ITASampleFrame&
 
 void ita_convio_dirac_channel( ITAStreamConvolver* pSC )
 {
-	DSMBCFilter* pFilter = pSC->requestFilter();
+	ITAUPFilter* pFilter = pSC->requestFilter();
 	pFilter->identity();
 	pSC->exchangeFilter( pFilter );
 	pSC->releaseFilter( pFilter );

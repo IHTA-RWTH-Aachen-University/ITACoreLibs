@@ -10,21 +10,21 @@ if( NOT ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_BASE_STATIC -DITA_FFT_STATIC -DITA_CONVOLUTION_STATIC )
 endif( )
 
-add_executable( ITAConvolutionTest "ITAConvolutionTest.cpp" )
-target_link_libraries( ITAConvolutionTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+add_executable( ITADirectConvolutionTest "ITADirectConvolutionTest.cpp" )
+target_link_libraries( ITADirectConvolutionTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 
-vista_configure_app( ITAConvolutionTest )
-vista_install( ITAConvolutionTest )
-vista_create_default_info_file( ITAConvolutionTest )
+vista_configure_app( ITADirectConvolutionTest )
+vista_install( ITADirectConvolutionTest )
+vista_create_default_info_file( ITADirectConvolutionTest )
 
-set_property( TARGET ITAConvolutionTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAConvolution" )
+set_property( TARGET ITADirectConvolutionTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAConvolution" )
 
 
-add_executable( DSMBCTest "DSMBCTest.cpp" )
-target_link_libraries( DSMBCTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+add_executable( ITAUniformPartitionedConvolutionTest "ITAUniformPartitionedConvolutionTest.cpp" )
+target_link_libraries( ITAUniformPartitionedConvolutionTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 
-vista_configure_app( DSMBCTest )
-vista_install( DSMBCTest )
-vista_create_default_info_file( DSMBCTest )
+vista_configure_app( ITAUniformPartitionedConvolutionTest )
+vista_install( ITAUniformPartitionedConvolutionTest )
+vista_create_default_info_file( ITAUniformPartitionedConvolutionTest )
 
-set_property( TARGET DSMBCTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAConvolution" )
+set_property( TARGET ITAUniformPartitionedConvolutionTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAConvolution" )
