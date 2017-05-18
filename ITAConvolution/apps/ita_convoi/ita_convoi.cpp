@@ -59,7 +59,7 @@ public:
 			ITA_EXCEPT1( MODAL_EXCEPTION, "Input data source not defined yet" );
 
 		const float* pfInputData = pdsInput->GetBlockPointer( 0, pStreamInfo );
-		process( pfInputData, getBlocklength(), m_pdsOutput->GetWritePointer( 0 ), getBlocklength(), ITAUPConvolution::OUTPUT_OVERWRITE );
+		Process( pfInputData, GetBlocklength(), m_pdsOutput->GetWritePointer( 0 ), GetBlocklength(), ITAUPConvolution::OUTPUT_OVERWRITE );
 		m_pdsOutput->IncrementWritePointer();
 	};
 
@@ -303,19 +303,19 @@ std::string ita_convoi_commands()
 void ita_convio_exchange_channel( ITAStreamConvolver* pSC, const ITASampleFrame& sfIR, const int iChannelIndex )
 {
 	assert( sfIR.channels() > iChannelIndex );
-	ITAUPFilter* pFilter = pSC->requestFilter();
-	pFilter->load( sfIR[ iChannelIndex ].GetData(), sfIR.GetLength() );
-	pSC->exchangeFilter( pFilter );
-	pSC->releaseFilter( pFilter );
+	ITAUPFilter* pFilter = pSC->RequestFilter();
+	pFilter->Load( sfIR[ iChannelIndex ].GetData(), sfIR.GetLength() );
+	pSC->ExchangeFilter( pFilter );
+	pSC->ReleaseFilter( pFilter );
 	std::cout << "Exchanged filter, now streaming channel " << iChannelIndex + 1 <<  std::endl;
 }
 
 
 void ita_convio_dirac_channel( ITAStreamConvolver* pSC )
 {
-	ITAUPFilter* pFilter = pSC->requestFilter();
+	ITAUPFilter* pFilter = pSC->RequestFilter();
 	pFilter->identity();
-	pSC->exchangeFilter( pFilter );
-	pSC->releaseFilter( pFilter );
+	pSC->ExchangeFilter( pFilter );
+	pSC->ReleaseFilter( pFilter );
 	std::cout << "Exchanged Dirac filter" <<  std::endl;
 }

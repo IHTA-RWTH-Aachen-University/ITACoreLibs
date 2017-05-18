@@ -53,7 +53,7 @@ ITAUPConvolution::~ITAUPConvolution()
 {
 	// Aktuelles Filter freigeben
 	if( ( ITAUPFilter* ) m_pCurrentFilter )
-		( *m_pCurrentFilter ).m_oState.removeUse();
+		( *m_pCurrentFilter ).m_oState.RemoveUse();
 
 	// Nächste Filter in der Queue freigeben
 	FilterUpdate oUpdate;
