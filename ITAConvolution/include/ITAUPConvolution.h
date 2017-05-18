@@ -16,8 +16,8 @@
  *
  */
 
-#ifndef INCLUDE_WATCHER_DSMBC_CONVOLVER
-#define INCLUDE_WATCHER_DSMBC_CONVOLVER
+#ifndef INCLUDE_WATCHER_ITA_UP_CONVOLVER
+#define INCLUDE_WATCHER_ITA_UP_CONVOLVER
 
 #include <ITAConvolutionDefinitions.h>
 
@@ -103,66 +103,66 @@ public:
 	 * \param iBlocklength		Blocklänge [in Samples]
 	 * \param iMaxFilterlength  Maximale Filterlänge [Anzahl Filterkoeffizienten]
 	 */
-	void init( const int iBlocklength, const int iFilterLength );
+	void Init( const int iBlocklength, const int iFilterLength );
 
 	//! Blocklänge zurückgeben
-	int getBlocklength() const;
+	int GetBlocklength() const;
 
 	//! Maximale Filterlänge [Anzahl Filterkoeffizienten] zurückgeben
-	int getMaxFilterlength() const;
+	int GetMaxFilterlength() const;
 
 	//! Trigger für den Filteraustausch zurückgeben (NULL falls keiner zugeordnet)
-	const ITAUPTrigger* getFilterExchangeTrigger() const;
+	const ITAUPTrigger* GetFilterExchangeTrigger() const;
 
 	//! Trigger für den Filteraustausch setzen
-	void setFilterExchangeTrigger( const ITAUPTrigger* pTrigger );
+	void SetFilterExchangeTrigger( const ITAUPTrigger* pTrigger );
 
 	//! Filteraustausch-Modus zurückgeben
-	int getFilterExchangeMode();
+	int GetFilterExchangeMode();
 
 	//! Filteraustausch-Modus setzen
-	void setFilterExchangeMode( const int iMode );
+	void SetFilterExchangeMode( const int iMode );
 
 	//! überblendlänge [Samples] des Filteraustauschs zurückgeben
-	int getFilterCrossfadeLength();
+	int GetFilterCrossfadeLength();
 
 	//! überblendlänge [Samples] für den Filteraustausch setzen
-	void setFilterCrossfadeLength( const int iLength );
+	void SetFilterCrossfadeLength( const int iLength );
 
 	//! Verstärkung zurückgeben
-	float getGain() const;
+	float GetGain() const;
 
 	//! Verstärkung setzen
 	// Hinweis: Falls bSetImmediately==true gesetzt, wird die Verstärkung nicht
 	// dynamisch angepasst, sondern hart auf den angegebenen Wert gesetzt.
-	void setGain( const float fGain, const bool bSetImmediately = false );
+	void SetGain( const float fGain, const bool bSetImmediately = false );
 
 	//! Filterpool zurückgeben
-	ITAUPFilterPool* getFilterPool() const;
+	ITAUPFilterPool* GetFilterPool() const;
 
 	//! Filterpool setzen
 	/**
 	 * NULL => Falter-eigenen Pool benutzen
 	 */
-	void setFilterPool( ITAUPFilterPool* pFilterPool );
+	void SetFilterPool( ITAUPFilterPool* pFilterPool );
 
 	//! Freies Filter anfordern
-	ITAUPFilter* requestFilter();
+	ITAUPFilter* RequestFilter();
 
 	//! Filter wieder zur anderweitigen Benutzung freigeben
-	void releaseFilter( ITAUPFilter* pFilter );
+	void ReleaseFilter( ITAUPFilter* pFilter );
 
 	//! Aktives Filter zurückgeben
 	/**
 	 * Das aktive Filter ist jenes, welches der Falter momentan benutzt.
 	 */
-	ITAUPFilter* getActiveFilter();
+	ITAUPFilter* GetActiveFilter();
 
 	//! Filter austauschen
 	/**
 	 * Hinweis: Nullzeiger => Aktives Filter entfernen
 	 */
-	void exchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode = AUTO, const int iCrossfadeLength = AUTO );
+	void ExchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode = AUTO, const int iCrossfadeLength = AUTO );
 
 	//! Löscht alle internen Samplepuffer
 	void clear();
@@ -178,7 +178,7 @@ public:
 	 */
 
 	// TODO: Hier wird Austausch durchgeführt!
-	void process( const float* pfInputData, float* pfOutputData, const int iOutputMode = OUTPUT_OVERWRITE );
+	void Process( const float* pfInputData, float* pfOutputData, const int iOutputMode = OUTPUT_OVERWRITE );
 
 	//! Faltungsmethode (Erweitert)
 	/**
@@ -192,7 +192,7 @@ public:
 	 * \param iOutputMode   Ausgabemodus (überschreiben oder Einmischen)
 	 */
 
-	void process( const float* pfInputData, const int iInputLength, float* pfOutputData, const int iOutputLength, const int iOutputMode = OUTPUT_OVERWRITE );
+	void Process( const float* pfInputData, const int iInputLength, float* pfOutputData, const int iOutputLength, const int iOutputMode = OUTPUT_OVERWRITE );
 
 private:
 	typedef struct
@@ -227,8 +227,8 @@ private:
 	ITAUPTriggerWatch m_oTriggerWatch;			// TriggerWatch für den Filteraustausch
 
 
-	void copyOutputApplyGain1( float* pfDest, const float* pfSrc, const int iNumSamples, const int iOutputMode );
-	void copyOutputApplyGain2( float* pfDest, const float* pfSrc1, const float* pfSrc2, const int iOutputLength, const int iCrossfadeLength, const int iOutputMode );
+	void CopyOutputApplyGain1( float* pfDest, const float* pfSrc, const int iNumSamples, const int iOutputMode );
+	void CopyOutputApplyGain2( float* pfDest, const float* pfSrc1, const float* pfSrc2, const int iOutputLength, const int iCrossfadeLength, const int iOutputMode );
 };
 
-#endif // INCLUDE_WATCHER_DSMBC_CONVOLVER
+#endif // INCLUDE_WATCHER_ITA_UP_CONVOLVER

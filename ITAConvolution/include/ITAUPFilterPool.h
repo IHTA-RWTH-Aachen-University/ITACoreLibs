@@ -55,22 +55,22 @@ public:
 	virtual ~ITAUPFilterPool();
 
 	//! Blocklänge zurückgeben
-	int getBlocklength() const;
+	int GetBlocklength() const;
 
 	//! Maximale Filterlänge [Anzahl Filterkoeffizienten] zurückgeben
-	int getMaxFilterlength() const;
+	int GetMaxFilterlength() const;
 
 	//! Anzahl freier Filter zurückgeben
-	int getNumFreeFilters() const;
+	int GetNumFreeFilters() const;
 
 	//! Anzahl freier Filter zurückgeben
-	int getNumUsedFilters() const;
+	int GetNumUsedFilters() const;
 
 	//! Anzahl freier Filter zurückgeben
-	int getNumTotalFilters() const;
+	int GetNumTotalFilters() const;
 
 	//! Freies Filter anfordern
-	ITAUPFilter* requestFilter();
+	ITAUPFilter* RequestFilter();
 
 	//! Filter wieder zur anderweitigen Benutzung freigeben
 	/**
@@ -78,7 +78,7 @@ public:
 	 * Ist das Filter in Benutzung, so wird es für die Weiterbenutzung freigebenen,
 	 * sobald es in einem Falter (ITAUPConvolution) nicht mehr in Benutzung ist
 	 */
-	void releaseFilter( ITAUPFilter* pFilter );
+	void ReleaseFilter( ITAUPFilter* pFilter );
 
 private:
 	int m_iBlocklength;

@@ -29,10 +29,10 @@ ITADirectConvolutionImpl::ITADirectConvolutionImpl( const int src1length, const 
 	// Blocklänge = Nächste Zweierpotenz größer der Filterlänge
 	m_iBlockLength = ( int ) nextPow2( ( unsigned int ) iFilterlength );
 	m_pConvolver = new ITAUPConvolution( m_iBlockLength, iFilterlength );
-	m_pConvolver->setFilterExchangeMode( ITAUPConvolution::SWITCH );
+	m_pConvolver->SetFilterExchangeMode( ITAUPConvolution::SWITCH );
 
 	// Filter holen
-	m_pFilter = m_pConvolver->requestFilter();
+	m_pFilter = m_pConvolver->RequestFilter();
 }
 
 ITADirectConvolutionImpl::~ITADirectConvolutionImpl()
@@ -51,17 +51,17 @@ void ITADirectConvolutionImpl::Convolve( const float* src1, const int src1length
 	// Filter laden
 	if( m_iFilter == 1 )
 	{
-		m_pFilter->load( src1, src1length );
+		m_pFilter->Load( src1, src1length );
 		pfInput = src2;
 		iInputLength = src2length;
 	}
 	else
 	{
-		m_pFilter->load( src2, src2length );
+		m_pFilter->Load( src2, src2length );
 		pfInput = src1;
 		iInputLength = src1length;
 	}
-	m_pConvolver->exchangeFilter( m_pFilter );
+	m_pConvolver->ExchangeFilter( m_pFilter );
 
 	// Iterativ durchfalten
 	int k = 0;
@@ -73,7 +73,7 @@ void ITADirectConvolutionImpl::Convolve( const float* src1, const int src1length
 		// Restliche Samples in der Ausgabe
 		int ro = ( std::min )( ( std::max )( destlength - k, 0 ), m_iBlockLength );
 
-		m_pConvolver->process( pfInput + k, ri, dest + k, ro );
+		m_pConvolver->Process( pfInput + k, ri, dest + k, ro );
 		k += ro;
 	}
 }

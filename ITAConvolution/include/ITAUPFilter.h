@@ -16,8 +16,8 @@
  *
  */
 
-#ifndef INCLUDE_WATCHER_DSMBC_FILTER
-#define INCLUDE_WATCHER_DSMBC_FILTER
+#ifndef INCLUDE_WATCHER_ITA_UP_FILTER
+#define INCLUDE_WATCHER_ITA_UP_FILTER
 
 #include <ITAConvolutionDefinitions.h>
 
@@ -34,7 +34,7 @@ class ITAFFT;
 
 /**
  * Diese Klasse realisiert Filter (d.h. Representationen von Impulsantworten im Frequenzbereich)
- * für ITAUPConvolution. Solche Filter haben einen Zustand: 1) unbenutzt oder 2) momentan in einem
+ * für DSMBCConvolver. Solche Filter haben einen Zustand: 1) unbenutzt oder 2) momentan in einem
  * Falter in Benutzung. Generell kann 1 Filter in beliebig vielen Faltern verwendet werden.
  * Seine Daten dürfen aber nur modifiziert werden, wenn es nicht in Benutzung ist.
  *
@@ -61,13 +61,13 @@ public:
 	virtual ~ITAUPFilter();
 
 	//! Gibt zurück ob der Filter aktuell in Benutzung ist
-	bool isInUse() const;
+	bool IsInUse() const;
 
 	//! übergeordneten Filterpool zurückgeben (falls nicht vorhanden NULL)
 	ITAUPFilterPool* getParentFilterPool() const;
 
 	//! Filter übergeordneten Filterpool freigeben (falls Teil eines Filterpools)
-	void release();
+	void Release();
 
 	//! Filterdaten laden
 	/**
@@ -76,10 +76,10 @@ public:
 	 *
 	 * \note Falls das Filter in Benutzung ist wird eine ITAException geworfen!
 	 */
-	void load( const float* pfFilterData, const int iFilterLength );
+	void Load( const float* pfFilterData, const int iFilterLength );
 
 	//! Nullen setzen
-	void zeros();
+	void Zeros();
 
 	//! Einheitsimpuls (Dirac) setzen
 	void identity();
@@ -91,11 +91,11 @@ public:
 	public:
 		State( ITAUPFilter* pParent );
 
-		bool isInUse() const;
-		void addPrep();
-		void removePrep();
-		void xchangePrep2Use();
-		void removeUse();
+		bool IsInUse() const;
+		void AddPrep();
+		void RemovePrep();
+		void ExchangePrep2Use();
+		void RemoveUse();
 
 		// Damit auf älteren Windows-System, welche keine DCAS-Operationen bereistellen,
 		// dieser zwei-elementige Zustand atomar verändert werden kann,
@@ -110,7 +110,7 @@ public:
 		ITAUPFilter* m_pParent;
 		StateStruct m_oState;
 
-		void modifyState( const int16_t iPrepDelta, const int16_t iUseDelta );
+		void ModifyState( const int16_t iPrepDelta, const int16_t iUseDelta );
 	};
 
 	ITAUPFilterPool* m_pParent;				// Übergeordneter Filterpool
@@ -126,4 +126,4 @@ public:
 	friend class ITAUPFilterPool;
 };
 
-#endif // INCLUDE_WATCHER_DSMBC_FILTER
+#endif // INCLUDE_WATCHER_ITA_UP_FILTER

@@ -34,17 +34,17 @@ ITAUPFilterPool::~ITAUPFilterPool()
 	m_csFilters.leave();
 }
 
-int ITAUPFilterPool::getBlocklength() const
+int ITAUPFilterPool::GetBlocklength() const
 {
 	return m_iBlocklength;
 }
 
-int ITAUPFilterPool::getMaxFilterlength() const
+int ITAUPFilterPool::GetMaxFilterlength() const
 {
 	return m_iMaxFilterLength;
 }
 
-int ITAUPFilterPool::getNumFreeFilters() const
+int ITAUPFilterPool::GetNumFreeFilters() const
 {
 	m_csFilters.enter();
 	int iResult = ( int ) m_lpFreeFilters.size();
@@ -52,7 +52,7 @@ int ITAUPFilterPool::getNumFreeFilters() const
 	return iResult;
 }
 
-int ITAUPFilterPool::getNumUsedFilters() const
+int ITAUPFilterPool::GetNumUsedFilters() const
 {
 	m_csFilters.enter();
 	int iResult = ( int ) m_lpUsedFilters.size() + ( int ) m_lpAutoFilters.size();
@@ -60,7 +60,7 @@ int ITAUPFilterPool::getNumUsedFilters() const
 	return iResult;
 }
 
-int ITAUPFilterPool::getNumTotalFilters() const
+int ITAUPFilterPool::GetNumTotalFilters() const
 {
 	m_csFilters.enter();
 	int iResult = ( int ) m_lpFreeFilters.size() + ( int ) m_lpUsedFilters.size() + ( int ) m_lpAutoFilters.size();
@@ -68,7 +68,7 @@ int ITAUPFilterPool::getNumTotalFilters() const
 	return iResult;
 }
 
-ITAUPFilter* ITAUPFilterPool::requestFilter()
+ITAUPFilter* ITAUPFilterPool::RequestFilter()
 {
 	m_csFilters.enter();
 
@@ -94,7 +94,7 @@ ITAUPFilter* ITAUPFilterPool::requestFilter()
 
 				assert( ( *it ) != 0 );
 
-				if( !( *it )->isInUse() )
+				if( !( *it )->IsInUse() )
 				{
 					pFilter = ( *it );
 
@@ -103,7 +103,7 @@ ITAUPFilter* ITAUPFilterPool::requestFilter()
 #if VERBOSE==1
 					{
 						DEBUG_PRINTF("[DSMBCFilterPool] Reusing auto filter 0x%08Xh [Used %d, Auto %d, Free %d, Total %d]\n",
-							pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), getNumTotalFilters());
+							pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), GetNumTotalFilters());
 					}
 #endif
 					break;
@@ -130,7 +130,7 @@ ITAUPFilter* ITAUPFilterPool::requestFilter()
 
 #if VERBOSE==1
 			DEBUG_PRINTF("[DSMBCFilterPool] Created new filter 0x%08Xh [Used %d, Auto %d, Free %d, Total %d]\n",
-				pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), getNumTotalFilters());
+				pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), GetNumTotalFilters());
 #endif
 		}
 
@@ -162,13 +162,13 @@ ITAUPFilter* ITAUPFilterPool::requestFilter()
 
 #if VERBOSE==1
 	DEBUG_PRINTF("[DSMBCFilterPool] Request returns filter 0x%08Xh [Used %d, Auto %d, Free %d, Total %d]\n",
-		pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), getNumTotalFilters());
+		pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), GetNumTotalFilters());
 #endif
 
 	return pFilter;
 }
 
-void ITAUPFilterPool::releaseFilter( ITAUPFilter* pFilter )
+void ITAUPFilterPool::ReleaseFilter( ITAUPFilter* pFilter )
 {
 	m_csFilters.enter();
 
@@ -180,7 +180,7 @@ void ITAUPFilterPool::releaseFilter( ITAUPFilter* pFilter )
 
 #if VERBOSE==1
 	DEBUG_PRINTF("[DSMBCFilterPool] Release filter 0x%08Xh [Used %d, Auto %d, Free %d, Total %d]\n",
-		pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), getNumTotalFilters());
+		pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), GetNumTotalFilters());
 #endif
 
 	// Zunächst die eigene Zust?ndigkeit sicherstellen
@@ -200,7 +200,7 @@ void ITAUPFilterPool::releaseFilter( ITAUPFilter* pFilter )
 	}
 	*/
 
-	if( pFilter->isInUse() )
+	if( pFilter->IsInUse() )
 	{
 		// Ist der Filter noch in Faltern in Benutzung -> Zur Freigabe vormerken (Auto-Liste)
 		m_lpUsedFilters.erase( it );
@@ -209,7 +209,7 @@ void ITAUPFilterPool::releaseFilter( ITAUPFilter* pFilter )
 
 #if VERBOSE==1
 		DEBUG_PRINTF("[DSMBCFilterPool] Auto-release filter 0x%08Xh [Used %d, Auto %d, Free %d, Total %d]\n",
-			pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), getNumTotalFilters());
+			pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), GetNumTotalFilters());
 #endif
 		return;
 	}
@@ -220,7 +220,7 @@ void ITAUPFilterPool::releaseFilter( ITAUPFilter* pFilter )
 
 #if VERBOSE==1
 	DEBUG_PRINTF("[DSMBCFilterPool] Instant-release filter 0x%08Xh [Used %d, Auto %d, Free %d, Total %d]\n",
-		pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), getNumTotalFilters());
+		pFilter, m_lpUsedFilters.size(), m_lpAutoFilters.size(), m_lpFreeFilters.size(), GetNumTotalFilters());
 #endif
 
 	m_csFilters.leave();

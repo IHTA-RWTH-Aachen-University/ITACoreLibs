@@ -16,8 +16,8 @@
  *
  */
 
-#ifndef INCLUDE_WATCHER_DSMBC_TRIGGER
-#define INCLUDE_WATCHER_DSMBC_TRIGGER
+#ifndef INCLUDE_WATCHER_ITA_UP_TRIGGER
+#define INCLUDE_WATCHER_ITA_UP_TRIGGER
 
 #include <ITAConvolutionDefinitions.h>
 
@@ -58,19 +58,19 @@ public:
 	{
 	};
 
-	inline const ITAUPTrigger* getWatchedTrigger() const
+	inline const ITAUPTrigger* GetWatchedTrigger() const
 	{
 		return m_pTrigger;
 	};
 
-	inline void setWatchedTrigger( const ITAUPTrigger* pNewTrigger )
+	inline void SetWatchedTrigger( const ITAUPTrigger* pNewTrigger )
 	{
 		m_pTrigger = pNewTrigger;
 		bFirst = true;
 	};
 
 	// Logic: We always fire, if there is no trigger associated. This is needed in the convolver.
-	inline bool fire()
+	inline bool Fire()
 	{
 		if( !m_pTrigger )
 			return true;
@@ -92,4 +92,4 @@ private:
 	int m_iPrevTriggerState;
 };
 
-#endif // INCLUDE_WATCHER_DSMBC_TRIGGER
+#endif // INCLUDE_WATCHER_ITA_UP_TRIGGER

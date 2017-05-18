@@ -46,7 +46,7 @@ ITAUPConvolution::ITAUPConvolution( const int iBlocklength, const int iMaxFilter
 	m_pFFT( NULL ),
 	m_pIFFT( NULL )
 {
-	init( iBlocklength, iMaxFilterlength );
+	Init( iBlocklength, iMaxFilterlength );
 }
 
 ITAUPConvolution::~ITAUPConvolution()
@@ -58,7 +58,7 @@ ITAUPConvolution::~ITAUPConvolution()
 	// Nächste Filter in der Queue freigeben
 	FilterUpdate oUpdate;
 	while( m_qExchangeFilters.try_pop( oUpdate ) )
-		if( oUpdate.pFilter ) oUpdate.pFilter->m_oState.removePrep();
+		if( oUpdate.pFilter ) oUpdate.pFilter->m_oState.RemovePrep();
 
 	// Resourcen freigeben
 	std::for_each( m_vpfFreqDelayLine.begin(), m_vpfFreqDelayLine.end(), fm_free );
@@ -73,7 +73,7 @@ ITAUPConvolution::~ITAUPConvolution()
 	delete m_pIFFT;
 }
 
-void ITAUPConvolution::init( const int iBlocklength, const int iMaxFilterlength )
+void ITAUPConvolution::Init( const int iBlocklength, const int iMaxFilterlength )
 {
 	/*
 	 *  Bemerkungen:
@@ -127,58 +127,58 @@ void ITAUPConvolution::init( const int iBlocklength, const int iMaxFilterlength 
 	m_fNewGain = 1;
 }
 
-int ITAUPConvolution::getBlocklength() const
+int ITAUPConvolution::GetBlocklength() const
 {
 	return m_iBlocklength;
 }
 
-int ITAUPConvolution::getMaxFilterlength() const
+int ITAUPConvolution::GetMaxFilterlength() const
 {
 	return m_iMaxFilterlength;
 }
 
-const ITAUPTrigger* ITAUPConvolution::getFilterExchangeTrigger() const
+const ITAUPTrigger* ITAUPConvolution::GetFilterExchangeTrigger() const
 {
-	return m_oTriggerWatch.getWatchedTrigger();
+	return m_oTriggerWatch.GetWatchedTrigger();
 }
 
-void ITAUPConvolution::setFilterExchangeTrigger( const ITAUPTrigger* pTrigger )
+void ITAUPConvolution::SetFilterExchangeTrigger( const ITAUPTrigger* pTrigger )
 {
-	m_oTriggerWatch.setWatchedTrigger( pTrigger );
+	m_oTriggerWatch.SetWatchedTrigger( pTrigger );
 }
 
-int ITAUPConvolution::getFilterExchangeMode()
+int ITAUPConvolution::GetFilterExchangeMode()
 {
 	return m_iExchangeMode;
 }
 
-void ITAUPConvolution::setFilterExchangeMode( const int iMode )
+void ITAUPConvolution::SetFilterExchangeMode( const int iMode )
 {
 	m_iExchangeMode = iMode;
 }
 
-int ITAUPConvolution::getFilterCrossfadeLength()
+int ITAUPConvolution::GetFilterCrossfadeLength()
 {
 	return m_iCrossfadeLength;
 }
 
-void ITAUPConvolution::setFilterCrossfadeLength( const int iLength )
+void ITAUPConvolution::SetFilterCrossfadeLength( const int iLength )
 {
 	m_iCrossfadeLength = iLength;
 }
 
-float ITAUPConvolution::getGain() const
+float ITAUPConvolution::GetGain() const
 {
 	return m_fCurrentGain;
 }
 
-void ITAUPConvolution::setGain( const float fGain, const bool bSetImmediately )
+void ITAUPConvolution::SetGain( const float fGain, const bool bSetImmediately )
 {
 	m_fNewGain = fGain;
 	if( bSetImmediately ) m_fCurrentGain = fGain;
 }
 
-ITAUPFilterPool* ITAUPConvolution::getFilterPool() const
+ITAUPFilterPool* ITAUPConvolution::GetFilterPool() const
 {
 	m_csPool.enter();
 	ITAUPFilterPool* pResult = m_pCurrentPool;
@@ -186,14 +186,14 @@ ITAUPFilterPool* ITAUPConvolution::getFilterPool() const
 	return pResult;
 }
 
-void ITAUPConvolution::setFilterPool( ITAUPFilterPool* pFilterPool )
+void ITAUPConvolution::SetFilterPool( ITAUPFilterPool* pFilterPool )
 {
 	if( m_iBlocklength == 0 )
 		ITA_EXCEPT1( MODAL_EXCEPTION, "Convolver instance not initialized yet" );
 
 	// Parameter prüfen
-	if( ( pFilterPool->getBlocklength() != m_iBlocklength ) ||
-		( pFilterPool->getMaxFilterlength() != m_iMaxFilterlength ) )
+	if( ( pFilterPool->GetBlocklength() != m_iBlocklength ) ||
+		( pFilterPool->GetMaxFilterlength() != m_iMaxFilterlength ) )
 		ITA_EXCEPT1( MODAL_EXCEPTION, "Pool does not meet the properties of the convolver" );
 
 	m_csPool.enter();
@@ -201,33 +201,33 @@ void ITAUPConvolution::setFilterPool( ITAUPFilterPool* pFilterPool )
 	m_csPool.leave();
 }
 
-ITAUPFilter* ITAUPConvolution::requestFilter()
+ITAUPFilter* ITAUPConvolution::RequestFilter()
 {
 	m_csPool.enter();
-	ITAUPFilter* pFilter = m_pCurrentPool->requestFilter();
+	ITAUPFilter* pFilter = m_pCurrentPool->RequestFilter();
 	m_csPool.leave();
 	return pFilter;
 }
 
-void ITAUPConvolution::releaseFilter( ITAUPFilter* pFilter )
+void ITAUPConvolution::ReleaseFilter( ITAUPFilter* pFilter )
 {
 	m_csPool.enter();
-	m_pCurrentPool->releaseFilter( pFilter );
+	m_pCurrentPool->ReleaseFilter( pFilter );
 	m_csPool.leave();
 }
 
-ITAUPFilter* ITAUPConvolution::getActiveFilter()
+ITAUPFilter* ITAUPConvolution::GetActiveFilter()
 {
 	return m_pCurrentFilter;
 }
 
-void ITAUPConvolution::exchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode, const int iCrossfadeLength )
+void ITAUPConvolution::ExchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode, const int iCrossfadeLength )
 {
 	//DEBUG_PRINTF("[ITAUPConvolution 0x%08Xh] Exchanging to filter 0x%08Xh\n", this, pNewFilter);
 
 	// Platzierung des Filter vermerken
 	if( pNewFilter )
-		pNewFilter->m_oState.addPrep();
+		pNewFilter->m_oState.AddPrep();
 
 	// Nächstes Filter in die Austausch-Queue einfügen
 	FilterUpdate oUpdate;
@@ -251,17 +251,17 @@ void ITAUPConvolution::clear()
 
 	if( ( ITAUPFilter* ) m_pCurrentFilter )
 	{
-		m_pCurrentPool->releaseFilter( m_pCurrentFilter );
+		m_pCurrentPool->ReleaseFilter( m_pCurrentFilter );
 		m_pCurrentFilter = NULL;
 	}
 }
 
-void ITAUPConvolution::process( const float* pfInputData, float* pfOutputData, const int iOutputMode )
+void ITAUPConvolution::Process( const float* pfInputData, float* pfOutputData, const int iOutputMode )
 {
-	process( pfInputData, m_iBlocklength, pfOutputData, m_iBlocklength, iOutputMode );
+	Process( pfInputData, m_iBlocklength, pfOutputData, m_iBlocklength, iOutputMode );
 }
 
-void ITAUPConvolution::process( const float* pfInputData, const int iInputLength, float* pfOutputData, const int iOutputLength, const int iOutputMode )
+void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength, float* pfOutputData, const int iOutputLength, const int iOutputMode )
 {
 	assert( iInputLength >= 0 );
 	assert( iOutputLength >= 0 );
@@ -314,7 +314,7 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 
 	// Test auf neue Filter nur dann durchführen, wenn der Trigger signalisiert wurde
 	// oder gar kein Trigger zuordnet ist (dies wird in der TriggerWatch realisiert).
-	if( m_oTriggerWatch.fire() ) {
+	if( m_oTriggerWatch.Fire() ) {
 
 		// Alle bis auf das letzte Filter in der Austausch-Queue freigeben
 		while( m_qExchangeFilters.try_pop( oUpdate ) ) {
@@ -328,7 +328,7 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 			bForceSwitch |= ( xmode == SWITCH );
 
 			//DEBUG_PRINTF("[ITAUPConvolution 0x%08Xh] Popped next filter 0x%08Xh\n", this, Z);
-			if( N ) N->m_oState.removePrep();
+			if( N ) N->m_oState.RemovePrep();
 			N = Z;
 		}
 		// Hinweis: N enthält jetzt das letzte Element der Queue (kann auch NULL sein)
@@ -350,8 +350,8 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 	{
 		if( C != N )
 		{
-			if( C ) C->m_oState.removeUse();
-			if( N ) N->m_oState.xchangePrep2Use();
+			if( C ) C->m_oState.RemoveUse();
+			if( N ) N->m_oState.ExchangePrep2Use();
 			C = N;
 			m_pCurrentFilter = N;
 		}
@@ -404,7 +404,7 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 				m_pIFFT->execute( m_pfFreqMixdownBuffer, m_pfTimeOutputBuffer1 );
 
 				// Verstärkungs-Envelope anwenden
-				copyOutputApplyGain1( pfOutputData, m_pfTimeOutputBuffer1, iOutputCount, iOutputMode );
+				CopyOutputApplyGain1( pfOutputData, m_pfTimeOutputBuffer1, iOutputCount, iOutputMode );
 
 				return;
 
@@ -473,7 +473,7 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 			}
 
 			// Altes Filter freigeben
-			C->m_oState.removeUse();
+			C->m_oState.RemoveUse();
 
 		}
 		else
@@ -485,7 +485,7 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 		if( N != NULL )
 		{
 			// Neues Filter sperren
-			N->m_oState.xchangePrep2Use();
+			N->m_oState.ExchangePrep2Use();
 
 			if( N->m_iNumEffectiveFilterParts > 0 )
 			{
@@ -521,7 +521,7 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 
 		// Ausgabe normalisieren und im Ausgabepuffer zusammenkopieren
 		// Linke Seite von m_pfTimeOutputBuffer enthält die Nutzdaten.
-		copyOutputApplyGain2( pfOutputData, m_pfTimeOutputBuffer1, m_pfTimeOutputBuffer2, iOutputCount, iCrossfadeLength, iOutputMode );
+		CopyOutputApplyGain2( pfOutputData, m_pfTimeOutputBuffer1, m_pfTimeOutputBuffer2, iOutputCount, iCrossfadeLength, iOutputMode );
 
 		// Filteraustausch vermerken:
 		m_pCurrentFilter = N;
@@ -532,7 +532,7 @@ void ITAUPConvolution::process( const float* pfInputData, const int iInputLength
 
 // Transferriert Samples vom den internen Puffern in die Ausgabe und wendet dabei die Gains an.
 // Div ist ein Skalierungsfaktor (1/x) für die unnormalisierte inverse FFT.
-void ITAUPConvolution::copyOutputApplyGain1( float* pfDest, const float* pfSrc, const int iOutputLength, const int iOutputMode )
+void ITAUPConvolution::CopyOutputApplyGain1( float* pfDest, const float* pfSrc, const int iOutputLength, const int iOutputMode )
 {
 	// Atomares lesen in lokale Variablen
 	float fGain1 = m_fCurrentGain;
@@ -577,7 +577,7 @@ void ITAUPConvolution::copyOutputApplyGain1( float* pfDest, const float* pfSrc, 
 }
 
 // Wie oben, nur mit zwei Quellpuffern die direkt addiert werden.
-void ITAUPConvolution::copyOutputApplyGain2( float* pfDest, const float* pfSrc1, const float* pfSrc2, const int iOutputLength, const int iCrossfadeLength, int iOutputMode )
+void ITAUPConvolution::CopyOutputApplyGain2( float* pfDest, const float* pfSrc1, const float* pfSrc2, const int iOutputLength, const int iCrossfadeLength, int iOutputMode )
 {
 	// Atomares lesen in lokale Variablen
 	float fGain1 = m_fCurrentGain;

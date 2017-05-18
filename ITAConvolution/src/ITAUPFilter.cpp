@@ -47,23 +47,23 @@ ITAUPFilterPool* ITAUPFilter::getParentFilterPool() const
 	return m_pParent;
 }
 
-void ITAUPFilter::release()
+void ITAUPFilter::Release()
 {
-	if( m_pParent ) m_pParent->releaseFilter( this );
+	if( m_pParent ) m_pParent->ReleaseFilter( this );
 }
 
-bool ITAUPFilter::isInUse() const
+bool ITAUPFilter::IsInUse() const
 {
-	return m_oState.isInUse();
+	return m_oState.IsInUse();
 }
 
-void ITAUPFilter::load( const float* pfFilterData, const int iFilterLength )
+void ITAUPFilter::Load( const float* pfFilterData, const int iFilterLength )
 {
 	m_csReentrance.enter();
 
 	// Wichtig: Das Laden des Filter ist nur möglich,
 	//          wenn das Filter in keinem Falter aktuell benutzt wird
-	if( isInUse() )
+	if( IsInUse() )
 	{
 		m_csReentrance.leave();
 		ITA_EXCEPT1( MODAL_EXCEPTION, "Filter is placed for use or already in use" );
@@ -154,16 +154,16 @@ void ITAUPFilter::load( const float* pfFilterData, const int iFilterLength )
 	m_csReentrance.leave();
 }
 
-void ITAUPFilter::zeros()
+void ITAUPFilter::Zeros()
 {
-	load( NULL, 0 );
+	Load( NULL, 0 );
 }
 
 void  ITAUPFilter::identity()
 {
-	zeros();
+	Zeros();
 	const float pfDirac[] = { 1 };
-	load( pfDirac, 1 );
+	Load( pfDirac, 1 );
 }
 
 // --= State class =--
@@ -175,31 +175,31 @@ ITAUPFilter::State::State( ITAUPFilter* pParent )
 	m_oState.iUseRefCount = 0;
 }
 
-bool ITAUPFilter::State::isInUse() const
+bool ITAUPFilter::State::IsInUse() const
 {
 	return ( 0 < m_oState.iPrepRefCount + m_oState.iUseRefCount );
 }
 
-void ITAUPFilter::State::addPrep()
+void ITAUPFilter::State::AddPrep()
 {
-	modifyState( 1, 0 );
+	ModifyState( 1, 0 );
 }
 
-void ITAUPFilter::State::removePrep()
+void ITAUPFilter::State::RemovePrep()
 {
-	modifyState( -1, 0 );
+	ModifyState( -1, 0 );
 }
 
-void ITAUPFilter::State::xchangePrep2Use()
+void ITAUPFilter::State::ExchangePrep2Use()
 {
-	modifyState( -1, +1 );
+	ModifyState( -1, +1 );
 }
 
-void ITAUPFilter::State::removeUse() {
-	modifyState( 0, -1 );
+void ITAUPFilter::State::RemoveUse() {
+	ModifyState( 0, -1 );
 }
 
-void ITAUPFilter::State::modifyState( const int16_t iPrepDelta, const int16_t iUseDelta )
+void ITAUPFilter::State::ModifyState( const int16_t iPrepDelta, const int16_t iUseDelta )
 {
 	m_oState.iPrepRefCount += iPrepDelta;
 	m_oState.iUseRefCount += iUseDelta;
