@@ -27,17 +27,17 @@ class ITA_BASE_API ITAUncopyable
 {
 protected:
 	// Erlaubt für Unterklassen: Standardkonstruktor
-	ITAUncopyable() {};
+	inline ITAUncopyable() {};
 
 	// Erlaubt für Unterklassen: Destruktor
-	virtual ~ITAUncopyable() {} 
+	virtual inline ~ITAUncopyable() {};
 
 private:
 	// Verboten für alle: Kopierkonstruktor
-	ITAUncopyable(const ITAUncopyable&) {}
+	inline ITAUncopyable( const ITAUncopyable& ) {};
 
 	// Verboten für alle: Zuweisungsoperator
-	ITAUncopyable& operator=(const ITAUncopyable&);
+	ITAUncopyable& operator=( const ITAUncopyable& );
 };
 
 #endif // INCLUDE_WATCHER_ITA_UNCOPYABLE
