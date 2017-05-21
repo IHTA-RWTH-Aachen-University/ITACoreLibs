@@ -49,9 +49,54 @@ set( ITAConvolutionSources
 	)
 
 if( ITA_CONVOLUTION_WITH_NUPCONV )
-	list( APPEND ITAConvolutionHeader "include/LLC.h" "include/LLCDefinitions.h" "include/LLCFilter.h" )
-	include( "src/LLC/_SourceFiles.cmake" )
+	list( APPEND ITAConvolutionHeader "include/ITANUPConvolution.h" "include/ITANUPFilter.h" )
+	set( ITANUPSources
+		"src/ITADirectConvolution.cpp"
+		"src/ITADirectConvolutionImpl.cpp"
+		"src/ITADirectConvolutionImpl.h"
+		"src/ITANUPCEventLog.cpp"
+		"src/ITANUPCEventLog.h"
+		"src/ITANUPCFade.cpp"
+		"src/ITANUPCFade.h"
+		"src/ITANUPCFilterSegmentation.cpp"
+		"src/ITANUPCFilterSegmentation.h"
+		"src/ITANUPCHelpers.cpp"
+		"src/ITANUPCHelpers.h"
+		"src/ITANUPCInputBuffer1.cpp"
+		"src/ITANUPCInputBuffer1.h"
+		"src/ITANUPCOutputBuffer.cpp"
+		"src/ITANUPCOutputBuffer.h"
+		"src/ITANUPCPerformanceProfile.cpp"
+		"src/ITANUPCPerformanceProfile.h"
+		"src/ITANUPCStage.cpp"
+		"src/ITANUPCStage.h"
+		"src/ITANUPCStageInfo.h"
+		"src/ITANUPCStageStatistic.h"
+		"src/ITANUPCTask.cpp"
+		"src/ITANUPCTask.h"
+		"src/ITANUPCTaskQueue.cpp"
+		"src/ITANUPCTaskQueue.h"
+		"src/ITANUPCUFilter.cpp"
+		"src/ITANUPCUFilter.h"
+		"src/ITANUPCUFilterPool.cpp"
+		"src/ITANUPCUFilterPool.h"
+		"src/ITANUPCUtils.cpp"
+		"src/ITANUPCUtils.h"
+		"src/ITANUPConvolution.cpp"
+		"src/ITANUPConvolutionImpl.cpp"
+		"src/ITANUPConvolutionImpl.h"
+		"src/ITANUPFilterComponent.h"
+		"src/ITANUPFilterImpl.h"
+		"src/ITANUPartitioningScheme.cpp"
+		"src/ITANUPartitioningScheme.h"
+		"src/ITAUPConvolution.cpp"
+		"src/ITAUPFilter.cpp"
+		"src/ITAUPFilterPool.cpp"
+	)
+	list( APPEND  ITAConvolutionSources ${ITANUPSources} )
+	
 endif( )
+
 
 # compiler settings
 if( ITA_VISTA_BUILD_STATIC )
@@ -89,6 +134,20 @@ vista_create_cmake_configs( ITAConvolution )
 vista_create_default_info_file( ITAConvolution )
 
 set_property( TARGET ITAConvolution PROPERTY FOLDER "ITACoreLibs" )
+
+
+# benchmarks
+if( ITA_CORE_LIBS_WITH_BENCHMARKS )
+	set( ITACONVOLUTION_COMMON_BUILD TRUE )
+	add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks" )
+endif( )
+
+
+# profiler
+if( ITA_CORE_LIBS_WITH_PROFILERS )
+	set( ITACONVOLUTION_COMMON_BUILD TRUE )
+	add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/profilers" )
+endif( )
 
 
 # apps
