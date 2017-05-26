@@ -12,9 +12,12 @@
 
 #include <cmath>
 
+<<<<<<< HEAD
 #ifndef  _WIN32_WINNT // @todo: remove
 #define _WIN32_WINNT 0x0500
 #endif
+=======
+>>>>>>> e71eb73b43d45b32c4f4050342fe06cf4da2808f
 #include <windows.h>
 
 #include "ITAException.h"
