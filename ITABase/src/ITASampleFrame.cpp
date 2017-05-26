@@ -46,7 +46,7 @@ bool ITASampleFrame::empty() const
 	return ( ( m_iChannels == 0 ) || ( m_iLength == 0 ) );
 }
 
-int ITASampleFrame::channels() const
+int ITASampleFrame::GetNumChannels() const
 {
 	return m_iChannels;
 }
