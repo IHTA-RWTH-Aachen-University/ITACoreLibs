@@ -22,7 +22,7 @@
 #include <ITAUncopyable.h>
 
 #ifndef  _WIN32_WINNT // @todo: remove
-#define _WIN32_WINNT 0x0500
+#define _WIN32_WINNT 0x0501
 #endif
 
 #include <windows.h>
