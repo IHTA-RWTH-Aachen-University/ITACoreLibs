@@ -21,12 +21,12 @@
 
 #include <ITABaseDefinitions.h>
 
-#ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0500 
-#endif
 
 #include <string>
 #ifdef WIN32
+ #ifndef  _WIN32_WINNT // @todo: remove
+  #define _WIN32_WINNT 0x0500
+ #endif
 #include <windows.h>
 #else
 #include <stdio.h>
