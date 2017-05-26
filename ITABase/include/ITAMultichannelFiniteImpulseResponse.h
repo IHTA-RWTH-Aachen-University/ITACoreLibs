@@ -54,7 +54,7 @@ public:
 	*/
 	CITAMultichannelFiniteImpulseResponse( const CITAMultichannelFiniteImpulseResponse& sbSource );
 
-	virtual ~CITAMultichannelFiniteImpulseResponse();
+	virtual inline ~CITAMultichannelFiniteImpulseResponse() {};
 
 	//! Load from file constructor (audiofile)
 	/**

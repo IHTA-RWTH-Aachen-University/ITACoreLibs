@@ -11,12 +11,6 @@ CITAFiniteImpulseResponse::CITAFiniteImpulseResponse( const int iLength, const d
 {
 }
 
-void CITAFiniteImpulseResponse::Init( const int iLength, const double dSampleRate, const bool bZeroInit /*= true */ )
-{
-	m_dSampleRate = dSampleRate;
-	ITASampleBuffer::Init( iLength, bZeroInit );
-}
-
 CITAFiniteImpulseResponse::CITAFiniteImpulseResponse( const CITAFiniteImpulseResponse* pSource )
 {
 	Init( pSource->GetLength(), pSource->GetSampleRate() );
@@ -27,6 +21,12 @@ CITAFiniteImpulseResponse::CITAFiniteImpulseResponse( const CITAFiniteImpulseRes
 {
 	Init( sbSource.GetLength(), sbSource.GetSampleRate() );
 	ITASampleBuffer::write( sbSource, sbSource.GetLength() );
+}
+
+void CITAFiniteImpulseResponse::Init( const int iLength, const double dSampleRate, const bool bZeroInit /*= true */ )
+{
+	m_dSampleRate = dSampleRate;
+	ITASampleBuffer::Init( iLength, bZeroInit );
 }
 
 double CITAFiniteImpulseResponse::GetSampleRate() const

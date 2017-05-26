@@ -57,7 +57,7 @@ public:
 	  */
 	CITAFiniteImpulseResponse( const CITAFiniteImpulseResponse& sbSource );
 
-	virtual ~CITAFiniteImpulseResponse();
+	virtual inline ~CITAFiniteImpulseResponse() {};
 
 	//! Sampling frequency of FIR filter (double of Nyquist frequency)
 	double GetSampleRate() const;
