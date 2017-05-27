@@ -20,7 +20,7 @@
 #define INCLUDE_WATCHER_ITA_DSP_DEFINITIONS
 
 #if ( defined WIN32 ) && !( defined ITA_BASE_STATIC )
- #ifdef ITA_BASE_EXPORT
+ #ifdef ITA_DSP_EXPORT
   #define ITA_DSP_API __declspec( dllexport )
  #else
   #define ITA_DSP_API __declspec( dllimport )

@@ -17,9 +17,11 @@ include_directories( "include" )
 set( ITADSPHeader
 	"include/ITADSPDefinitions.h"
 	"include/ITASIMOVariableDelayLine.h"
+	"include/ITABiquad.h"
 	)
 set( ITADSPSources
 	"src/ITASIMOVariableDelayLine.cpp"
+	"src/ITABiquad.cpp"
 	)	
 
 
