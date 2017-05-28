@@ -29,7 +29,7 @@ class ITASampleBuffer;
 class IITASampleInterpolationRoutine;
 
 //! Daten-Logger der VDL aktivieren
-#define VA_VDL_DATA_LOG 0
+#define ITA_DSP_VDL_DATA_LOG 0
 
 //! Klasse für variable Verzögerungsglieder (variable delay-lines, VDLs)
 /**
@@ -63,9 +63,6 @@ class IITASampleInterpolationRoutine;
  * Beispiel:
  * - lineare Interpolation: 1 Sample Latenz, d.h. VDL Verzögerung 0 = t < 1 Sample => 1 - t = 1 Sample Latenz
  * - sinc-Interpolation: z.B. 12 Sample Latenz, d.h. VDL Verzögerung t < 12 Sample => 12 - t Samples Latenz
- *
- * \see CVAFreefieldAudiostreamProcessor
- * \see CVAFreefieldFilterGenerator
  *
  * TODO: Doku, Synchronität
  * - Wächst automatisch mit Setzen der Verzögerung
@@ -136,7 +133,7 @@ public:
 	  * Maximale mögliche Verzögerung auf dem momentan
 	  * reservierten Pufferspeicher in Sekunden zurückgeben
 	  *
-	  * Siehe auch: CVAVariableDelayLine::ReserveMaximumDelaySamples(), CVAVariableDelayLine::SetDelaySamples()
+	  * Siehe auch: CITAVariableDelayLine::ReserveMaximumDelaySamples(), CITAVariableDelayLine::SetDelaySamples()
 	  */
 	float GetReservedMaximumDelayTime() const;
 
@@ -253,7 +250,7 @@ private:
 
 	IITASampleInterpolationRoutine* m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
 
-#if (VA_VDL_DATA_LOG == 1)
+#if (ITA_DSP_VDL_DATA_LOG == 1)
 
 	//! Implementierungsklasse für Logger-Datum
 	class VDLLogData : ITALogDataBase

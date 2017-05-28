@@ -54,7 +54,7 @@ CITAVariableDelayLine::CITAVariableDelayLine( double dSamplerate,
 	if( m_iSwitchingAlgorithm == WINDOWED_SINC_INTERPOLATION )
 		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation();
 
-#if (VA_VDL_DATA_LOG == 1)
+#if (ITA_DSP_VDL_DATA_LOG == 1)
 	m_oDataLog.setOutputFile("VDL.log");
 #endif
 
@@ -240,7 +240,7 @@ void CITAVariableDelayLine::SetDelaySamples( float fDelaySamples )
 	// Process()-Routine überlassen
 	m_fNewDelay = fDelaySamples;
 
-	//VA_DEBUG_PRINTF(" * [VDL] Delay set to %.3f samples\n", fDelaySamples);
+	//DEBUG_PRINTF(" * [VDL] Delay set to %.3f samples\n", fDelaySamples);
 
 	// Falls das Streaming noch nicht gestartet ist sofort die
 	// neue Verzögerung übernehmen, sonst wird im ersten Block
@@ -274,7 +274,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	float fCurrentDelay = m_fCurrentDelay;
 	float fNewDelay = m_fNewDelay;
 
-#if (VA_VDL_DATA_LOG == 1)
+#if (ITA_DSP_VDL_DATA_LOG == 1)
 	VDLLogData oLogDataItem;
 	oLogDataItem.fCurrentDelay = fCurrentDelay;
 	oLogDataItem.fNewDelay = m_fNewDelay;
@@ -292,7 +292,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		// Schreibzeiger um Blocklänge vergrößern (BlockPointerIncrement)
 		m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 
-#if (VA_VDL_DATA_LOG == 1)
+#if (ITA_DSP_VDL_DATA_LOG == 1)
 		oLogDataItem.fProcessingTime = (float) (m_swProcess.stop()*1.0e6);
 		m_oDataLog.log(oLogDataItem);
 #endif
@@ -342,7 +342,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		// Resamplingfaktor auf dem Eingangsstream bezogen auf eine Blocklänge berechnen
 		float fResamplingFactor = 1 - iDeltaDelay / ( float ) m_iBlockLength;
 
-#if (VA_VDL_DATA_LOG == 1)
+#if (ITA_DSP_VDL_DATA_LOG == 1)
 		oLogDataItem.fResamplingFactor = fResamplingFactor;
 #endif
 
@@ -416,7 +416,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		else
 			iSize = iCurrentIntDelay - iNewIntDelay + m_iBlockLength;
 
-#if (VA_VDL_DATA_LOG == 1)
+#if (ITA_DSP_VDL_DATA_LOG == 1)
 		oLogDataItem.iTargetBlockSize = iSize;
 #endif
 
@@ -461,7 +461,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		m_iNumberOfDropouts++;
 	}
 
-#if (VA_VDL_DATA_LOG == 1)
+#if (ITA_DSP_VDL_DATA_LOG == 1)
 	oLogDataItem.fProcessingTime = (float) (t*1e6);
 	m_oDataLog.log(oLogDataItem);
 #endif
@@ -469,7 +469,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	return;
 }
 
-#if (VA_VDL_DATA_LOG == 1)
+#if (ITA_DSP_VDL_DATA_LOG == 1)
 std::ostream& CITAVariableDelayLine::VDLLogData::outputDesc(std::ostream& os)
 {
 	os	<< "Current delay" << "\t" 
