@@ -30,7 +30,7 @@
 //! Vorwärtsdeklarationen
 class ITASampleBuffer;
 class ITASampleFrame;
-class IITAVDLInterpolationRoutine;
+class IITASampleInterpolationRoutine;
 
 //! Single-input multiple-output block-based variable delay line
 /**
@@ -64,10 +64,7 @@ class IITAVDLInterpolationRoutine;
  * Beispiel:
  * - lineare Interpolation: 1 Sample Latenz, d.h. VDL Verzögerung 0 = t < 1 Sample => 1 - t = 1 Sample Latenz
  * - sinc-Interpolation: z.B. 12 Sample Latenz, d.h. VDL Verzögerung t < 12 Sample => 12 - t Samples Latenz
- *
- * \see CVAFreefieldAudiostreamProcessor
- * \see CVAFreefieldFilterGenerator
- *
+ * *
  * TODO: Doku, Synchronität
  * - Wächst automatisch mit Setzen der Verzögerung
  */
@@ -143,7 +140,7 @@ public:
 	  * Maximale mögliche Verzögerung auf dem momentan
 	  * reservierten Pufferspeicher in Sekunden zurückgeben
 	  *
-	  * Siehe auch: CVAVariableDelayLine::ReserveMaximumDelaySamples(), CVAVariableDelayLine::SetDelaySamples()
+	  * Siehe auch: CITAVariableDelayLine::ReserveMaximumDelaySamples(), CITAVariableDelayLine::SetDelaySamples()
 	  */
 	float GetReservedMaximumDelayTime() const;
 
@@ -272,7 +269,7 @@ private:
 
 	ITAStopWatch m_swProcess;			//!< StopWatch zur Überwachung der Berechnungsschleife
 
-	IITAVDLInterpolationRoutine* m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
+	IITASampleInterpolationRoutine* m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
 };
 
 

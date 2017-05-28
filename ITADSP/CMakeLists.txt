@@ -20,6 +20,7 @@ include_directories( "include" )
 set( ITADSPHeader
 	"include/ITADSPDefinitions.h"
 	"include/ITASIMOVariableDelayLine.h"
+	"include/ITAVariableDelayLine.h"
 	"include/ITABiquad.h"
 	"include/ITAThirdOctaveFilterbank.h"
 	"include/ITAThirdOctaveFilterbankFIR.h"
@@ -33,6 +34,7 @@ set( ITADSPSources
 	"src/ITAThirdOctaveFilterbankIIR.cpp"
 	"src/ITAThirdOctaveFIRFilterGenerator.cpp"
 	"src/ITAThirdOctaveFilterbankCoefficients.h"
+	"src/ITAVariableDelayLine.cpp"
 	)	
 
 

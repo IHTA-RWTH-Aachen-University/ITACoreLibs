@@ -139,7 +139,7 @@ void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const CITAThirdOctaveMag
 #if (DUMP_INTERPOLATED_MAGNITUDES==1)
 	std::ofstream coeffs_file;
 	coeffs_file.open(m_sDumpFilename);
-	coeffs_file << "# 1/3 magnitudes: " << FloatArrayToString(pfThirdOctaveMagnitudes, CVAThirdOctaveMagnitudes::nBands, 3) << std::endl;
+	coeffs_file << "# 1/3 magnitudes: " << FloatArrayToString(pfThirdOctaveMagnitudes, CITAThirdOctaveMagnitudes::nBands, 3) << std::endl;
 	coeffs_file << "# Num DFT coeffs: " << m_iDFTCoeffs << std::endl;
 	coeffs_file << "# DFT bin bandwidth: " << m_fDeltaF << " Hz" << std::endl << std::endl;
 #endif
