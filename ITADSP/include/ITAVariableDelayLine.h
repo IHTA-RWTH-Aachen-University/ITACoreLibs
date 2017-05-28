@@ -19,6 +19,8 @@
 #ifndef IW_ITA_VARIABLE_DELAY_LINE
 #define IW_ITA_VARIABLE_DELAY_LINE
 
+#include <ITADSPDefinitions.h>
+
 #include <ITAAtomicPrimitives.h>
 #include <ITACriticalSection.h>
 #include <ITADataLog.h>
@@ -68,7 +70,7 @@ class IITASampleInterpolationRoutine;
  * - Wächst automatisch mit Setzen der Verzögerung
  */
 
-class CITAVariableDelayLine
+class ITA_DSP_API CITAVariableDelayLine
 {
 public:
 	//! Umsetzung der Verzögerungsänderung

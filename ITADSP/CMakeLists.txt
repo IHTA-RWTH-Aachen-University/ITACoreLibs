@@ -70,13 +70,13 @@ set_property( TARGET ITADSP PROPERTY FOLDER "ITACoreLibs" )
 
 # apps
 if( ITA_CORE_LIBS_WITH_APPS )
-	set( ITADSP_COMMON_BUILD TRUE )
+	set( ITA_DSP_COMMON_BUILD TRUE )
 	#add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/apps" )
 endif( )
 
 
 # tests
 if( ITA_CORE_LIBS_WITH_TESTS )
-	set( ITADSP_COMMON_BUILD TRUE )
-	#add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/tests" )
+	set( ITA_DSP_COMMON_BUILD TRUE )
+	add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/tests" )
 endif( )

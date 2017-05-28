@@ -19,6 +19,7 @@
 #ifndef IW_ITA_THIRD_OCTAVE_FILTERBANK
 #define IW_ITA_THIRD_OCTAVE_FILTERBANK
 
+#include <ITADSPDefinitions.h>
 #include <ITAThirdOctaveMagnitudeSpectrum.h>
 
 //! Terzbandspektrum-Filterbank zur digitalen Filterung
@@ -32,7 +33,7 @@
   * Die Datensätze der Terzbandspektren werden durch die Klasse \CITAThirdOctaveMagnitudeSpectrum verwaltet.
   *
   */
-class CITAThirdOctaveFilterbank
+class ITA_DSP_API CITAThirdOctaveFilterbank
 {
 public:
 	//! Realisierungsmethoden
