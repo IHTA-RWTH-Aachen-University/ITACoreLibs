@@ -35,13 +35,13 @@ CITASIMOVariableDelayLine::CITASIMOVariableDelayLine( const double dSamplerate, 
 	m_iFadeLength = std::min( m_iBlockLength, 32 );
 
 	if( m_iSwitchingAlgorithm == LINEAR_INTERPOLATION )
-		m_pInterpolationRoutine = new CITAVDLLinearInterpolation();
+		m_pInterpolationRoutine = new CITASampleLinearInterpolation();
 
 	if( m_iSwitchingAlgorithm == CUBIC_SPLINE_INTERPOLATION )
-		m_pInterpolationRoutine = new CITAVDLCubicSplineInterpolation();
+		m_pInterpolationRoutine = new CITASampleCubicSplineInterpolation();
 
 	if( m_iSwitchingAlgorithm == WINDOWED_SINC_INTERPOLATION )
-		m_pInterpolationRoutine = new CITAVDLWindowedSincInterpolation();
+		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation();
 
 	Clear();
 }

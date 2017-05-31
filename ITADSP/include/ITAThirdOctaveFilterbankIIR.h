@@ -1,0 +1,88 @@
+﻿/*
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2017
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
+
+#ifndef IW_ITA_THIRD_OCTAVE_FILTERBANK_IIR
+#define IW_ITA_THIRD_OCTAVE_FILTERBANK_IIR
+
+#include <ITADSPDefinitions.h>
+#include <ITAThirdOctaveFilterbank.h>
+#include <ITABiquad.h>
+
+#include <vector>
+#include <tbb/concurrent_queue.h>
+
+//! Terzfilterbank mittels Biquads (IIR Filter)
+/**
+  * Diese Klasse realisiert eine Terzfilterbank (#CITAThirdOctaveFilterbank) mit der Methode der kaskadierten
+  * Biquads (#CITABiquad) für Verstärkungsfaktoren eines Terzbank-Betragsspektrums (#CITAThirdOctaveMagnitudeSpectrum).
+  *
+  */
+class ITA_DSP_API CITAThirdOctaveFilterbankIIR : public CITAThirdOctaveFilterbank
+{
+public:
+	//! Konstruktor mit Samplerate und Blocklänge
+	/**
+	  * \param dSamplerate Samplingrate
+	  * \param iBlocklength Blocklänge
+	  */
+	CITAThirdOctaveFilterbankIIR( const double dSampleRate, const int iBlockLength );
+
+	//! Destruktor
+	virtual ~CITAThirdOctaveFilterbankIIR();
+
+	//! Filterlatenz in Samples zurückgeben
+	int GetLatency() const;
+
+	//! Verstärkungen (Gains) setzen
+	/**
+	  * \param oGains Verstärkungsfaktoren
+	  * \param bSmoothChangeover Wenn true, dann überblenden (default), sonst sofort internen Gain umschalten
+	  */
+	void SetGains( const CITAThirdOctaveMagnitudeSpectrum& oGains, const bool bSmoothChangeover = true );
+
+	//! Alle internen Zustände zurücksetzen (Akkumulatoren der Biquads)
+	void Clear();
+
+	//! Verarbeite Samples (Filtern)
+	/**
+	  * \param pfInputSamples Eingabesamples (Anzahl = Blocklänge)
+	  * \param pfOutputSamples Ausgabesamples (Anzahl = Blocklänge)
+	  */
+	void Process( const float* pfInputSamples, float* pfOutputSamples );
+
+private:
+	//! Interne Datenklasse für das Verarbeiten eines neuen Gain Datensatzes
+	class GainUpdate
+	{
+	public:
+		CITAThirdOctaveMagnitudeSpectrum oGains; //!< Gain-Daten
+		int iBlendSamples;				 //!< Anzahl Samples zum Überblenden
+	};
+
+	double m_dSampleRate;	  //!< Samplingrate
+	int m_iBlockLength;		  //!< Blocklänge
+	int m_nBandsInternal;	  //!< Anzahl der internen Bänder
+	int m_nBiquadsPerBand;	  //!< Anzahl von Biqads pro Band
+	std::vector< CITABiquad > m_vBiquads; //!< Biquads, Zugriff: [Band][BiquadNummer]
+	tbb::strict_ppl::concurrent_queue< GainUpdate > m_qGains; //!< Liste von neuen Verstärkungsfaktoren
+	CITAThirdOctaveMagnitudeSpectrum m_oGainsInternal; //!< Interne Verstärkungsfaktoren
+	float* m_pfTempFilterBuf; //!< Zwischenpuffer für Filter
+	float* m_pfTempOutputBuf; //!< Zwischenpuffer für Ausgabe
+};
+
+#endif // IW_ITA_THIRD_OCTAVE_FILTERBANK_IIR
