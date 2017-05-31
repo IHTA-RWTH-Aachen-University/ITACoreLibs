@@ -30,7 +30,7 @@ class ITASampleBuffer;
 * For equidistant sampling.
 *
 */
-class IITAVDLInterpolationRoutine
+class IITASampleInterpolationRoutine
 {
 public:
 	//! Human-readable name
@@ -70,37 +70,37 @@ public:
 };
 
 //! Linear interpolation (fast)
-class ITA_BASE_API CITAVDLLinearInterpolation : public IITAVDLInterpolationRoutine
+class ITA_BASE_API CITASampleLinearInterpolation : public IITASampleInterpolationRoutine
 {
 public:
-	inline CITAVDLLinearInterpolation() {};
-	inline ~CITAVDLLinearInterpolation() {};
+	inline CITASampleLinearInterpolation() {};
+	inline ~CITASampleLinearInterpolation() {};
 	inline std::string GetName() const { return "Linear Interpolation"; };
 	inline void GetOverlapSamples( int& iLeft, int& iRight ) const { iLeft = 1; iRight = 0; };
 	bool Interpolate( const ITASampleBuffer* pInput, const int iInputLength, const int iInputStartOffset, ITASampleBuffer* pOutput, const int iOutputLength, const int iOutputOffset = 0 ) const;
 };
 
 //! Cubic-Spline interpolation (efficient)
-class ITA_BASE_API CITAVDLCubicSplineInterpolation : public IITAVDLInterpolationRoutine
+class ITA_BASE_API CITASampleCubicSplineInterpolation : public IITASampleInterpolationRoutine
 {
 public:
-	inline CITAVDLCubicSplineInterpolation() {};
-	inline ~CITAVDLCubicSplineInterpolation() {};
+	inline CITASampleCubicSplineInterpolation() {};
+	inline ~CITASampleCubicSplineInterpolation() {};
 	inline std::string GetName() const { return "Cubic Spline Interpolation"; };
 	inline void GetOverlapSamples( int& iLeft, int& iRight ) const { iLeft = 2; iRight = 2; };
 	bool Interpolate( const ITASampleBuffer* pInput, const int iInputLength, const int iInputStartOffset, ITASampleBuffer* pOutput, const int iOutputLength, const int iOutputOffset = 0 ) const;
 };
 
 //! Windowed Sinc-Interpolation (costly)
-class ITA_BASE_API CITAVDLWindowedSincInterpolation : public IITAVDLInterpolationRoutine
+class ITA_BASE_API CITASampleWindowedSincInterpolation : public IITASampleInterpolationRoutine
 {
 public:
-	inline CITAVDLWindowedSincInterpolation( const int iWindowSize = 13 ) : m_iWindowSize( iWindowSize )
+	inline CITASampleWindowedSincInterpolation( const int iWindowSize = 13 ) : m_iWindowSize( iWindowSize )
 	{
 		m_iWindowSize = m_iWindowSize + m_iWindowSize % 1;
 	};
 
-	inline ~CITAVDLWindowedSincInterpolation() {};
+	inline ~CITASampleWindowedSincInterpolation() {};
 	inline std::string GetName() const { return "Windowed Sinc-Interpolation"; };
 	inline void GetOverlapSamples( int& iLeft, int& iRight ) const { iLeft = m_iWindowSize / 2; iRight = m_iWindowSize / 2; };
 	bool Interpolate( const ITASampleBuffer* pInput, const int iInputLength, const int iInputStartOffset, ITASampleBuffer* pOutput, const int iOutputLength, const int iOutputOffset = 0 ) const;

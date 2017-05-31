@@ -9,6 +9,16 @@ CITAMagnitudeSpectrum::CITAMagnitudeSpectrum( const int nNumBands )
 	SetValueUnit( "dB" );
 }
 
+std::vector< float > CITAMagnitudeSpectrum::GetMagnitudesCopy() const
+{
+	return CITASpectrum::GetValuesCopy();
+}
+
+const std::vector< float >& CITAMagnitudeSpectrum::GetMagnitudes() const
+{
+	return CITASpectrum::GetValues();
+}
+
 void CITAMagnitudeSpectrum::SetMagnitudes( const std::vector< float >& vfMagnitudes )
 {
 	CITASpectrum::SetValues( vfMagnitudes );

@@ -63,6 +63,9 @@ public:
 	//! Get a copy of the values (slow, do not use for read access)
 	std::vector< float > GetValuesCopy() const;
 
+	//! Get values (read-only)
+	const std::vector< float >& GetValues() const;
+
 	//! Scalar multiplication
 	void Multiply( const float fFactor );
 

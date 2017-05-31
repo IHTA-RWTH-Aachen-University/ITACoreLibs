@@ -69,6 +69,11 @@ std::vector< float > CITASpectrum::GetValuesCopy() const
 	return m_vfValues;
 }
 
+const std::vector< float >& CITASpectrum::GetValues() const
+{
+	return m_vfValues;
+}
+
 void CITASpectrum::Multiply( const float fFactor )
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
