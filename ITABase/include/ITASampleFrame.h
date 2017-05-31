@@ -52,7 +52,7 @@ public:
 	 * \param bZeroinit	Frame mit Nullen initialisieren?
 	 */
 
-	explicit ITASampleFrame( int iChannels, int iLength, bool bZeroinit );
+	explicit ITASampleFrame( const int iChannels, const int iLength, const bool bZeroinit = 0 );
 
 	//! Kopierkonstruktor (Zeiger)
 	/**
@@ -80,7 +80,7 @@ public:
 	 *
 	 * \note Im Fehlerfall wird eine ITAException ausgelöst.
 	 */
-	ITASampleFrame( const std::string& sFilename );
+	ITASampleFrame( const std::string& sFilePath );
 
 	//! Destruktor
 	virtual ~ITASampleFrame();
