@@ -1,0 +1,75 @@
+﻿#include <ITAThirdOctaveFIRFilterGenerator.h>
+#include <ITAThirdOctaveFilterBank.h>
+
+#include <ITAAudiofileWriter.h>
+#include <ITAStringUtils.h>
+#include <ITAStopWatch.h>
+#include <ITASampleBuffer.h>
+#include <ITASampleFrame.h>
+
+#include <iostream>
+
+using namespace std;
+
+const double g_dSampleRate = 44100;
+const int g_iFilterLength = 512;
+
+void TestThirdOctaveFilterGeneratorFIRIdentity();
+void TestThirdOctaveFilterGeneratorFIRZero();
+void TestThirdOctaveFilterGeneratorFIRSingleBands();
+
+void main( int, char** )
+{
+	TestThirdOctaveFilterGeneratorFIRIdentity();
+	TestThirdOctaveFilterGeneratorFIRZero();
+	TestThirdOctaveFilterGeneratorFIRSingleBands();
+}
+
+void TestThirdOctaveFilterGeneratorFIRIdentity()
+{
+	CITAThirdOctaveMagnitudeSpectrum oMags;
+	oMags.SetIdentity();
+
+	ITASampleBuffer oFilter( g_iFilterLength );
+
+	CITAThirdOctaveFIRFilterGenerator oFilterGenerator( g_dSampleRate, g_iFilterLength );
+	oFilterGenerator.GenerateFilter( oMags, oFilter.GetData() );
+
+	string sFilePath = "ITADSPThirdOctaveFilterGeneratorTest_Identity_FIR.wav";
+	writeAudiofile( sFilePath, &oFilter, g_dSampleRate );
+	cout << "Exported result to " << sFilePath << endl;
+}
+
+void TestThirdOctaveFilterGeneratorFIRZero()
+{
+	CITAThirdOctaveMagnitudeSpectrum oMags;
+	oMags.SetZero();
+
+	ITASampleBuffer oFilter( g_iFilterLength );
+
+	CITAThirdOctaveFIRFilterGenerator oFilterGenerator( g_dSampleRate, g_iFilterLength );
+	oFilterGenerator.GenerateFilter( oMags, oFilter.GetData() );
+
+	string sFilePath = "ITADSPThirdOctaveFilterGeneratorTest_Zero_FIR.wav";
+	writeAudiofile( sFilePath, &oFilter, g_dSampleRate );
+	cout << "Exported result to " << sFilePath << endl;
+}
+
+void TestThirdOctaveFilterGeneratorFIRSingleBands()
+{
+	ITASampleFrame oFilter( CITAThirdOctaveMagnitudeSpectrum::GetNumBands(), g_iFilterLength, true );
+
+	CITAThirdOctaveFIRFilterGenerator oFilterGenerator( g_dSampleRate, g_iFilterLength );
+
+	CITAThirdOctaveMagnitudeSpectrum oMags;
+	for( int i = 0; i < CITAThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
+	{
+		oMags.SetZero();
+		oMags[ i ] = 0.0f; // dB
+		oFilterGenerator.GenerateFilter( oMags, oFilter[ i ].GetData() );
+	}
+
+	string sFilePath = "ITADSPThirdOctaveFilterGeneratorTest_SingleBands_FIR.wav";
+	writeAudiofile( sFilePath, &oFilter, g_dSampleRate );
+	cout << "Exported result to " << sFilePath << endl;
+}
