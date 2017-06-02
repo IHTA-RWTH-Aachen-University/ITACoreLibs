@@ -1,12 +1,12 @@
 #ifndef IW_ITA_THIRD_OCTAVE_FILTERBANK_COEFFICIENTS
 #define IW_ITA_THIRD_OCTAVE_FILTERBANK_COEFFICIENTS
 
-const double FB_SAMPLINGRATE = 44100;   //!< Samplingrate
-const int FB_NUM_BANDS = 30;		   //!< Anzahl Frequenzbänder
-const int FB_NUM_BIQUADS_PER_BAND = 5; //!< Anzahl Biquads pro Frequenzband
+const double ITA_BIQUAD_FILTER_SAMPLINGRATE = 44100;
+const int ITA_BIQUAD_FILTER_NUM_BANDS = 30;
+const int ITA_BIQUAD_FILTER_NUM_BIQUADS_PER_BAND = 5;
 
-//!< Parameters (g, b0, b1, b2, a0, a1) for biquad bandpasses, 10th order Buttworth design, Zugriff: [Band][Biquad][Param]
-const float FB_BIQUAD_PARAMS[ 30 ][ 5 ][ 6 ] =
+//!< Parameters (g, b0, b1, b2, a0, a1) for biquad bandpasses, 10th order Buttworth design, access: [Band][Biquad][Param]
+const float ITA_BIQUAD_FILTER_PARAMS[ 30 ][ 5 ][ 6 ] =
 {
 	{ // Band 1, center frequency 25.1 Hz
 		{ 0.000412886359F, 1.000000000000F, 0.000000000000F, -1.000000000000F, -1.999701032925F, 0.999716977654F },

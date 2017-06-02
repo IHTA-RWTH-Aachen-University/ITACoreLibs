@@ -31,7 +31,7 @@ void TestThirdOctaveFilterbankIIR()
 	CITAThirdOctaveMagnitudeSpectrum oMags;
 	oMags.SetIdentity();
 
-	pIIRFilterbank->SetMagnitudes( oMags );
+	pIIRFilterbank->SetMagnitudes( oMags, false );
 
 	ITASampleBuffer y( iSampleLength );
 
@@ -45,8 +45,7 @@ void TestThirdOctaveFilterbankIIR()
 	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIR_Identity.wav", &y, g_dSampleRate );
 	y.Zero();
 
-	delete pIIRFilterbank;
-	pIIRFilterbank = CITAThirdOctaveFilterbank::Create( g_dSampleRate, iSampleLength, CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 );
+	pIIRFilterbank->Clear();
 	
 	oMags.SetZero();
 	pIIRFilterbank->SetMagnitudes( oMags );
@@ -59,8 +58,7 @@ void TestThirdOctaveFilterbankIIR()
 	y.Normalize();
 	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIR_Zeros.wav", &y, g_dSampleRate );
 
-	delete pIIRFilterbank;
-	pIIRFilterbank = CITAThirdOctaveFilterbank::Create( g_dSampleRate, iSampleLength, CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 );
+	pIIRFilterbank->Clear();
 
 	// dB values
 	oMags[ 3 ] = 3.0f;

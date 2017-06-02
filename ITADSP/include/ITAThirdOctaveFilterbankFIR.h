@@ -70,9 +70,9 @@ public:
 		pFilter->Release();	// Auto-release
 	}
 
-	inline virtual void SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oGains, const bool bSmoothChangeover = true )
+	inline virtual void SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oMags, const bool bSmoothChangeover = true )
 	{
-		m_pGenerator->GenerateFilter( oGains, m_pfFilter );
+		m_pGenerator->GenerateFilter( oMags, m_pfFilter );
 		ITAUPFilter* pFilter = m_pConvolver->RequestFilter();
 		pFilter->Load( m_pfFilter, m_iFilterLength );
 		m_pConvolver->ExchangeFilter( pFilter, ( bSmoothChangeover ? ITAUPConvolution::AUTO : ITAUPConvolution::SWITCH ) );

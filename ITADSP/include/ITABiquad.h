@@ -57,73 +57,64 @@ public:
 
 	} oParams;
 
-	//! Überblendmodus der Ausgabe
+	//! Output write modes
 	enum
 	{
-		OUTPUT_OVERWRITE = 0, //!< Ausgabe überschreiben
-		OUTPUT_ADD = 1		  //!< Ausgabe addieren
-	} OutputFadeMode;
+		OUTPUT_OVERWRITE = 0, //!< Overwrites output
+		OUTPUT_ADD = 1		  //!< Adds to the output
+	};
 
-	//! Standardkonstruktor
-	/**
-	  * Setzt interne Werte und Koeffizienten für
-	  * einen idealen Übertrager
-	  */
 	CITABiquad();
 
-	//! Destruktor
 	virtual inline ~CITABiquad() {};
 
-	//! Löscht alle internen Puffer
-	/**
-	  * Setzt Akkumulatoren auf 0.
-	  */
+	//! Clears all accumulators
 	void Clear();
 
-	//! Filtert Samples, einfache Variante ohne Verstärkungsfaktoren
+	//! Filter samples, simple variant without any gain (factor)
 	/**
-	  * Filtert samples gemäß der Direkten Form 2 (Kanonische Form)
+	  * Direct second canonical form.
 	  *
-	  * \param in Eingabesamples
-	  * \param in Ausgabesamples
-	  * \param in Anzahl der Eingabe- und Ausgabesamples
+	  * @param[in] pfInputData Input samples
+	  * @param[out] pfOutputData Output samples
+	  * @param[in] iNumSamples Number of samples to be processed
 	  *
-	  * \note Eingabe- und Ausgabepuffer dürfen gleich sein
+	  * @note Input and output samples must have same length
 	  */
 	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples );
-
-	//! Filtert Samples, Variante mit Überlenden zu einer vorgegebenen Ausgabeverstärkung
+	
+	//! Filter samples, simple variant with given gain (factor)
 	/**
-	  * \param in Eingabesamples
-	  * \param out Ausgabesamples
-	  * \param nsamples Anzahl der Eingabe- und Ausgabesamples
-	  * \param outputGain Ausgabeverstärkung Ausgangsparameter
-	  * \param outputMode Überblendmodus, eines aus #OutputFadeMode
+	  * Direct second canonical form.
 	  *
-	  * \note Verändern nicht den internen Verstärkungsfaktor #g (Gain)
-	  * \note Eingabe- und Ausgabepuffer dürfen gleich sein
+	  * @param[in] pfInputData Input samples
+	  * @param[out] pfOutputData Output samples
+	  * @param[in] iNumSamples Number of samples to be processed
+	  * @param[in] fOutputGain Gain (factor) for output
+	  * @param[in] iOutputMode Add to or overwrite output buffer
+	  *
+	  * @note Input and output samples must have same length
 	  */
 	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain, const int iOutputMode );
-
-	//! Filtert Samples. Fette Variante (Ausgabemodus, Überblendung der Gains)
+	
+	
+	//! Filter samples, simple variant with given gain (factor)
 	/**
-	  * Filtert Samples und setzt gleichzeitig eine Verstärkungsänderung um.
-	  * Interpoliert lineare zwischen Gain1 und Gain2 auf allen Samples.
+	  * Direct second canonical form.
 	  *
-	  * \param in Eingabesamples
-	  * \param out Ausgabesamples
-	  * \param nsamples Anzahl der Eingabe- und Ausgabesamples
-	  * \param outputGain1 Ausgabeverstärkung Ausgangsparameter
-	  * \param outputGain2 Ausgabeverstärkung Zielparameter
-	  * \param outputMode Überblendmodus, eines aus #OutputFadeMode
+	  * @param[in] pfInputData Input samples
+	  * @param[out] pfOutputData Output samples
+	  * @param[in] iNumSamples Number of samples to be processed
+	  * @param[in] fOutputGain1 Initial gain (factor) for output
+	  * @param[in] fOutputGain2 Target gain (factor) for output
+	  * @param[in] iOutputMode Add to or overwrite output buffer
 	  *
-	  * \note Verändern nicht den internen Verstärkungsfaktor #g (Gain)
-	  * \note Eingabe- und Ausgabepuffer dürfen gleich sein
+	  * @note Input and output samples must have same length
 	  */
 	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputMode );
 
 private:
-	float z[ 2 ]; //!< Accumulators
+	float vfAccumulators[ 2 ]; //!< Accumulators
 };
 
 #endif // IW_ITA_BIQUAD

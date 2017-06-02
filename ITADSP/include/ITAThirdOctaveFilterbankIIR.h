@@ -23,40 +23,38 @@
 #include <ITAThirdOctaveFilterbank.h>
 #include <ITAAmplitudeSpectrum.h>
 #include <ITABiquad.h>
+#include <ITASampleBuffer.h>
 
 #include <vector>
 #include <tbb/concurrent_queue.h>
 
-//! Terzfilterbank mittels Biquads (IIR Filter)
+//! Third octave magnitude filtering using Biquads (IIR filter)
 /**
-  * Diese Klasse realisiert eine Terzfilterbank (#CITAThirdOctaveFilterbank) mit der Methode der kaskadierten
-  * Biquads (#CITABiquad) für Verstärkungsfaktoren eines Terzbank-Betragsspektrums (#CITAThirdOctaveMagnitudeSpectrum).
   *
   */
 class ITA_DSP_API CITAThirdOctaveFilterbankIIR : public CITAThirdOctaveFilterbank
 {
 public:
-	//! Konstruktor mit Samplerate und Blocklänge
+	//! Constructor
 	/**
-	  * \param dSamplerate Samplingrate
-	  * \param iBlocklength Blocklänge
+	  * @param[in] dSampleRate Samplingrate
+	  * @param[in] iBlockLength Block length
 	  */
 	CITAThirdOctaveFilterbankIIR( const double dSampleRate, const int iBlockLength );
 
-	//! Destruktor
-	virtual ~CITAThirdOctaveFilterbankIIR();
+	virtual inline ~CITAThirdOctaveFilterbankIIR() {};
 
 	//! Filterlatenz in Samples zurückgeben
 	int GetLatency() const;
 
-	//! Verstärkungen (Gains) setzen
+	//! Set magnitudes (in decibel) of filter bank
 	/**
-	  * \param oGains Verstärkungsfaktoren
-	  * \param bSmoothChangeover Wenn true, dann überblenden (default), sonst sofort internen Gain umschalten
+	  * @param[in] oMagnitudes Filter magnitudes (dB)
+	  * @param[in] bSmoothChangeover If true, switching is smoothed
 	  */
-	void SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oGains, const bool bSmoothChangeover = true );
+	void SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover = true );
 
-	//! Alle internen Zustände zurücksetzen (Akkumulatoren der Biquads)
+	//! Clear all internal accumulators
 	void Clear();
 
 	//! Verarbeite Samples (Filtern)
@@ -68,7 +66,7 @@ public:
 
 private:
 	//! Interne Datenklasse für das Verarbeiten eines neuen Gain Datensatzes
-	class GainUpdate
+	class MagnitudeUpdate
 	{
 	public:
 		CITAThirdOctaveMagnitudeSpectrum oMags; //! New magnitudes
@@ -79,11 +77,11 @@ private:
 	int m_iBlockLength;		  //!< Blocklänge
 	int m_nBandsInternal;	  //!< Anzahl der internen Bänder
 	int m_nBiquadsPerBand;	  //!< Anzahl von Biqads pro Band
-	std::vector< CITABiquad > m_vBiquads; //!< Biquads, Zugriff: [Band][BiquadNummer]
-	tbb::strict_ppl::concurrent_queue< CITAThirdOctaveFilterbankIIR::GainUpdate > m_qGains; //!< Liste von neuen Verstärkungsfaktoren
-	CITAThirdOctaveMagnitudeSpectrum m_oGainsInternal; //!< Interne Verstärkungsfaktoren
-	float* m_pfTempFilterBuf; //!< Zwischenpuffer für Filter
-	float* m_pfTempOutputBuf; //!< Zwischenpuffer für Ausgabe
+	std::vector< CITABiquad > m_vBiquads; //!< Biquads, access: [Band][BiquadNummer]
+	tbb::strict_ppl::concurrent_queue< CITAThirdOctaveFilterbankIIR::MagnitudeUpdate > m_vMagnitudesQueue; //!< Liste von neuen Verstärkungsfaktoren
+	CITAThirdOctaveMagnitudeSpectrum m_oMagnitudesInternal; //!< Interne Verstärkungsfaktoren
+	ITASampleBuffer m_sfTempFilterBuf; //!< Intermediate buffer for filter
+	ITASampleBuffer m_pfTempOutputBuf; //!< Intermediate buffer for output assembly
 };
 
 #endif // IW_ITA_THIRD_OCTAVE_FILTERBANK_IIR

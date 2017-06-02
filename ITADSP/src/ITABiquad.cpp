@@ -1,4 +1,5 @@
 ﻿#include <ITABiquad.h>
+#include <ITAException.h>
 
 CITABiquad::CITABiquad()
 {
@@ -7,127 +8,131 @@ CITABiquad::CITABiquad()
 
 void CITABiquad::Clear()
 {
-	z[ 0 ] = z[ 1 ] = 0;
+	vfAccumulators[ 0 ] = vfAccumulators[ 1 ] = 0;
 }
 
 void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const int iNumSamples )
 {
-	// Lokale Akkumulatoren erzeugen
-	float z0, z1, z2; // w[n], w[n-1], w[n-2]
+	// Local accumulators
+	float z0, z1, z2;
 
-	// Lokale Akkumulatoren mit gespeicherten Werten besetzen
-	z1 = z[ 0 ];
-	z2 = z[ 1 ];
+	z1 = vfAccumulators[ 0 ];
+	z2 = vfAccumulators[ 1 ];
 
 	for( int i = 0; i < iNumSamples; i++ )
 	{
 		// w[n] = x[n] - a_1*w[n-1] - a_2*w[n-2]
-		z0 = oParams.g*pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
+		z0 = oParams.g * pfInputData[ i ] - oParams.a1 * z1 - oParams.a2 * z2;
 
 		// y[n] = b_0*w[n] + b_1*w[n-1] + b_2*w[n-2]
-		pfOutputData[ i ] = oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2;
+		pfOutputData[ i ] = oParams.b0 * z0 + oParams.b1 * z1 + oParams.b2 * z2;
 
-		// Akkumulatoren schieben
+		// Shift accumulators
 		z2 = z1;
 		z1 = z0;
 	}
 
-	// Akkumulatoren für den nächsten Filterprozess speichern
-	z[ 0 ] = z1;
-	z[ 1 ] = z2;
+	// Store accumulators
+	vfAccumulators[ 0 ] = z1;
+	vfAccumulators[ 1 ] = z2;
 
 	return;
 }
 
-void CITABiquad::Process( const float* pfInputData, float* out, const int nsamples, const float outputGain, const int outputMode )
+void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain, const int iOutputMode )
 {
-	// Lokale Akkumulatoren
+	// Local accumulators
 	float z0, z1, z2;
-	z1 = z[ 0 ];
-	z2 = z[ 1 ];
 
-	if( outputMode == OUTPUT_ADD )
+	z1 = vfAccumulators[ 0 ];
+	z2 = vfAccumulators[ 1 ];
+
+	if( iOutputMode == CITABiquad::OUTPUT_ADD )
 	{
-		// Modus: Addieren
-		for( int i = 0; i < nsamples; i++ )
+		for( int i = 0; i < iNumSamples; i++ )
+		{
+			z0 = oParams.g * pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
+			pfOutputData[ i ] += ( oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2 ) * fOutputGain;
+
+			// Shift accumulators
+			z2 = z1;
+			z1 = z0;
+		}
+	}
+	else if( iOutputMode == CITABiquad::OUTPUT_OVERWRITE )
+	{
+		for( int i = 0; i < iNumSamples; i++ )
 		{
 			z0 = oParams.g*pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
-			out[ i ] += ( oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2 ) * outputGain;
+			pfOutputData[ i ] = ( oParams.b0 * z0 + oParams.b1 * z1 + oParams.b2*z2 ) * fOutputGain;
 
-			// Akkumulatoren schieben
+			// Shift accumulators
 			z2 = z1;
 			z1 = z0;
 		}
 	}
 	else
 	{
-		// Modus: Überschreiben
-		for( int i = 0; i < nsamples; i++ )
-		{
-			z0 = oParams.g*pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
-			out[ i ] = ( oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2 ) * outputGain;
-
-			// Akkumulatoren schieben
-			z2 = z1;
-			z1 = z0;
-		}
+		ITA_EXCEPT1( INVALID_PARAMETER, "Unrecognized output write mode in CITABiquad" );
 	}
 
-	// Akkumulatoren global speichern
-	z[ 0 ] = z1;
-	z[ 1 ] = z2;
+	// Store accumulators
+	vfAccumulators[ 0 ] = z1;
+	vfAccumulators[ 1 ] = z2;
 
 	return;
 }
 
-void CITABiquad::Process( const float* pfInputData, float* out, const int nsamples, const float outputGain1, const float outputGain2, const int outputMode )
+void CITABiquad::Process( const float* pfInputData, float* out, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputWriteMode )
 {
-	if( nsamples == 0 )
+	if( iNumSamples == 0 )
 		return;
 
-	// Lokale Akkumulatoren
+	// Local accumulators
 	float z0, z1, z2;
-	z1 = z[ 0 ];
-	z2 = z[ 1 ];
+	z1 = vfAccumulators[ 0 ];
+	z2 = vfAccumulators[ 1 ];
 
-	// Faktor für Linear-Interpolation des Gains
-	float c = ( outputGain2 - outputGain1 ) / nsamples; // @todo jst: integer rounding desired?
+	// Factor for linear gain
+	const float fLinearGainFactor = ( fOutputGain2 - fOutputGain1 ) / float( iNumSamples );
 
-	if( outputMode == OUTPUT_ADD )
+	if( iOutputWriteMode == OUTPUT_ADD )
 	{
-		// Modus: Addieren
-		for( int i = 0; i < nsamples; i++ )
+		for( int i = 0; i < iNumSamples; i++ )
 		{
-			float sampleGain = outputGain1 + i*c;
+			const float fSampleGain = fOutputGain1 + i * fLinearGainFactor;
 
 			z0 = oParams.g*pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
-			out[ i ] += ( oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2 ) * sampleGain;
+			out[ i ] += ( oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2 ) * fSampleGain;
 
-			// Akkumulatoren schieben
+			// Shift accumulators
 			z2 = z1;
 			z1 = z0;
 		}
 
+	}
+	else if( iOutputWriteMode == CITABiquad::OUTPUT_OVERWRITE )
+	{
+		for( int i = 0; i < iNumSamples; i++ )
+		{
+			const float fSampleGain = fOutputGain1 + i * fLinearGainFactor;
+
+			z0 = oParams.g*pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
+			out[ i ] = ( oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2 ) * fSampleGain;
+
+			// Shift accumulators
+			z2 = z1;
+			z1 = z0;
+		}
 	}
 	else
 	{
-		// Modus: Überschreiben
-		for( int i = 0; i < nsamples; i++ )
-		{
-			float sampleGain = outputGain1 + i*c;
-
-			z0 = oParams.g*pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
-			out[ i ] = ( oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2 ) * sampleGain;
-
-			// Akkumulatoren schieben
-			z2 = z1;
-			z1 = z0;
-		}
+		ITA_EXCEPT1( INVALID_PARAMETER, "Unrecognized output write mode in CITABiquad" );
 	}
 
-	// Akkumulatoren global speichern
-	z[ 0 ] = z1;
-	z[ 1 ] = z2;
+	// Store accumulators
+	vfAccumulators[ 0 ] = z1;
+	vfAccumulators[ 1 ] = z2;
 }
 
 CITABiquad::CParams::CParams()
