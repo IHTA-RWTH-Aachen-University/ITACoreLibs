@@ -60,4 +60,3 @@ bool CITAMagnitudeSpectrum::IsZero() const
 
 	return true;
 }
-
