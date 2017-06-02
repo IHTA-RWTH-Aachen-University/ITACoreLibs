@@ -91,11 +91,11 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 			for( int i = 0; i < iMaxBand; i++ )
 			{
 				// Erster Biquad in der Sequenz: input => tmp
-				m_vBiquads[ i*m_nBiquadsPerBand + 0 ].Process( pfInputSamples, m_sfTempFilterBuf, m_iBlockLength );
+				m_vBiquads[ i*m_nBiquadsPerBand + 0 ].Process( pfInputSamples, m_sfTempFilterBuf.GetData(), m_iBlockLength );
 
 				// Biquads dazwischen: tmp => tmp
 				for( int j = 1; j < iLastBandIndex; j++ )
-					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_sfTempFilterBuf, m_sfTempFilterBuf, m_iBlockLength );
+					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_sfTempFilterBuf.GetData(), m_sfTempFilterBuf.GetData(), m_iBlockLength );
 
 				// Letztes Biquad mit Gain: tmp => output
 				const float fGain1 = m_oMagnitudesInternal[ i ];
