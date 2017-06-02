@@ -31,7 +31,7 @@ void TestThirdOctaveFilterbankIIR()
 	CITAThirdOctaveMagnitudeSpectrum oMags;
 	oMags.SetIdentity();
 
-	pIIRFilterbank->SetGains( oMags );
+	pIIRFilterbank->SetMagnitudes( oMags );
 
 	ITASampleBuffer y( iSampleLength );
 
@@ -42,14 +42,14 @@ void TestThirdOctaveFilterbankIIR()
 	cout << "Runtime identity magnitudes:" << sw.ToString() << endl;
 
 	y.Normalize();
-	writeAudiofile( "bankout_zeros_iir.wav", &y, g_dSampleRate );
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIR_Identity.wav", &y, g_dSampleRate );
 	y.Zero();
 
 	delete pIIRFilterbank;
 	pIIRFilterbank = CITAThirdOctaveFilterbank::Create( g_dSampleRate, iSampleLength, CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 );
 	
 	oMags.SetZero();
-	pIIRFilterbank->SetGains( oMags );
+	pIIRFilterbank->SetMagnitudes( oMags );
 	
 	sw.start();
 	pIIRFilterbank->Process( x.GetData(), y.GetData() );
@@ -57,19 +57,20 @@ void TestThirdOctaveFilterbankIIR()
 	cout << "Runtime zero magnitude:" << sw.ToString() << endl;
 
 	y.Normalize();
-	writeAudiofile( "bankout_identity_iir.wav", &y, g_dSampleRate );
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIR_Zeros.wav", &y, g_dSampleRate );
 
 	delete pIIRFilterbank;
 	pIIRFilterbank = CITAThirdOctaveFilterbank::Create( g_dSampleRate, iSampleLength, CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 );
 
-	oMags[ 10 ] = 0.01f;
-	oMags[ 11 ] = 0.001f;
-	oMags[ 12 ] = 0.050f;
-	oMags[ 13 ] = 0.30f;
-	oMags[ 14 ] = 0.80f;
-	oMags[ 3 ] = 2.0f;
+	// dB values
+	oMags[ 3 ] = 3.0f;
+	oMags[ 10 ] = -3.0f;
+	oMags[ 11 ] = -6.0f;
+	oMags[ 12 ] = -9.0f;
+	oMags[ 13 ] = -9.0f;
+	oMags[ 14 ] = -7.0f;
 
-	pIIRFilterbank->SetGains( oMags );
+	pIIRFilterbank->SetMagnitudes( oMags );
 
 	sw.start();
 	pIIRFilterbank->Process( x.GetData(), y.GetData() );
@@ -77,7 +78,7 @@ void TestThirdOctaveFilterbankIIR()
 	cout << "Runtime real magnitudes:" << sw.ToString() << endl;
 
 	y.Normalize();
-	writeAudiofile( "bankout_realmags_iir.wav", &y, g_dSampleRate );
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIR_SomeBands.wav", &y, g_dSampleRate );
 
 	delete pIIRFilterbank;
 }

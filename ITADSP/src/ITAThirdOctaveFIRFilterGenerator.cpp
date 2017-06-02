@@ -41,7 +41,7 @@ CITAThirdOctaveFIRFilterGenerator::CITAThirdOctaveFIRFilterGenerator( const doub
 	float c = 2 * ITAConstants::PI_F / ( float ) ( m_iFilterLength - 1 );
 	for( int i = 0; i < m_iFilterLength; i++ )
 	{
-		m_pfWindow[ i ] = 0.5F * ( 1 - cos( c*i ) );
+		m_pfWindow[ i ] = 0.5F * ( 1 - cos( c * i ) );
 	}
 
 	m_ifft.plan( ITAFFT::IFFT_C2R, iFilterLength, m_pfBuf1, m_pfBuf2 );

@@ -63,7 +63,8 @@ public:
 	virtual inline void SetIdentity( const bool bSmoothChangeover = true )
 	{
 		CITAThirdOctaveMagnitudeSpectrum oIdentity;
-		SetGains( oIdentity, bSmoothChangeover );
+		oIdentity.SetIdentity();
+		SetMagnitudes( oIdentity, bSmoothChangeover );
 	};
 
 	//! Verstärkungsfaktoren setzen
@@ -71,7 +72,7 @@ public:
 	  * \param oGains Neue Verstärkungsfaktoren
 	  * \param bSmoothChangeover Überbenden (default, true) oder direktes Umschalten (false)
 	  */
-	virtual void SetGains( const CITAThirdOctaveMagnitudeSpectrum& oGains, const bool bSmoothChangeover = true ) = 0;
+	virtual void SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oGains, const bool bSmoothChangeover = true ) = 0;
 
 	//! Latenz (Verzögerung) der Filterbank zurückgeben
 	/**

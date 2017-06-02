@@ -21,6 +21,7 @@
 
 #include <ITADSPDefinitions.h>
 #include <ITAThirdOctaveFilterbank.h>
+#include <ITAAmplitudeSpectrum.h>
 #include <ITABiquad.h>
 
 #include <vector>
@@ -53,7 +54,7 @@ public:
 	  * \param oGains Verstärkungsfaktoren
 	  * \param bSmoothChangeover Wenn true, dann überblenden (default), sonst sofort internen Gain umschalten
 	  */
-	void SetGains( const CITAThirdOctaveMagnitudeSpectrum& oGains, const bool bSmoothChangeover = true );
+	void SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oGains, const bool bSmoothChangeover = true );
 
 	//! Alle internen Zustände zurücksetzen (Akkumulatoren der Biquads)
 	void Clear();
@@ -70,7 +71,7 @@ private:
 	class GainUpdate
 	{
 	public:
-		CITAThirdOctaveMagnitudeSpectrum oGains; //!< Gain-Daten
+		CITAThirdOctaveMagnitudeSpectrum oMags; //! New magnitudes
 		int iBlendSamples;				 //!< Anzahl Samples zum Überblenden
 	};
 
@@ -79,7 +80,7 @@ private:
 	int m_nBandsInternal;	  //!< Anzahl der internen Bänder
 	int m_nBiquadsPerBand;	  //!< Anzahl von Biqads pro Band
 	std::vector< CITABiquad > m_vBiquads; //!< Biquads, Zugriff: [Band][BiquadNummer]
-	tbb::strict_ppl::concurrent_queue< GainUpdate > m_qGains; //!< Liste von neuen Verstärkungsfaktoren
+	tbb::strict_ppl::concurrent_queue< CITAThirdOctaveFilterbankIIR::GainUpdate > m_qGains; //!< Liste von neuen Verstärkungsfaktoren
 	CITAThirdOctaveMagnitudeSpectrum m_oGainsInternal; //!< Interne Verstärkungsfaktoren
 	float* m_pfTempFilterBuf; //!< Zwischenpuffer für Filter
 	float* m_pfTempOutputBuf; //!< Zwischenpuffer für Ausgabe

@@ -5,6 +5,7 @@
 #include <ITAFastMath.h>
 #include <ITAStopWatch.h>
 #include <ITAException.h>
+#include <ITANumericUtils.h>
 
 #include <cassert>
 
@@ -45,10 +46,10 @@ int CITAThirdOctaveFilterbankIIR::GetLatency() const
 	return 0; // [stienen] sicher?
 }
 
-void CITAThirdOctaveFilterbankIIR::SetGains( const CITAThirdOctaveMagnitudeSpectrum& oGains, bool bSmoothChangeover )
+void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oMagnitudes, bool bSmoothChangeover )
 {
-	GainUpdate oUpdate;
-	oUpdate.oGains = oGains;
+	CITAThirdOctaveFilterbankIIR::GainUpdate oUpdate;
+	oUpdate.oMags = oMagnitudes;
 	oUpdate.iBlendSamples = ( bSmoothChangeover ? 1 : 0 );
 	m_qGains.push( oUpdate );
 }
@@ -76,12 +77,10 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 		return; // [stienen] lieber assert? Filter ohne Bänder?
 
 	// Gains übernehmen
-	GainUpdate oUpdate;
+	CITAThirdOctaveFilterbankIIR::GainUpdate oUpdate;
 	bool bUpdateGains = false;
 	while( m_qGains.try_pop( oUpdate ) )
-	{
 		bUpdateGains = true;
-	}
 
 	if( bUpdateGains )
 	{
@@ -99,7 +98,8 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_pfTempFilterBuf, m_pfTempFilterBuf, m_iBlockLength );
 
 				// Letztes Biquad mit Gain: tmp => output
-				m_vBiquads[ i*m_nBiquadsPerBand + k ].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, oUpdate.oGains[ i ], ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD ) );
+				const float fGain = float( db10_to_ratio( oUpdate.oMags[ i ] ) );
+				m_vBiquads[ i*m_nBiquadsPerBand + k ].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, fGain, ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD ) );
 			}
 		}
 		else
@@ -115,11 +115,13 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_pfTempFilterBuf, m_pfTempFilterBuf, m_iBlockLength );
 
 				// Letztes Biquad mit Gain: tmp => output
-				m_vBiquads[ i*m_nBiquadsPerBand + k ].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, m_oGainsInternal[ i ], oUpdate.oGains[ i ], ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD ) );
+				const float fGain1 = m_oGainsInternal[ i ];
+				const float fGain2 = float( db10_to_ratio( oUpdate.oMags[ i ] ) );
+				m_vBiquads[ i*m_nBiquadsPerBand + k ].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, fGain1, fGain2, ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD ) );
 			}
 		}
 
-		m_oGainsInternal = oUpdate.oGains;
+		m_oGainsInternal = oUpdate.oMags;
 	}
 	else
 	{

@@ -39,7 +39,7 @@ void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const i
 	return;
 }
 
-void CITABiquad::Process( const float* pfInputData, float* out, int nsamples, float outputGain, int outputMode )
+void CITABiquad::Process( const float* pfInputData, float* out, const int nsamples, const float outputGain, const int outputMode )
 {
 	// Lokale Akkumulatoren
 	float z0, z1, z2;
@@ -80,7 +80,7 @@ void CITABiquad::Process( const float* pfInputData, float* out, int nsamples, fl
 	return;
 }
 
-void CITABiquad::Process( const float* pfInputData, float* out, int nsamples, float outputGain1, float outputGain2, int outputMode )
+void CITABiquad::Process( const float* pfInputData, float* out, const int nsamples, const float outputGain1, const float outputGain2, const int outputMode )
 {
 	if( nsamples == 0 )
 		return;
