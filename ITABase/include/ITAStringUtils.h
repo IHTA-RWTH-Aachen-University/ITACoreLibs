@@ -68,7 +68,7 @@ ITA_BASE_API std::string toUppercase( const std::string& s );
 ITA_BASE_API std::string BoolToString( bool bValue );
 
 //! int nach std::string konvertieren
-ITA_BASE_API std::string IntToString( int iValue );
+ITA_BASE_API std::string IntToString( const int iValue );
 
 //! unsigned int nach std::string konvertieren
 ITA_BASE_API std::string UIntToString( unsigned int uiValue );
