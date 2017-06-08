@@ -1,5 +1,5 @@
 ﻿#include <ITAThirdOctaveFIRFilterGenerator.h>
-#include <ITAThirdOctaveFilterBank.h>
+#include <ITAThirdOctaveFilterbank.h>
 
 #include <ITAAudiofileWriter.h>
 #include <ITAStringUtils.h>
@@ -19,11 +19,12 @@ void TestThirdOctaveFilterGeneratorFIRIdentity();
 void TestThirdOctaveFilterGeneratorFIRZero();
 void TestThirdOctaveFilterGeneratorFIRSingleBands();
 
-void main( int, char** )
+int main( int, char** )
 {
 	TestThirdOctaveFilterGeneratorFIRIdentity();
 	TestThirdOctaveFilterGeneratorFIRZero();
 	TestThirdOctaveFilterGeneratorFIRSingleBands();
+	return 255;
 }
 
 void TestThirdOctaveFilterGeneratorFIRIdentity()

@@ -1,4 +1,4 @@
-﻿#include <ITAThirdOctaveFilterBank.h>
+﻿#include <ITAThirdOctaveFilterbank.h>
 
 #include <ITAAudiofileWriter.h>
 #include <ITAStopWatch.h>
@@ -14,10 +14,11 @@ const int g_iFilterLength = 512;
 void TestThirdOctaveFilterbankIIR();
 void TestThirdOctaveFilterbankFIR() {};
 
-void main( int, char** )
+int main( int, char** )
 {
 	TestThirdOctaveFilterbankIIR();
 	TestThirdOctaveFilterbankFIR();
+	return 255;
 }
 
 void TestThirdOctaveFilterbankIIR()

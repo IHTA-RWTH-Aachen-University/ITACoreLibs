@@ -384,7 +384,7 @@ void test1_crossfade() {
 	delete vdl;
 }
 
-void main( int, char** )
+int main( int, char** )
 {
 	//test1_crossfade();
 	//test2_lininterp();
@@ -396,5 +396,5 @@ void main( int, char** )
 
 	TestVDLProcessing();
 
-	return;
+	return 255;
 }
