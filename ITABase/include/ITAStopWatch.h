@@ -48,7 +48,7 @@ public:
 	ITAStopWatch();
 
 	//! Konstruktor
-	ITAStopWatch(ITAClock* pClock);
+	ITAStopWatch( ITAClock* pClock );
 
 	//! Zurücksetzen
 	/**
@@ -132,7 +132,7 @@ public:
 	/**
 	 * Die Standardabweichung aller gemessenen Zeiten berechnet
 	 * sich als Quadratwurzel der Varianz.
-     *
+	 *
 	 * \return Standardabweichung aller gemessenen Zeiten [in Sekunden]
 	 * \note Wurden noch keine Messungen durchgeführt, ist der Rückgabewert 0
 	 */
@@ -146,14 +146,14 @@ public:
 	 * (Hinweis: Die Stopwatch berücksichtigt eine Grundlatenz (Verzögerung
 	 * zwischen Aufrufen von start() und stop()), welche von allen Messwerten
 	 * abgezogen wird die stop() zurückgibt).
-     *
+	 *
 	 * In der Praxis ergeben sich größere Werte, falls im Debug-Modus
 	 * kompiliert wurde. In allen Fällen sollte der Wert aber <= 1ns sein.
 	 * (Testsystem: Pentium M 1.4 GHz)
 	 *
 	 * \return Durchschnittsdauer in Sekunden
 	 */
-	 static double selftest();
+	static double selftest();
 
 	//! Einen formattierten String ausgeben, der den status der Stopwatch formuliert
 	std::string ToString() const;
@@ -168,6 +168,13 @@ private:
 	static bool m_bInstanceCreated;	// Bereits eine Instanz dieser Klasse erzeugt?
 	static double m_dStartStopLatency;	// Latenz zwischen Start/Stop (Messfehler)
 	ITACriticalSection m_csReadWrite;
+};
+
+//! Outstream operator
+inline std::ostream& operator<<( std::ostream& os, ITAStopWatch& sw )
+{
+	os << sw.ToString();
+	return os;
 };
 
 #endif // INCLUDE_WATCHER_ITA_STOP_WATCH

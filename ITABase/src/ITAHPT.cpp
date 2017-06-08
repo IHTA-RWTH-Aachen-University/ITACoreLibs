@@ -12,7 +12,9 @@
 
 #include <cmath>
 
-#define _WIN32_WINNT 0x0500 
+#ifndef  _WIN32_WINNT // @todo: remove
+#define _WIN32_WINNT 0x0501
+#endif
 #include <windows.h>
 
 #include "ITAException.h"
@@ -38,7 +40,7 @@ void ITAHPT_init() {
 	CRITICAL_SECTION cs;
 	InitializeCriticalSection(&cs);
 	EnterCriticalSection(&cs);
-	
+
 	// Messprinzip: Bestimmung der Frequenz über die bekannten
 	//              Kenngrößen des Windows Performance Counters
 	LARGE_INTEGER t1, t2, t3, t4;
@@ -47,12 +49,12 @@ void ITAHPT_init() {
 		QueryPerformanceCounter((LARGE_INTEGER*) &t3);
 		__asm {
 			rdtsc
-			mov t1.LowPart,  eax
-			mov t1.HighPart, edx
+				mov t1.LowPart,  eax
+				mov t1.HighPart, edx
 		}
 
 		// Verschwende etwas Zeit, um die Messung stabiler zu machen
-		
+
 		// Hinweis zur Genauigkeit von Frank Wefers:
 		//
 		// Auf meinem Pentium-M 1400 MHz ThinkPad betrug bei 10000
@@ -66,8 +68,8 @@ void ITAHPT_init() {
 		QueryPerformanceCounter((LARGE_INTEGER*) &t4);
 		__asm {
 			rdtsc
-			mov t2.LowPart,  eax
-			mov t2.HighPart, edx
+				mov t2.LowPart,  eax
+				mov t2.HighPart, edx
 		}
 
 		double d1 = (double) (t2.QuadPart - t1.QuadPart);
@@ -87,14 +89,14 @@ void ITAHPT_init() {
 // Windows Performance Counter Implementierung
 
 void ITAHPT_init() {
-	if (_bInitialized) return;
+	if( _bInitialized ) return;
 
 	// Den hochauflösenden Windows-Timer zum Ausmessen verwenden
 	LARGE_INTEGER li;
-	if (! QueryPerformanceFrequency(&li))
-		ITA_EXCEPT1(UNKNOWN, "Abfrage der Win32-Timerfrequenz fehlgeschlagen");
+	if( !QueryPerformanceFrequency( &li ) )
+		ITA_EXCEPT1( UNKNOWN, "Abfrage der Win32-Timerfrequenz fehlgeschlagen" );
 
-	_dFrequency = (double) li.QuadPart;
+	_dFrequency = ( double ) li.QuadPart;
 	_bInitialized = true;
 }
 
@@ -110,8 +112,8 @@ ITATimerTicks ITAHPT_now() {
 	LARGE_INTEGER t;
 	__asm {
 		rdtsc
-		mov t.LowPart,  eax
-		mov t.HighPart, edx
+			mov t.LowPart,  eax
+			mov t.HighPart, edx
 	}
 	return (ITATimerTicks) t.QuadPart;
 }
@@ -121,36 +123,36 @@ ITATimerTicks ITAHPT_now() {
 // Windows Performance Counter Implementierung
 
 ITATimerTicks ITAHPT_now() {
-	if (!_bInitialized) ITAHPT_init();
+	if( !_bInitialized ) ITAHPT_init();
 
 	LARGE_INTEGER li;
-	QueryPerformanceCounter(&li);
-	return (ITATimerTicks) li.QuadPart;
+	QueryPerformanceCounter( &li );
+	return ( ITATimerTicks ) li.QuadPart;
 }
 
 #endif
 
-double ITAHPT_frequency() { 
+double ITAHPT_frequency() {
 	return _dFrequency;
 }
 
 double ITAHPT_resolution() {
-	return 1/_dFrequency;
+	return 1 / _dFrequency;
 }
 
-ITATimerTicks toTimerTicks(double t) {
-	return (ITATimerTicks) ceil(t * (double) _dFrequency);
+ITATimerTicks toTimerTicks( double t ) {
+	return ( ITATimerTicks ) ceil( t * ( double ) _dFrequency );
 }
 
-double toSeconds(ITATimerTicks n) {
-	return ((double) n) / ((double) _dFrequency);
+double toSeconds( ITATimerTicks n ) {
+	return ( ( double ) n ) / ( ( double ) _dFrequency );
 }
 
-std::string toString(ITATimerTicks n) {
-// Der Einfachheit und Überlaufsicherheit-halber in 64-Bit rechnen:
+std::string toString( ITATimerTicks n ) {
+	// Der Einfachheit und Überlaufsicherheit-halber in 64-Bit rechnen:
 	__int64 h, m, s, ms, mus, ns;
-	ns = (__int64) floor(toSeconds(n) * 1000000000.0);	
-	mus = ns / 1000;		
+	ns = ( __int64 ) floor( toSeconds( n ) * 1000000000.0 );
+	mus = ns / 1000;
 	ns %= 1000;
 	ms = mus / 1000; // Idee: Wert im 10^(-3) faktorisieren.
 	mus %= 1000;     //   ... Modulus (Rest) übrig lassen.
@@ -161,60 +163,60 @@ std::string toString(ITATimerTicks n) {
 	h = m / 60;
 	m %= 60;
 
-	char buffer[255];
-	sprintf(buffer, "%I64dh%I64dm%I64ds%I64dms%I64dmks%I64dns",
-		    h, m, s, ms, mus, ns);
-	return std::string(buffer);
+	char buffer[ 255 ];
+	sprintf( buffer, "%I64dh%I64dm%I64ds%I64dms%I64dmks%I64dns",
+		h, m, s, ms, mus, ns );
+	return std::string( buffer );
 }
 
 /*
 std::string cleverFourDigits(double x) {
-	char buf[255];
-	if (x < 1)
-		sprintf(buf, "%0.3f", x);
-	else
-		if (x < 10)
-			sprintf(buf, "%0.2f", x);
-		else
-			if (x < 100)
-				sprintf(buf, "%0.1f", x);
-			else
-				sprintf(buf, "%0.0f", x);
-	return buf;
+char buf[255];
+if (x < 1)
+sprintf(buf, "%0.3f", x);
+else
+if (x < 10)
+sprintf(buf, "%0.2f", x);
+else
+if (x < 100)
+sprintf(buf, "%0.1f", x);
+else
+sprintf(buf, "%0.0f", x);
+return buf;
 }
 */
 
-std::string convertTimeToHumanReadableString(double dSeconds) {
-	char buf[255];
+std::string convertTimeToHumanReadableString( double dSeconds ) {
+	char buf[ 255 ];
 
 	//if (dSeconds == 0) return "0 s ";
 
-	if (dSeconds < 0.000001) { // Kleiner als 1 ms
+	if( dSeconds < 0.000001 ) { // Kleiner als 1 ms
 		//return cleverFourDigits(dSeconds*1000000000) + " ns";
-		sprintf(buf, "%0.3f ns", dSeconds*1000000000);
-		return std::string(buf);
+		sprintf( buf, "%0.3f ns", dSeconds * 1000000000 );
+		return std::string( buf );
 	}
 
-	if (dSeconds < 0.001) { // Kleiner als 1 ms
+	if( dSeconds < 0.001 ) { // Kleiner als 1 ms
 		//return cleverFourDigits(dSeconds*1000000) + " us";
-		sprintf(buf, "%0.3f us", dSeconds*1000000);
-		return std::string(buf);
+		sprintf( buf, "%0.3f us", dSeconds * 1000000 );
+		return std::string( buf );
 	}
 
-	if (dSeconds < 1) { // Kleiner als 1 ms
+	if( dSeconds < 1 ) { // Kleiner als 1 ms
 		//return cleverFourDigits(dSeconds*1000) + " ms";
-		sprintf(buf, "%0.3f ms", dSeconds*1000);
-		return std::string(buf);
+		sprintf( buf, "%0.3f ms", dSeconds * 1000 );
+		return std::string( buf );
 	}
-/*
-	__int64 iSecs = ceil(dSeconds);
-	double iHSecs = dSeconds - iSecs;
+	/*
+		__int64 iSecs = ceil(dSeconds);
+		double iHSecs = dSeconds - iSecs;
 
-	if (iSecs < 60) {
+		if (iSecs < 60) {
 		sprintf(buf, "%0.3f s ", dSeconds);
 		return buf;
-	}
-*/
-	sprintf(buf, "%0.3f s ", dSeconds);
-	return std::string(buf);
+		}
+		*/
+	sprintf( buf, "%0.3f s", dSeconds );
+	return std::string( buf );
 }

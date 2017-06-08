@@ -1,20 +1,20 @@
 /*
-* ----------------------------------------------------------------
-*
-*		ITA core libs
-*		(c) Copyright Institute of Technical Acoustics (ITA)
-*		RWTH Aachen University, Germany, 2015-2017
-*
-* ----------------------------------------------------------------
-*				    ____  __________  _______
-*				   //  / //__   ___/ //  _   |
-*				  //  /    //  /    //  /_|  |
-*				 //  /    //  /    //  ___   |
-*				//__/    //__/    //__/   |__|
-*
-* ----------------------------------------------------------------
-*
-*/
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2017
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
 
 #ifndef INCLUDE_WATCHER_ITA_SAMPLE_FRAME
 #define INCLUDE_WATCHER_ITA_SAMPLE_FRAME
@@ -52,27 +52,27 @@ public:
 	 * \param bZeroinit	Frame mit Nullen initialisieren?
 	 */
 
-	explicit ITASampleFrame(int iChannels, int iLength, bool bZeroinit);
-	
+	explicit ITASampleFrame( const int iChannels, const int iLength, const bool bZeroinit = 0 );
+
 	//! Kopierkonstruktor (Zeiger)
 	/**
-	 * Erzeugt einen unabhängigen Frame als Kopie des gegebenen Frames. 
+	 * Erzeugt einen unabhängigen Frame als Kopie des gegebenen Frames.
 	 * Der neue Frame hat die selbe Anzahl Kanäle und Länge und enthält
 	 * die gleichen Werte wie der Quellframe.
 	 *
 	 * \param pSource Zeiger auf den Quellframe
 	 */
-	ITASampleFrame(const ITASampleFrame* pSource);
+	ITASampleFrame( const ITASampleFrame* pSource );
 
 	//! Kopierkonstruktor (Referenz)
 	/**
-	 * Erzeugt einen unabhängigen Frame als Kopie des gegebenen Frames. 
+	 * Erzeugt einen unabhängigen Frame als Kopie des gegebenen Frames.
 	 * Der neue Frame hat die selbe Anzahl Kanäle und Länge und enthält
 	 * die gleichen Werte wie der Quellframe.
 	 *
 	 * \param bSource Referenz auf den Quellframe
 	 */
-	ITASampleFrame(const ITASampleFrame& fSource);
+	ITASampleFrame( const ITASampleFrame& fSource );
 
 	//! Ladekonstruktor (Audiodatei)
 	/**
@@ -80,7 +80,7 @@ public:
 	 *
 	 * \note Im Fehlerfall wird eine ITAException ausgelöst.
 	 */
-	ITASampleFrame(const std::string& sFilename);
+	ITASampleFrame( const std::string& sFilePath );
 
 	//! Destruktor
 	virtual ~ITASampleFrame();
@@ -92,7 +92,12 @@ public:
 	bool empty() const;
 
 	//! Anzahl Kanäle zurückgeben
-	int channels() const;
+	inline int channels() const
+	{
+		return GetNumChannels();
+	};
+
+	int GetNumChannels() const;
 
 	// Deprecated
 	int length() const;
@@ -107,17 +112,19 @@ public:
 	 * Falls ein Frame bereits initialisiert war, gehen alle vorherigen Daten verloren.
 	 * Die Methode ermöglich bequemes programmieren, da Frames zunächst per
 	 * Standard-Konstruktor erzeugt werden können und erst später initialisiert werden.
-     *
+	 *
 	 * \param dSamplerate  Abtastrate [Hz] (0 => unbestimmt)
 	 * \param iChannels	Anzahl Kanäle
-     * \param iLength	Länge [Anzahl Samples]
+	 * \param iLength	Länge [Anzahl Samples]
 	 * \param bZeroinit	Samples mit Nullen initialisieren?
 	 */
 	void Init( int iChannels, int iLength, bool bZeroinit );
+
+	//! Legacy Init with small caps style
 	inline void init( int iChannels, int iLength, bool bZeroinit )
 	{
 		return Init( iChannels, iLength, bZeroinit );
-	}
+	};
 
 	void Load( const std::string& sFilePath );
 	void Load( const std::string& sFilePath, double& dSampleRate );
@@ -125,13 +132,13 @@ public:
 
 	//! Speicher freigeben
 	/**
-	 * Gibt den für den Frame allozierten Speicher frei und setzt seine 
+	 * Gibt den für den Frame allozierten Speicher frei und setzt seine
 	 * Anzahl Kanäle und Länge auf 0. Hierbei gehen natürlich alle Daten verloren.
 	 */
 	void free();
-	
+
 	//! Setzt alle Samples alles Kanäle auf den gegebenen Wert
-	void fill(float fValue);
+	void fill( float fValue );
 
 	//! Setzt die Samples aller Kanäle in einem Bereich auf den angegebenen Wert
 	/**
@@ -139,13 +146,13 @@ public:
 	 * \param iCount  Anzahl Samples
 	 * \param fFloat  Wert
 	 */
-	void fill(int iOffset, int iCount, float fValue);
+	void fill( int iOffset, int iCount, float fValue );
 
 	//! Setzt alle Samples aller Kanäle zu Null
 	void zero();
 
 	//! Setzt einen Bereich von Samples aller Kanäle zu Null
-	void zero(int iOffset, int iCount);
+	void zero( int iOffset, int iCount );
 
 	//! Setzt Einheitsimpulse in jedem Kanal
 	void identity();
@@ -155,7 +162,7 @@ public:
 	 * Blendet die Samples im Bereich [iOffset, iOffset+iCount] mit der
 	 * angegebenen Blendfunktion ein.
 	 */
-	void fade(int iOffset, int iCount, int iFadeDirection, int iFadeFunction);
+	void fade( int iOffset, int iCount, int iFadeDirection, int iFadeFunction );
 
 	//! Kreuzblenden
 	/**
@@ -167,22 +174,22 @@ public:
 	 * Danach werden iCount Samples zwischen den beiden Puffern kreuzgeblendet.
 	 * Dahinter folgen nur noch Samples dieses Puffers.
 	 */
-	void crossfade(const ITASampleFrame* psfSrc, int iOffset, int iCount, int iFadeDirection, int iFadeFunction);
-	void crossfade(const ITASampleFrame& sfSrc, int iOffset, int iCount, int iFadeDirection, int iFadeFunction);
+	void crossfade( const ITASampleFrame* psfSrc, int iOffset, int iCount, int iFadeDirection, int iFadeFunction );
+	void crossfade( const ITASampleFrame& sfSrc, int iOffset, int iCount, int iFadeDirection, int iFadeFunction );
 
 	//! Einhüllende
 	/**
 	/* Wendet eine lineare Einhüllende (envelope) auf den Frame an.
-	 *
-	 * \param fGain0	Startwert [0..1]
-	 * \param fGain1	Endwert [0..1]
-	 */
-	void envelope(float fGain0, float fGain1);
+	*
+	* \param fGain0	Startwert [0..1]
+	* \param fGain1	Endwert [0..1]
+	*/
+	void envelope( float fGain0, float fGain1 );
 
 	//! Samples aus einem anderen Frame in den Frame kopieren
 	/**
 	 * Kopiert iCount Samples aus angegebenen Frame beginnend bei Leseposition iSrcOffset
-	* in disen Frame, dort beginnend ab Schreibposition iDestOffset.
+	 * in disen Frame, dort beginnend ab Schreibposition iDestOffset.
 	 *
 	 * \param psfSrc		Quellframe
 	 * \param iCount		Anzahl zu kopierender Samples
@@ -192,8 +199,8 @@ public:
 	 * \note Kein Schreiben über das Frameende hinaus!
 	 * \note Beide Frames müssen die gleiche Anzahl Kanäle haben
 	 */
-	void write(const ITASampleFrame* psfSrc, int iCount, int iSrcOffset=0, int iDestOffset=0);	
-	void write(const ITASampleFrame& sfSrc, int iCount, int iSrcOffset=0, int iDestOffset=0);	
+	void write( const ITASampleFrame* psfSrc, int iCount, int iSrcOffset = 0, int iDestOffset = 0 );
+	void write( const ITASampleFrame& sfSrc, int iCount, int iSrcOffset = 0, int iDestOffset = 0 );
 
 	//! Zyklisches Schreiben
 	/**
@@ -212,61 +219,61 @@ public:
 	 *
 	 * TODO: Memory alignment für SSE?
 	 */
-	void cyclic_write(const ITASampleFrame* psfSrc, int iCount, int iSrcOffset=0, int iDestOffset=0);
-	void cyclic_write(const ITASampleFrame& sfSrc, int iCount, int iSrcOffset=0, int iDestOffset=0);
+	void cyclic_write( const ITASampleFrame* psfSrc, int iCount, int iSrcOffset = 0, int iDestOffset = 0 );
+	void cyclic_write( const ITASampleFrame& sfSrc, int iCount, int iSrcOffset = 0, int iDestOffset = 0 );
 
 	//! Cyclic shifting of samples
 	/**
 	* @param [in] iCount Shifts the samples in frames by given count
 	*/
-	void CyclicShift(int iCount);
+	void CyclicShift( int iCount );
 
 	//! In-place Addition: Jedem Sample einen konstanten Wert addieren
-	void add_scalar(float fValue);
+	void add_scalar( float fValue );
 
 	//! In-place Subtraktion: Jedem Sample einen konstanten Wert subtrahieren
-	void sub_scalar(float fValue);
+	void sub_scalar( float fValue );
 
 	//! In-place Multiplikation: Jedes Sample mit einem konstanten Wert multiplizieren
-	void mul_scalar(float fValue);
+	void mul_scalar( float fValue );
 
 	//! In-place Division: Jedes Sample durch einen konstanten Wert dividieren
-	void div_scalar(float fValue);
+	void div_scalar( float fValue );
 
 	// TODO: Bereiche Addieren usw.
 
 	// Operatoren: Alle Kanäle mit einem SampleBuffer
-	void add_buf(const ITASampleBuffer* psbSource);
-	void sub_buf(const ITASampleBuffer* psbSource);
-	void mul_buf(const ITASampleBuffer* psbSource);
-	void div_buf(const ITASampleBuffer* psbSource);
+	void add_buf( const ITASampleBuffer* psbSource );
+	void sub_buf( const ITASampleBuffer* psbSource );
+	void mul_buf( const ITASampleBuffer* psbSource );
+	void div_buf( const ITASampleBuffer* psbSource );
 
 	// Varianten mit Referenzen
-	void add_buf(const ITASampleBuffer& sbSource);
-	void sub_buf(const ITASampleBuffer& sbSource);
-	void mul_buf(const ITASampleBuffer& sbSource);
-	void div_buf(const ITASampleBuffer& sbSource);
+	void add_buf( const ITASampleBuffer& sbSource );
+	void sub_buf( const ITASampleBuffer& sbSource );
+	void mul_buf( const ITASampleBuffer& sbSource );
+	void div_buf( const ITASampleBuffer& sbSource );
 
 	//! Paarweise alle Samples des gegebenen Blockes zu den Samples diesem addieren
 	/*
 	 * - Müssen gleiche Anzahl Kanäle und Längen haben!
 	 */
-	void add_frame(const ITASampleFrame* psfSource);
-	void sub_frame(const ITASampleFrame* psfSource);
-	void mul_frame(const ITASampleFrame* psfSource);
-	void div_frame(const ITASampleFrame* psfSource);
+	void add_frame( const ITASampleFrame* psfSource );
+	void sub_frame( const ITASampleFrame* psfSource );
+	void mul_frame( const ITASampleFrame* psfSource );
+	void div_frame( const ITASampleFrame* psfSource );
 
 	// Varianten mit Referenzen
-	void add_frame(const ITASampleFrame& sfSource);
-	void sub_frame(const ITASampleFrame& sfSource);
-	void mul_frame(const ITASampleFrame& sfSource);
-	void div_frame(const ITASampleFrame& sfSource);
+	void add_frame( const ITASampleFrame& sfSource );
+	void sub_frame( const ITASampleFrame& sfSource );
+	void mul_frame( const ITASampleFrame& sfSource );
+	void div_frame( const ITASampleFrame& sfSource );
 
 	// mit Übergabe der Position - keine identische Länge benötigt
-	void add_frame(const ITASampleFrame* psfSource, int iPos);
+	void add_frame( const ITASampleFrame* psfSource, int iPos );
 
 	// Kombinierte Operatoren
-	
+
 	// Werte eines anderen Frames mit einer Konstante multiplizieren und dann hierauf addieren
 	// Semantik: 
 	// for i from 0 to iCount-1 do
@@ -275,8 +282,8 @@ public:
 	// iSrcOffset = Leseposition im Quellpuffer
 	// iDestOffset = Schreibposition in diesem Puffer
 	// iCount = Anzahl Samples
-	void muladd_frame(const ITASampleFrame* psfSource, float fScalar, int iSrcOffset, int iDestOffset, int iCount);
-	void muladd_frame(const ITASampleFrame& sfSource, float fScalar, int iSrcOffset, int iDestOffset, int iCount);
+	void muladd_frame( const ITASampleFrame* psfSource, float fScalar, int iSrcOffset, int iDestOffset, int iCount );
+	void muladd_frame( const ITASampleFrame& sfSource, float fScalar, int iSrcOffset, int iDestOffset, int iCount );
 
 
 	//! Spitzenwert suchen
@@ -285,7 +292,7 @@ public:
 	 * Auf Wunsch wird auch der Kanal und Index der ersten Samples zurückgegeben, das diesen
 	 * Spitzenwert erreichte (erste Fundstelle).
 	 */
-	float findPeak(int* piChannel=NULL, int* piPeakIndex=NULL);
+	float findPeak( int* piChannel = NULL, int* piPeakIndex = NULL );
 
 	//! Negieren (Multiplikation mit -1 bzw. Phasendrehungum 180°)
 	void negate();
@@ -304,10 +311,10 @@ public:
 	};
 
 	//! Read/Write Indizierungsoperator für Zugriff auf Kanaldaten
-	ITASampleBuffer& operator[](int iChannel);
+	ITASampleBuffer& operator[]( int iChannel );
 
 	//! Read-only Indizierungsoperator
-	const ITASampleBuffer& operator[](int iChannel) const;
+	const ITASampleBuffer& operator[]( int iChannel ) const;
 
 	//! Zuweisungsoperator
 	/**
@@ -315,21 +322,21 @@ public:
 	 * Hierzu wird zunächst die Länge des Puffer der des Quellpuffers angepasst.
 	 * Anschließend werden alle Samples kopiert.
 	 */
-	ITASampleFrame& operator=(const ITASampleFrame& rhs);
+	ITASampleFrame& operator=( const ITASampleFrame& rhs );
 
 	//! Arithemtische Operatoren (Aliase für arithmetische Methoden - siehe oben)
-	ITASampleFrame& operator+=(const float rhs);
-	ITASampleFrame& operator-=(const float rhs);
-	ITASampleFrame& operator*=(const float rhs);
-	ITASampleFrame& operator/=(const float rhs);
-	ITASampleFrame& operator+=(const ITASampleBuffer& rhs);
-	ITASampleFrame& operator-=(const ITASampleBuffer& rhs);
-	ITASampleFrame& operator*=(const ITASampleBuffer& rhs);
-	ITASampleFrame& operator/=(const ITASampleBuffer& rhs);
-	ITASampleFrame& operator+=(const ITASampleFrame& rhs);
-	ITASampleFrame& operator-=(const ITASampleFrame& rhs);
-	ITASampleFrame& operator*=(const ITASampleFrame& rhs);
-	ITASampleFrame& operator/=(const ITASampleFrame& rhs);
+	ITASampleFrame& operator+=( const float rhs );
+	ITASampleFrame& operator-=( const float rhs );
+	ITASampleFrame& operator*=( const float rhs );
+	ITASampleFrame& operator/=( const float rhs );
+	ITASampleFrame& operator+=( const ITASampleBuffer& rhs );
+	ITASampleFrame& operator-=( const ITASampleBuffer& rhs );
+	ITASampleFrame& operator*=( const ITASampleBuffer& rhs );
+	ITASampleFrame& operator/=( const ITASampleBuffer& rhs );
+	ITASampleFrame& operator+=( const ITASampleFrame& rhs );
+	ITASampleFrame& operator-=( const ITASampleFrame& rhs );
+	ITASampleFrame& operator*=( const ITASampleFrame& rhs );
+	ITASampleFrame& operator/=( const ITASampleFrame& rhs );
 
 	//! Informationen über den Puffer als Zeichenkette zurückgeben
 	std::string toString() const;

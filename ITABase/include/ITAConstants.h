@@ -51,15 +51,6 @@ namespace ITAConstants
 	// Epsilon (distance quantization)
 	static float EPS_F_L = 1.0e-5f; // 10 micro meter
 	static double EPS_D_L = 1.0e-5f; // 10 micro meter
-
-	// Symbolische Konstante für den Verstärkungsfaktor -oo dB
-	/* TODO: Dies ist hardgecodet eine verdammt große Double-Zahl.
-			 Laut Internet ist die größte negative Zahl -1.79769313486231570 x 10^308.
-			 Am besten wäre hier eine symbolische Minus-Unendlich.
-			 Da muss noch geprüft werden, ob sich so etwas mit double
-			 realisieren lässt [fwe]. */
-	const double DECIBEL_MINUS_INFINITY = -1.5E-308;
-
 };
 
 #endif // INCLUDE_WATCHER_ITA_CONSTANTS

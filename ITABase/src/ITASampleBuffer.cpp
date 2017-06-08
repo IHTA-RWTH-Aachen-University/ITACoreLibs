@@ -668,3 +668,13 @@ std::string ITASampleBuffer::toString() const
 	ss << " }";
 	return ss.str();
 }
+
+std::string ITASampleBuffer::ValuesToString() const
+{
+	std::stringstream ss;
+	ss << "Sample buffer { ";
+	for( int i = 0; i < m_iLength; i++ )
+		ss << m_pfData[ i ] << " ";
+	ss << "}";
+	return ss.str();
+}

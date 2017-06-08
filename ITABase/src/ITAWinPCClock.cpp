@@ -4,17 +4,21 @@
 
 #include <ITAException.h>
 
-#define _WIN32_WINNT 0x0500 
+#ifndef  _WIN32_WINNT // @todo: remove
+#define _WIN32_WINNT 0x0501
+#endif
 #include <windows.h>
 
 ITAWinPCClock* ITAWinPCClock::m_pInstance = NULL;
 
-ITAWinPCClock* ITAWinPCClock::getInstance() {
+ITAWinPCClock* ITAWinPCClock::getInstance()
+{
 	if (!m_pInstance) m_pInstance = new ITAWinPCClock();
 	return m_pInstance;
 }
 
-ITAWinPCClock::ITAWinPCClock() {
+ITAWinPCClock::ITAWinPCClock()
+{
 	LARGE_INTEGER li;
 	if (!QueryPerformanceFrequency(&li))
 		ITA_EXCEPT1(UNKNOWN, "Failed to query the Windows performance counter frequency");
@@ -22,15 +26,18 @@ ITAWinPCClock::ITAWinPCClock() {
 	m_dFrequency = (double) li.QuadPart;
 }
 
-double ITAWinPCClock::getResolution() const {
+double ITAWinPCClock::getResolution() const
+{
 	return 1/m_dFrequency;
 }
 
-double ITAWinPCClock::getFrequency() const {
+double ITAWinPCClock::getFrequency() const
+{
 	return m_dFrequency;
 }
 
-__forceinline double ITAWinPCClock::getTime() {
+__forceinline double ITAWinPCClock::getTime()
+{
 	LARGE_INTEGER li;
 	QueryPerformanceCounter(&li);
 	return ((double) li.QuadPart) / m_dFrequency;

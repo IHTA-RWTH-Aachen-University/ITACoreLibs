@@ -21,7 +21,9 @@
 
 #include <ITAUncopyable.h>
 
-#define _WIN32_WINNT 0x0500 
+#ifndef  _WIN32_WINNT // @todo: remove
+#define _WIN32_WINNT 0x0501
+#endif
 
 #include <windows.h>
 

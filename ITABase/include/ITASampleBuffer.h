@@ -332,7 +332,7 @@ public:
 	std::string toString() const;
 
 	//! Werte als Zeichenkette zurückgeben
-	std::string valuesToString() const;
+	std::string ValuesToString() const;
 
 	//! Überblendfunktionen
 	enum

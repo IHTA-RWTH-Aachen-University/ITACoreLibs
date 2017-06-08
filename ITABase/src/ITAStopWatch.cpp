@@ -14,13 +14,15 @@ ITAStopWatch::ITAStopWatch()
 	: m_pClock( ITAClock::getDefaultClock() )
 {
 	// Falls dies die erste Stopwatch ist die erzeugt wird: Latenz messen
-	if( !m_bInstanceCreated ) {
+	if( !m_bInstanceCreated )
+	{
 		ITACriticalSection cs;
 		cs.enter();
 		start();
 		stop();
 		reset();
-		for( unsigned int i = 0; i < 100; i++ ) {
+		for( unsigned int i = 0; i < 100; i++ )
+		{
 			start();
 			stop();
 		}
@@ -120,7 +122,7 @@ unsigned int ITAStopWatch::cycles() const
 
 double ITAStopWatch::minimum() const
 {
-	return ( m_uiCycles == 0 ? 0 : m_dMin );
+	return ( m_uiCycles == 0 ? 0.0f : m_dMin );
 }
 
 double ITAStopWatch::maximum() const
@@ -183,14 +185,20 @@ double ITAStopWatch::selftest()
 	return sw.mean();
 }
 
-std::string TimeToString( double dTimeSeconds )
+std::string TimeToString( const double dTimeSeconds )
 {
 	std::stringstream ss;
-	if( dTimeSeconds < 1e-6 )
-		ss << dTimeSeconds / 1e-9 << "us";
-	else if( dTimeSeconds < 1e-3 )
-		ss << dTimeSeconds / 1e-6 << "ns";
-	else if( dTimeSeconds < 1e-0 )
+	if( std::abs( dTimeSeconds ) == 0.0f )
+		ss << "zero";
+	else if( std::abs( dTimeSeconds ) < 1e-12 )
+		ss << dTimeSeconds / 1e-15 << "fs";
+	else if( std::abs( dTimeSeconds ) < 1e-9 )
+		ss << dTimeSeconds / 1e-12 << "ps";
+	else if( std::abs( dTimeSeconds ) < 1e-6 )
+		ss << dTimeSeconds / 1e-9 << "ns";
+	else if( std::abs( dTimeSeconds ) < 1e-3 )
+		ss << dTimeSeconds / 1e-6 << "us";
+	else if( std::abs( dTimeSeconds ) < 1e-0 )
 		ss << dTimeSeconds / 1e-3 << "ms";
 	else
 		ss << dTimeSeconds << "s";

@@ -27,12 +27,12 @@ std::string ITAException::ToString() const
 		sError = "Unkown error";
 	}
 
-	if( sModule.empty() == false ) 
+	if( sModule.empty() == false )
 		sError += " in " + sModule;
 
 	if( sReason.empty() == false )
 		sError += ": " + sReason;
-	
+
 	return sError;
 }
 
