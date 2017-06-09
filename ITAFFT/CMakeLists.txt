@@ -11,6 +11,11 @@ vista_use_package( fftw )
 vista_use_package( MKL )
 #vista_find_package( FFTS )
 
+if ( NOT WIN32 )
+	vista_use_package ( Threads REQUIRED )
+	list ( APPEND VISTA_USE_PACKAGE_LIBRARIES pthread )
+endif ()
+
 if( NOT DEFINED ITA_FFT_WITH_FFTW3 )
 	set( ITA_FFT_WITH_FFTW3 ON CACHE BOOL "Build with FFTW3 for fast fourier transforms" )
 endif( )
