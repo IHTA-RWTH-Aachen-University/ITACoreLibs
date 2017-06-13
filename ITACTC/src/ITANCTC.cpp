@@ -84,7 +84,7 @@ void ITANCTC::UpdateHeadPose( const Pose& oHead )
 	return;
 }
 
-int ITANCTC::GetLoudspeakerSide( int iNumLoudspeaker )
+int ITANCTC::GetLoudspeakerSide( int iNumLoudspeaker ) const
 {
 	Pose oDest = GetLoudspeakerPose( iNumLoudspeaker );
 
@@ -112,7 +112,9 @@ void ITANCTC::AddHRIR( const Pose& oDest, ITASampleFrame& sfDestHRIR, bool& bOut
 {
 	if( sfDestHRIR.channels() != 2 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Two channel HRIR expected" );
-
+	if( !m_pHRIR )
+		ITA_EXCEPT1( MODAL_EXCEPTION, "HRIR missing" );
+	
 	// Calculate sample delay of HRIR insertion position
 	VistaVector3D v3Conn = oDest.vPos - m_oHeadPose.vPos;
 	double dDistanceMeters = double( v3Conn.GetLength() );
@@ -120,21 +122,6 @@ void ITANCTC::AddHRIR( const Pose& oDest, ITASampleFrame& sfDestHRIR, bool& bOut
 	// 1/r attenuation due to distance law
 	// Note: Gain of HRIR dataset is normalized to 1 m according to convention
 	float fDistanceGain = 1 / ( float ) dDistanceMeters;
-
-	// @todo jst: mit VistaQuaternion lösen
-	/*
-	VistaVector3D oFrom = vConn;
-	oFrom.Normalize();
-	VistaQuaternion qOri( Vista::ViewVector, oFrom );
-	VistaQuaternion qHead2LS = qOri * m_oHeadPose.qOrient;
-	float fX, fY, fZ;
-	qHead2LS.GetAngles( fX, fY, fZ );
-
-	VistaVector3D v3View = qHead2LS.GetViewDir();
-
-	float fPhi = 180.0f / PI_F * fY;
-	float fTheta = 180.0f / PI_F * fX;
-	*/
 
 	double dPhiDeg, dThetaDeg;
 
@@ -171,10 +158,10 @@ const ITANCTC::Pose& ITANCTC::GetLoudspeakerPose( int iLoudspeakerID ) const
 	return m_oConfig.voLoudspeaker[ iLoudspeakerID - 1 ].oPose;
 }
 
-bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
+void ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter ) const
 {
 	if( !m_pHRIR )
-		return false;
+		ITA_EXCEPT1( MODAL_EXCEPTION, "CTC filters could not be created because HRIR is not set" );
 
 	float fMinDistance = GetMinimumDistanceHead2LS();
 	int iMinDistanceCompensationSamples = int( fMinDistance / m_oConfig.fSpeedOfSound * m_oConfig.fSampleRate );
@@ -408,8 +395,6 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 		ITAFFTUtils::Export(pCTCFilter, "CTCFilter_shift_" + IntToString(n + 1));
 #endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
 	}
-
-	return true;
 }
 
 void ITANCTC::SetHRIR( const DAFFContentIR* pHRIR )

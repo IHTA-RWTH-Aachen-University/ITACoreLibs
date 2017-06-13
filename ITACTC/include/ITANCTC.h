@@ -293,11 +293,13 @@ public:
 
 	//! Calculate the CTC filters
 	/**
-	  * Starts calculation
-	  * \param vpSpectra vector of two-channel CTC filter spectra for each loudspeaker (call-by-ref), will update filter in vector if possible
-	  * \return True, if calculation was possible
+	  * Designs CTC filters
+	  *
+	  * @param[out] vpSpectra Target vector of two-channel CTC filter spectra for each loudspeaker (call-by-ref)
+	  *
+	  * @note Will raise ITAException on error
 	  */
-	bool CalculateFilter( std::vector< ITAHDFTSpectra* >& vpSpectra );
+	void CalculateFilter( std::vector< ITAHDFTSpectra* >& vpSpectra ) const;
 
 	//! Calculate the Wiener-Hopf factorization
 	void WienerHopfFactorization( ITAHDFTSpectrum* voSpecIn, ITAHDFTSpectrum* voSpecOutPlus, ITAHDFTSpectrum* voSpecOutMinus );
@@ -316,22 +318,23 @@ private:
 
 	Pose m_oHeadPose;				//!< Current head Pose data
 
-	ITAFFT m_fft, m_ifft;			//!< Internal FFT and IFFT transformations
-	ITASampleFrame m_sfCTC_temp;	//!< Internal CTC helper
+	mutable ITAFFT m_fft, m_ifft;			//!< Internal FFT and IFFT transformations
+	mutable ITASampleFrame m_sfCTC_temp;	//!< Internal CTC helper
 
 	std::vector< double > m_vdWeights;				//!< Diagonal values for the weighting matrix (W or Z), only non-zero entries allowed
 	std::vector< ITAHDFTSpectra* > m_vpHRTFs;		//!< N-dim vector with two-channel HRTF sets for each LS direction
 	std::vector< ITAHDFTSpectra* > m_vpHelper2x2;	//!< Two-by-two helper matrix
 	ITAHDFTSpectrum* t;		//!< Helper
 	ITAHDFTSpectrum* det;	//!< Helper
-	int GetLoudspeakerSide( int );
+
+	int GetLoudspeakerSide( int ) const;
+
 	//! Adds a HRIR into the target filter
 	/**
 	* @param oLoudspeakerPose	Pose of loudspeaker (or virtual source)
 	* @param bOutOfRange	Indicator if the HRIR data for the required position is out of range
 	* @param sfTargetIR	Target impulse response, where the HRIR will be placed by mul-adding with given gain
 	*
-	* @return True, if samples from HRIR could be copied into target filter, false, if target filter is too short
 	*/
 	void AddHRIR( const Pose& oLoudspeakerPose, ITASampleFrame& sfTargetIR, bool& bOutOfRange, const double dGain = 1.0f, const int iDistanceCompensationSamples = 0 ) const;
 
