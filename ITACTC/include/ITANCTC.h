@@ -50,7 +50,7 @@ class ITADatasource;
   * Crosstalk-Cancellation-Engine for arbitrary loudspeaker
   *					configurations using pseudo-inverse matrix solution with
   *					all channels active
-  * 
+  *
   */
 class ITA_CTC_API ITANCTC
 {
@@ -118,7 +118,7 @@ public:
 		int N;					//!< Number of loudspeakers
 		int iCTCFilterLength;	//!< CTC filter taps, i.e. 4096
 		double dSampleRate;		//!< Sampling rate
-		float fSpeedOfSound;	//!< Speed of sound, m/s
+		float dSpeedOfSound;	//!< Speed of sound, m/s
 		int iOptimization;		//!< Optimization algorithm (future work, see features/room_compensation)
 		float fCrossTalkCancellationFactor; //!< Factor for cross-talk cancellation (none = 0.0, full = 1.0)
 		float fWaveIncidenceAngleCompensationFactor; //!< Factor for cross-talk cancellation (none = 0.0, full = 1.0)
@@ -144,8 +144,8 @@ public:
 
 	//! Constructor
 	/**
-	  * Creates the NCTC module for N selected loudspeakers using the poses (position & orientation) 
-	  * given by the specified configuration file. The number of loudspeakers is defined 
+	  * Creates the NCTC module for N selected loudspeakers using the poses (position & orientation)
+	  * given by the specified configuration file. The number of loudspeakers is defined
 	  * through the configuration's SelectedSpeakers list. The configuration may have more
 	  * loudspeakers defined than are selected in the end.
 	  *
@@ -217,9 +217,9 @@ public:
 
 	//! Set additional delay parameter in seconds (affects all channels)
 	/**
-      * The default value is half of the filter length.
-      *
-      * @note Will overwrite existing individual values.
+	  * The default value is half of the filter length.
+	  *
+	  * @note Will overwrite existing individual values.
 	  *
 	  * @param fDelayTime Set the time delay (all channels)
 	  */
@@ -230,12 +230,12 @@ public:
 	  * The CTC filter set for each channel (loudspeaker) will be delayd by given time. This is
 	  * helpful to overcome latency issues with different types of loudspeakers.
 	  *
-      * The default value is half of the filter length.
-      *
+	  * The default value is half of the filter length.
+	  *
 	  * \param vfDelayTime Set the time delay (each channel/loudspeaker individually)
 	  */
 	void SetDelayTime( std::vector< float > vfDelayTime );
-	
+
 	//! Sets the optimization
 	/**
 	  * Optimization setter, i.e. early reflection compensation for aixCAVE (see enum of Config)
@@ -262,7 +262,7 @@ public:
 	  *
 	  */
 	void SetHRIR( const DAFFContentIR* pHRIR );
-	
+
 	//! Update the head position and orientation (combination = pose)
 	/**
 	  * Use this method to update the head pose (position and/or orientation). This is
@@ -284,7 +284,13 @@ public:
 	  * \important	Not thread safe
 	  */
 	Pose GetHeadPose() const;
-	
+
+	//! Returns the minimum distance of head to all loudspeakers
+	/**
+	  *
+	  */
+	float GetMinimumDistanceHead2LS() const;
+
 	//! Calculate the CTC filters
 	/**
 	  * Starts calculation
@@ -307,7 +313,7 @@ private:
 	std::atomic< float > m_fCrossTalkCancellationFactor;		//!< Factor for cross-talk cancellation (none = 0.0, full = 1.0)
 	std::atomic< float > m_fWaveIncidenceAngleCompensationFactor;		//!< Factor for cross-talk cancellation (none = 0.0, full = 1.0)
 	const DAFFContentIR* m_pHRIR;	//!< HRIR dataset pointer
-	
+
 	Pose m_oHeadPose;				//!< Current head Pose data
 
 	ITAFFT m_fft, m_ifft;			//!< Internal FFT and IFFT transformations
@@ -318,7 +324,7 @@ private:
 	std::vector< ITAHDFTSpectra* > m_vpHelper2x2;	//!< Two-by-two helper matrix
 	ITAHDFTSpectrum* t;		//!< Helper
 	ITAHDFTSpectrum* det;	//!< Helper
-	int GetLoudspeakerSide(int);
+	int GetLoudspeakerSide( int );
 	//! Adds a HRIR into the target filter
 	/**
 	* @param oLoudspeakerPose	Pose of loudspeaker (or virtual source)
@@ -327,7 +333,7 @@ private:
 	*
 	* @return True, if samples from HRIR could be copied into target filter, false, if target filter is too short
 	*/
-	bool AddHRIR( const Pose& oLoudspeakerPose, ITASampleFrame& sfTargetIR, bool& bOutOfRange, double dGain = 1.0f ) const;
+	void AddHRIR( const Pose& oLoudspeakerPose, ITASampleFrame& sfTargetIR, bool& bOutOfRange, const double dGain = 1.0f, const int iDistanceCompensationSamples = 0 ) const;
 
 	friend class ITACTCStreamFilter;
 };

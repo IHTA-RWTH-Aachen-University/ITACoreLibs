@@ -87,28 +87,6 @@ void ITANCTC::UpdateHeadPose( const Pose& oHead )
 int ITANCTC::GetLoudspeakerSide( int iNumLoudspeaker )
 {
 	Pose oDest = GetLoudspeakerPose( iNumLoudspeaker );
-	VistaVector3D vConn = oDest.vPos - m_oHeadPose.vPos;
-	double dDistanceMeters = double( vConn.GetLength() );
-	float fLS2HeadDelaySamples = ( float ) dDistanceMeters / m_oConfig.fSpeedOfSound * ( float ) m_oConfig.dSampleRate;
-
-	// 1/r attenuation due to distance law
-	// Note: Gain of HRIR dataset is normalized to 1 m according to convention
-	float fDistanceGain = 1 / ( float ) dDistanceMeters;
-
-	// @todo jst: mit VistaQuaternion lösen
-	/*
-	VistaVector3D oFrom = vConn;
-	oFrom.Normalize();
-	VistaQuaternion qOri( Vista::ViewVector, oFrom );
-	VistaQuaternion qHead2LS = qOri * m_oHeadPose.qOrient;
-	float fX, fY, fZ;
-	qHead2LS.GetAngles( fX, fY, fZ );
-
-	VistaVector3D v3View = qHead2LS.GetViewDir();
-
-	float fPhi = 180.0f / PI_F * fY;
-	float fTheta = 180.0f / PI_F * fX;
-	*/
 
 	double dPhiDeg, dThetaDeg;
 
@@ -130,15 +108,14 @@ int ITANCTC::GetLoudspeakerSide( int iNumLoudspeaker )
 
 }
 
-bool ITANCTC::AddHRIR( const Pose& oDest, ITASampleFrame& sfDestHRIR, bool& bOutOfRange, double dReflectionFactor/* = 1.0f */ ) const
+void ITANCTC::AddHRIR( const Pose& oDest, ITASampleFrame& sfDestHRIR, bool& bOutOfRange, const double dReflectionFactor/* = 1.0f */, const int iDistanceCompensationSamples /* = 0 */ ) const
 {
 	if( sfDestHRIR.channels() != 2 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Two channel HRIR expected" );
 
 	// Calculate sample delay of HRIR insertion position
-	VistaVector3D vConn = oDest.vPos - m_oHeadPose.vPos;
-	double dDistanceMeters = double( vConn.GetLength() );
-	float fLS2HeadDelaySamples = ( float ) dDistanceMeters / m_oConfig.fSpeedOfSound * ( float ) m_oConfig.dSampleRate;
+	VistaVector3D v3Conn = oDest.vPos - m_oHeadPose.vPos;
+	double dDistanceMeters = double( v3Conn.GetLength() );
 
 	// 1/r attenuation due to distance law
 	// Note: Gain of HRIR dataset is normalized to 1 m according to convention
@@ -161,30 +138,29 @@ bool ITANCTC::AddHRIR( const Pose& oDest, ITASampleFrame& sfDestHRIR, bool& bOut
 
 	double dPhiDeg, dThetaDeg;
 
-	VistaVector3D vDir = oDest.vPos - m_oHeadPose.vPos;
-	vDir.Normalize();
+	VistaVector3D vDir = v3Conn.GetNormalized();
 	VistaVector3D vViewMinusZ = m_oHeadPose.vView * ( -1.0f ); // local z axis
 	const VistaVector3D vRight = vViewMinusZ.Cross( m_oHeadPose.vUp ); // local x axis
 	const double dAzimuthAngleDeg = atan2( vDir.Dot( vRight ), vDir.Dot( m_oHeadPose.vView ) ) * 180.0f / ITAConstants::PI_D;
 	dPhiDeg = ( ( dAzimuthAngleDeg < 0.0f ) ? ( dAzimuthAngleDeg + 360.0f ) : dAzimuthAngleDeg );
 	dThetaDeg = asin( vDir.Dot( m_oHeadPose.vUp ) ) * 180.0f / ITAConstants::PI_D;
 
+	// Determine offset of target IR subtracting also the minimum distance to all LS
 	int iHRIRPreOffset = m_pHRIR->getMinEffectiveFilterOffset();
 	int iHRIRFilerTaps = m_pHRIR->getMaxEffectiveFilterLength();
-	int iOffset = ( std::max )( 0, int( fLS2HeadDelaySamples - iHRIRPreOffset ) ); // remove starting zeros from HRIR
+	int iLS2HeadDelaySamples = int( dDistanceMeters / m_oConfig.dSpeedOfSound * m_oConfig.dSampleRate );
+	int iOffset = ( std::max )( 0, ( int( iLS2HeadDelaySamples ) - iHRIRPreOffset - iDistanceCompensationSamples ) ); // remove starting zeros from HRIR
 
-	iOffset = int( fLS2HeadDelaySamples ) + iHRIRPreOffset;
-
-	// Check against buffer overrun, prevent if necessary (PROBLEM: LS too far away for target filter)
+	// Check against buffer overrun, prevent if necessary and clamp to sweet spot boundary (end of IR)
 	if( iOffset + iHRIRFilerTaps > sfDestHRIR.length() )
-		return false;
+		iOffset = sfDestHRIR.length() - iHRIRFilerTaps;
 
 	int iRecordIndex;
 	m_pHRIR->getNearestNeighbour( DAFF_OBJECT_VIEW, float( dPhiDeg ), float( dThetaDeg ), iRecordIndex, bOutOfRange );
 	m_pHRIR->addFilterCoeffs( iRecordIndex, 0, sfDestHRIR[ 0 ].data() + iOffset, fDistanceGain * float( dReflectionFactor ) );
 	m_pHRIR->addFilterCoeffs( iRecordIndex, 1, sfDestHRIR[ 1 ].data() + iOffset, fDistanceGain * float( dReflectionFactor ) );
 
-	return true;
+	return;
 }
 
 const ITANCTC::Pose& ITANCTC::GetLoudspeakerPose( int iLoudspeakerID ) const
@@ -200,6 +176,9 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 	if( !m_pHRIR )
 		return false;
 
+	float fMinDistance = GetMinimumDistanceHead2LS();
+	int iMinDistanceCompensationSamples = int( fMinDistance / m_oConfig.dSpeedOfSound * m_oConfig.dSampleRate );
+
 	bool bOutOfRange = false;
 	for( int n = 0; n < GetN(); n++ )
 	{
@@ -210,13 +189,12 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 			// Here comes more if ready ... see feature/room_compensation branch
 		case Config::OPTIMIZATION_NONE:
 		default:
-			if( AddHRIR( GetLoudspeakerPose( n + 1 ), m_sfCTC_temp, bOutOfRange ) == false )
-				return false;
+			AddHRIR( GetLoudspeakerPose( n + 1 ), m_sfCTC_temp, bOutOfRange, 1.0f, iMinDistanceCompensationSamples );
 			break;
 		}
 
 		if( bOutOfRange )
-			return false;
+			ITA_EXCEPT_INVALID_PARAMETER( "CTC filters could not be created because HRIR direction is out of bounds and not covered by input HRIR" );
 
 		ITAHDFTSpectra* pHRTF( m_vpHRTFs[ n ] );
 
@@ -244,22 +222,21 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 	/* Sweet spot optimization: modify input HRTFs
 	 *   1. Crosstalk side will be lowered by CTC factor
 	 *   2. HRTF will be flattened by WICK factor
-	 */ 
+	 */
 
 
 	// Prepare HRTF spectra
 
-	int iDFTSize = m_oConfig.iCTCFilterLength + 1;
 	for( int n = 0; n < GetN(); n++ )
 	{
 		ITAHDFTSpectra* pHRTF( m_vpHRTFs[ n ] ); // two-channel
 
 
 		//  --- WICK factor ---
-		
+
 		// First, store original energy of HRTF (left channel)
 		float fEnergy = ( *pHRTF )[ 0 ]->getEnergy();
-		
+
 		// Apply WICK factor only on magnitudes (left channel)
 		for( int i = 0; i < ( *pHRTF )[ 0 ]->getSize(); i++ )
 		{
@@ -295,26 +272,26 @@ bool ITANCTC::CalculateFilter( std::vector< ITAHDFTSpectra* >& vpCTCFilter )
 
 		//  --- CTC compensation factor ---
 		// CTC compensation factors
-		int iLSSide = GetLoudspeakerSide(n + 1);
+		int iLSSide = GetLoudspeakerSide( n + 1 );
 
 		float fRightChannelCTC = 1.0f;
-		if (iLSSide == Config::Loudspeaker::LEFT_SIDE)
+		if( iLSSide == Config::Loudspeaker::LEFT_SIDE )
 			fRightChannelCTC *= m_fCrossTalkCancellationFactor; // only apply to left channel if LS is at left side
 
 		float fLeftChannelCTC = 1.0f;
-		if (iLSSide == Config::Loudspeaker::RIGHT_SIDE)
+		if( iLSSide == Config::Loudspeaker::RIGHT_SIDE )
 			fLeftChannelCTC *= m_fCrossTalkCancellationFactor; // only apply to right channel if LS is at right side
-		
-		(*pHRTF)[0]->mul(fLeftChannelCTC);
-		(*pHRTF)[1]->mul(fRightChannelCTC);
-		
+
+		( *pHRTF )[ 0 ]->mul( fLeftChannelCTC );
+		( *pHRTF )[ 1 ]->mul( fRightChannelCTC );
+
 #ifdef NCTC_EXPORT_FILTER_TO_HARDDRIVE
 		ITAFFTUtils::Export(pHRTF, "HRIR_LS" + IntToString(n + 1) + "_WICKedPlusCTCFactor");
 #endif // NCTC_EXPORT_FILTER_TO_HARDDRIVE
-		
+
 		//  --- Weighting ---
 		float fWeight = float( m_vdWeights[ n ] ); // diag element
-				
+
 		// Element wise (a and d): HWH* -> 2x2
 		t->copy( ( *pHRTF )[ 0 ] );
 		t->mul( fWeight );
@@ -558,6 +535,18 @@ ITANCTC::Pose ITANCTC::GetHeadPose() const
 }
 
 
+float ITANCTC::GetMinimumDistanceHead2LS() const
+{
+	assert( GetN() > 0 );
+	float fMinDistance = ( m_oHeadPose.vPos - GetLoudspeakerPose( 0 ).vPos ).GetLength();
+	for( int n = 1; n < GetN(); n++ )
+	{
+		if( ( m_oHeadPose.vPos - GetLoudspeakerPose( n ).vPos ).GetLength() < fMinDistance )
+			fMinDistance = ( m_oHeadPose.vPos - GetLoudspeakerPose( n ).vPos ).GetLength();
+	}
+	return fMinDistance;
+}
+
 // --- Loudspeaker ---
 
 ITANCTC::Config::Loudspeaker::Loudspeaker()
@@ -607,7 +596,7 @@ ITANCTC::Config::Config()
 	// Set some default values
 	N = 0;
 	iCTCFilterLength = 4096;
-	fSpeedOfSound = 344.0f;
+	dSpeedOfSound = 344.0f;
 	iOptimization = OPTIMIZATION_NONE;
 	fCrossTalkCancellationFactor = 1.0f;
 	fWaveIncidenceAngleCompensationFactor = 1.0f;
