@@ -18,7 +18,7 @@ int main( int, char** )
 
 	ITANCTC::Config oNCTCConfig;
 	oNCTCConfig.iCTCFilterLength = 10000;//2048;
-	oNCTCConfig.dSampleRate = 44.1e3;
+	oNCTCConfig.fSampleRate = 44.1e3;
 	oNCTCConfig.fSpeedOfSound = 344.0f;
 	//oNCTCConfig.iOptimization = ITANCTC::Config::OPTIMIZATION_NONE;
 	//oNCTCConfig.iOptimization = ITANCTC::Config::OPTIMIZATION_AIXCAVE_FULLY_CLOSED;
@@ -98,7 +98,7 @@ int main( int, char** )
 
 	std::vector< ITAHDFTSpectra* > vpCTCFilter;
 	for( int n=0; n<ctc.GetN(); n++ )
-		vpCTCFilter.push_back( new ITAHDFTSpectra( oNCTCConfig.dSampleRate, 2, oNCTCConfig.iCTCFilterLength+1, true ) );
+		vpCTCFilter.push_back( new ITAHDFTSpectra( oNCTCConfig.fSampleRate, 2, oNCTCConfig.iCTCFilterLength+1, true ) );
 	
 	try
 	{
