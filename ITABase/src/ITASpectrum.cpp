@@ -1,5 +1,6 @@
 ﻿#include <ITASpectrum.h>
 #include <ITAException.h>
+#include <cmath>
 
 CITASpectrum::CITASpectrum( const int nNumBands )
 {

@@ -2,6 +2,7 @@
 #include <ITAConstants.h>
 
 #include <numeric>
+#include <limits>
 
 CITAMagnitudeSpectrum::CITAMagnitudeSpectrum( const int nNumBands )
 	: CITASpectrum( nNumBands )

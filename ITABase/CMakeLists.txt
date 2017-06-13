@@ -11,7 +11,13 @@ vista_use_package( sndfile )
 vista_use_package( IPP QUIET )
 vista_use_package( PCRE QUIET )
 vista_use_package( SimpleIni QUIET )
-vista_use_package( SPLINE QUIET )
+vista_use_package( SPLINE REQUIRED )
+
+if ( NOT WIN32 )
+	vista_use_package ( Threads REQUIRED )
+	list ( APPEND VISTA_USE_PACKAGE_LIBRARIES pthread )
+endif ()
+
 
 if( NOT DEFINED ITA_BASE_WITH_FASTMATH_IPP )
 	set( ITA_BASE_WITH_FASTMATH_IPP OFF CACHE BOOL "Build with IPP implementation of fast math ops" )
