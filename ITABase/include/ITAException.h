@@ -47,7 +47,7 @@ public:
 		LAST,
 	};
 
-	ITAException( int uiErrorcode = UNKNOWN, std::string sModule = "", std::string sReason = "");
+	ITAException( int uiErrorcode = UNKNOWN, std::string sModule = "", std::string sReason = "" );
 	inline virtual ~ITAException() {};
 
 	std::string ToString() const;
@@ -60,8 +60,9 @@ public:
 // Helper macros
 #define ITA_EXCEPT0( TYPE ) throw ITAException( ITAException::TYPE, __FUNCTION__ );
 #define ITA_EXCEPT1( TYPE, REASON ) throw ITAException( ITAException::TYPE, __FUNCTION__, REASON );
+#define ITA_EXCEPT_INVALID_PARAMETER( REASON ) throw ITAException( ITAException::INVALID_PARAMETER, __FUNCTION__, REASON );
 
 //! STL stream output operator
-ITA_BASE_API std::ostream& operator<<(std::ostream& os, const ITAException& ex);
+ITA_BASE_API std::ostream& operator<<( std::ostream& os, const ITAException& ex );
 
 #endif
