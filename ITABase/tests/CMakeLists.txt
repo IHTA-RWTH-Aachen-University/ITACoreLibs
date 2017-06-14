@@ -32,6 +32,20 @@ if( ITA_BASE_WITH_SNDFILE )
 endif( )
 
 
+if( ITA_BASE_WITH_SAMPLERATE )
+
+	add_executable( ITABaseAudioSampleTest ITABaseAudioSampleTest.cpp )
+	target_link_libraries( ITABaseAudioSampleTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+	vista_configure_app( ITABaseAudioSampleTest )
+	vista_install( ITABaseAudioSampleTest )
+	vista_create_default_info_file( ITABaseAudioSampleTest )
+
+	set_property( TARGET ITABaseAudioSampleTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+	
+endif( )
+
+
 add_executable( ITABaseSpectrumTests ITABaseSpectrumTests.cpp )
 target_link_libraries( ITABaseSpectrumTests ${VISTA_USE_PACKAGE_LIBRARIES} )
 

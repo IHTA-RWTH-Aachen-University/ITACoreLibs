@@ -45,6 +45,12 @@ void CITAAudioSample::LoadWithSampleTypeConversion( const std::string& sFilePath
 		Load( sfRaw, GetSampleRate() );
 }
 
+void CITAAudioSample::Load( const CITAAudioSample& oSource )
+{
+	Load( oSource, oSource.GetSampleRate() );
+}
+
+
 float CITAAudioSample::GetSampleRate() const
 {
 	return m_fSampleRate;
