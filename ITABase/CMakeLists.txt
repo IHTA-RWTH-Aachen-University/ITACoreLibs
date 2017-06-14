@@ -8,6 +8,7 @@ include( VistaCommon )
 # dependencies
 vista_use_package( VistaCoreLibs REQUIRED COMPONENTS VistaBase VistaInterProcComm VistaTools FIND_DEPENDENCIES )
 vista_use_package( sndfile )
+vista_use_package( samplerate )
 vista_use_package( IPP QUIET )
 vista_use_package( PCRE QUIET )
 vista_use_package( SimpleIni QUIET )
@@ -29,6 +30,10 @@ endif( )
 
 if( NOT DEFINED ITA_BASE_WITH_SNDFILE )
 	set( ITA_BASE_WITH_SNDFILE ON CACHE BOOL "Build with libsndfile to read/write audio samples for ITASampleFrame" )
+endif( )
+
+if( NOT DEFINED ITA_BASE_WITH_SAMPLERATE )
+	set( ITA_BASE_WITH_SAMPLERATE ON CACHE BOOL "Build with libsamplerate to auto-convert between samplerates" )
 endif( )
 
 if( NOT DEFINED ITA_BASE_WITH_OLD_ATOMICS )
@@ -56,6 +61,7 @@ include_directories( "include" )
 set( ITABaseHeader
 	"include/ITAASCIITable.h"
 	"include/ITAAmplitudeSpectrum.h"
+	"include/ITAAudioSample.h"
 	"include/ITABaseDefinitions.h"
 	"include/ITABlockMath.h"
 	"include/ITABufferedAudioFileWriter.h"
@@ -150,6 +156,11 @@ if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  )
 		"src/libsndfileAudiofileWriter.cpp"
 		)
 		add_definitions( -DITABASE_WITH_SNDFILE )
+endif( )
+
+if( VSAMPLERATE_FOUND AND ITA_BASE_WITH_SAMPLERATE )
+	set( ITABaseHeader "${ITABaseHeader}" "include/ITAAudioSample.h" )
+	set( ITABaseSources "${ITABaseSources}" "src/ITAAudioSample.cpp" )
 endif( )
 
 if( VIPP_FOUND AND ITA_BASE_WITH_FASTMATH_IPP )
