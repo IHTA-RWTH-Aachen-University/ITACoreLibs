@@ -91,10 +91,10 @@ public:
 	void Load( const std::string& sFilePath );
 
 	//! Load audio sample from file and convert sample rate, if necessary
-	void LoadWithSampleTypeConversion( const std::string& sFilePath );
+	void LoadWithSampleRateConversion( const std::string& sFilePath );
 
 	//! Load audio sample from file and convert sample rate, if necessary
-	void LoadWithSampleTypeConversion( const CITAAudioSample& asSource );
+	void LoadWithSampleRateConversion( const CITAAudioSample& asSource );
 
 private:
 

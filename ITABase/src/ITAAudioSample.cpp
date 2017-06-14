@@ -39,7 +39,7 @@ void CITAAudioSample::Init( const int iNumChannels, const int iLength, const flo
 	ITASampleFrame::Init( iNumChannels, iLength, bZeroInit );
 }
 
-void CITAAudioSample::LoadWithSampleTypeConversion( const std::string& sFilePath )
+void CITAAudioSample::LoadWithSampleRateConversion( const std::string& sFilePath )
 {
 	if( m_fSampleRate <= 0.0f )
 		ITA_EXCEPT_INVALID_PARAMETER( "Invalid internal audio sample sampling rate" );
@@ -52,7 +52,7 @@ void CITAAudioSample::LoadWithSampleTypeConversion( const std::string& sFilePath
 		Load( sfRaw, GetSampleRate() );
 }
 
-void CITAAudioSample::LoadWithSampleTypeConversion( const CITAAudioSample& asSource )
+void CITAAudioSample::LoadWithSampleRateConversion( const CITAAudioSample& asSource )
 {
 	ITASampleFrame* psfSource = ( ITASampleFrame* ) &asSource;
 	Load( *psfSource, asSource.GetSampleRate() );

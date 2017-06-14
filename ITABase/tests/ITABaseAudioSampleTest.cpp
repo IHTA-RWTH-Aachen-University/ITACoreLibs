@@ -11,7 +11,7 @@ int main( int, char** )
 	{
 		CITAAudioSample asTTS48kHz( "tts.wav" );
 		CITAAudioSample asTTS44kHz;
-		asTTS44kHz.LoadWithSampleTypeConversion( asTTS48kHz );
+		asTTS44kHz.LoadWithSampleRateConversion( asTTS48kHz );
 		asTTS44kHz.Store( "tts_44khz.wav" );
 
 		cout << "Converted files." << endl;
@@ -32,9 +32,9 @@ int main( int, char** )
 		as44kfs[ 0 ][ 0 ] = 1.0f;
 		as44kfs[ 0 ][ as44kfs.GetLength() - 1 ] = -1.0f;
 
-		as48kfs.LoadWithSampleTypeConversion( as44kfs );
-		as96kfs.LoadWithSampleTypeConversion( as48kfs );
-		as128kfs.LoadWithSampleTypeConversion( as96kfs );
+		as48kfs.LoadWithSampleRateConversion( as44kfs );
+		as96kfs.LoadWithSampleRateConversion( as48kfs );
+		as128kfs.LoadWithSampleRateConversion( as96kfs );
 
 		cout << "Converted." << endl;
 	}
