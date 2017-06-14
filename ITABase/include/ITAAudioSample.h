@@ -37,6 +37,12 @@ public:
 	  * Requires initialization or load to be used, otherwise methods will throw ITAException.
 	  */
 	CITAAudioSample( const float fSampleRate = 44100.0f );
+	
+	//! Create audio sample from file
+	/**
+	  * Requires initialization or load to be used, otherwise methods will throw ITAException.
+	  */
+	CITAAudioSample( const std::string& sFilePath );
 
 	//! Create (empty) audio sample with given parameters
 	/**
@@ -86,6 +92,9 @@ public:
 
 	//! Load audio sample from file and convert sample rate, if necessary
 	void LoadWithSampleTypeConversion( const std::string& sFilePath );
+
+	//! Load audio sample from file and convert sample rate, if necessary
+	void LoadWithSampleTypeConversion( const CITAAudioSample& asSource );
 
 private:
 

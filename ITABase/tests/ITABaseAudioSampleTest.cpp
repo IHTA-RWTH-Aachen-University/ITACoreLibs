@@ -9,6 +9,20 @@ int main( int, char** )
 {
 	try
 	{
+		CITAAudioSample asTTS48kHz( "tts.wav" );
+		CITAAudioSample asTTS44kHz;
+		asTTS44kHz.LoadWithSampleTypeConversion( asTTS48kHz );
+		asTTS44kHz.Store( "tts_44khz.wav" );
+
+		cout << "Converted files." << endl;
+	}
+	catch( ITAException& err )
+	{
+		cerr << "File test error: " << err << endl;
+	}
+
+	try
+	{
 		CITAAudioSample as44kfs;
 		CITAAudioSample as48kfs;
 		CITAAudioSample as96kfs;
@@ -18,13 +32,15 @@ int main( int, char** )
 		as44kfs[ 0 ][ 0 ] = 1.0f;
 		as44kfs[ 0 ][ as44kfs.GetLength() - 1 ] = -1.0f;
 
-		as48kfs.Load( as44kfs );
-		as96kfs.Load( as48kfs );
-		as128kfs.Load( as96kfs );
+		as48kfs.LoadWithSampleTypeConversion( as44kfs );
+		as96kfs.LoadWithSampleTypeConversion( as48kfs );
+		as128kfs.LoadWithSampleTypeConversion( as96kfs );
+
+		cout << "Converted." << endl;
 	}
 	catch( ITAException& err )
 	{
-		cerr << "Error: " << err << endl;
+		cerr << "Generic test error: " << err << endl;
 	}
 
 	return 0;
