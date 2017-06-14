@@ -32,9 +32,6 @@
 class ITA_BASE_API CITAAudioSample : public ITASampleFrame
 {
 public:
-
-	inline CITAAudioSample() {};
-
 	//! Create empty audio sample
 	/**
 	  * Requires initialization or load to be used, otherwise methods will throw ITAException.
