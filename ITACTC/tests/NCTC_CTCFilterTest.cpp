@@ -90,14 +90,14 @@ int main( int, char** )
 	ITANCTC ctc( oNCTCConfig );
 
 	// Settings
-	ctc.SetBeta( 0.001f );
+	ctc.SetRegularizationFactor( 0.001f );
 
 	// Update and calculate filter
 	ctc.SetHRIR( pHRIR );
 	ctc.UpdateHeadPose( oHead );
 
 	std::vector< ITAHDFTSpectra* > vpCTCFilter;
-	for( int n=0; n<ctc.GetN(); n++ )
+	for( int n=0; n<ctc.GetNumChannels(); n++ )
 		vpCTCFilter.push_back( new ITAHDFTSpectra( oNCTCConfig.fSampleRate, 2, oNCTCConfig.iCTCFilterLength+1, true ) );
 	
 	try
@@ -109,7 +109,7 @@ int main( int, char** )
 		std::cout << e << std::endl;
 	}
 
-	for( int i=0; i<ctc.GetN(); i++ )
+	for( int i=0; i<ctc.GetNumChannels(); i++ )
 		ITAFFTUtils::Export( vpCTCFilter[i], "CTCFilter_" + IntToString( i ) );
 
 	ITAStopWatch sw;
@@ -133,7 +133,7 @@ int main( int, char** )
 
 
 	// Export resulting filter set to WAV file
-	for( int n=0; n<ctc.GetN(); n++ )
+	for( int n=0; n<ctc.GetNumChannels(); n++ )
 	{
 		ITAFFTUtils::Export( vpCTCFilter[ n ], "CTCFilter_LS" + IntToString( int( n + 1 ) ) );
 		ITAFFTUtils::Export( vpHRTF[ n ], "HRTFs_LS" + IntToString( int( n + 1 ) ) );
