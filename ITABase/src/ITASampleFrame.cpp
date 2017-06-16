@@ -152,7 +152,6 @@ void ITASampleFrame::Store( const std::string& sFilePath, double dSamplingRate )
 #else
 	ITA_EXCEPT1( NOT_IMPLEMENTED, "ITASampleFrame::Store() function not available without libsndfile" );
 #endif
-
 }
 
 void ITASampleFrame::free()

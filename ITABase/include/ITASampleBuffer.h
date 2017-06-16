@@ -61,7 +61,7 @@ public:
 
 	//! Deprecated
 	inline int length()
-	{ 
+	{
 		return GetLength();
 	};
 
@@ -333,6 +333,10 @@ public:
 
 	//! Werte als Zeichenkette zurückgeben
 	std::string ValuesToString() const;
+	
+	void Load( const std::string& sFilePath );
+	void Load( const std::string& sFilePath, float& fSampleRate );
+	void Store( const std::string& sFilePath, const float fSampleRate = 44100.0f ) const;
 
 	//! Überblendfunktionen
 	enum
