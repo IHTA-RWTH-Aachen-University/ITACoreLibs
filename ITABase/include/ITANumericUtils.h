@@ -47,8 +47,15 @@ ITA_BASE_API unsigned int nextPow2( unsigned int x );
 // Rundung auf Compilern definieren die dies nicht standardmäßig mitliefern
 
 #ifndef HAVE_ROUND
-ITA_BASE_API inline double round( double x ) { return ( x < 0 ? ceil( ( x ) -0.5 ) : floor( ( x ) +0.5 ) ); }
-ITA_BASE_API inline float roundf( float x ) { return ( x < 0 ? ceil( ( x ) -0.5f ) : floor( ( x ) +0.5f ) ); }
+ITA_BASE_API inline double round( double x )
+{
+	return ( x < 0 ? ceil( ( x ) -0.5 ) : floor( ( x ) +0.5 ) );
+};
+
+ITA_BASE_API inline float roundf( float x )
+{
+	return ( x < 0 ? ceil( ( x ) -0.5f ) : floor( ( x ) +0.5f ) );
+};
 #endif
 
 //! Nächstkleineres Vielfaches von mul zu einer Zahl x zurückgeben
@@ -60,7 +67,7 @@ ITA_BASE_API inline float roundf( float x ) { return ( x < 0 ? ceil( ( x ) -0.5f
  *            lwrmul(-10, 6) = -12
  *            lwrmul(10, -6) = 12
  */
-ITA_BASE_API int lwrmul( int x, int mul );
+ITA_BASE_API int lwrmul( const int x, const int mul );
 
 //! Nächstgrößeres Vielfaches von mul zu einer Zahl x zurückgeben
 /**
@@ -71,21 +78,21 @@ ITA_BASE_API int lwrmul( int x, int mul );
  *            uprmul(-10, 6) = -6
  *            uprmul(10, -6) = 12
  */
-ITA_BASE_API int uprmul( int x, int mul );
+ITA_BASE_API int uprmul( const int x, const int mul );
 
 //! Nächstkleineres Vielfaches von mul zu einer Zahl x zurückgeben
 /**
  * Beispiele: lwrmulu(10, 5) = 10
  *            lwrmulu(10, 6) = 6
  */
-ITA_BASE_API unsigned int lwrmulu( unsigned int x, unsigned int mul );
+ITA_BASE_API unsigned int lwrmulu( const unsigned int x, const unsigned int mul );
 
 //! Nächstgrößeres Vielfaches von mul zu einer Zahl x zurückgeben
 /**
  * Beispiele: uprmulu(10, 5) = 10
  *            uprmulu(10, 6) = 12
  */
-ITA_BASE_API unsigned int uprmulu( unsigned int x, unsigned int mul );
+ITA_BASE_API unsigned int uprmulu( const unsigned int x, const unsigned int mul );
 
 //! Aufrundende Ganzzahl-Division
 /**
@@ -96,13 +103,13 @@ ITA_BASE_API unsigned int uprmulu( unsigned int x, unsigned int mul );
  * Anwendungen: Wieviele Blöcke der Länge b sind erforderlich
  *              um ein Signal der Länge l zu beschreiben: uprdiv(l, b)
  */
-ITA_BASE_API int uprdiv( int a, int b );
+ITA_BASE_API int uprdiv( const int a, const int b );
 
 //! Aufrundende Ganzzahl-Division
 /**
  * Variante von uprdiv für vorzeichenlose Ganzzahlen.
  */
-ITA_BASE_API unsigned int uprdivu( unsigned int a, unsigned int b );
+ITA_BASE_API unsigned int uprdivu( const unsigned int a, const unsigned int b );
 
 //! Einen (beliebigen) Winkel ins Interval (-180,180] abbilden
 /**
@@ -110,13 +117,13 @@ ITA_BASE_API unsigned int uprdivu( unsigned int a, unsigned int b );
  * \note Der exakte Wert -180 wird durch die Funktion erhalten
  *       und nicht auf +180 abgebildet (Ästethik :-))
  */
-ITA_BASE_API float correctAngle180( float phi );
+ITA_BASE_API float correctAngle180( const float fPhiDeg );
 
 //! Einen (beliebigen) Winkel ins Interval [0,360) abbilden
 /**
  * Beispiel: correctAngle(380°) = 20°
  */
-ITA_BASE_API float correctAngle360( float phi );
+ITA_BASE_API float correctAngle360( const float fPhiDeg );
 
 //! Verhältnis in Dezibel (Energie) (im 10er-Logarithmus) umrechnen
 /**
@@ -172,34 +179,32 @@ ITA_BASE_API double ratio_to_db20( const double r );
    +------------------------------------+ */
 
 //! Betrag einer komplexen Zahl berechnen
-ITA_BASE_API float cabsf( float re, float im );
+/**
+  * @param[in] fReal Real part
+  * @param[in] fImag Imaginary part
+  */
+ITA_BASE_API float cabsf( const float fReal, const float fImag );
 
 //! Phase einer komplexen Zahl berechnen
-ITA_BASE_API float canglef( float re, float im );
+ITA_BASE_API float canglef( const float fReal, const float fImag );
 
 //! Betrag einer komplexen Zahl setzen, deren Phase aber erhalten (auch in-place)
-ITA_BASE_API void csabsparg( const float& in_re, const float& in_im, const float& dest_abs, float& out_re, float& out_im );
+ITA_BASE_API void csabsparg( const float fInReal, const float fInImag, const float fTargetAbs, float& fOutReal, float& fOutImag );
 
 //! Winkel einer komplexen Zahl setzen, deren Betrag aber erhalten (auch in-place)
-ITA_BASE_API void csargpabs( const float& in_re, const float& in_im, const float& dest_arg, float& out_re, float& out_im );
-
-/* +---------------------------+
-   |                           |
-   |   Neue Winkelfunktionen   |
-   |                           |
-   +---------------------------+ */
+ITA_BASE_API void csargpabs( const float fInReal, const float fInImag, const float fTargetAbs, float& fOutReal, float& fOutImag );
 
 //! Winkel im Bogenmaß in Grad [°] umrechnen
-ITA_BASE_API float rad2gradf( float phi );
+ITA_BASE_API float rad2gradf( const float fPhiRad );
 
 //! Winkel im Bogenmaß in Grad [°] umrechnen
-ITA_BASE_API double rad2grad( double phi );
+ITA_BASE_API double rad2grad( const double dPhiRad );
 
 //! Winkel in Grad [°] ins Bogenmaß umrechnen
-ITA_BASE_API float grad2radf( float phi );
+ITA_BASE_API float grad2radf( const float fPhiDeg );
 
 //! Winkel im Bogenmaß in Grad [°] umrechnen
-ITA_BASE_API double grad2rad( double phi );
+ITA_BASE_API double grad2rad( const double dPhiDeg );
 
 
 /* ---------- RAD ----------- */
@@ -212,7 +217,7 @@ ITA_BASE_API double grad2rad( double phi );
  *
  * Beispiele: 0->0, 2*PI->0, (-2*PI)->0, (2*PI+0.1)->0.1, (-0.1)->(2*PI-0.1)
  */
-ITA_BASE_API float anglef_proj_0_2PI( float alpha );
+ITA_BASE_API float anglef_proj_0_2PI( const float fAlphaRad );
 
 //! Einen Winkel (rad) in das Intervall (-PI, PI] projezieren
 /**
@@ -223,7 +228,7 @@ ITA_BASE_API float anglef_proj_0_2PI( float alpha );
  *
  * Beispiele: 0->0, 2*PI->0, (-2*PI)->0, (PI+0.1)->(-PI+0.1), (-PI-0.1)->(PI-0.1)
  */
-ITA_BASE_API float anglef_proj_NPI_PI( float alpha );
+ITA_BASE_API float anglef_proj_NPI_PI( const float fAlphaRad );
 
 //! (Gerichtete) minimale Winkeldifferenz für zwei Winkel [rad] (nicht Grad) im Intervall [0,2PI)
 /**
@@ -244,7 +249,7 @@ ITA_BASE_API float anglef_proj_NPI_PI( float alpha );
  *
  * Beispiele: (0,PI/2) -> PI/2, (PI/5,PI/4) -> PI/20, (PI/3,PI/4) -> -PI/12, (0,2*PI-0.1) -> -0.1
  */
-ITA_BASE_API float anglef_mindiff_0_2PI( float alpha, float beta );
+ITA_BASE_API float anglef_mindiff_0_2PI( const float alpha, const float beta );
 
 //! Absolute minimale Winkeldifferenz für zwei Winkel [rad] im Intervall [0,2PI)
 /**
@@ -258,7 +263,7 @@ ITA_BASE_API float anglef_mindiff_0_2PI( float alpha, float beta );
  *
  * Beispiele: (0,PI/2) -> PI/2, (PI/2,PI/3) -> PI/6, (PI/3,PI/2) -> PI/6, (0,2*PI-0.1) -> 0.1
  */
-ITA_BASE_API float anglef_mindiff_abs_0_2PI( float alpha, float beta );
+ITA_BASE_API float anglef_mindiff_abs_0_2PI( const float alpha, const float beta );
 
 /* ---------- GRAD ---------- */
 
@@ -270,7 +275,7 @@ ITA_BASE_API float anglef_mindiff_abs_0_2PI( float alpha, float beta );
  *
  * Beispiele: 0°->0°, 360°->0°, -360°->0°, 361°->1°, -1°->359°
  */
-ITA_BASE_API float anglef_proj_0_360_DEG( float alpha );
+ITA_BASE_API float anglef_proj_0_360_DEG( const float alpha );
 
 //! Einen Winkel (°) in das Intervall (-180°, 180°] projezieren
 /**
@@ -281,7 +286,7 @@ ITA_BASE_API float anglef_proj_0_360_DEG( float alpha );
  *
  * Beispiele: 0°->0°, 360°->0°, -360°->0°, 181°->-179°, -181°->179°
  */
-ITA_BASE_API float anglef_proj_N180_180_DEG( float alpha );
+ITA_BASE_API float anglef_proj_N180_180_DEG( const float alpha );
 
 //! (Gerichtete) minimale Winkeldifferenz für zwei Winkel [°] im Intervall [0°,360°)
 /**
@@ -302,7 +307,7 @@ ITA_BASE_API float anglef_proj_N180_180_DEG( float alpha );
  *
  * Beispiele: (0°,90°) -> 90°, (45°,70°) -> 25°, (70°,45°) -> -25°, (0°,359°) -> -1°
  */
-ITA_BASE_API float anglef_mindiff_0_360_DEG( float alpha, float beta );
+ITA_BASE_API float anglef_mindiff_0_360_DEG( const float alpha, const float beta );
 
 //! Absolute minimale Winkeldifferenz für zwei Winkel [°] im Intervall [0°,360°)
 /**
@@ -316,7 +321,7 @@ ITA_BASE_API float anglef_mindiff_0_360_DEG( float alpha, float beta );
  *
  * Beispiele: (0°,90°) -> 90°, (45°,70°) -> 25°, (70°,45°) -> 25°, (0°,359°) -> 1°
  */
-ITA_BASE_API float anglef_mindiff_abs_0_360_DEG( float alpha, float beta );
+ITA_BASE_API float anglef_mindiff_abs_0_360_DEG( const float alpha, const float beta );
 
 
 // Orientierung in Yaw-Pitch-Roll Winkeln in View-Up-Vektor umrechnen (Alle Winkel in Bogenmaß)
@@ -340,8 +345,9 @@ ITA_BASE_API void convertVU2YPR( const float vx, const float vy, const float vz,
 	float& yaw, float& pitch, float& roll );
 
 // Datenklasse für Fehlerwerte
-template <typename T>
-class ITA_BASE_API ErrorValues {
+template< typename T >
+class ITA_BASE_API ErrorValues
+{
 public:
 	T minAbsError;
 	T avgAbsError;
@@ -349,12 +355,17 @@ public:
 
 	int indexMaxAbsError;	// Index of element where max abs error
 
-	ErrorValues() : minAbsError( 0 ), avgAbsError( 0 ), maxAbsError( 0 ), indexMaxAbsError( 0 ) {}
+	inline ErrorValues()
+		: minAbsError( 0 )
+		, avgAbsError( 0 )
+		, maxAbsError( 0 )
+		, indexMaxAbsError( 0 )
+	{};
 };
 
 // Fehler zwischen zwei Vektoren berechnen
-template <typename Tc, typename Ta, typename Tb>
-ErrorValues<Tc> computeErrorValues( const Ta* A, const Tb* B, int size )
+template< typename Tc, typename Ta, typename Tb >
+inline ErrorValues<Tc> computeErrorValues( const Ta* A, const Tb* B, const int size )
 {
 	ErrorValues<Tc> v;
 	if( size == 0 ) return v;
@@ -362,11 +373,13 @@ ErrorValues<Tc> computeErrorValues( const Ta* A, const Tb* B, int size )
 	Tb absErr = std::abs( ( Tc ) A[ 0 ] - ( Tc ) B[ 0 ] );
 	v.minAbsError = v.avgAbsError = v.maxAbsError = absErr;
 
-	for( int i = 1; i < size; ++i ) {
+	for( int i = 1; i < size; ++i )
+	{
 		absErr = std::abs( ( Tc ) A[ i ] - ( Tc ) B[ i ] );
 		v.minAbsError = std::min( v.minAbsError, absErr );
 
-		if( absErr > v.maxAbsError ) {
+		if( absErr > v.maxAbsError )
+		{
 			v.maxAbsError = absErr;
 			v.indexMaxAbsError = i;
 		}
@@ -385,45 +398,53 @@ ErrorValues<Tc> computeErrorValues( const Ta* A, const Tb* B, int size )
    +-----------------------+ */
 
 // Fills a vector with numbers dest = { a+n*s < b | n in N }
-template <typename T> void linspace( std::vector<T>& dest, T a, T b, T s = 1 ) {
+template< typename T > inline void linspace( std::vector< T >& dest, T a, T b, T s = 1 )
+{
 	dest.clear();
-	if( s == 0 ) {
+	if( s == 0 )
+	{
 		dest.push_back( a );
 		return;
 	}
 
-	if( s < 0 ) {
-		if( a < b ) return; // No elements contained
+	if( s < 0 )
+	{
+		if( a < b )
+			return; // No elements contained
 		dest.reserve( ( a - b ) / s + 1 );
-		for( T x = a; x >= b; x += s ) dest.push_back( x );
+		for( T x = a; x >= b; x += s )
+			dest.push_back( x );
 	}
-	else {
-		if( a > b ) return; // No elements contained
+	else
+	{
+		if( a > b )
+			return; // No elements contained
 		dest.reserve( ( b - a ) / s + 1 );
-		for( T x = a; x <= b; x += s ) dest.push_back( x );
+		for( T x = a; x <= b; x += s )
+			dest.push_back( x );
 	}
 };
 
 // Fills a vector with powers of two in the range a=2^i <= 2^j <= 2^k=b
 // (Note a and b must be powers of two, otherwise an exception is thrown)
-ITA_BASE_API void pow2space( std::vector<int>& dest, int a, int b );
+ITA_BASE_API void pow2space( std::vector< int >& dest, const int a, const int b );
 
 // Calculates the factorial of an positive integer m
-ITA_BASE_API int factorial( int m );
+ITA_BASE_API int factorial( const int m );
 
 //Calculates the normalizing constant for SHRealvaluedBasefunctions
-ITA_BASE_API double SHNormalizeConst( int m, int n );
+ITA_BASE_API double SHNormalizeConst( const int m, const int n );
 
 //Calculates the Kronecker delta
-ITA_BASE_API int SHKronecker( int m );
+ITA_BASE_API int SHKronecker( const int m );
 
 // Returns the index of a basefunction with degree m and order n
-ITA_BASE_API int SHDegreeOrder2Linear( int m, int n );
+ITA_BASE_API int SHDegreeOrder2Linear( const int m, const int n );
 
 //Calculates the realvalued Basefunctions of SH for e.g. Ambisonics
-ITA_BASE_API std::vector<double> SHRealvaluedBasefunctions( double elevation, double azimuth, int maxOrder );
+ITA_BASE_API std::vector<double> SHRealvaluedBasefunctions( const double elevation, const double azimuth, const int maxOrder );
 
 //Calculates the associated legendre polynomials
-ITA_BASE_API std::vector<double> SHAssociatedLegendre( int N, double mu );
+ITA_BASE_API std::vector<double> SHAssociatedLegendre( const int N, const double mu );
 
 #endif // INCLUDE_WATCHER_ITA_NUMERIC_UTILS

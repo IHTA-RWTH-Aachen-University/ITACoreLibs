@@ -3,11 +3,12 @@
 #include <ITAConstants.h>
 #include <ITAException.h>
 
+#include <cassert>
 #include <numeric>
 
 using namespace ITAConstants;
 
-int getExp2( unsigned int x )
+int getExp2( const unsigned int x )
 {
 	// Algorithmus: Bits überprüfen. Falls zwei Bits 1 sind -> keine 2er-Potenz
 
@@ -30,18 +31,19 @@ int getExp2( unsigned int x )
 	if( k < n )
 	{
 		k++;
-		while( !( s = ( ( ( x >> k ) & 1 ) == 1 ) ) && k < n ) k++;
+		while( !( s = ( ( ( x >> k ) & 1 ) == 1 ) ) && k < n )
+			k++;
 	}
 
 	return ( s ? -1 : ( int ) l );
 }
 
-bool isPow2( unsigned int x )
+bool isPow2( const unsigned int x )
 {
 	return getExp2( x ) != -1;
 }
 
-unsigned int nextPow2( unsigned int x )
+unsigned int nextPow2( const unsigned int x )
 {
 	// Trivialer Fall:
 	if( x == 0 ) return 1;
@@ -61,72 +63,88 @@ unsigned int nextPow2( unsigned int x )
 	if( k > 1 )
 	{
 		k--;
-		while( !( s = ( ( ( x >> k ) & 1 ) == 1 ) ) && k > 0 ) k--;
+		while( !( s = ( ( ( x >> k ) & 1 ) == 1 ) ) && k > 0 )
+			k--;
 	}
 
 	// Zweites 1-Bit gefunden? Dann keine Zweierpotenz...
 	return ( s ? ( ( unsigned int ) 1 ) << ( l + 1 ) : x );
 }
 
-int lwrmul( int x, int mul )
+int lwrmul( const int x, const int mul )
 {
 	int r = x % mul;	// Teilungsrest
 	return ( r == 0 ? x : ( x > 0 ? x - r : x - r - mul ) );
 }
 
-int uprmul( int x, int mul )
+int uprmul( const int x, const int mul )
 {
 	int r = x % mul;	// Teilungsrest
 	return ( r == 0 ? x : ( x > 0 ? x + mul - r : x - r ) );
 }
 
-unsigned int lwrmulu( unsigned int x, unsigned int mul ) {
+unsigned int lwrmulu( const unsigned int x,const unsigned int mul )
+{
 	return x - ( x % mul );
 }
 
-unsigned int uprmulu( unsigned int x, unsigned int mul ) {
+unsigned int uprmulu( const unsigned int x,  const unsigned int mul )
+{
 	unsigned int r = x % mul;	// Teilungsrest
 	return ( r == 0 ? x : x + mul - r );
 }
 
-int uprdiv( int a, int b ) {
+int uprdiv( const int a, const int b )
+{
 	// TODO: Testen mit negativen Zahlen!
 	int c = a / b;
 	if( ( a%b ) > 0 ) c++;
 	return c;
 }
 
-unsigned int uprdivu( unsigned int a, unsigned int b ) {
+unsigned int uprdivu( const unsigned int a, const unsigned int b )
+{
+	if( b == 0 )
+		return 0;
+
 	unsigned int c = a / b;
 	if( ( a%b ) > 0 ) c++;
 	return c;
 }
 
-float rad2gradf( float phi ) {
+float rad2gradf( const float phi )
+{
 	return phi * 180.0F / PI_F;
 }
 
-double rad2grad( double phi ) {
+double rad2grad( const double phi )
+{
 	return phi * 180.0 / PI_D;
 }
 
-float grad2radf( float phi ) {
-	return phi * PI_F / 180.0F;
+float grad2radf( const float phi )
+{
+	return phi * PI_F / 180.0f;
 }
 
-double grad2rad( double phi ) {
-	return phi * PI_D / 180.0;
+double grad2rad( const double phi )
+{
+	return phi * PI_D / 180.0f;
 }
 
-float correctAngle180( float phi ) {
-	if( fabs( phi ) == 180.0f ) return phi;
-	phi = fmodf( phi, 360.0f );
-	if( phi < -180.0f )
-		return ( phi + 360.0f );
-	return ( fmodf( phi + 180.0f, 360.0f ) - 180.0f );
+float correctAngle180( const float phi )
+{
+	if( fabs( phi ) == 180.0f ) 
+		return phi;
+
+	const float phi_temp = fmodf( phi, 360.0f );
+	if( phi_temp < -180.0f )
+		return ( phi_temp + 360.0f );
+	return ( fmodf( phi_temp + 180.0f, 360.0f ) - 180.0f );
 }
 
-float correctAngle360( float phi ) {
+float correctAngle360( const float phi )
+{
 	return fmodf( phi, 360.0f );
 }
 
@@ -162,25 +180,22 @@ double ratio_to_db20( const double r )
 		return 20.0f * log10( r );
 }
 
-/* +------------------------------------+
-   |                                    |
-   |   Funktionen für komplexe Zahlen   |
-   |                                    |
-   +------------------------------------+ */
-
-float cabsf( float re, float im ) {
-	return sqrt( re*re + im*im );
+float cabsf( const float fReal, const float fImag )
+{
+	return sqrt( fReal * fReal + fImag * fImag );
 }
 
-float canglef( float re, float im ) {
-	if( re == 0 ) {
+float canglef( const float re, const float im )
+{
+	if( re == 0 )
+	{
 		// Realteil = 0
 		if( im == 0 )
 			// Komplexe Zahl 0+0i. Winkel nach Konvention 0
 			return 0;
 		else
 			// Rein Imaginäre Zahl, d.h. im/re -> Division durch Null!
-			return ( im > 0 ? PI_F / 2 : -PI_F / 2 );
+			return ( im > 0 ? PI_F / 2.0f : -PI_F / 2.0f );
 	}
 	else {
 		if( re > 0 )
@@ -192,16 +207,30 @@ float canglef( float re, float im ) {
 	}
 }
 
-void csabsparg( const float& in_re, const float& in_im, const float& dest_abs, float& out_re, float& out_im ) {
+void csabsparg( const float in_re, const float in_im, const float dest_abs, float& out_re, float& out_im )
+{
+	if( dest_abs < 0.0f )
+		ITA_EXCEPT_INVALID_PARAMETER( "Absolute value must be greater or equal zero" );
+
 	// Nur Anpassung der Länge, d.h. Multiplikation mit konstantem
 	// reellen Verlängerungsfaktor c = dest_abs / abs(in)
 
-	float c = dest_abs / cabsf( in_re, in_im );
-	out_re = in_re * c;
-	out_im = in_im * c;
+	const float fMag = cabsf( in_re, in_im );
+	if( fMag == 0.0f )
+	{
+		out_re = 0.0f;
+		out_im = 0.0f;
+	}
+	else
+	{
+		const float c = dest_abs / fMag;
+		out_re = in_re * c;
+		out_im = in_im * c;
+	}
 }
 
-void csargpabs( const float& in_re, const float& in_im, const float& dest_arg, float& out_re, float& out_im ) {
+void csargpabs( const float in_re, const float in_im, const float dest_arg, float& out_re, float& out_im )
+{
 	// Nur Anpassung des Winkels: (1) Bestimmung des gegebenen 
 	// Betrags danach (2) Auswerten der Eulerformel
 
@@ -210,26 +239,23 @@ void csargpabs( const float& in_re, const float& in_im, const float& dest_arg, f
 	out_im = l * sin( dest_arg );
 }
 
-/* +---------------------------+
-   |                           |
-   |   Neue Winkelfunktionen   |
-   |                           |
-   +---------------------------+ */
-
-
 /* +----------- RAD -----------+ */
-float anglef_proj_0_2PI( float alpha ) {
-	alpha = fmodf( alpha, 2 * PI_F );
-	if( alpha < 0 ) alpha += 2 * PI_F;
-	return alpha;
+float anglef_proj_0_2PI( const float alpha )
+{
+	float alpha_temp= fmodf( alpha, 2 * PI_F );
+	if( alpha_temp < 0 )
+		alpha_temp += 2 * PI_F;
+	return alpha_temp;
 }
 
-float anglef_proj_NPI_PI( float alpha ) {
+float anglef_proj_NPI_PI( const float alpha )
+{
 	float x = anglef_proj_0_2PI( alpha - PI_F ) + PI_F;
 	return x;
 }
 
-float anglef_mindiff_0_2PI( float alpha, float beta ) {
+float anglef_mindiff_0_2PI( const float alpha, const float beta )
+{
 	float gamma = anglef_proj_0_2PI( beta ) - anglef_proj_0_2PI( alpha );
 	if( gamma >= 0 )
 		return ( gamma <= PI_F ? gamma : gamma - 2 * PI_F );
@@ -237,36 +263,33 @@ float anglef_mindiff_0_2PI( float alpha, float beta ) {
 		return ( gamma >= -PI_F ? gamma : gamma + 2 * PI_F );
 }
 
-float anglef_mindiff_abs_0_2PI( float alpha, float beta ) {
+float anglef_mindiff_abs_0_2PI( const float alpha, const float beta )
+{
 	// TODO: Schnellere Implementierung möglich
 	return fabs( anglef_mindiff_0_2PI( alpha, beta ) );
 }
 
-/* +----------- GRAD ----------+ */
-/* Benutzt sämtliche oberen Methoden, die für RAD implementiert wurden,
- * unter Benutzung der grad2rad Umrechungsfunktion von GRAD zu RAD.
- */
-
-float anglef_proj_0_360_DEG( float alpha ) {
+float anglef_proj_0_360_DEG( const float alpha )
+{
 	return rad2gradf( anglef_proj_0_2PI( grad2radf( alpha ) ) );
 }
 
-float anglef_proj_N180_180_DEG( float alpha ) {
+float anglef_proj_N180_180_DEG( const float alpha ) {
 	return rad2gradf( anglef_proj_NPI_PI( grad2radf( alpha ) ) );
 }
 
-float anglef_mindiff_0_360_DEG( float alpha, float beta ) {
+float anglef_mindiff_0_360_DEG( const float alpha, const float beta )
+{
 	return rad2gradf( anglef_mindiff_0_2PI( grad2radf( alpha ), grad2radf( beta ) ) );
 }
 
-float anglef_mindiff_abs_0_360_DEG( float alpha, float beta ) {
+float anglef_mindiff_abs_0_360_DEG( const float alpha, const  float beta )
+{
 	return rad2gradf( anglef_mindiff_abs_0_2PI( grad2radf( alpha ), grad2radf( beta ) ) );
 }
 
 
-void convertYPR2VU( const float yaw, const float pitch, const float roll,
-	float& vx, float& vy, float& vz,
-	float& ux, float& uy, float& uz )
+void convertYPR2VU( const float yaw, const float pitch, const float roll,	float& vx, float& vy, float& vz,	float& ux, float& uy, float& uz )
 {
 	double vx_, vy_, vz_, ux_, uy_, uz_;
 	convertYPR2VU( double( yaw ), double( pitch ), double( roll ), vx_, vy_, vz_, ux_, uy_, uz_ );
@@ -278,9 +301,7 @@ void convertYPR2VU( const float yaw, const float pitch, const float roll,
 	uz = float( uz_ );
 }
 
-void convertYPR2VU( const double yaw, const double pitch, const double roll,
-	double& vx, double& vy, double& vz,
-	double& ux, double& uy, double& uz )
+void convertYPR2VU( const double yaw, const double pitch, const double roll,	double& vx, double& vy, double& vz,	double& ux, double& uy, double& uz )
 {
 	/*
 	 *  Yaw-pitch-roll (YPR) angles rotation order (referring to OpenGL axis)
@@ -302,9 +323,7 @@ void convertYPR2VU( const double yaw, const double pitch, const double roll,
 	uy = cp*cr;
 	uz = -sy*sr + cy*sp*cr;
 }
-void convertVU2YPR( const float vx, const float vy, const float vz,
-	const float ux, const float uy, const float uz,
-	float& yaw, float& pitch, float& roll )
+void convertVU2YPR( const float vx, const float vy, const float vz,	const float ux, const float uy, const float uz,	float& yaw, float& pitch, float& roll )
 {
 	double y, p, r;
 	convertVU2YPR( double( vx ), double( vy ), double( vz ), double( ux ), double( uy ), double( uz ), y, p, r );
@@ -313,9 +332,7 @@ void convertVU2YPR( const float vx, const float vy, const float vz,
 	roll = float( r );
 }
 
-void convertVU2YPR( const double vx, const double vy, const double vz,
-	const double ux, const double uy, const double uz,
-	double& yaw, double& pitch, double& roll )
+void convertVU2YPR( const double vx, const double vy, const double vz,	const double ux, const double uy, const double uz,	double& yaw, double& pitch, double& roll )
 {
 	const float EPSILON = 0.0001F;
 
@@ -390,50 +407,56 @@ void convertVU2YPR( const double vx, const double vy, const double vz,
 	// Hint: cos(pitch) = cos( arcsin(vy) ) = sqrt(1-vy^2)
 	double cp = sqrt( 1 - vy*vy );
 	roll = ( zy <= 0 ? acos( uy / cp ) : -acos( uy / cp ) );
+	
+	/* debug
 	double v_norm = vx*vx + vy*vy + vz*vz;
 	double u_norm = ux*ux + uy*uy + uz*uz;
+	*/
 }
 
-void pow2space( std::vector<int>& dest, int a, int b ) {
+void pow2space( std::vector<int>& dest, const int a, const int b )
+{
 	int xa = getExp2( a );
 	int xb = getExp2( b );
 	if( ( xa == -1 ) || ( xb == -1 ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Interval boundaries must be powers of two" );
 
 	dest.clear();
-	if( xa > xb ) {
+	if( xa > xb )
+	{
 		dest.reserve( xa - xb + 1 );
 		for( int x = xa; x >= xb; --x ) dest.push_back( 1 << x );
 	}
-	else {
+	else
+	{
 		dest.reserve( xb - xa + 1 );
 		for( int x = xa; x <= xb; ++x ) dest.push_back( 1 << x );
 	}
 }
 
-int factorial( int m )
+int factorial( const  int m )
 {
 	if( m<0 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Factorial can only be calculated for a positive integer" );
 	return ( m <= 1 ? 1 : m * factorial( m - 1 ) );
 }
 
-double SHNormalizeConst( int m, int n )
+double SHNormalizeConst( const int m, const int n )
 {
 	if( m>n )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Abs(degree) cannot be greater than order" );
 
-	double Res = 0;
+	double dRes = 0;
 	if( m % 2 == 1 )
-		Res = -1;
+		dRes = -1;
 	else
-		Res = 1;
+		dRes = 1;
 
-	Res *= sqrt( ( 2 * n + 1 ) * ( 2 - SHKronecker( m ) ) * factorial( n - m ) / ( 4 * 3.14159265359*factorial( n + m ) ) );
-	return Res;
+	dRes *= sqrt( ( 2.0f * n + 1 ) * ( 2.0f - SHKronecker( m ) ) * factorial( n - m ) / ( 4.0f * PI_F * factorial( n + m ) ) );
+	return dRes;
 }
 
-int SHKronecker( int m )
+int SHKronecker( const  int m )
 {
 	if( m == 0 )
 		return 1;
@@ -442,7 +465,7 @@ int SHKronecker( int m )
 }
 
 
-std::vector<double> SHRealvaluedBasefunctions( double elevation, double azimuth, int maxOrder )
+std::vector<double> SHRealvaluedBasefunctions( const double elevation, const  double azimuth, const int maxOrder )
 {
 	std::vector<double> Y;
 	Y.resize( ( maxOrder + 1 )*( maxOrder + 1 ) );
@@ -463,9 +486,9 @@ std::vector<double> SHRealvaluedBasefunctions( double elevation, double azimuth,
 }
 
 
-std::vector<double> SHAssociatedLegendre( int N, double mu )
+std::vector<double> SHAssociatedLegendre( const int N, const  double mu )
 {
-	std::vector<double> P;
+	std::vector< double > P;
 	P.resize( ( N + 1 )*( N + 1 ) );
 	P[ 0 ] = 1.0;
 	for( int n = 1; n <= N; n++ )
@@ -487,7 +510,7 @@ std::vector<double> SHAssociatedLegendre( int N, double mu )
 	return P;
 }
 
-int SHDegreeOrder2Linear( int m, int n )
+int SHDegreeOrder2Linear( const int m, const int n )
 {
 	if( abs( m ) > n )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Abs(degree) cannot be greater than order" );
