@@ -99,7 +99,7 @@ void ITANCTCStreamFilter::ExchangeFilters( const std::vector< ITAHDFTSpectra* >&
 		// Left binaural signal
 		ITAUPConvolution* pConvolverL( m_vpConvolvers[iIdxLeft] );
 		ITAUPFilter* pNewFilterL = m_pFilterPool->RequestFilter();
-		sbSpectrum.write( oCTCFilterL.data(), sbSpectrum.length() );
+		sbSpectrum.write( oCTCFilterL.GetData(), sbSpectrum.length() );
 		fIn = sbSpectrum.data();
 		fOut = sbImpulseResponse.data();
 		ifft.execute( fIn, fOut );
@@ -111,7 +111,7 @@ void ITANCTCStreamFilter::ExchangeFilters( const std::vector< ITAHDFTSpectra* >&
 		// Right binaural signal
 		ITAUPConvolution* pConvolverR( m_vpConvolvers[iIdxRight] );
 		ITAUPFilter* pNewFilterR = m_pFilterPool->RequestFilter();
-		sbSpectrum.write( oCTCFilterR.data(), sbSpectrum.length() );
+		sbSpectrum.write( oCTCFilterR.GetData(), sbSpectrum.length() );
 		fIn = sbSpectrum.data();
 		fOut = sbImpulseResponse.data();
 		ifft.execute( fIn, fOut );
