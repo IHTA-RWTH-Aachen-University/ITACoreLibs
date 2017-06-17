@@ -42,7 +42,7 @@ class ITA_BASE_API ITAHDFTSpectra
 public:
 
 	//! Constructor that initializes the
-	ITAHDFTSpectra( const double dSampleRate, const int iNumChannels, const int iDFTSize, const bool bZeroInit=true );
+	ITAHDFTSpectra( const float fSampleRate, const int iNumChannels, const int iDFTSize, const bool bZeroInit=true );
 
 	//! Constructor that uses a non-empty HDFTSpectrum vector
 	ITAHDFTSpectra( const std::vector< ITAHDFTSpectrum* >& vpSpectrumVec );

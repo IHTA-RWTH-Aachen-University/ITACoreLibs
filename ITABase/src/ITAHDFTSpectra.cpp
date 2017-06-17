@@ -7,7 +7,7 @@
 #include <ITASampleFrame.h>
 #include <ITAStringUtils.h>
 
-ITAHDFTSpectra::ITAHDFTSpectra( const double dSampleRate, const int iNumChannels, const int iDFTSize, const bool bZeroInit/*=true*/ )
+ITAHDFTSpectra::ITAHDFTSpectra( const float fSampleRate, const int iNumChannels, const int iDFTSize, const bool bZeroInit/*=true*/ )
 {
 	if( iNumChannels < 1 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "At least one DFT channel must be used" );
@@ -15,7 +15,7 @@ ITAHDFTSpectra::ITAHDFTSpectra( const double dSampleRate, const int iNumChannels
 		ITA_EXCEPT1( INVALID_PARAMETER, "Invalid DFT size" );
 
 	for( int i = 0; i < iNumChannels; i++ )
-		m_vpSpectra.push_back( new ITAHDFTSpectrum( dSampleRate, iDFTSize, bZeroInit ) );
+		m_vpSpectra.push_back( new ITAHDFTSpectrum( fSampleRate, iDFTSize, bZeroInit ) );
 }
 
 ITAHDFTSpectra::ITAHDFTSpectra( const std::vector< ITAHDFTSpectrum* >& vpSpectrumVec )
@@ -26,10 +26,10 @@ ITAHDFTSpectra::ITAHDFTSpectra( const std::vector< ITAHDFTSpectrum* >& vpSpectru
 	for( size_t i = 0; i < vpSpectrumVec.size(); i++ )
 	{
 		const ITAHDFTSpectrum* pSpectrum( vpSpectrumVec[ i ] );
-		if( pSpectrum->getDFTSize() <= 0 )
+		if( pSpectrum->GetDFTSize() <= 0 )
 			ITA_EXCEPT1( INVALID_PARAMETER, "Invalid DFT size in spectrum number " + IntToString( int( i ) ) );
 
-		if( pSpectrum->getSamplerate() <= 0 )
+		if( pSpectrum->GetSampleRate() <= 0 )
 			ITA_EXCEPT1( INVALID_PARAMETER, "Invalid sampling rate in spectrum number " + IntToString( int( i ) ) );
 
 		m_vpSpectra.push_back( new ITAHDFTSpectrum( pSpectrum ) ); // copy
@@ -99,12 +99,12 @@ int ITAHDFTSpectra::GetNumChannels() const
 
 int ITAHDFTSpectra::GetDFTSize() const
 {
-	return m_vpSpectra[ 0 ]->getDFTSize();
+	return m_vpSpectra[ 0 ]->GetDFTSize();
 }
 
 double ITAHDFTSpectra::GetSampleRate() const
 {
-	return m_vpSpectra[ 0 ]->getSamplerate();
+	return m_vpSpectra[ 0 ]->GetSampleRate();
 }
 
 void ITAHDFTSpectra::add( const ITAHDFTSpectra* pSource )
