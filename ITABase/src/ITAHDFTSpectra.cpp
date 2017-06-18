@@ -48,7 +48,7 @@ float ITAHDFTSpectra::GetMaxEnergy( int* piIdx ) const
 	float fEnergyMax = -1.0f;
 	for( size_t n = 0; n < m_vpSpectra.size(); n++ )
 	{
-		fEnergyTemp = m_vpSpectra[ n ]->getEnergy();
+		fEnergyTemp = m_vpSpectra[ n ]->GetEnergy();
 		if( fEnergyTemp > fEnergyMax )
 		{
 			fEnergyMax = fEnergyTemp;
@@ -88,7 +88,7 @@ void ITAHDFTSpectra::SetZero()
 	for( size_t i = 0; i < m_vpSpectra.size(); i++ )
 	{
 		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
-		pSpectrum->mul( 0.0f );
+		pSpectrum->Mul( 0.0f );
 	}
 }
 
@@ -116,7 +116,7 @@ void ITAHDFTSpectra::add( const ITAHDFTSpectra* pSource )
 	{
 		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
 		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
-		pSpectrum->add( pSourceSpectrum );
+		pSpectrum->Add( pSourceSpectrum );
 	}
 
 	return;
@@ -131,7 +131,7 @@ void ITAHDFTSpectra::sub( const ITAHDFTSpectra* pSource )
 	{
 		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
 		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
-		pSpectrum->sub( pSourceSpectrum );
+		pSpectrum->Sub( pSourceSpectrum );
 	}
 
 	return;
@@ -146,7 +146,7 @@ void ITAHDFTSpectra::mul( const ITAHDFTSpectra* pSource )
 	{
 		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
 		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
-		pSpectrum->mul( pSourceSpectrum );
+		pSpectrum->Mul( pSourceSpectrum );
 	}
 
 	return;
@@ -161,7 +161,7 @@ void ITAHDFTSpectra::mul_conj( const ITAHDFTSpectra* pSource )
 	{
 		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
 		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
-		pSpectrum->mul( pSourceSpectrum );
+		pSpectrum->Mul( pSourceSpectrum );
 	}
 
 	return;
@@ -181,7 +181,7 @@ void ITAHDFTSpectra::div( const ITAHDFTSpectra* pSource )
 	{
 		ITAHDFTSpectrum* pSpectrum( m_vpSpectra[ i ] );
 		const ITAHDFTSpectrum* pSourceSpectrum( ( *pSource )[ i ] );
-		pSpectrum->div( pSourceSpectrum );
+		pSpectrum->Div( pSourceSpectrum );
 	}
 
 	return;
