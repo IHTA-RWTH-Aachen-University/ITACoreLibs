@@ -21,6 +21,7 @@
 
 #include <ITABaseDefinitions.h>
 
+#include <ccomplex>
 #include <string>
 #include <vector>
 
@@ -108,6 +109,9 @@ public:
 	void setCoeffRI( int iIndex, float fReal, float fImag = 0 );
 	void setCoeffsRI( float fReal, float fImag = 0 );
 	void setCoeffsRI( int iOffset, int iCount, float fReal, float fImag = 0 );
+
+	//! Set coefficient by index
+	void SetCoeff( const int iIndex, std::complex< float >& cfCoeff );
 
 	void setCoeffMP( int iIndex, float fMagnitude, float fPhase );
 	void setCoeffsMP( float fMagnitude, float fPhase );

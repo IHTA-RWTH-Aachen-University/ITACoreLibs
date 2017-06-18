@@ -43,7 +43,7 @@ public:
 	/**
 	  * \param iLength	Length (size) of buffer in samples
 	  */
-	explicit CITAFiniteImpulseResponse( const int iLength, const double dSampleRate, const bool bZeroInit = true );
+	explicit CITAFiniteImpulseResponse( const int iLength, const float fSampleRate, const bool bZeroInit = true );
 
 	//! Copy constructor as pointer
 	/**
@@ -60,27 +60,27 @@ public:
 	virtual inline ~CITAFiniteImpulseResponse() {};
 
 	//! Sampling frequency of FIR filter (double of Nyquist frequency)
-	double GetSampleRate() const;
+	float GetSampleRate() const;
 
 	//! Nyquist frequency of FIR filter (half of sample rate)
-	double GetNyquistFrequency() const;
+	float GetNyquistFrequency() const;
 
 	//! Initialize
 	/**
 	  * (Re-)Initialize a sample buffer
 	  *
 	  * @param[in] iLength	   Number of new samples
-	  * @param[in] dSampleRate Sampling rate of FIR filter (double of Nyquist frequency)
+	  * @param[in] fSampleRate Sampling rate of FIR filter (double of Nyquist frequency)
 	  * @param[in] bZeroInit	   Init with zeros
 	  */
-	void Init( const int iLength, const double dSampleRate, const bool bZeroInit = true );
+	void Init( const int iLength, const float fSampleRate, const bool bZeroInit = true );
 
 
 private:
 	//! Disable this Init method from sample buffer
 	void Init( int, bool );
 
-	double m_dSampleRate; //!< Sampling rate
+	float m_fSampleRate; //!< Sampling rate
 };
 
 #endif // INCLUDE_WATCHER_ITA_FINITE_IMPULSE_RESPONSE

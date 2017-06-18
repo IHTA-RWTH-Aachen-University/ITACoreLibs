@@ -58,7 +58,7 @@ void ITAHDFTSpectrum::Init( const int iDFTSize, const bool bZeroinit )
 	m_iDFTSize = iDFTSize;
 	m_iSize = ( int ) floor( ( float ) m_iDFTSize / 2.0 ) + 1;
 
-	// +2 wegen 4-Byte Ausrichtung
+	// +2 wegen 4-Byte Ausrichtung @jst todo
 	if( m_iSize > 0 )
 		m_vfData.resize( m_iSize * 2 + 2 );
 
@@ -470,4 +470,9 @@ void ITAHDFTSpectrum::copy( const ITAHDFTSpectrum* pSource )
 	// TODO: FastMath? Jetzt gibt es Probleme mit SIMD-Alignment?
 	for( int i = 0; i < 2 * m_iSize; i++ )
 		m_vfData[ i ] = pSource->GetData()[ i ];
+}
+
+void ITAHDFTSpectrum::SetCoeff( const int iIndex, std::complex< float >& cfCoeff )
+{
+	setCoeffRI( iIndex, cfCoeff.real(), cfCoeff.imag() );
 }

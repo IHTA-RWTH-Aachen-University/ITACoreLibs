@@ -1,13 +1,13 @@
 #include <ITAFiniteImpulseResponse.h>
 
 CITAFiniteImpulseResponse::CITAFiniteImpulseResponse()
-	: m_dSampleRate( 0 )
+	: m_fSampleRate( 0 )
 {
 }
 
-CITAFiniteImpulseResponse::CITAFiniteImpulseResponse( const int iLength, const double dSampleRate, const bool bZeroInit /*= true */ )
+CITAFiniteImpulseResponse::CITAFiniteImpulseResponse( const int iLength, const float fSampleRate, const bool bZeroInit /*= true */ )
 	: ITASampleBuffer( iLength, bZeroInit )
-	, m_dSampleRate( dSampleRate )
+	, m_fSampleRate( fSampleRate )
 {
 }
 
@@ -23,18 +23,18 @@ CITAFiniteImpulseResponse::CITAFiniteImpulseResponse( const CITAFiniteImpulseRes
 	ITASampleBuffer::write( sbSource, sbSource.GetLength() );
 }
 
-void CITAFiniteImpulseResponse::Init( const int iLength, const double dSampleRate, const bool bZeroInit /*= true */ )
+void CITAFiniteImpulseResponse::Init( const int iLength, const float fSampleRate, const bool bZeroInit /*= true */ )
 {
-	m_dSampleRate = dSampleRate;
+	m_fSampleRate = fSampleRate;
 	ITASampleBuffer::Init( iLength, bZeroInit );
 }
 
-double CITAFiniteImpulseResponse::GetSampleRate() const
+float CITAFiniteImpulseResponse::GetSampleRate() const
 {
-	return m_dSampleRate;
+	return m_fSampleRate;
 }
 
-double CITAFiniteImpulseResponse::GetNyquistFrequency() const
+float CITAFiniteImpulseResponse::GetNyquistFrequency() const
 {
 	return GetSampleRate() / 2.0f;
 }
