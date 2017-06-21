@@ -80,7 +80,7 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 				for( int j = 1; j < iLastBandIndex; j++ )
 					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_sfTempFilterBuf.GetData(), m_sfTempFilterBuf.GetData(), m_iBlockLength );
 
-				const float fGain = float( db10_to_ratio( oLatestMagnitudeUpdate.oMags[ i ] ) );
+				const float fGain = oLatestMagnitudeUpdate.oMags[ i ];
 				const int iOutputWriteMode = ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD );
 				m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, fGain, iOutputWriteMode );
 			}
@@ -99,7 +99,7 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 
 				// Letztes Biquad mit Gain: tmp => output
 				const float fGain1 = m_oMagnitudesInternal[ i ];
-				const float fGain2 = float( db10_to_ratio( oLatestMagnitudeUpdate.oMags[ i ] ) );
+				const float fGain2 = oLatestMagnitudeUpdate.oMags[ i ];
 				m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, fGain1, fGain2, ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD ) );
 			}
 		}

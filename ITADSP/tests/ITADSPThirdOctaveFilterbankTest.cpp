@@ -49,7 +49,7 @@ void TestThirdOctaveFilterbankIIR()
 	pIIRFilterbank->Clear();
 	
 	oMags.SetZero();
-	pIIRFilterbank->SetMagnitudes( oMags );
+	pIIRFilterbank->SetMagnitudes( oMags, false );
 	
 	sw.start();
 	pIIRFilterbank->Process( x.GetData(), y.GetData() );
