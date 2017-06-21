@@ -56,8 +56,8 @@ namespace ITAConstants
 	// Log-scale limits
 	static float INFINITY_F = std::numeric_limits< float >::infinity();
 	static float MINUS_INFINITY_F = -std::numeric_limits< float >::infinity();
-	static float INFINITY_D = std::numeric_limits< double >::infinity();
-	static float MINUS_INFINITY_D = -std::numeric_limits< double >::infinity();
+	static double INFINITY_D = std::numeric_limits< double >::infinity();
+	static double MINUS_INFINITY_D = -std::numeric_limits< double >::infinity();
 };
 
 #endif // INCLUDE_WATCHER_ITA_CONSTANTS
