@@ -21,7 +21,7 @@ std::string CITASpectrum::GetName() const
 	return m_sName;
 }
 
-void CITASpectrum::SetValueUnit( std::string sUnit )
+void CITASpectrum::SetValueUnit( const std::string& sUnit )
 {
 	m_sValueUnit = sUnit;
 }

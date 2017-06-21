@@ -45,7 +45,7 @@ public:
 	std::string GetName() const;
 
 	std::string GetValueUnit() const;
-	void SetValueUnit( std::string sUnit );
+	void SetValueUnit( const std::string& sUnit );
 
 	int GetNumBands() const;
 

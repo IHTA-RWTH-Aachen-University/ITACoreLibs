@@ -60,7 +60,6 @@ include_directories( "include" )
 # files
 set( ITABaseHeader
 	"include/ITAASCIITable.h"
-	"include/ITAAmplitudeSpectrum.h"
 	"include/ITAAudioSample.h"
 	"include/ITABaseDefinitions.h"
 	"include/ITABlockMath.h"
@@ -100,7 +99,6 @@ set( ITABaseHeader
 	)
 set( ITABaseSources
 	"src/ITAASCIITable.cpp"
-	"src/ITAAmplitudeSpectrum.cpp"
 	"src/ITABlockMath.cpp"
 	"src/ITABufferedAudioFileWriter.cpp"
 	"src/ITAClock.cpp"

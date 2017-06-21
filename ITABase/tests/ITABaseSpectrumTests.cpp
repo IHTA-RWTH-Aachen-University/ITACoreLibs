@@ -27,7 +27,7 @@ int main( int, char** )
 
 void test_db_to_ration()
 {
-	CITAThirdOctaveMagnitudeSpectrum oTOSpectrumConvertToRatio;
+	CITAThirdOctaveDecibelMagnitudeSpectrum oTOSpectrumConvertToRatio;
 	oTOSpectrumConvertToRatio.SetName( "Test unit magnitude spectrum to ratio" );
 
 	oTOSpectrumConvertToRatio.SetIdentity();
@@ -47,7 +47,7 @@ void test_db_to_ration()
 
 void test_ratio_to_db()
 {
-	CITAThirdOctaveMagnitudeSpectrum oTOSpectrumConvertToRatio;
+	CITAThirdOctaveFactorMagnitudeSpectrum oTOSpectrumConvertToRatio;
 	oTOSpectrumConvertToRatio.SetName( "Test unit gain spectrum to db" );
 	oTOSpectrumConvertToRatio.SetValueUnit( "(gain)" );
 	oTOSpectrumConvertToRatio.SetIdentity(); // db -> all zeros
@@ -72,14 +72,14 @@ void test_ratio_to_db()
 
 void test_third_octave_spectrum()
 {
-	CITAThirdOctaveMagnitudeSpectrum oTOSpectrumIdent;
+	CITAThirdOctaveGainMagnitudeSpectrum oTOSpectrumIdent;
 	oTOSpectrumIdent.SetName( "Test unit magnitude spectrum" );
 	oTOSpectrumIdent.SetIdentity();
 
 	cout << "Third octave magnitude spectrum identity:" << endl;
 	cout << oTOSpectrumIdent << endl;
 	
-	CITAThirdOctaveMagnitudeSpectrum oTOSpectrumZero;
+	CITAThirdOctaveGainMagnitudeSpectrum oTOSpectrumZero;
 	oTOSpectrumZero.SetName( "Test unit zero spectrum" );
 	oTOSpectrumZero.SetZero();
 
