@@ -29,7 +29,7 @@ void TestThirdOctaveFilterbankIIR()
 	ITASampleBuffer x( iSampleLength );
 	x[ 0 ] = 1.0f;
 
-	CITAThirdOctaveMagnitudeSpectrum oMags;
+	CITAThirdOctaveGainMagnitudeSpectrum oMags;
 	oMags.SetIdentity();
 
 	pIIRFilterbank->SetMagnitudes( oMags, false );

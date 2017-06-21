@@ -34,7 +34,7 @@ int CITAThirdOctaveFilterbankIIR::GetLatency() const
 	return 0; // @todo jst: really?
 }
 
-void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover )
+void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const CITAThirdOctaveGainMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover )
 {
 	CITAThirdOctaveFilterbankIIR::MagnitudeUpdate oUpdate;
 	oUpdate.oMags = oMagnitudes;

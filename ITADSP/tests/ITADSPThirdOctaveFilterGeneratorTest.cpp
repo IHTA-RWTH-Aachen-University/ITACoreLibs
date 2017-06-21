@@ -29,7 +29,7 @@ int main( int, char** )
 
 void TestThirdOctaveFilterGeneratorFIRIdentity()
 {
-	CITAThirdOctaveMagnitudeSpectrum oMags;
+	CITAThirdOctaveGainMagnitudeSpectrum oMags;
 	oMags.SetIdentity();
 
 	ITASampleBuffer oFilter( g_iFilterLength );
@@ -44,7 +44,7 @@ void TestThirdOctaveFilterGeneratorFIRIdentity()
 
 void TestThirdOctaveFilterGeneratorFIRZero()
 {
-	CITAThirdOctaveMagnitudeSpectrum oMags;
+	CITAThirdOctaveGainMagnitudeSpectrum oMags;
 	oMags.SetZero();
 
 	ITASampleBuffer oFilter( g_iFilterLength );
@@ -63,7 +63,7 @@ void TestThirdOctaveFilterGeneratorFIRSingleBands()
 
 	CITAThirdOctaveFIRFilterGenerator oFilterGenerator( g_dSampleRate, g_iFilterLength );
 
-	CITAThirdOctaveMagnitudeSpectrum oMags;
+	CITAThirdOctaveGainMagnitudeSpectrum oMags;
 	for( int i = 0; i < CITAThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
 	{
 		oMags.SetZero();

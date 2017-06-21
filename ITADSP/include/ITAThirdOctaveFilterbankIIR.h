@@ -21,7 +21,7 @@
 
 #include <ITADSPDefinitions.h>
 #include <ITAThirdOctaveFilterbank.h>
-#include <ITAAmplitudeSpectrum.h>
+#include <ITAThirdOctaveMagnitudeSpectrum.h>
 #include <ITABiquad.h>
 #include <ITASampleBuffer.h>
 
@@ -52,7 +52,7 @@ public:
 	  * @param[in] oMagnitudes Filter magnitudes (dB)
 	  * @param[in] bSmoothChangeover If true, switching is smoothed
 	  */
-	void SetMagnitudes( const CITAThirdOctaveMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover = true );
+	void SetMagnitudes( const CITAThirdOctaveGainMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover = true );
 
 	//! Clear all internal accumulators
 	void Clear();
@@ -69,7 +69,7 @@ private:
 	class MagnitudeUpdate
 	{
 	public:
-		CITAThirdOctaveMagnitudeSpectrum oMags; //! New magnitudes
+		CITAThirdOctaveGainMagnitudeSpectrum oMags; //! New magnitudes
 		int iBlendSamples;				 //!< Anzahl Samples zum Überblenden
 	};
 
@@ -79,7 +79,7 @@ private:
 	int m_nBiquadsPerBand;	  //!< Anzahl von Biqads pro Band
 	std::vector< CITABiquad > m_vBiquads; //!< Biquads, access: [Band][BiquadNummer]
 	tbb::strict_ppl::concurrent_queue< CITAThirdOctaveFilterbankIIR::MagnitudeUpdate > m_vMagnitudesQueue; //!< Liste von neuen Verstärkungsfaktoren
-	CITAThirdOctaveMagnitudeSpectrum m_oMagnitudesInternal; //!< Interne Verstärkungsfaktoren
+	CITAThirdOctaveGainMagnitudeSpectrum m_oMagnitudesInternal; //!< Interne Verstärkungsfaktoren
 	ITASampleBuffer m_sfTempFilterBuf; //!< Intermediate buffer for filter
 	ITASampleBuffer m_pfTempOutputBuf; //!< Intermediate buffer for output assembly
 };
