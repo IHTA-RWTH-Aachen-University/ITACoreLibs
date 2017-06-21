@@ -21,9 +21,7 @@
 
 #include <ITABaseDefinitions.h>
 #include <ITAMagnitudeSpectrum.h>
-
-#include <numeric>
-#include <limits>
+#include <ITAConstants.h>
 
 //! Third octave magnitude spectrum
 /**
@@ -149,7 +147,7 @@ public:
 	inline void SetZero()
 	{
 		for( size_t n = 0; n < m_vfValues.size(); n++ )
-			m_vfValues[ n ] = -std::numeric_limits< float >::infinity();
+			m_vfValues[ n ] = ITAConstants::MINUS_INFINITY_F;
 	};
 
 	inline bool IsIdentity() const
@@ -167,7 +165,7 @@ public:
 	{
 		for( size_t n = 0; n < m_vfValues.size(); n++ )
 		{
-			if( m_vfValues[ n ] != -std::numeric_limits< float >::infinity() )
+			if( m_vfValues[ n ] != ITAConstants::MINUS_INFINITY_F )
 				return false;
 		}
 

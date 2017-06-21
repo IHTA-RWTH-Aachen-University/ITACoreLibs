@@ -24,7 +24,8 @@
 
 // STL
 #include <cmath>
-#include <climits>
+#include <numeric>
+#include <limits>
 
 namespace ITAConstants
 {
@@ -51,6 +52,12 @@ namespace ITAConstants
 	// Epsilon (distance quantization)
 	static float EPS_F_L = 1.0e-5f; // 10 micro meter
 	static double EPS_D_L = 1.0e-5f; // 10 micro meter
+
+	// Log-scale limits
+	static float INFINITY_F = std::numeric_limits< float >::infinity();
+	static float MINUS_INFINITY_F = -std::numeric_limits< float >::infinity();
+	static float INFINITY_D = std::numeric_limits< double >::infinity();
+	static float MINUS_INFINITY_D = -std::numeric_limits< double >::infinity();
 };
 
 #endif // INCLUDE_WATCHER_ITA_CONSTANTS
