@@ -78,18 +78,18 @@ void CITAThirdOctaveFIRFilterGenerator::SetDumpFilename( const std::string& sFil
 	m_sDumpFilename = sFilename;
 }
 
-void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const CITAThirdOctaveMagnitudeSpectrum& oTOMagnitudes, float* pfFilterCoeffs )
+void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const CITAThirdOctaveGainMagnitudeSpectrum& oTOGainMagnitudes, float* pfFilterCoeffs )
 {
 	m_sw.start();
 
-	if( oTOMagnitudes.IsZero() )
+	if( oTOGainMagnitudes.IsZero() )
 	{
 		for( int i = 0; i < m_iFilterLength; i++ )
 			pfFilterCoeffs[ i ] = 0.0f;
 		return;
 	}
 
-	if( oTOMagnitudes.IsIdentity() )
+	if( oTOGainMagnitudes.IsIdentity() )
 	{
 		for( int i = 0; i < m_iFilterLength; i++ )
 			pfFilterCoeffs[ i ] = 0.0f;
@@ -101,7 +101,7 @@ void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const CITAThirdOctaveMag
 
 	m_pfInputData[ 0 ] = 1.0f;
 	for( int i = 0; i < CITAThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
-		 m_pfInputData[ 1 + i ] = float( db10_to_ratio( oTOMagnitudes[ i ] ) );
+		 m_pfInputData[ 1 + i ] = float( oTOGainMagnitudes[ i ] );
 	m_pfInputData[ m_iInputFreqs - 1 ] = 0.0f; // @todo jst: check if this is good
 
 	// Initialize cubic spline interpolation

@@ -50,11 +50,11 @@ ITADSPThirdOctaveFilterbankTest_IIR_Zeros.pf
 ITADSPThirdOctaveFilterbankTest_IIR_SomeBands.pf
 
 %% FIR
-fir_zeros = ita_read( 'ITADSPThirdOctaveFilterGeneratorTest_Zero_FIR.wav' );
+fir_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIR_Zeros.wav' );
 fir_zeros.signalType = 'power';
-fir_unity = ita_read( 'ITADSPThirdOctaveFilterGeneratorTest_Identity_FIR.wav' );
+fir_unity = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIR_Identity.wav' );
 fir_unity.signalType = 'power';
-fir_sb = ita_read( 'ITADSPThirdOctaveFilterGeneratorTest_SingleBands_FIR.wav' );
+fir_sb = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIR_SomeBands.wav' );
 fir_sb.signalType = 'power';
 
 fir_sb_unity = fir_sb.ch( 1 );
