@@ -48,8 +48,7 @@ void CITAAudioSample::LoadWithSampleRateConversion( const std::string& sFilePath
 	ITASampleFrame sfRaw;
 	sfRaw.Load( sFilePath, dSampleRate );
 
-	if( double( GetSampleRate() ) != dSampleRate )
-		Load(sfRaw, dSampleRate);
+	Load( sfRaw, GetSampleRate() );
 }
 
 void CITAAudioSample::Load( const CITAAudioSample& oSource )
