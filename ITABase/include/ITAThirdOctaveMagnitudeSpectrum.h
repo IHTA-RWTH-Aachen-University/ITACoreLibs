@@ -130,7 +130,7 @@ class CITAThirdOctaveDecibelMagnitudeSpectrum : public CITAThirdOctaveMagnitudeS
 {
 public:
 	inline CITAThirdOctaveDecibelMagnitudeSpectrum()
-		: CITAThirdOctaveDecibelMagnitudeSpectrum()
+		: CITAThirdOctaveMagnitudeSpectrum()
 	{
 
 	};
