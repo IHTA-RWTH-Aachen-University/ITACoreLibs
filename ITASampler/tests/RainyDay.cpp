@@ -61,7 +61,7 @@ public:
 		double dGroundCircleDiameter = sqrt( dRainDropDistanceThreshold * dRainDropDistanceThreshold - dListenerGroundDistance * dListenerGroundDistance );
 		double dGroundCircleArea = ITAConstants::PI_D * dGroundCircleDiameter * dGroundCircleDiameter / 4.0f;
 
-		double dRainDropVolume = ITAConstants::PI_D * dRainDropDiameter * dRainDropDiameter * dRainDropDiameter / 6.0f;
+		//double dRainDropVolume = ITAConstants::PI_D * dRainDropDiameter * dRainDropDiameter * dRainDropDiameter / 6.0f;
 		double dRainTotalVolumePerSecond = dRainPrecipitation * dGroundCircleArea / 3.6f; // cubic meter
 		
 		assert( dRainDropDiameter > 0 );
@@ -121,7 +121,7 @@ private:
 	ITASampleFrame m_sfRainDropletContainer;
 };
 
-int main( int argc, char* argv[] )
+int main( int , char** )
 {
 
 	ITASoundSampler* pSampler = NULL;
