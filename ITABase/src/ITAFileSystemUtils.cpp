@@ -50,8 +50,8 @@ bool isDirectory(const std::string& sPath) {
 
 bool makeDirectory(const std::string& sPath) {
 #if !defined(WIN32) && !defined(PLATFORM_X64)
-	// TODO: Mode?
-	return mkdir( sPath.c_str(), 0 ) == 0;
+	// Set permissions to read/write/search permissions for owner and group, and read/search permissions for others
+	return mkdir( sPath.c_str(), S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH ) == 0;
 #else
 	return CreateDirectory( sPath.c_str(), NULL ) != 0;
 #endif
