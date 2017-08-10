@@ -12,26 +12,12 @@
 
 using namespace std;
 
-ASIOCallbacks oAsioCallback;
-ASIODriverInfo oAsioDriverInfo;
-
-
-ASIOTime* AsioBufferSwitchTimeInfo( ASIOTime *timeInfo, long index, ASIOBool processNow )
+ASIOTime* AsioBufferSwitchTimeInfo( ASIOTime *timeInfo, long, ASIOBool )
 {
-	/*
-	for( int i = 0; i < oAsioDriverInfo.inputBuffers + asioDriverInfo.outputBuffers; i++ )
-	{
-	if( asioDriverInfo.bufferInfos[ i ].isInput == TRUE )
-	{
-	assert( asioDriverInfo.channelInfos[ i ].type == ASIOSTInt24LSB );
-	}
-	}
-	*/
-
 	return timeInfo;
 };
 
-void AsioBufferSwitch( long index, ASIOBool processNow )
+void AsioBufferSwitch( long nIndex, ASIOBool processNow )
 {
 	ASIOTime timeInfo;
 	memset( &timeInfo, 0, sizeof( timeInfo ) );
@@ -39,7 +25,7 @@ void AsioBufferSwitch( long index, ASIOBool processNow )
 	if( ASIOGetSamplePosition( &timeInfo.timeInfo.samplePosition, &timeInfo.timeInfo.systemTime ) == ASE_OK )
 		timeInfo.timeInfo.flags = kSystemTimeValid | kSamplePositionValid;
 
-	AsioBufferSwitchTimeInfo( &timeInfo, index, processNow );
+	AsioBufferSwitchTimeInfo( &timeInfo, nIndex, processNow );
 };
 
 void AsioSampleRateChanged( ASIOSampleRate fs )
@@ -48,12 +34,12 @@ void AsioSampleRateChanged( ASIOSampleRate fs )
 	return;
 };
 
-long AsioMessages( long selector, long value, void*, double* )
+long AsioMessages( long, long, void*, double* )
 {
 	return 0;
 };
 
-int main( int argc, char* argv[] )
+int main( int, char[] )
 {
 	ASIOError ae;
 	AsioDriverList* pDrivers = new AsioDriverList();
@@ -63,11 +49,12 @@ int main( int argc, char* argv[] )
 
 	for( int i = 0; i < nNumDrivers; i++ )
 	{
+		int iDriverIndex = int( i );
 		AsioDrivers* pDriver = new AsioDrivers();
 
 		string sDriverName;
 		sDriverName.resize( 256 );
-		pDriver->asioGetDriverName( i, &sDriverName[ 0 ], sDriverName.size() );
+		pDriver->asioGetDriverName( iDriverIndex, &sDriverName[ 0 ], int( sDriverName.size() ) );
 		sDriverName = std::string( sDriverName.c_str() ); // Strip
 		cout << "Driver name: " << sDriverName << "." << endl;
 
@@ -76,7 +63,7 @@ int main( int argc, char* argv[] )
 		{
 			string sDriverPath;
 			sDriverPath.resize( 256 );
-			pDriver->asioGetDriverPath( i, &sDriverPath[ 0 ], sDriverPath.size() );
+			pDriver->asioGetDriverPath( iDriverIndex, &sDriverPath[ 0 ], int( sDriverPath.size() ) );
 			sDriverPath = std::string( sDriverPath.c_str() ); // Strip
 			cout << "Driver path: " << sDriverPath << endl;
 
@@ -87,8 +74,7 @@ int main( int argc, char* argv[] )
 			pDriver->getCurrentDriverName( &sCurrentDriverName[ 0 ] );
 			sCurrentDriverName = std::string( sCurrentDriverName.c_str() ); // Strip
 			cout << "Current driver name: " << sCurrentDriverName << endl;
-
-
+			
 			ASIODriverInfo oDriverInfo;
 			oDriverInfo.asioVersion = 2;
 			if( ASIOInit( &oDriverInfo ) != ASE_OK )
@@ -122,7 +108,7 @@ int main( int argc, char* argv[] )
 				continue;
 
 			long minSize, maxSize, preferredSize, granularity;
-			ASIOError aeResult = ASIOGetBufferSize( &minSize, &maxSize, &preferredSize, &granularity );
+			ae = ASIOGetBufferSize( &minSize, &maxSize, &preferredSize, &granularity );
 			preferredSize = ( preferredSize == 0 ? min( 1024, maxSize ) : preferredSize );
 
 
@@ -132,7 +118,7 @@ int main( int argc, char* argv[] )
 			ae = ASIOStart();
 			assert( ae == ASE_OK );
 
-			VistaTimeUtils::Sleep( 2e3 );
+			VistaTimeUtils::Sleep( int( 2e3 ) );
 
 			ae = ASIOStop();
 			assert( ae == ASE_OK );
@@ -142,12 +128,6 @@ int main( int argc, char* argv[] )
 		pDriver->removeCurrentDriver();
 		delete pDriver;
 	}
-
-
-	oAsioCallback.bufferSwitch = &AsioBufferSwitch;
-	oAsioCallback.sampleRateDidChange = &AsioSampleRateChanged;
-	oAsioCallback.asioMessage = &AsioMessages;
-	oAsioCallback.bufferSwitchTimeInfo = &AsioBufferSwitchTimeInfo;
 
 	return 0;
 }
