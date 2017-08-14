@@ -10,7 +10,8 @@ vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAConvolution REQUIRED FIND_DEPENDENCIES ) # required for FIR filtering (uses block convolver)
 vista_use_package( TBB REQUIRED FIND_DEPENDENCIES )
-vista_use_package( SPLINE REQUIRED FIND_DEPENDENCIES )
+vista_use_package( SPLINE REQUIRED )
+vista_use_package( DspFilters REQUIRED )
 
 # includes
 include_directories( "include" )
