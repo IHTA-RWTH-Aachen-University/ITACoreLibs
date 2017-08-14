@@ -1,6 +1,7 @@
 #include <ITAThirdOctaveFilterbankIIR.h>
 
-#include "ITAThirdOctaveFilterbankCoefficients.h"
+//#include "ITAThirdOctaveFilterbankCoefficients.h"
+#include "ITADSPThirdOctaveFilterbankIIRCoefficients.h"
 
 #include <ITAFastMath.h>
 #include <ITAStopWatch.h>
@@ -10,20 +11,36 @@
 #include <cassert>
 
 CITAThirdOctaveFilterbankIIR::CITAThirdOctaveFilterbankIIR( const double dSampleRate, const int iBlockLength )
-	: m_dSampleRate( dSampleRate ),
-	m_iBlockLength( iBlockLength ),
-	m_nBandsInternal( ITA_BIQUAD_FILTER_NUM_BANDS ),
-	m_nBiquadsPerBand( ITA_BIQUAD_FILTER_NUM_BIQUADS_PER_BAND )
+	: m_dSampleRate( dSampleRate )
+	, m_iBlockLength( iBlockLength )
+	, m_nBandsInternal( int( ITADSPThirdOctaveFilterbankIIR::vfFrequencies.size() ) )
+	, m_nBiquadsPerBand( ITADSPThirdOctaveFilterbankIIR::ITA_BIQUAD_FILTER_NUM_BIQUADS_PER_BAND )
 {
-	if( dSampleRate != ITA_BIQUAD_FILTER_SAMPLINGRATE )
+	if( dSampleRate != ITADSPThirdOctaveFilterbankIIR::dSamplingFrequency )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Filterbank does not support this samplingrate" );
+
+	if( m_nBandsInternal != CITAThirdOctaveGainMagnitudeSpectrum::GetNumBands() )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Filterbank does not match third octave band number" );
 
 	// Initialize biquads
 	int nBiquads = m_nBandsInternal * m_nBiquadsPerBand;
 	m_vBiquads.resize( nBiquads );
 	for( int i = 0; i < m_nBandsInternal; i++ )
-		for( int j = 0; j < m_nBiquadsPerBand; j++ )
-			m_vBiquads[ i * m_nBiquadsPerBand + j ].oParams.SetParameters( ITA_BIQUAD_FILTER_PARAMS[ i ][ j ] );
+	{
+		const std::vector< std::vector< float > >& vvfBandBiquads( ITADSPThirdOctaveFilterbankIIR::vvvfSOSMatrixCoefficients[ i ] );
+		for( int j = 0; j < vvfBandBiquads.size(); j++ )
+		{
+			const std::vector< float >& vfBiquad( vvfBandBiquads[ j ] );
+			CITABiquad& oBiquad( m_vBiquads[ i * m_nBiquadsPerBand + j ] );
+			oBiquad.oParams.g = vfBiquad[ 0 ];
+			oBiquad.oParams.a0 = vfBiquad[ 1 ];
+			oBiquad.oParams.a1 = vfBiquad[ 2 ];
+			oBiquad.oParams.a2 = vfBiquad[ 3 ];
+			oBiquad.oParams.b0 = vfBiquad[ 4 ];
+			oBiquad.oParams.b1 = vfBiquad[ 5 ];
+			oBiquad.oParams.b2 = vfBiquad[ 6 ];
+		}
+	}
 
 	m_sfTempFilterBuf.Init( m_iBlockLength, true );
 	m_pfTempOutputBuf.Init( m_iBlockLength, true );
@@ -31,7 +48,7 @@ CITAThirdOctaveFilterbankIIR::CITAThirdOctaveFilterbankIIR( const double dSample
 
 int CITAThirdOctaveFilterbankIIR::GetLatency() const
 {
-	return 0; // @todo jst: really?
+	return 0;
 }
 
 void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const CITAThirdOctaveGainMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover )
@@ -45,7 +62,7 @@ void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const CITAThirdOctaveGainMagni
 void CITAThirdOctaveFilterbankIIR::Clear()
 {
 	for( size_t i = 0; i < m_vBiquads.size(); i++ )
-		m_vBiquads[ i ].Clear();
+		m_vBiquads[ i ].ClearAccumulators();
 }
 
 void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* pfOutputSamples )
@@ -58,7 +75,7 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 
 	const int iMaxBand = m_nBandsInternal - 1;
 	const int iLastBandIndex = m_nBiquadsPerBand - 1;
-	
+
 	// Empty queue and use latest magnitude update
 	CITAThirdOctaveFilterbankIIR::MagnitudeUpdate oLatestMagnitudeUpdate;
 	bool bUpdateGains = false;

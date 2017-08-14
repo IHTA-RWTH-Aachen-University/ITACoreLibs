@@ -19,6 +19,16 @@ if( ITA_VISTA_BUILD_STATIC )
 endif( )
 
 
+add_executable( ITADSPBiquadTest ITADSPBiquadTest.cpp )
+target_link_libraries( ITADSPBiquadTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITADSPBiquadTest )
+vista_install( ITADSPBiquadTest )
+vista_create_default_info_file( ITADSPBiquadTest )
+
+set_property( TARGET ITADSPBiquadTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
+
 add_executable( ITADSPVariableDelayLineTest ITADSPVariableDelayLineTest.cpp )
 target_link_libraries( ITADSPVariableDelayLineTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 

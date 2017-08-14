@@ -26,6 +26,9 @@
 namespace ITADSPThirdOctaveFilterbankIIR
 {
 
+	const int ITA_BIQUAD_FILTER_NUM_BANDS = 30;
+	const int ITA_BIQUAD_FILTER_NUM_BIQUADS_PER_BAND = 5; // num sections
+
 	const double dSamplingFrequency = 44100.00; // Hz
 	const int iOrdner = 10;
 	const int iNumFrequencies = 31;
