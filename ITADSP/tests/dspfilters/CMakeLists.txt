@@ -19,12 +19,12 @@ if( ITA_VISTA_BUILD_STATIC )
 endif( )
 
 
-add_executable( ITADSPVariableDelayLineTest ITADSPVariableDelayLineTest.cpp )
-target_link_libraries( ITADSPVariableDelayLineTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+add_executable( DspFiltersTest DspFiltersTest.cpp )
+target_link_libraries( DspFiltersTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 
-vista_configure_app( ITADSPVariableDelayLineTest )
-vista_install( ITADSPVariableDelayLineTest )
-vista_create_default_info_file( ITADSPVariableDelayLineTest )
+vista_configure_app( DspFiltersTest )
+vista_install( DspFiltersTest )
+vista_create_default_info_file( DspFiltersTest )
 
-set_property( TARGET ITADSPVariableDelayLineTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/dspfilters" )
+set_property( TARGET DspFiltersTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/dspfilters" )
 
