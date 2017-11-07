@@ -39,6 +39,16 @@ vista_create_default_info_file( ITADSPVariableDelayLineTest )
 set_property( TARGET ITADSPVariableDelayLineTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
 
 
+add_executable( ITADSPSIMOVDLTest ITADSPSIMOVDLTest.cpp )
+target_link_libraries( ITADSPSIMOVDLTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITADSPSIMOVDLTest )
+vista_install( ITADSPSIMOVDLTest )
+vista_create_default_info_file( ITADSPSIMOVDLTest )
+
+set_property( TARGET ITADSPSIMOVDLTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
+
 add_executable( ITADSPThirdOctaveFilterGeneratorTest ITADSPThirdOctaveFilterGeneratorTest.cpp )
 target_link_libraries( ITADSPThirdOctaveFilterGeneratorTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 

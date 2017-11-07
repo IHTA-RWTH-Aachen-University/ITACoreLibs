@@ -1,8 +1,9 @@
-#include "ITASIMOVariableDelayLine.h"
+#include <ITASIMOVariableDelayLine.h>
 
 #include <ITAFastMath.h>
 #include <ITANumericUtils.h>
 #include <ITASampleBuffer.h>
+#include <ITASampleFrame.h>
 #include <ITAInterpolation.h>
 
 #include <spline.h>
@@ -141,7 +142,7 @@ void CITASIMOVariableDelayLine::ReserveMaximumDelaySamples( float fMaxDelaySampl
 
 		// Puffer schon gross genug => Nichts tun...
 		if( m_psbVDLBuffer->length() >= iNewBufferSize ) return;
-		
+
 		assert( m_psbVDLBuffer->length() >= 0 ); // VDL-Pufferlänge muss eine Größe haben
 
 		m_csBuffer.enter();
@@ -169,10 +170,39 @@ void CITASIMOVariableDelayLine::ReserveMaximumDelayTime( const float fMaxDelaySe
 	ReserveMaximumDelaySamples( fMaxDelaySecs * ( float ) m_dSampleRate );
 }
 
+int CITASIMOVariableDelayLine::AddCursor()
+{
+	int iMaxNumber = -1;
+	std::vector< int > vrIDs = GetCursorIDs();
+	for( size_t i = 0; i < vrIDs.size(); i++ )
+		if( iMaxNumber < vrIDs[ i ] )
+			iMaxNumber = vrIDs[ i ];
+
+	const int iID = iMaxNumber + 1;
+	m_lUserCursors[ iID ] = CITAVDLReadCursor();
+	
+	return iID;
+}
+
 bool CITASIMOVariableDelayLine::CursorExists( const int iCursorID ) const
 {
 	std::map< int, CITAVDLReadCursor >::const_iterator cit = m_lUserCursors.find( iCursorID );
 	return ( cit != m_lUserCursors.end() );
+}
+
+std::vector< int > CITASIMOVariableDelayLine::GetCursorIDs() const
+{
+	std::vector< int > viCursorIDs;
+	std::map< int, CITAVDLReadCursor >::const_iterator cit = m_lUserCursors.begin();
+	while( cit != m_lUserCursors.end() )
+		viCursorIDs.push_back( cit++->first );
+
+	return viCursorIDs;
+}
+
+int CITASIMOVariableDelayLine::GetNumCursors() const
+{
+	return int( m_lUserCursors.size() );
 }
 
 float CITASIMOVariableDelayLine::GetCurrentDelaySamples( const int iCursorID ) const
@@ -219,6 +249,18 @@ void CITASIMOVariableDelayLine::SetDelaySamples( const int iID, const float fDel
 void CITASIMOVariableDelayLine::SetDelayTime( const int iCursorID, const float fDelaySeconds )
 {
 	SetDelaySamples( iCursorID, fDelaySeconds * ( float ) m_dSampleRate );
+}
+
+void CITASIMOVariableDelayLine::ReadBlock( ITASampleFrame* psfOutput )
+{
+	assert( psfOutput );
+	const std::vector< int > viIDs = GetCursorIDs();
+
+	if( psfOutput->GetNumChannels() != GetNumCursors() )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Mismatching channel number, provide a sample frame with same number of channels as cursors available" );
+
+	for( int i = 0; i < GetNumCursors(); i++ )
+		ReadBlock( viIDs[ i ], &( *psfOutput )[ i ] );
 }
 
 void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer* psbOutput )
@@ -289,9 +331,9 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 
 		// Resamplingfaktor auf dem Eingangsstream bezogen auf eine Blocklänge berechnen
 		float fResamplingFactor = 1 - iDeltaDelay / ( float ) m_iBlockLength;
-		
+
 		// Wenn Voraussetzungen verletzt werden, für diesen Bearbeitungsschritt auf weiches Umschalten wechseln
-		if ((fResamplingFactor <= MIN_RESAMPLING_FACTOR) || (fResamplingFactor > MAX_RESAMPLING_FACTOR))
+		if( ( fResamplingFactor <= MIN_RESAMPLING_FACTOR ) || ( fResamplingFactor > MAX_RESAMPLING_FACTOR ) )
 		{
 			iAlgorithm = CROSSFADE;
 		}
@@ -358,7 +400,7 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 			iSize = m_iBlockLength; // Kausalität erzwingen, wenn der Abstand kleiner als linker Überlappbereich ist
 		else
 			iSize = iCurrentIntDelay - iNewIntDelay + m_iBlockLength;
-		
+
 		// Sicherstellen, dass Daten des rechten Überlappungsbereichs vorhanden sind
 		// (VDL Puffer sollte immer mindestens eine Blocklänge größer sein als die
 		//  aktuelle Verzögerung)
@@ -393,6 +435,6 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 
 	// Zeitnahme
-	double t = m_swProcess.stop();	
+	double t = m_swProcess.stop();
 	return;
 }

@@ -19,7 +19,8 @@
 #ifndef IW_ITA_SIMO_VARIABLE_DELAY_LINE
 #define IW_ITA_SIMO_VARIABLE_DELAY_LINE
 
-#include <ITAAtomicPrimitives.h>
+#include <ITADSPDefinitions.h>
+
 #include <ITACriticalSection.h>
 #include <ITADataLog.h>
 #include <ITAStopWatch.h>
@@ -69,7 +70,7 @@ class IITASampleInterpolationRoutine;
  * - Wächst automatisch mit Setzen der Verzögerung
  */
 
-class CITASIMOVariableDelayLine
+class ITA_DSP_API CITASIMOVariableDelayLine
 {
 public:
 	//! Umsetzung der Verzögerungsänderung
@@ -90,6 +91,27 @@ public:
 	{
 		std::atomic< float > fNewReadCursorSamples; //!< Read cursor that will be forwarded to on next processing block
 		std::atomic< float > fOldReadCursorSamples; //!< Read cursor from last calculation
+
+		//! Default constructor for read cursor with zero delay
+		inline CITAVDLReadCursor()
+		{
+			fNewReadCursorSamples = 0.0f;
+			fOldReadCursorSamples = 0.0f;
+		};
+
+		inline CITAVDLReadCursor( CITAVDLReadCursor& rhs )
+		{
+			fNewReadCursorSamples.store( rhs.fNewReadCursorSamples );
+			fOldReadCursorSamples.store( rhs.fOldReadCursorSamples );
+		};
+
+		inline CITAVDLReadCursor& operator =( const CITAVDLReadCursor& rhs )
+		{
+			fNewReadCursorSamples.store( rhs.fNewReadCursorSamples );
+			fOldReadCursorSamples.store( rhs.fOldReadCursorSamples );
+
+			return *this;
+		}
 	};
 
 	//! Konstruktor der variablen Verzögerungsleitung
@@ -158,13 +180,13 @@ public:
 	void ReserveMaximumDelayTime( const float fMaxDelaySecs );
 
 	//! Adds a new reading cursor 
-	/** 
+	/**
 	  * @return Cursor ID
 	  */
 	int AddCursor();
 
 	//! Remove cursor
-	/** 
+	/**
 	  * Removes cursor of given ID
 	  * @param[in] iCursorID Cursor ID
 	  * @return False, if cursor not valid
@@ -172,10 +194,23 @@ public:
 	bool RemoveCursor( const int iCursorID );
 
 	//! Checks existance of a cursor
+	/**
+	  * @param[in] iCursorID Cursor identifier
+	  * @return True, if cursor exists, false otherwise
+	  */
 	bool CursorExists( const int iCursorID ) const;
 
-	//! Returns the IDs of the cursors
+	//! Returns the IDs of the current cursors
+	/**
+	  * @return Cursor identifier
+	  */
 	std::vector< int > GetCursorIDs() const;
+
+	//! Returns number of current cursors
+	/**
+	  * @return Number of user cursors
+	  */
+	int GetNumCursors() const;
 
 	//! Overall current latency of a cursor in samples
 	/**
@@ -239,7 +274,7 @@ public:
 	void ReadBlock( const int iID, ITASampleBuffer* psbOutput );
 
 	//! Reads a block of samples at all cursors (switches to new delay)
-	/** 
+	/**
 	  * The order of the channels in the sample frame will be linear over the
 	  * internal cursor list, see GetCursorIDs()
 	  *
@@ -260,9 +295,9 @@ private:
 	int m_iMaxDelay;					//!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
 	int m_iSwitchingAlgorithm;			//!< Eingestellter Algorithmus zum Umschalten der Verzögerung
 
-	std::map< int, CITAVDLReadCursor > m_lUserCursors;		//!< List of read cursors (managed by user)
+	std::map< int, CITAVDLReadCursor > m_lUserCursors;		//!< List of read cursors (managed by user) @todo maybe enforced thread-safe access required
 	std::map< int, CITAVDLReadCursor > m_lInternalCursors;		//!< List of read cursors (synced for processing)
-	
+
 	int m_iFadeLength;					//!< Überblendlänge für das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklänge oder 32 Samples)
 
 	bool m_bStarted;					//!< Statusvariable zur Initialisierung

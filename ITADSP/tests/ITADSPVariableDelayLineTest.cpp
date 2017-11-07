@@ -20,15 +20,31 @@ const float fMaxReservedDelaySamples = 5 * iBlockLength;
 const float fSimulateSeconds = 10;
 const float fInitialDelaySamples = 10 * 2 * iBlockLength - 1;
 
-int iSign = 0;
+void WriteFromDatasourceToFile( vector< CITAVariableDelayLine* >, ITADatasource*, float );
+void TestVDLProcessing();
+void preProcessVDL( std::vector<CITAVariableDelayLine*> vpVDLs, unsigned int iCount );
+void test7_lininterp();
 
-void WriteFromDatasourceToFile( std::vector< CITAVariableDelayLine* >, ITADatasource*, float );
+int main( int, char** )
+{
+
+	TestVDLProcessing();
+
+	//test1_crossfade();
+	//test2_lininterp();
+	//test3_lininterp();
+	//test4_lininterp();
+	//test5_lininterp();
+	//test6_lininterp();
+	//test7_lininterp();
+
+	return 255;
+}
 
 void TestVDLProcessing()
 {
-	std::cout << " * VDL test" << std::endl;
+	cout << " * VDL test" << endl;
 
-	//ITAStreamFunctionGenerator sinesignal(1, dSampleRate, iBlockLength, ITAStreamFunctionGenerator::SINE, 550, 1, true);
 	ITAStreamFunctionGenerator sinesignal( 1, dSampleRate, iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.9f, true );
 
 	CITAVariableDelayLine* pVDLSwitch = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, CITAVariableDelayLine::SWITCH );
@@ -43,7 +59,7 @@ void TestVDLProcessing()
 	pVDLSpline->SetDelaySamples( fInitialDelaySamples );
 	pVDLSinc->SetDelaySamples( fInitialDelaySamples );
 
-	std::vector<CITAVariableDelayLine*> vpVDLs;
+	vector< CITAVariableDelayLine* > vpVDLs;
 	vpVDLs.push_back( pVDLSwitch );
 	vpVDLs.push_back( pVDLCross );
 	vpVDLs.push_back( pVDLLin );
@@ -52,32 +68,9 @@ void TestVDLProcessing()
 
 	WriteFromDatasourceToFile( vpVDLs, &sinesignal, fSimulateSeconds );
 
-	/* --= Known bugs =--
-
-	-- Beschreibung
-
-	-- Vermutungen
-
-	-- Sonstiges
-	o SWITCH klingt richtig schlecht bereits bei einem Sample Delay pro Block, äußerst gutes Beispiel wie man es nicht machen sollte :)
-	o Wow VA_DEBUG_PRINTF benötigt pro Aufruf etwa 500 us ...
-
-	--= TODOs =--
-	o Grenzen testen: was passiert, wenn man unterhalb der Blocklänge verzögern will?
-	o Evtl. auf den einen Block Latenz verzichten? Dadurch etwas mehr Rechenaufwand wg. Abfrage Buffer-Underflow
-
-	*/
-
-	//int iCubicSplineInterpIndex; // to be skipped in loop
 	for( int i = 0; i < ( int ) vpVDLs.size(); i++ )
-		//if (vpVDLs[i]->GetAlgorithm() != CITAVariableDelayLine::CUBIC_SPLINE_INTERPOLATION)
 		delete vpVDLs[ i ];
-	//else
-	//iCubicSplineInterpIndex = i;
-
-	// Delete Cubic Spline VDL at last to override VDL.log with this specific algorithm
-	//delete vpVDLs[iCubicSplineInterpIndex];
-
+	
 	vpVDLs.clear();
 }
 
@@ -133,7 +126,8 @@ void preProcessVDL( std::vector<CITAVariableDelayLine*> vpVDLs, unsigned int iCo
 	//VA_DEBUG_PRINTF(" * [VDL] New delay = %f\n", fNewDelaySamples);
 }
 
-void WriteFromDatasourceToFile( std::vector<CITAVariableDelayLine*> vpVDL, ITADatasource* pSource, float fSeconds ) {
+void WriteFromDatasourceToFile( std::vector<CITAVariableDelayLine*> vpVDL, ITADatasource* pSource, float fSeconds )
+{
 	double dSamplerate = dSampleRate;
 	unsigned int uiBlocklength = iBlockLength;
 	unsigned int uiNumberOfFrames = ( unsigned int ) std::ceil( dSamplerate * fSeconds / ( float ) uiBlocklength );
@@ -382,19 +376,4 @@ void test1_crossfade() {
 	}
 
 	delete vdl;
-}
-
-int main( int, char** )
-{
-	//test1_crossfade();
-	//test2_lininterp();
-	//test3_lininterp();
-	//test4_lininterp();
-	//test5_lininterp();
-	//test6_lininterp();
-	//test7_lininterp();
-
-	TestVDLProcessing();
-
-	return 255;
 }
