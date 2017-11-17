@@ -268,10 +268,31 @@ public:
 	void Clear();
 
 	//! Pushes a block of samples at front of delay line
+	/**
+	  * Writes a block of samples to the input of the VDL.
+	  * Does not increment block, has to be done manually (i.e. after read)
+	  *
+	  * @note block-oriented VDL usage is usually a three-step process: write-read-increment.
+	  *
+	  * @param[in] psbInput Buffer source for incoming samples
+	  */
 	void WriteBlock( const ITASampleBuffer* psbInput );
 
 	//! Reads a block of samples for a read cursor and switches to new delay
+	/**
+	  * @note Incremet block processing after all cursors have benn processed / read.
+	  *
+	  * @param[in] iID Cursor identifier
+	  * @param[out] psbOutput Buffer target for processed samples (must be initialized)
+	  */
 	void ReadBlock( const int iID, ITASampleBuffer* psbOutput );
+
+	//! Increments processing to next block
+	/**
+	  * @note Make sure that all cursors have been processed, i.e. have read a block from
+	  *       the delay line. Otherwise, dropouts occur.
+	  */
+	void Increment();
 
 	//! Reads a block of samples at all cursors (switches to new delay)
 	/**
@@ -281,13 +302,13 @@ public:
 	  * @param[in] psfOutput Initialized sample frame
 	  *
 	  */
-	void ReadBlock( ITASampleFrame* psfOutput );
+	void ReadBlockAndIncrement( ITASampleFrame* psfOutput );
 
 private:
 	double m_dSampleRate;				//!< Audio-Abtastrate
 	int m_iBlockLength;					//!< Audio-Blockgröße
 	int m_iVDLBufferSize;				//!< Größe des Puffers zum Speichern verzögerter Samples
-	ITASampleBuffer* m_psbVDLBuffer;	//!< Puffer zum Speichern verzögerter Samples (variable Größe, mindestens 2xBlocklänge)
+	ITASampleBuffer* m_psbVDLBuffer;	//!< Buffer for samples (variable size at multiples of block leng, but minimum is 2 blocks)
 	ITASampleBuffer* m_psbTemp;			//!< Temporärer Puffer zum Arbeiten mit Samples (Größe: 2xBlocklänge) (das könnte evtl. knapp sein)
 	ITACriticalSection m_csBuffer;		//!< Zugriff auf Puffer schützen
 
@@ -302,6 +323,7 @@ private:
 
 	bool m_bStarted;					//!< Statusvariable zur Initialisierung
 
+	bool m_bBenchmark;
 	ITAStopWatch m_swProcess;			//!< StopWatch zur Überwachung der Berechnungsschleife
 
 	IITASampleInterpolationRoutine* m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine

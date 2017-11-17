@@ -22,7 +22,8 @@ CITASIMOVariableDelayLine::CITASIMOVariableDelayLine( const double dSamplerate, 
 	m_iSwitchingAlgorithm( iAlgorithm ),
 	m_psbVDLBuffer( nullptr ),
 	m_psbTemp( nullptr ),
-	m_pInterpolationRoutine( nullptr )
+	m_pInterpolationRoutine( nullptr ),
+	m_bBenchmark( false )
 {
 	assert( dSamplerate > 0 );
 	assert( iBlocklength > 0 );
@@ -49,7 +50,7 @@ CITASIMOVariableDelayLine::CITASIMOVariableDelayLine( const double dSamplerate, 
 
 void CITASIMOVariableDelayLine::Clear()
 {
-	m_psbVDLBuffer->Zero();
+	m_psbVDLBuffer->Zero(); // Very important, because on small delays the potentially unititialized end of VDL is also read
 	m_psbTemp->Zero();
 
 	m_iWriteCursor = 0;
@@ -57,16 +58,6 @@ void CITASIMOVariableDelayLine::Clear()
 	m_bStarted = false;
 
 	m_swProcess.reset();
-}
-
-void CITASIMOVariableDelayLine::WriteBlock( const ITASampleBuffer* psbInput )
-{
-	if( !m_bStarted )
-		m_bStarted = true;
-
-	assert( m_iWriteCursor % m_iBlockLength == 0 );
-	m_psbVDLBuffer->write( psbInput, m_iBlockLength, 0, m_iWriteCursor );
-	m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 }
 
 CITASIMOVariableDelayLine::~CITASIMOVariableDelayLine()
@@ -132,7 +123,7 @@ void CITASIMOVariableDelayLine::ReserveMaximumDelaySamples( float fMaxDelaySampl
 		 *  nur durch den Konstruktor aufgerufen wird
 		 */
 
-		m_psbVDLBuffer = new ITASampleBuffer( iNewBufferSize, true );
+		m_psbVDLBuffer = new ITASampleBuffer( iNewBufferSize, true ); // Important! set all samples to zero.
 		m_iVDLBufferSize = iNewBufferSize;
 		m_iWriteCursor = 0;
 
@@ -152,7 +143,7 @@ void CITASIMOVariableDelayLine::ReserveMaximumDelaySamples( float fMaxDelaySampl
 		int iOldBufferSize = m_psbVDLBuffer->length();
 
 		// Vorhandene Daten zyklisch Kopieren (aktuelle Schreibposition => Anfang abrollen)
-		ITASampleBuffer* psbNewBuffer = new ITASampleBuffer( iNewBufferSize, true );
+		ITASampleBuffer* psbNewBuffer = new ITASampleBuffer( iNewBufferSize, true ); // Important! set all samples to zero.
 		psbNewBuffer->cyclic_write( m_psbVDLBuffer, iNewBufferSize, m_iWriteCursor, 0 );
 
 		// Alten Puffer freigeben, neuen zuweisen
@@ -241,7 +232,7 @@ void CITASIMOVariableDelayLine::SetDelaySamples( const int iID, const float fDel
 	CITAVDLReadCursor& oReadCursor( m_lUserCursors[ iID ] );
 	oReadCursor.fNewReadCursorSamples = fDelaySamples;
 
-	// If not started, set both
+	// If not started, set both to avoid artifact on first block
 	if( !m_bStarted )
 		oReadCursor.fOldReadCursorSamples = fDelaySamples;
 }
@@ -251,7 +242,16 @@ void CITASIMOVariableDelayLine::SetDelayTime( const int iCursorID, const float f
 	SetDelaySamples( iCursorID, fDelaySeconds * ( float ) m_dSampleRate );
 }
 
-void CITASIMOVariableDelayLine::ReadBlock( ITASampleFrame* psfOutput )
+void CITASIMOVariableDelayLine::WriteBlock( const ITASampleBuffer* psbInput )
+{
+	if( !m_bStarted )
+		m_bStarted = true;
+
+	assert( m_iWriteCursor % m_iBlockLength == 0 );
+	m_psbVDLBuffer->write( psbInput, m_iBlockLength, 0, m_iWriteCursor );
+}
+
+void CITASIMOVariableDelayLine::ReadBlockAndIncrement( ITASampleFrame* psfOutput )
 {
 	assert( psfOutput );
 	const std::vector< int > viIDs = GetCursorIDs();
@@ -261,6 +261,8 @@ void CITASIMOVariableDelayLine::ReadBlock( ITASampleFrame* psfOutput )
 
 	for( int i = 0; i < GetNumCursors(); i++ )
 		ReadBlock( viIDs[ i ], &( *psfOutput )[ i ] );
+
+	Increment();
 }
 
 void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer* psbOutput )
@@ -270,22 +272,17 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 
 	m_swProcess.start();
 
-	// Lokale Kopie des gewünschten Algorithmus (Atomare Membervariable)
-	int iAlgorithm = m_iSwitchingAlgorithm;
+	int iAlgorithmLocalCopy = m_iSwitchingAlgorithm;
 
-	// Lokale Kopie der neuen Verzögerung
-	float fCurrentDelay = m_lUserCursors[ iCursorID ].fOldReadCursorSamples;
-	float fNewDelay = m_lUserCursors[ iCursorID ].fNewReadCursorSamples;
-
-	// --= Keine Änderung der Verzögerung (für rasant schnelle statische Szenen) =--
-
-	if( fNewDelay == fCurrentDelay ) {
-		// Keine Änderung der Verzögerung. Einfach Anfang der VDL in den Ausgang kopieren.
-		int iReadCursor = ( m_iWriteCursor + m_iVDLBufferSize - ( int ) ceil( fCurrentDelay ) ) % m_iVDLBufferSize;
+	float fCurrentDelayLocalCopy = m_lUserCursors[ iCursorID ].fOldReadCursorSamples;
+	float fNewDelayLocalCopy = m_lUserCursors[ iCursorID ].fNewReadCursorSamples;
+	
+	// Use a fast-forward copy in case of no new delay (static situation)
+	if( fNewDelayLocalCopy == fCurrentDelayLocalCopy )
+	{
+		// No change of delay, simply copy samples from read cursor
+		int iReadCursor = ( m_iWriteCursor - ( int ) ceil( fCurrentDelayLocalCopy ) + m_iVDLBufferSize ) % m_iVDLBufferSize;
 		psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursor, 0 );
-
-		// Schreibzeiger um Blocklänge vergrößern (BlockPointerIncrement)
-		m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 
 		return;
 	}
@@ -294,18 +291,18 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	// --= Änderung der Verzögerung =--
 
 	// Zerlegen in Ganzzahl und Kommazahl
-	int iCurrentIntDelay = ( int ) ceil( fCurrentDelay );
-	float fCurrentFracDelay = ( float ) iCurrentIntDelay - fCurrentDelay;
+	int iCurrentIntDelay = ( int ) ceil( fCurrentDelayLocalCopy );
+	float fCurrentFracDelay = ( float ) iCurrentIntDelay - fCurrentDelayLocalCopy;
 	assert( fCurrentFracDelay >= 0.0f );  // Subsample darf nicht negativ sein
-	int iNewIntDelay = ( int ) ceil( fNewDelay );
-	float fNewFracDelay = ( float ) iNewIntDelay - fNewDelay;
+	int iNewIntDelay = ( int ) ceil( fNewDelayLocalCopy );
+	float fNewFracDelay = ( float ) iNewIntDelay - fNewDelayLocalCopy;
 	assert( fNewFracDelay >= 0.0f ); // Subsample darf nicht negativ sein
 	int iDeltaDelay = iNewIntDelay - iCurrentIntDelay;
 
 	// Falls Interpolation gewünscht ist, Grenzen prüfen
-	if( ( iAlgorithm == LINEAR_INTERPOLATION ) ||
-		( iAlgorithm == WINDOWED_SINC_INTERPOLATION ) ||
-		( iAlgorithm == CUBIC_SPLINE_INTERPOLATION ) )
+	if( ( iAlgorithmLocalCopy == LINEAR_INTERPOLATION ) ||
+		( iAlgorithmLocalCopy == WINDOWED_SINC_INTERPOLATION ) ||
+		( iAlgorithmLocalCopy == CUBIC_SPLINE_INTERPOLATION ) )
 	{
 
 		/*
@@ -335,7 +332,7 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 		// Wenn Voraussetzungen verletzt werden, für diesen Bearbeitungsschritt auf weiches Umschalten wechseln
 		if( ( fResamplingFactor <= MIN_RESAMPLING_FACTOR ) || ( fResamplingFactor > MAX_RESAMPLING_FACTOR ) )
 		{
-			iAlgorithm = CROSSFADE;
+			iAlgorithmLocalCopy = CROSSFADE;
 		}
 	}
 
@@ -350,24 +347,24 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 
 
 	// --= Umschaltverfahren =--
-
-	// TODO:  - vermutlich sehen die Rümpfe für jede andere Interpolation ähnlich aus, sodass man mit getOverlap() vereinheitlichen kann. 
-	//			(LinInterp schon fertig, aber erst Erfahrungen mit den anderen Verfahren sammeln...)
-
+	
 	int iSize;
 	int iLeft, iRight; // Überlappung an den Grenzen
-	switch( iAlgorithm )
+	switch( iAlgorithmLocalCopy )
 	{
 
 		// o Hartes Umschalten
 	case SWITCH:
+	{
 		// Direkt neue Verzögerung nehmen. Einfach kopieren. Keine Rücksicht nehmen.
 		psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
 
 		break;
+	}
 
 		// o Umschalten mittels Kreuzblende
 	case CROSSFADE:
+	{
 		// Kreuzblende mittels temporärem Puffer
 		assert( m_iFadeLength <= m_psbTemp->length() ); // Zu große Blende für diesen Puffer
 		m_psbTemp->cyclic_write( m_psbVDLBuffer, m_iFadeLength, iReadCursorCurrent, 0 );
@@ -376,11 +373,11 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 		psbOutput->Crossfade( m_psbTemp, 0, m_iFadeLength, ITASampleBuffer::CROSSFADE_FROM_SOURCE, ITASampleBuffer::COSINE_SQUARE );
 
 		break;
-
+	}
 
 		// o Umschalten durch Stauchen oder Strecken: Lineare Interpolation, Kubische Spline-Interpolation oder gefensterte Sinc-Interpolation
 	default:
-
+	{
 		/* Zur Erklärung:
 
 			Verringerung der Verzögerung => Samples stauchen
@@ -423,18 +420,24 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 		m_pInterpolationRoutine->Interpolate( m_psbTemp, iInputLength, iInputStartOffset, psbOutput, m_iBlockLength );
 
 		break;
-
+	}
 
 	} // end case switch
 
 	// Neue Verzögerung speichern
-	m_lUserCursors[ iCursorID ].fOldReadCursorSamples = fNewDelay;
-
-	// Schreibzeiger inkrementieren
-	// (Hinweis: Der Schreibzeiger ist immer Vielfaches der Blocklänge)
-	m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
-
+	m_lUserCursors[ iCursorID ].fOldReadCursorSamples = fNewDelayLocalCopy;
+	
 	// Zeitnahme
 	double t = m_swProcess.stop();
+
+	if( m_bBenchmark && t > double( m_iBlockLength ) / m_dSampleRate )
+		std::cerr << "[ SIMOVDL ] Stream processing panic, reading block for cursor " << iCursorID << " took too long: " << t << std::endl;
+
 	return;
+}
+
+void CITASIMOVariableDelayLine::Increment()
+{
+	// Increment write cursor by one block (BlockPointerIncrement)
+	m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 }

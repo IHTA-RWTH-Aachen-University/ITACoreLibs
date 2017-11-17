@@ -26,7 +26,7 @@ void TestThirdOctaveFilterbankIIR()
 	const int iSampleLength = ( 1 << 17 );
 	CITAThirdOctaveFilterbank* pIIRFilterbank = CITAThirdOctaveFilterbank::Create( g_dSampleRate, iSampleLength, CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 );
 
-	ITASampleBuffer x( iSampleLength );
+	ITASampleBuffer x( iSampleLength, true );
 	x[ 0 ] = 1.0f;
 
 	CITAThirdOctaveGainMagnitudeSpectrum oMags;

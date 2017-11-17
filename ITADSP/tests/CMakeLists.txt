@@ -59,6 +59,16 @@ vista_create_default_info_file( ITADSPThirdOctaveFilterGeneratorTest )
 set_property( TARGET ITADSPThirdOctaveFilterGeneratorTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
 
 
+add_executable( ITADSPSIMOVDLSourceInShoebox ITADSPSIMOVDLSourceInShoebox.cpp )
+target_link_libraries( ITADSPSIMOVDLSourceInShoebox ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITADSPSIMOVDLSourceInShoebox )
+vista_install( ITADSPSIMOVDLSourceInShoebox )
+vista_create_default_info_file( ITADSPSIMOVDLSourceInShoebox )
+
+set_property( TARGET ITADSPSIMOVDLSourceInShoebox PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
+
 add_executable( ITADSPThirdOctaveFilterbankTest ITADSPThirdOctaveFilterbankTest.cpp )
 target_link_libraries( ITADSPThirdOctaveFilterbankTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 

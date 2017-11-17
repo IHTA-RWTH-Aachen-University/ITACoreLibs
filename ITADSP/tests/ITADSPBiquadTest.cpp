@@ -1,4 +1,22 @@
-﻿#include <ITAThirdOctaveFIRFilterGenerator.h>
+﻿/*
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2017
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
+
+#include <ITABiquad.h>
 #include <ITAThirdOctaveFilterbank.h>
 
 #include <ITAAudiofileWriter.h>
