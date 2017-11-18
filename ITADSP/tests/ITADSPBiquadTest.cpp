@@ -18,6 +18,7 @@
 
 #include <ITABiquad.h>
 #include <ITAThirdOctaveFilterbank.h>
+#include <ITAThirdOctaveFIRFilterGenerator.h>
 
 #include <ITAAudiofileWriter.h>
 #include <ITAStringUtils.h>
