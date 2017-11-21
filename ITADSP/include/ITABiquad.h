@@ -20,6 +20,7 @@
 #define IW_ITA_BIQUAD
 
 #include <ITADSPDefinitions.h>
+#include <vector>
 
 //! Implements digital biquad component for IIR filtering
 /**
@@ -33,28 +34,20 @@
 class ITA_DSP_API CITABiquad
 {
 public:
-	// [stienen] Atomic? Lock? ... cpp Datei?
 
+	//! Parameter class for biquads / second-order sections
 	class ITA_DSP_API CParams
 	{
 	public:
-		float g;  //!< Verstärkungsfaktor (Gain)
-		float a1; //!< Nenner-Koeffizient 1
-		float a2; //!< Nenner-Koeffizient 2
-		float b0; //!< Zähler-Koeffizient 0
-		float b1; //!< Zähler-Koeffizient 1
-		float b2; //!< Zähler-Koeffizient 2
+		float g;  //!< Gain (ScaleVector)
+		float b0; //!< Denominator 1
+		float b1; //!< Denominator 2
+		float b2; //!< Denominator 3
+		float a0; //!< Numerator 1
+		float a1; //!< Numerator 2
+		float a2; //!< Numerator 3
 
 		CParams();
-
-		//! Parameter setzen
-		/**
-		* \param params Filterparameter/Koeffizienten, Reihenfolge: g, b0, b1, b2, a1, a2
-		*
-		* \note Reihenfolge der Parameter beachten
-		*/
-		void SetParameters( const float params[] );
-
 	} oParams;
 
 	//! Output write modes
@@ -69,7 +62,7 @@ public:
 	virtual inline ~CITABiquad() {};
 
 	//! Clears all accumulators
-	void Clear();
+	void ClearAccumulators();
 
 	//! Filter samples, simple variant without any gain (factor)
 	/**
@@ -114,7 +107,7 @@ public:
 	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputMode );
 
 private:
-	float vfAccumulators[ 2 ]; //!< Accumulators
+	std::vector< float > m_vfAccumulators; //!< Accumulators
 };
 
 #endif // IW_ITA_BIQUAD

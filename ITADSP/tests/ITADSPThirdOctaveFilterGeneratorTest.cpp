@@ -67,7 +67,7 @@ void TestThirdOctaveFilterGeneratorFIRSingleBands()
 	for( int i = 0; i < CITAThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
 	{
 		oMags.SetZero();
-		oMags[ i ] = 0.0f; // dB
+		oMags[ i ] = 1.0f;
 		oFilterGenerator.GenerateFilter( oMags, oFilter[ i ].GetData() );
 	}
 

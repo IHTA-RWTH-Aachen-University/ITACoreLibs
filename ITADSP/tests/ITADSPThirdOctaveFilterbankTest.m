@@ -16,28 +16,28 @@ test_iir_ident2.play
 iir_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIR_Zeros.wav' );
 iir_zeros.channelNames = { 'Zeros' };
 iir_zeros.pf
-
-fdatool
-
-SOS =
-
-    1.0000         0   -1.0000    1.0000    0.2606    0.8247
-    1.0000         0   -1.0000    1.0000   -0.8148    0.8398
-    1.0000         0   -1.0000    1.0000   -0.5621    0.6067
-    1.0000         0   -1.0000    1.0000    0.0527    0.5859
-    1.0000         0   -1.0000    1.0000   -0.2483    0.5095
-
-G
-
-G =
-
-    0.2843
-    0.2843
-    0.2544
-    0.2544
-    0.2452
-    1.0000
-
+% 
+% fdatool
+% 
+% SOS =
+% 
+%     1.0000         0   -1.0000    1.0000    0.2606    0.8247
+%     1.0000         0   -1.0000    1.0000   -0.8148    0.8398
+%     1.0000         0   -1.0000    1.0000   -0.5621    0.6067
+%     1.0000         0   -1.0000    1.0000    0.0527    0.5859
+%     1.0000         0   -1.0000    1.0000   -0.2483    0.5095
+% 
+% G
+% 
+% G =
+% 
+%     0.2843
+%     0.2843
+%     0.2544
+%     0.2544
+%     0.2452
+%     1.0000
+% 
 
 
 ITADSPThirdOctaveFilterbankTest_IIR_Zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIR_Zeros.wav' );
@@ -48,3 +48,21 @@ ITADSPThirdOctaveFilterbankTest_IIR_Zeros.channelNames = { 'Zero' };
 ITADSPThirdOctaveFilterbankTest_IIR_Zeros.pf
 
 ITADSPThirdOctaveFilterbankTest_IIR_SomeBands.pf
+
+%% FIR
+fir_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIR_Zeros.wav' );
+fir_zeros.signalType = 'power';
+fir_unity = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIR_Identity.wav' );
+fir_unity.signalType = 'power';
+fir_sb = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIR_SomeBands.wav' );
+fir_sb.signalType = 'power';
+
+fir_sb_unity = fir_sb.ch( 1 );
+for n = 2:fir_sb.nChannels
+    fir_sb_unity = fir_sb_unity + fir_sb.ch( n );
+end
+
+fir_all = ita_merge( fir_zeros, fir_unity, fir_sb );
+
+fir_all.pf
+
