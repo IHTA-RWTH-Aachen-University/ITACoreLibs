@@ -27,6 +27,7 @@ set( ITADSPHeader
 	"include/ITAThirdOctaveFilterbankFIR.h"
 	"include/ITAThirdOctaveFilterbankIIR.h"
 	"include/ITAThirdOctaveFIRFilterGenerator.h"
+	"include/ITAFilterbankIIR.h"
 	)
 set( ITADSPSources
 	"src/ITASIMOVariableDelayLine.cpp"
@@ -36,6 +37,7 @@ set( ITADSPSources
 	"src/ITAThirdOctaveFIRFilterGenerator.cpp"
 	"src/ITAThirdOctaveFilterbankCoefficients.h"
 	"src/ITAVariableDelayLine.cpp"
+	"src/ITAFilterbankIIR.cpp"
 	)	
 
 
@@ -50,7 +52,7 @@ else( )
 endif( )
 
 if( NOT WIN32 )
-	add_definitions( -std=gnu++11)
+	add_definitions( -std=gnu++11 )
 endif( )
 
 

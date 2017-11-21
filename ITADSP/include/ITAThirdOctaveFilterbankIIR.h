@@ -49,7 +49,7 @@ public:
 
 	//! Set magnitudes (in decibel) of filter bank
 	/**
-	  * @param[in] oMagnitudes Filter magnitudes (dB)
+	  * @param[in] oMagnitudes Filter magnitudes (positive factors)
 	  * @param[in] bSmoothChangeover If true, switching is smoothed
 	  */
 	void SetMagnitudes( const CITAThirdOctaveGainMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover = true );
@@ -57,10 +57,10 @@ public:
 	//! Clear all internal accumulators
 	void Clear();
 
-	//! Verarbeite Samples (Filtern)
+	//! Process samples / filter
 	/**
-	  * \param pfInputSamples Eingabesamples (Anzahl = Blocklänge)
-	  * \param pfOutputSamples Ausgabesamples (Anzahl = Blocklänge)
+	  * @param[in] pfInputSamples Input samples array at length of block size
+	  * @param[out] pfOutputSamples  Output samples array at length of block size (must be allocated)
 	  */
 	void Process( const float* pfInputSamples, float* pfOutputSamples );
 
@@ -73,10 +73,10 @@ private:
 		int iBlendSamples;				 //!< Anzahl Samples zum Überblenden
 	};
 
-	double m_dSampleRate;	  //!< Samplingrate
-	int m_iBlockLength;		  //!< Blocklänge
-	int m_nBandsInternal;	  //!< Anzahl der internen Bänder
-	int m_nBiquadsPerBand;	  //!< Anzahl von Biqads pro Band
+	double m_dSampleRate;	  //!< Sampling rate
+	int m_iBlockLength;		  //!< Block size
+	int m_nBandsInternal;	  //!< Number of internal bands
+	int m_nBiquadsPerBand;	  //!< Number of biquads per band
 	std::vector< CITABiquad > m_vBiquads; //!< Biquads, access: [Band][BiquadNummer]
 	tbb::strict_ppl::concurrent_queue< CITAThirdOctaveFilterbankIIR::MagnitudeUpdate > m_vMagnitudesQueue; //!< Liste von neuen Verstärkungsfaktoren
 	CITAThirdOctaveGainMagnitudeSpectrum m_oMagnitudesInternal; //!< Interne Verstärkungsfaktoren

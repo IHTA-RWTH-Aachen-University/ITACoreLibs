@@ -29,6 +29,16 @@ vista_create_default_info_file( ITADSPBiquadTest )
 set_property( TARGET ITADSPBiquadTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
 
 
+add_executable( ITADSPFilterbankIIRTest ITADSPFilterbankIIRTest.cpp )
+target_link_libraries( ITADSPFilterbankIIRTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITADSPFilterbankIIRTest )
+vista_install( ITADSPFilterbankIIRTest )
+vista_create_default_info_file( ITADSPFilterbankIIRTest )
+
+set_property( TARGET ITADSPFilterbankIIRTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
+
 add_executable( ITADSPVariableDelayLineTest ITADSPVariableDelayLineTest.cpp )
 target_link_libraries( ITADSPVariableDelayLineTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 
