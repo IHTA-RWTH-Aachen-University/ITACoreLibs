@@ -34,8 +34,8 @@ using namespace std;
 
 const double g_dSampleRate = 44100;
 const int g_iBlockLength = 128;
-const int uiNumberOfFrames = 100;
-const std::string sInFilePath = "";
+const int uiNumberOfFrames = 10;
+const std::string sInFilePath = "IIR_in.wav";
 const std::string sOutFilePath = "IIR_out.wav";
 
 void TestFilterbankIIR();
@@ -48,9 +48,9 @@ int main( int, char** )
 
 void TestFilterbankIIR()
 {
-	ITAStreamFunctionGenerator sinesignal( 1, g_dSampleRate, g_iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.9f, true );
+	ITAStreamFunctionGenerator input_signal( 1, g_dSampleRate, g_iBlockLength, ITAStreamFunctionGenerator::DIRAC, 0.0f, 1.0f , false );
 
-	CITAFilterbankIIR* pFilterbank = CITAFilterbankIIR::Create();
+	CITAFilterbankIIR* pFilterbank = CITAFilterbankIIR::Create( g_iBlockLength, g_dSampleRate );
 
 	ITAAudiofileProperties props_in;
 	props_in.iChannels = 1;
@@ -75,8 +75,8 @@ void TestFilterbankIIR()
 	while( n < uiNumberOfFrames )
 	{
 		// Add new samples
-		psbInput->write( sinesignal.GetBlockPointer( 0, &oState ), g_iBlockLength );
-		pFilterbank->Process( psbInput->GetData(), (*psfOutput)[0].GetData(), g_iBlockLength );
+		psbInput->write( input_signal.GetBlockPointer( 0, &oState ), g_iBlockLength );
+		pFilterbank->Process( psbInput->GetData(), (*psfOutput)[0].GetData() );
 
 		std::vector< float* > pIn;
 		pIn.push_back( psbInput->data() );
@@ -84,9 +84,10 @@ void TestFilterbankIIR()
 		writer_out->write( psfOutput, g_iBlockLength );
 		n++;
 
-		sinesignal.IncrementBlockPointer();
+		input_signal.IncrementBlockPointer();
 
-		if( n % ( uiNumberOfFrames / 40 ) == 0 )
+		int x = uiNumberOfFrames / 40;
+		if( x != 0 && n % ( x ) == 0 )
 			cout << ".";
 	}
 

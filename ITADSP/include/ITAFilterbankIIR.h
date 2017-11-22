@@ -33,7 +33,11 @@ public:
 	virtual inline ~CITAFilterbankIIR() {};
 
 	//! Factory method
-	static CITAFilterbankIIR* Create();
+	/**
+	  * @param[in] iBlockLength Processing block length
+	  * @param[in] dSampleRate Processing sampling rate
+	  */
+	static CITAFilterbankIIR* Create( const int iBlockLength, const double dSampleRate );
 
 	//! Filter samples, simple variant without any gain (factor)
 	/**
@@ -44,7 +48,7 @@ public:
 	  *
 	  * @note Input and output samples must have same length
 	  */
-	virtual void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples ) = 0;
+	virtual void Process( const float* pfInputData, float* pfOutputData ) = 0;
 	
 private:
 	CITAFilterbankIIRImpl* m_pImpl; //!< DSP filter instance

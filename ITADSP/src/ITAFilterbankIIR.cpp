@@ -1,39 +1,45 @@
 ﻿#include <ITAFilterbankIIR.h>
 #include <ITAException.h>
+#include <ITASampleBuffer.h>
+#include <ITAFastMath.h>
 
 #include <DspFilters/Dsp.h>
 
 class CITAFilterbankIIRImpl : public CITAFilterbankIIR
 {
 public:
-	CITAFilterbankIIRImpl();
+	CITAFilterbankIIRImpl( const int iBlockLength, const double dSampleRate );
 	~CITAFilterbankIIRImpl();
-	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples );
+	void Process( const float* pfInputData, float* pfOutputData );
 private:
-	Dsp::SimpleFilter< Dsp::ChebyshevI::BandStop < 3 >, 2 > m_oFilterInstance;
+	Dsp::SimpleFilter< Dsp::ChebyshevI::BandStop< 8 >, 1 > m_oFilterInstance;
+	float* m_vpfIn[ 1 ];
+	int m_iBlockLength;
 };
 
-CITAFilterbankIIR* CITAFilterbankIIR::Create()
+CITAFilterbankIIR* CITAFilterbankIIR::Create( const int iBlockLength, const double dSampleRate )
 {
-	return new CITAFilterbankIIRImpl();
+	return new CITAFilterbankIIRImpl( iBlockLength, dSampleRate );
 }
 
-CITAFilterbankIIRImpl::CITAFilterbankIIRImpl()
+CITAFilterbankIIRImpl::CITAFilterbankIIRImpl( const int iBlockLength, const double dSampleRate )
 {
-	m_oFilterInstance.setup( 3,    // order
-		44100,// sample rate
-		4000, // center frequency
-		880,  // band width
-		1 );   // ripple dB
+	m_oFilterInstance.setup( 8,    // order
+		dSampleRate,// sample rate
+		900, // center frequency
+		200,  // band width
+		3 );   // ripple dB
+
+	m_iBlockLength = iBlockLength;
 }
 
 CITAFilterbankIIRImpl::~CITAFilterbankIIRImpl()
 {
 }
 
-void CITAFilterbankIIRImpl::Process( const float* pfInputData, float* pfOutputData, const int iNumSamples )
+void CITAFilterbankIIRImpl::Process( const float* pfInputData, float* pfOutputData )
 {
-	float* vpfIn[ 1 ];
-	vpfIn[ 0 ] = ( float* ) pfInputData;
-	m_oFilterInstance.process( iNumSamples, vpfIn );
+	fm_copy( pfOutputData, pfInputData, m_iBlockLength );
+	m_vpfIn[ 0 ] = pfOutputData;
+	m_oFilterInstance.process( m_iBlockLength, m_vpfIn );
 }
