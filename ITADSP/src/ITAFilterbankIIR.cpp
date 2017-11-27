@@ -5,6 +5,8 @@
 
 #include <DspFilters/Dsp.h>
 
+const int iOrder = 16;
+
 class CITAFilterbankIIRImpl : public CITAFilterbankIIR
 {
 public:
@@ -12,7 +14,7 @@ public:
 	~CITAFilterbankIIRImpl();
 	void Process( const float* pfInputData, float* pfOutputData );
 private:
-	Dsp::SimpleFilter< Dsp::ChebyshevI::BandStop< 8 >, 1 > m_oFilterInstance;
+	Dsp::Butterworth::BandShelf< iOrder > m_oFilterInstance;
 	float* m_vpfIn[ 1 ];
 	int m_iBlockLength;
 };
@@ -24,11 +26,9 @@ CITAFilterbankIIR* CITAFilterbankIIR::Create( const int iBlockLength, const doub
 
 CITAFilterbankIIRImpl::CITAFilterbankIIRImpl( const int iBlockLength, const double dSampleRate )
 {
-	m_oFilterInstance.setup( 8,    // order
-		dSampleRate,// sample rate
-		900, // center frequency
-		200,  // band width
-		3 );   // ripple dB
+	float fCenterFrequency = 500.0f;
+	float fFrequencyWidth = 20.0f;
+	m_oFilterInstance.setup( iOrder, dSampleRate, fCenterFrequency, fFrequencyWidth, 3.0f );
 
 	m_iBlockLength = iBlockLength;
 }
@@ -41,5 +41,6 @@ void CITAFilterbankIIRImpl::Process( const float* pfInputData, float* pfOutputDa
 {
 	fm_copy( pfOutputData, pfInputData, m_iBlockLength );
 	m_vpfIn[ 0 ] = pfOutputData;
-	m_oFilterInstance.process( m_iBlockLength, m_vpfIn );
+	Dsp::Butterworth::BandShelf::StateType oState;
+	m_oFilterInstance.process( m_iBlockLength, m_vpfIn, oState );
 }
