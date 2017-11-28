@@ -6,7 +6,7 @@ include( VistaCommon )
 
 vista_use_package( ITAConvolution REQUIRED FIND_DEPENDENCIES )
 
-if( NOT ITA_CORE_LIBS_BUILD_STATIC )
+if( ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_BASE_STATIC -DITA_FFT_STATIC -DITA_CONVOLUTION_STATIC )
 endif( )
 

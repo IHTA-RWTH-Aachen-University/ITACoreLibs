@@ -12,7 +12,7 @@ if( NOT ITA_CORE_LIBS_INSTALL_WITH_DLLS )
 	set( ITA_CORE_LIBS_INSTALL_WITH_DLLS ON CACHE BOOL "Install ita_convoi with depending DLLs (use this switch with care)" )	
 endif( )
 
-if( NOT ITA_CORE_LIBS_BUILD_STATIC )
+if( ITA_CORE_LIBS_BUILD_STATIC )
 	add_definitions( -DITA_BASE_STATIC -DITA_FFT_STATIC -DITA_CONVOLUTION_STATIC -DITA_DATA_SOURCES_STATIC )
 endif( )
 
