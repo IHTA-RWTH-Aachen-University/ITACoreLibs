@@ -5,9 +5,9 @@
 
 #include <DspFilters/Dsp.h>
 
-const int iOrder = 4;
-
 typedef Dsp::Filter ITAIIRFilter;
+
+// Implementation class definition
 
 class CITAFilterbankIIRImpl : public CITAFilterbankIIR
 {
@@ -21,10 +21,16 @@ private:
 	int m_iBlockLength;
 };
 
+
+// Factory of super class
+
 CITAFilterbankIIR* CITAFilterbankIIR::Create( const int iBlockLength, const double dSampleRate )
 {
 	return new CITAFilterbankIIRImpl( iBlockLength, dSampleRate );
 }
+
+
+// Actual implementation
 
 CITAFilterbankIIRImpl::CITAFilterbankIIRImpl( const int iBlockLength, const double dSampleRate )
 	: m_pFilterInstance( NULL )
@@ -43,6 +49,7 @@ CITAFilterbankIIRImpl::CITAFilterbankIIRImpl( const int iBlockLength, const doub
 	//m_pFilterInstance->setParams( params );
 	*/
 
+	const int iOrder = 8;
 	m_pFilterInstance = new Dsp::SmoothedFilterDesign< Dsp::Butterworth::Design::BandPass< iOrder >, 1, Dsp::DirectFormII >( 1024 );
 	Dsp::Params params;
 	params[ 0 ] = 44100; // sample rate
