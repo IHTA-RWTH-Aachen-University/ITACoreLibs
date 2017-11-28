@@ -35,6 +35,8 @@ struct ITA_BASE_API ITAAudiofileProperties
 		iLength = -1;
 	};
 
+	inline ~ITAAudiofileProperties() {};
+
 	ITAQuantization eQuantization;
 	ITADomain eDomain;
 	int iChannels;
