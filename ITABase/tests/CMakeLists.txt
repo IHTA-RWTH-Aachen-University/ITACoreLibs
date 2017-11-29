@@ -7,6 +7,15 @@ include( VistaCommon )
 
 vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 
+add_executable( ITAStringUtilsTest ITAStringUtilsTest.cpp )
+target_link_libraries( ITAStringUtilsTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITAStringUtilsTest )
+vista_install( ITAStringUtilsTest )
+vista_create_default_info_file( ITAStringUtilsTest )
+
+set_property( TARGET ITAStringUtilsTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+
 
 add_executable( ITABaseSampleBufferTest ITABaseSampleBufferTest.cpp )
 target_link_libraries( ITABaseSampleBufferTest ${VISTA_USE_PACKAGE_LIBRARIES} )
