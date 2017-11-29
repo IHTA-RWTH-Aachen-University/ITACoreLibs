@@ -116,7 +116,7 @@ ITA_BASE_API void INIFileRequireNonemptyKey(const std::string& sINIFilename,
  * |  Diese Funktionen lösen Ausnahmen aus falls:                                                 |
  * |                                                                                              |
  * |  - die INI-Datei nicht existiert                                                             |
- * |  - der Wert nicht als gewünschter Datentyp interpretierbar ist.                              |              |
+ * |  - der Wert nicht als gewünschter Datentyp interpretierbar ist.                              |
  * |                                                                                              |
  * +----------------------------------------------------------------------------------------------+ */
 
