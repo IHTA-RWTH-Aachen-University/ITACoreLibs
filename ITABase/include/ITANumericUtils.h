@@ -324,27 +324,21 @@ ITA_BASE_API float anglef_mindiff_0_360_DEG( const float alpha, const float beta
 ITA_BASE_API float anglef_mindiff_abs_0_360_DEG( const float alpha, const float beta );
 
 
-// Orientierung in Yaw-Pitch-Roll Winkeln in View-Up-Vektor umrechnen (Alle Winkel in Bogenmaß)
-ITA_BASE_API void convertYPR2VU( const double yaw, const double pitch, const double roll,
-	double& vx, double& vy, double& vz,
-	double& ux, double& uy, double& uz );
+//! Orientierung in Yaw-Pitch-Roll Winkeln in View-Up-Vektor umrechnen (Alle Winkel in Bogenmaß)
+ITA_BASE_API void convertYPR2VU( const double yaw, const double pitch, const double roll, double& vx, double& vy, double& vz, double& ux, double& uy, double& uz );
 
-// Orientierung in Yaw-Pitch-Roll Winkeln in View-Up-Vektor umrechnen (Alle Winkel in Bogenmaß)
-ITA_BASE_API void convertYPR2VU( const float yaw, const float pitch, const float roll,
-	float& vx, float& vy, float& vz,
-	float& ux, float& uy, float& uz );
+//! Orientierung in Yaw-Pitch-Roll Winkeln in View-Up-Vektor umrechnen (Alle Winkel in Bogenmaß)
+ITA_BASE_API void convertYPR2VU( const float yaw, const float pitch, const float roll, float& vx, float& vy, float& vz, float& ux, float& uy, float& uz );
 
 // Orientierung in View-Up-Vektor in Yaw-Pitch-Roll Winkeln umrechnen (Alle Winkel in Bogenmaß)
 ITA_BASE_API void convertVU2YPR( const double vx, const double vy, const double vz,
 	const double ux, const double uy, const double uz,
 	double& yaw, double& pitch, double& roll );
 
-// Orientierung in View-Up-Vektor in Yaw-Pitch-Roll Winkeln umrechnen (Alle Winkel in Bogenmaß)
-ITA_BASE_API void convertVU2YPR( const float vx, const float vy, const float vz,
-	const float ux, const float uy, const float uz,
-	float& yaw, float& pitch, float& roll );
+//! Orientierung in View-Up-Vektor in Yaw-Pitch-Roll Winkeln umrechnen (Alle Winkel in Bogenmaß)
+ITA_BASE_API void convertVU2YPR( const float vx, const float vy, const float vz, const float ux, const float uy, const float uz, float& yaw, float& pitch, float& roll );
 
-// Datenklasse für Fehlerwerte
+//! Datenklasse für Fehlerwerte
 template< typename T >
 class ITA_BASE_API ErrorValues
 {
@@ -363,7 +357,7 @@ public:
 	{};
 };
 
-// Fehler zwischen zwei Vektoren berechnen
+//! Fehler zwischen zwei Vektoren berechnen
 template< typename Tc, typename Ta, typename Tb >
 inline ErrorValues<Tc> computeErrorValues( const Ta* A, const Tb* B, const int size )
 {
@@ -391,13 +385,8 @@ inline ErrorValues<Tc> computeErrorValues( const Ta* A, const Tb* B, const int s
 	return v;
 };
 
-/* +-----------------------+
-   |                       |
-   |   Listen und Folgen   |
-   |                       |
-   +-----------------------+ */
 
-// Fills a vector with numbers dest = { a+n*s < b | n in N }
+//! Fills a vector with numbers dest = { a+n*s < b | n in N }
 template< typename T > inline void linspace( std::vector< T >& dest, T a, T b, T s = 1 )
 {
 	dest.clear();
@@ -425,38 +414,40 @@ template< typename T > inline void linspace( std::vector< T >& dest, T a, T b, T
 	}
 };
 
-// Fills a vector with powers of two in the range a=2^i <= 2^j <= 2^k=b
-// (Note a and b must be powers of two, otherwise an exception is thrown)
+//! Fills a vector with powers of two in the range a=2^i <= 2^j <= 2^k=b
+/**
+  * @note a and b must be powers of two, otherwise an exception is thrown)
+  */
 ITA_BASE_API void pow2space( std::vector< int >& dest, const int a, const int b );
 
-// returns the elevation angle (0 = frontal direction) in radians from a polar angle theta (0 = above)
-ITA_BASE_API double theta2elevation(const double dThetaRAD);
+//! Returns the elevation angle (0 = frontal direction) in radians from a polar angle theta (0 = above)
+ITA_BASE_API double theta2elevation( const double dThetaRAD );
 
-// returns the polar angle theta (0 = above) in radians from a given elevation angle (0 = frontal direction)
-ITA_BASE_API double elevation2theta(const double dElevationRAD);
+//! returns the polar angle theta (0 = above) in radians from a given elevation angle (0 = frontal direction)
+ITA_BASE_API double elevation2theta( const double dElevationRAD );
 
 // Calculates the factorial of an positive integer m
 ITA_BASE_API int factorial( const int m );
 
-//Calculates the normalizing constant for SHRealvaluedBasefunctions
+//! Calculates the normalizing constant for SHRealvaluedBasefunctions
 ITA_BASE_API double SHNormalizeConst( const int m, const int n );
 
-//Calculates the Kronecker delta
+//! Calculates the Kronecker delta
 ITA_BASE_API int SHKronecker( const int m );
 
-// Returns the linear index of a basefunction with degree m and order n, linear indexing starts with 0
+//! Returns the linear index of a basefunction with degree m and order n, linear indexing starts with 0
 ITA_BASE_API int SHDegreeOrder2Linear( const int m, const int n );
 
-// Returns degree and order of a basefunctions from a linear index, linear indexing starts with 0
-ITA_BASE_API void SHLinear2DegreeOrder(const int iLinear, int &m, int &n);
+//! Returns degree and order of a basefunctions from a linear index, linear indexing starts with 0
+ITA_BASE_API void SHLinear2DegreeOrder( const int iLinear, int &m, int &n );
 
-// Calculates the remax weightings up to a given order
-ITA_BASE_API std::vector<double> HOARemaxWeights(int iTruncationOrder);
+//! Calculates the remax weightings up to a given order
+ITA_BASE_API std::vector< double > HOARemaxWeights( int iTruncationOrder );
 
-//Calculates the realvalued Basefunctions of SH for e.g. Ambisonics
-ITA_BASE_API std::vector<double> SHRealvaluedBasefunctions( const double thetaRAD, const double azimuthRAD, const int maxOrder );
+//! Calculates the realvalued Basefunctions of SH for e.g. Ambisonics
+ITA_BASE_API std::vector< double > SHRealvaluedBasefunctions( const double thetaRAD, const double azimuthRAD, const int maxOrder );
 
-//Calculates the associated legendre polynomials
-ITA_BASE_API std::vector<double> SHAssociatedLegendre( const int N, const double mu );
+//! Calculates the associated legendre polynomials
+ITA_BASE_API std::vector< double > SHAssociatedLegendre( const int N, const double mu );
 
 #endif // INCLUDE_WATCHER_ITA_NUMERIC_UTILS
