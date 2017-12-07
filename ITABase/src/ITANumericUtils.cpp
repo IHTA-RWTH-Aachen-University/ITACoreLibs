@@ -254,6 +254,14 @@ float anglef_proj_NPI_PI( const float alpha )
 	return x;
 }
 
+float anglef_proj_NPIH_PIH( const float alpha )
+{
+	float alpha_temp = fmodf( alpha, PI_F );
+	if( alpha_temp < -PI_F/2.0f )
+		alpha_temp += PI_F;
+	return alpha_temp;
+}
+
 float anglef_mindiff_0_2PI( const float alpha, const float beta )
 {
 	float gamma = anglef_proj_0_2PI( beta ) - anglef_proj_0_2PI( alpha );
@@ -276,6 +284,10 @@ float anglef_proj_0_360_DEG( const float alpha )
 
 float anglef_proj_N180_180_DEG( const float alpha ) {
 	return rad2gradf( anglef_proj_NPI_PI( grad2radf( alpha ) ) );
+}
+
+float anglef_proj_N90_90_DEG( const float alpha ) {
+	return rad2gradf( anglef_proj_NPIH_PIH( grad2radf( alpha ) ) );
 }
 
 float anglef_mindiff_0_360_DEG( const float alpha, const float beta )

@@ -288,6 +288,9 @@ ITA_BASE_API float anglef_proj_0_360_DEG( const float alpha );
  */
 ITA_BASE_API float anglef_proj_N180_180_DEG( const float alpha );
 
+//! Project an angle into interval of -90 and 90 degree
+ITA_BASE_API float anglef_proj_N90_90_DEG( const float alpha );
+
 //! (Gerichtete) minimale Winkeldifferenz für zwei Winkel [°] im Intervall [0°,360°)
 /**
  * Für zwei gegebene Winkel 0°<= alpha, beta < 360° im Interval [0°,360°) berechnet
