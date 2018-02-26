@@ -17,7 +17,7 @@ if ( NOT WIN32 )
 endif ()
 
 if( NOT DEFINED ITA_FFT_WITH_FFTW3 )
-	set( ITA_FFT_WITH_FFTW3 ON CACHE BOOL "Build with FFTW3 for fast fourier transforms" )
+	set( ITA_FFT_WITH_FFTW3 ON CACHE BOOL "Build with FFTW3 for fast fourier transforms (will force the ITA libraries to be select the GNU GPL license)" )
 endif( )
 
 if( NOT DEFINED ITA_FFT_WITH_INTEL_MKL10 )
@@ -51,9 +51,10 @@ set( ITAFFTSources
 	src/ITAFFTUtils.cpp
 	)	
 
+set( ITA_SELECTIVE_LICENSE_DEPENDENCY_GPL OFF )
 if( ITA_FFT_WITH_FFTW3 )
 	set( ITAFFTSources "${ITAFFTSources}" src/FFTW3Backend.h src/FFTW3Backend.cpp )
-	add_definitions( -DITAFFT_WITH_FFTW3 )
+	add_definitions( -DITAFFT_WITH_FFTW3 )	
 endif( )
 
 if( ITA_FFT_WITH_INTEL_MKL10 )
@@ -62,7 +63,6 @@ if( ITA_FFT_WITH_INTEL_MKL10 )
 endif( )
 	
 
-# compiler settings
 # compiler settings
 if( ITA_VISTA_BUILD_STATIC )
 	add_definitions( -DVISTABASE_STATIC -DVISTAMATH_STATIC -DVISTAASPECTS_STATIC -DVISTATOOLS_STATIC -DVISTAINTERPROCCOMM_STATIC )
@@ -81,6 +81,30 @@ endif( )
 # linker
 add_library( ITAFFT ${ITAFFTHeader} ${ITAFFTSources} )
 target_link_libraries( ITAFFT ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+
+# selective license
+
+if( ITA_FFT_WITH_FFTW3 )
+	
+	if( CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR )	
+	
+		# Take care of license here
+		message( "FFTW3 requires copying under the terms of the GNU General Public License. This license includes a copyleft and may require your source code to be published under the same terms. Please respect the license agreements. Will include the GNU GPL COPYING file into distribution." )
+			
+		set( SELECTED_LICENSE "GNU General Public License" )
+		set( GPL_DEPENDENCIES "FFTW3" )
+		configure_file( COPYING.proto ${CMAKE_CURRENT_SOURCE_DIR}/COPYING @ONLY )
+		install( FILES COPYING DESTINATION . )
+
+	else( )
+	
+		# Pass it on to parent
+		set( ITA_SELECTIVE_LICENSE_DEPENDENCY_GPL ON PARENT_SCOPE )
+		
+	endif( )
+	
+endif( )
 
 
 # config
