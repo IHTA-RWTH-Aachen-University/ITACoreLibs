@@ -21,7 +21,7 @@ endif ()
 
 
 if( NOT DEFINED ITA_BASE_WITH_FASTMATH_IPP )
-	set( ITA_BASE_WITH_FASTMATH_IPP OFF CACHE BOOL "Build with IPP implementation of fast math ops" )
+	set( ITA_BASE_WITH_FASTMATH_IPP OFF CACHE BOOL "Build with IPP implementation of fast math ops (requires license for redistribution)" )
 endif( )
 
 if( NOT DEFINED ITA_BASE_WITH_FASTMATH_ASSEMBLER )
