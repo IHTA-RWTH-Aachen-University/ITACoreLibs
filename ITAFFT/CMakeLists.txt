@@ -17,7 +17,7 @@ if ( NOT WIN32 )
 endif ()
 
 if( NOT DEFINED ITA_FFT_WITH_FFTW3 )
-	set( ITA_FFT_WITH_FFTW3 ON CACHE BOOL "Build with FFTW3 for fast fourier transforms (will force the ITA libraries to be select the GNU GPL license)" )
+	set( ITA_FFT_WITH_FFTW3 ON CACHE BOOL "Build with FFTW3 for fast fourier transforms (will force the ITA libraries to select the GNU GPL license)" )
 endif( )
 
 if( NOT DEFINED ITA_FFT_WITH_INTEL_MKL10 )
