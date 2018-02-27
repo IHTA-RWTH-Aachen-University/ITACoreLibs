@@ -1,5 +1,3 @@
-// $Id: ITADualCTCStreamfilter.h,v 1.1 2008-11-19 00:14:45 fwefers Exp $
-
 #ifndef __ITA_DUALCTC_STREAMFILTER_H__
 #define __ITA_DUALCTC_STREAMFILTER_H__
 

@@ -1,5 +1,3 @@
-// $Id: ITADualCTC.h,v 1.10 2008-12-02 22:31:36 fwefers Exp $
-
 #ifndef __ITA_DUALCTC_H__
 #define __ITA_DUALCTC_H__
 

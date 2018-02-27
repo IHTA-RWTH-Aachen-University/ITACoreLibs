@@ -1,5 +1,3 @@
-// $Id: AngularRange.h,v 1.1 2008-09-10 22:38:11 fwefers Exp $
-
 #ifndef __ANGULAR_RANGE_H__
 #define __ANGULAR_RANGE_H__
 
