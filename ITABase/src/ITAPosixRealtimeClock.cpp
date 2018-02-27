@@ -1,5 +1,3 @@
-// $Id: ITAPosixRealtimeClock.cpp 3499 2013-12-01 18:28:40Z stienen $
-
 #include "ITAPosixRealtimeClock.h"
 
 #include <ITAException.h>
