@@ -15,10 +15,14 @@
 #endif
 
 
-ITAFFT::ITAFFT() : m_pRealization(NULL) {}
+ITAFFT::ITAFFT() : m_pRealization( NULL )
+{
+}
 
-ITAFFT::ITAFFT(int type, int size, float* in, float* out, int iPlannungMethod) : m_pRealization(NULL) {
-	plan(type, size, in, out, iPlannungMethod);
+ITAFFT::ITAFFT( int type, int size, float* in, float* out, int iPlannungMethod )
+	: m_pRealization( NULL )
+{
+	plan( type, size, in, out, iPlannungMethod );
 }
 
 ITAFFT::~ITAFFT()
@@ -26,18 +30,20 @@ ITAFFT::~ITAFFT()
 	delete m_pRealization;
 }
 
-bool ITAFFT::isPlanned() {
-	return (m_pRealization != NULL);
+bool ITAFFT::isPlanned()
+{
+	return ( m_pRealization != NULL );
 }
 
-void ITAFFT::plan(int type, int size, float* in, float* out, int iPlannungMethod) {
+void ITAFFT::plan( int type, int size, float* in, float* out, int iPlannungMethod )
+{
 	// Falls bereits geplant wurde, wird der alte Plan verworfen
 	delete m_pRealization;
 
 	unsigned int uiFlags = 0;
-	if (iPlannungMethod == PLAN_USING_MEASUREMENT)
+	if( iPlannungMethod == PLAN_USING_MEASUREMENT )
 		uiFlags |= FFTW_MEASURE;
-	if (iPlannungMethod == PLAN_USING_ESTIMATION)
+	if( iPlannungMethod == PLAN_USING_ESTIMATION )
 		uiFlags |= FFTW_ESTIMATE;
 
 #ifdef ITAFFT_WITH_FFTW3
@@ -45,26 +51,27 @@ void ITAFFT::plan(int type, int size, float* in, float* out, int iPlannungMethod
 #endif
 
 #ifdef ITAFFT_WITH_MKL10
-	m_pRealization = MKL10Backend::getInstance()->plan(type, size, in, out, uiFlags);
+	m_pRealization = MKL10Backend::getInstance()->plan( type, size, in, out, uiFlags );
 #endif
 
-	if (m_pRealization == NULL) ITA_EXCEPT1(UNKNOWN, "Planning of the FFT failed");
+	if( m_pRealization == NULL )
+		ITA_EXCEPT1( UNKNOWN, "Planning of the FFT failed" );
 }
 
-void ITAFFT::execute() 
+void ITAFFT::execute()
 {
-	if (m_pRealization == NULL) 
-		ITA_EXCEPT1(MODAL_EXCEPTION, "Attempt to execute unplanned ITAFFT");
+	if( m_pRealization == NULL )
+		ITA_EXCEPT1( MODAL_EXCEPTION, "Attempt to execute unplanned ITAFFT" );
 	m_pRealization->execute();
 }
 
-void ITAFFT::execute(float* in, float* out)
+void ITAFFT::execute( float* in, float* out )
 {
-	if (m_pRealization == NULL) 
-		ITA_EXCEPT1(MODAL_EXCEPTION, "Attempt to execute unplanned ITAFFT");
-	m_pRealization->execute(in, out);
+	if( m_pRealization == NULL )
+		ITA_EXCEPT1( MODAL_EXCEPTION, "Attempt to execute unplanned ITAFFT" );
+	m_pRealization->execute( in, out );
 }
 
 std::string ITAFFT::toString() {
-	return (m_pRealization == NULL ? std::string("unplanned ITAFFT") : m_pRealization->toString());
+	return ( m_pRealization == NULL ? std::string( "unplanned ITAFFT" ) : m_pRealization->toString() );
 }
