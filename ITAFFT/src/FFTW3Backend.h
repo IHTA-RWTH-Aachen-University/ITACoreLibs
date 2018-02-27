@@ -1,13 +1,20 @@
 /*
- *  ITAFFT, eine Wrapper-Bibliothek für schnelle Fouriertransformationen
+ * ----------------------------------------------------------------
  *
- *  Autor: Frank Wefers (Frank.Wefers@akustik.rwth-aachen.de)
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2018
  *
- *  (c) Copyright Institut für Technische Akustik (ITA), RWTH Aachen
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
  *
  */
-
-// $Id: FFTW3Backend.h,v 1.1 2009-12-14 10:19:17 fwefers Exp $
 
 #ifndef INCLUDE_WATCHER_FFTW3_BACKEND
 #define INCLUDE_WATCHER_FFTW3_BACKEND
