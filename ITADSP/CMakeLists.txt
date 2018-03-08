@@ -80,3 +80,10 @@ if( ITA_CORE_LIBS_WITH_TESTS )
 	set( ITA_DSP_COMMON_BUILD TRUE )
 	add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/tests" )
 endif( )
+
+
+# benchmarks
+if( ITA_CORE_LIBS_WITH_BENCHMARKS )
+	set( ITA_DSP_COMMON_BUILD TRUE )
+	add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks" )
+endif( )
