@@ -96,7 +96,7 @@ int main( int, char** )
 	ParameterSet pm;
 	pm.SetSomeDefaults();
 
-	for( auto BL : { 32, 64, 128, 265 } )
+	for( auto BL : { 32, 64, 128, 256 } )
 	{
 		for( auto SI : { 1, 2, 4, 8, 16, 32, 64, 128 } )
 		{
@@ -109,7 +109,7 @@ int main( int, char** )
 
 				// Streach
 				stringstream ss;
-				ss << "ITADSP_BM_SIMOVDL_L" << BL << "_stretch_" << SI << "_" << sInterp;
+				ss << "ITADSP_BM_SIMO_VDL_L" << BL << "_stretch_" << SI << "_" << sInterp;
 				string sBMID = ss.str();
 				pm.iBlockLength = BL;
 				pm.fDelayIncrementSample = SI;
@@ -122,7 +122,7 @@ int main( int, char** )
 
 				// Squeeze
 				ss = stringstream();
-				ss << "ITADSP_BM_SIMOVDL_L" << BL << "_squeeze_" << SI << "_" << sInterp;
+				ss << "ITADSP_BM_SIMO_VDL_L" << BL << "_squeeze_" << SI << "_" << sInterp;
 				sBMID = ss.str();
 				pm.iBlockLength = BL;
 				pm.fDelayIncrementSample = ( -1.0f ) * SI;
