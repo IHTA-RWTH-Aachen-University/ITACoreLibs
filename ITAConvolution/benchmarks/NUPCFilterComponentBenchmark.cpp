@@ -1,4 +1,4 @@
-#include "ITANUPCFilterComponentBenchmark.h"
+#include "NUPCFilterComponentBenchmark.h"
 
 #include <cmath>
 #include <ITAFastMath.h>
@@ -76,7 +76,7 @@ void benchmarkFilterComponentCreation()
 				pfLeft[ k ] = pfRight[ k ] = ( float ) rand() / ( float ) RAND_MAX;
 
 			// Filterkomponente erzeugen
-			ITANUPC::CFilterComponent* pFC = pConv->createFilterComponent( 0, l, 0, 0, 0, 0 );
+			ITANUPC::C* pFC = pConv->createFilterComponent( 0, l, 0, 0, 0, 0 );
 
 			// Mess-Vorlauf zur Einspielung des Systems
 			for( k = 0; k < 3; k++ );
