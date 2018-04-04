@@ -22,17 +22,14 @@
 
 // --= VDL =--
 
-CITAVariableDelayLine::CITAVariableDelayLine( double dSamplerate,
-	int iBlocklength,
-	float fReservedMaxDelaySamples,
-	int iAlgorithm )
-	: m_dSampleRate( dSamplerate ),
-	m_iBlockLength( iBlocklength ),
-	m_iSwitchingAlgorithm( iAlgorithm ),
-	m_psbVDLBuffer( nullptr ),
-	m_psbTemp( nullptr ),
-	m_bFracDelays( false ),
-	m_pInterpolationRoutine( nullptr )
+CITAVariableDelayLine::CITAVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const int iAlgorithm /* = cubic spline */ )
+	: m_dSampleRate( dSamplerate )
+	, m_iBlockLength( iBlocklength )
+	, m_iSwitchingAlgorithm( iAlgorithm )
+	, m_psbVDLBuffer( nullptr )
+	, m_psbTemp( nullptr )
+	, m_bFracDelays( false )
+	, m_pInterpolationRoutine( nullptr )
 {
 	assert( dSamplerate > 0 );
 	assert( iBlocklength > 0 );
@@ -55,7 +52,7 @@ CITAVariableDelayLine::CITAVariableDelayLine( double dSamplerate,
 		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation();
 
 #if (ITA_DSP_VDL_DATA_LOG == 1)
-	m_oDataLog.setOutputFile("VDL.log");
+	m_oDataLog.setOutputFile( "VDL.log" );
 #endif
 
 	Clear();
@@ -184,7 +181,7 @@ void CITAVariableDelayLine::ReserveMaximumDelaySamples( float fMaxDelaySamples )
 		m_csBuffer.leave();
 
 		double t = m_swBufferSizeInc.stop() * 1e6;
-		std::cout << "VairableDelayLine: Buffer increment from " << iOldBufferSize << " samples to " << iNewBufferSize << " samples requested, took " << timeToString( t );
+		std::cout << "VairableDelayLine: Buffer increment from " << iOldBufferSize << " samples to " << iNewBufferSize << " samples triggered, took " << timeToString( t * 1e-6 );
 	}
 }
 
@@ -262,7 +259,8 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	m_swProcess.start();
 
 	// Start-Flag setzen
-	if( !m_bStarted ) m_bStarted = true;
+	if( !m_bStarted )
+		m_bStarted = true;
 
 	assert( m_iWriteCursor % m_iBlockLength == 0 ); // Schreibcursor immer Vielfaches der Blocklänge
 
@@ -296,8 +294,8 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 
 #if (ITA_DSP_VDL_DATA_LOG == 1)
-		oLogDataItem.fProcessingTime = (float) (m_swProcess.stop()*1.0e6);
-		m_oDataLog.log(oLogDataItem);
+		oLogDataItem.fProcessingTime = ( float ) ( m_swProcess.stop()*1.0e6 );
+		m_oDataLog.log( oLogDataItem );
 #endif
 
 		return;
@@ -353,7 +351,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		if( ( fResamplingFactor <= MIN_RESAMPLING_FACTOR ) || ( fResamplingFactor > MAX_RESAMPLING_FACTOR ) )
 		{
 			iAlgorithm = CROSSFADE;
-			std::cout << "VariableDelayLine: Forced crossfading, because resampling factor is out of bounds: r=" << fResamplingFactor << "( min = " << MIN_RESAMPLING_FACTOR << ", max = " << MAX_RESAMPLING_FACTOR << " )";
+			std::cout << "VariableDelayLine: Forced crossfading, because resampling factor is out of bounds: r=" << fResamplingFactor << "( min = " << MIN_RESAMPLING_FACTOR << ", max = " << MAX_RESAMPLING_FACTOR << " )" << std::endl;
 		}
 	}
 
@@ -447,7 +445,25 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		for( int k = 0; k < psbOutput->GetLength(); k++ )
 		{
 			if( isnan( psbOutput->GetData()[ k ] ) )
-				ITA_EXCEPT1( INVALID_PARAMETER, "VDL produced NAN value when switching from " + IntToString( iCurrentIntDelay ) + " to " + IntToString( iNewIntDelay ) + " with interpolation" );
+			{
+				std::stringstream ss;
+				ss << "PANIC! VDL produced NAN value at output sample " << k << std::endl;
+				ss << "\t" << "Switching from " + IntToString( iCurrentIntDelay ) + " to " + IntToString( iNewIntDelay ) << std::endl;
+				ss << "\t" << "Write cursor: " << m_iWriteCursor << std::endl;
+				ss << "\t" << "Read cursor current: " << iReadCursorCurrent << std::endl;
+				ss << "\t" << "Read cursor new:     " << iReadCursorNew << std::endl;
+				ss << "\t" << "Interpolation routine: " << m_pInterpolationRoutine->GetName() << std::endl;
+
+				int iNANsInInputBuffer = 0;
+				for( int k1 = 0; k1 < psbOutput->GetLength(); k1++ )
+				{
+					if( isnan( m_psbTemp->GetData()[ k ] ) )
+						iNANsInInputBuffer++;
+				}
+				ss << "\t" << "NaN values in input buffer: " << iNANsInInputBuffer << std::endl;
+
+				ITA_EXCEPT1( INVALID_PARAMETER, ss.str().c_str() );
+			}
 		}
 
 		break;
@@ -471,15 +487,15 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	}
 
 #if (ITA_DSP_VDL_DATA_LOG == 1)
-	oLogDataItem.fProcessingTime = (float) (t*1e6);
-	m_oDataLog.log(oLogDataItem);
+	oLogDataItem.fProcessingTime = ( float ) ( t*1e6 );
+	m_oDataLog.log( oLogDataItem );
 #endif
 
 	return;
 }
 
 #if (ITA_DSP_VDL_DATA_LOG == 1)
-std::ostream& CITAVariableDelayLine::VDLLogData::outputDesc(std::ostream& os)
+std::ostream& CITAVariableDelayLine::VDLLogData::outputDesc( std::ostream& os )
 {
 	os	<< "Current delay" << "\t" 
 		<< "New delay" << "\t" 

@@ -11,6 +11,7 @@
 #include <iostream>
 #include <math.h>
 #include <vector>
+#include <VistaTools/VistaRandomNumberGenerator.h>
 
 using namespace std;
 
@@ -24,11 +25,25 @@ void WriteFromDatasourceToFile( vector< CITAVariableDelayLine* >, ITADatasource*
 void TestVDLProcessing();
 void preProcessVDL( std::vector<CITAVariableDelayLine*> vpVDLs, unsigned int iCount );
 void test7_lininterp();
+void TestSpecialResampling( int iFromSample, int iToSample );
+void StressTest();
 
 int main( int, char** )
 {
+	try
+	{
+		StressTest();
 
-	TestVDLProcessing();
+		//TestSpecialResampling( 1778, 1630 );
+	}
+	catch( ITAException& e )
+	{
+		cout << e << endl;
+		return 0;
+	}
+
+	//TestVDLProcessing();
+
 
 	//test1_crossfade();
 	//test2_lininterp();
@@ -39,6 +54,55 @@ int main( int, char** )
 	//test7_lininterp();
 
 	return 255;
+}
+void StressTest()
+{
+	ITAStreamFunctionGenerator sinesignal( 1, dSampleRate, iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.9f, true );
+	int iAlgorithm = CITAVariableDelayLine::CUBIC_SPLINE_INTERPOLATION;
+	CITAVariableDelayLine* pVDL = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples + 13, iAlgorithm );
+
+	ITASampleBuffer sbIn( iBlockLength );
+	ITASampleBuffer sbOut( iBlockLength );
+
+	for( int i = 0; i < 10e6; i++ )
+	{
+		float fRandomResamplingFactor = VistaRandomNumberGenerator::GetStandardRNG()->GenerateFloat( -0.5, 0.5f );
+		float fDelaySamples = float( iBlockLength ) + float( iBlockLength * fRandomResamplingFactor );
+		pVDL->SetDelaySamples( fDelaySamples );
+
+		sbIn.write( sinesignal.GetBlockPointer( 0, nullptr ), iBlockLength );
+		pVDL->Process( &sbIn, &sbOut );
+		sinesignal.IncrementBlockPointer();
+
+		if( ( i % 10000 ) == 0 )
+			cout << ".";
+	}
+
+	delete pVDL;
+}
+
+void TestSpecialResampling( int iFromSample, int iToSample )
+{
+	ITAStreamFunctionGenerator sinesignal( 1, dSampleRate, iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.9f, true );
+
+	CITAVariableDelayLine* pVDL = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples );
+
+	ITASampleBuffer sbIn( iBlockLength );
+	ITASampleBuffer sbOut( iBlockLength );
+
+	pVDL->SetDelaySamples( float( iFromSample ) );
+
+	sbIn.write( sinesignal.GetBlockPointer( 0, nullptr ), iBlockLength );
+	pVDL->Process( &sbIn, &sbOut );
+	sinesignal.IncrementBlockPointer();
+
+	pVDL->SetDelaySamples( float( iToSample ) );
+
+	sbIn.write( sinesignal.GetBlockPointer( 0, nullptr ), iBlockLength );
+	pVDL->Process( &sbIn, &sbOut );
+	sinesignal.IncrementBlockPointer();
+
+	delete pVDL;
 }
 
 void TestVDLProcessing()
