@@ -96,7 +96,7 @@ int main( int, char** )
 	ParameterSet pm;
 	pm.SetSomeDefaults();
 
-	for( auto BL : { 32, 64, 128, 265 } )
+	for( auto BL : { 32, 64, 128, 256 } )
 	{
 		for( auto SI : { 1, 2, 4, 8, 16, 32, 64, 128 } )
 		{
