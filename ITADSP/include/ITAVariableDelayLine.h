@@ -69,7 +69,6 @@ class IITASampleInterpolationRoutine;
  * TODO: Doku, Synchronität
  * - Wächst automatisch mit Setzen der Verzögerung
  */
-
 class ITA_DSP_API CITAVariableDelayLine
 {
 public:
@@ -89,12 +88,12 @@ public:
 
 	//! Konstruktor der variablen Verzögerungsleitung
 	/**
-	 * \param dSamplerate				Abtastrate [Hz]
-	 * \param iBlocklength				Streaming-Blocklänge [Anzahl Samples]
-	 * \param fReservedMaxDelaySamples	Initiale maximale Verzögerung [Anzahl Samples]
-	 * \param iAlgorithm				Algorithmus (siehe #SwitchingAlgorithm)
-	 */
-	CITAVariableDelayLine( double dSamplerate, int iBlocklength, float fReservedMaxDelaySamples, int iAlgorithm );
+	  * @param[in] dSampleRate				Abtastrate [Hz]
+	  * \param iBlocklength				Streaming-Blocklänge [Anzahl Samples]
+	  * \param fReservedMaxDelaySamples	Initiale maximale Verzögerung [Anzahl Samples]
+	  * \param iAlgorithm				Algorithmus (siehe #SwitchingAlgorithm)
+	  */
+	CITAVariableDelayLine( const double dSampleRate, const int iBlocklength, const float fReservedMaxDelaySamples, const int iAlgorithm = CITAVariableDelayLine::CUBIC_SPLINE_INTERPOLATION );
 
 	//! Destruktor der variablen Verzögerungsleitung
 	~CITAVariableDelayLine();
