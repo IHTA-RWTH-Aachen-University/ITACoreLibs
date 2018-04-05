@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2017
+ *		RWTH Aachen University, Germany, 2015-2018
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -34,6 +34,8 @@ struct ITA_BASE_API ITAAudiofileProperties
 		dSampleRate = 44100.0f;
 		iLength = -1;
 	};
+
+	inline ~ITAAudiofileProperties() {};
 
 	ITAQuantization eQuantization;
 	ITADomain eDomain;

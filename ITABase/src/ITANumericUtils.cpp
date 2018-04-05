@@ -495,11 +495,8 @@ int SHKronecker( const int m )
 std::vector< double > SHRealvaluedBasefunctions( const double thetaRAD, const  double azimuthRAD, const int maxOrder )
 {
 	std::vector< double > Y;
-	//std::vector<double> dNormalizing;
 	int nmax = ( maxOrder + 1 )*( maxOrder + 1 );
 	Y.resize( nmax );
-	//dNormalizing.resize(nmax);
-	//dNormalizing = SHNormalizeConst();
 
 	Y = SHAssociatedLegendre( maxOrder, cos( thetaRAD ) );
 

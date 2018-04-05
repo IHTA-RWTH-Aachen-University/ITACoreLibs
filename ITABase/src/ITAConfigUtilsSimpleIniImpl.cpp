@@ -1,21 +1,3 @@
-/*
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  ITAToolkit                                                           |
-   |                                                                       |
-   |  (c) Copyright Institut f�r technische Akustik (ITA)                  |
-   |      RWTH Aachen University of Technology                             |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-   |                                                                       |
-   |  File:     ITAConfigUtilsSimpleIniImpl.cpp                            |
-   |  Purpose:  Implementierung einiger INI-Funktionen mittels SimpleINI   |
-   |  Authors:  Frank Wefers, Jonas Stienen                                |
-   |                                                                       |
-   +-----------------------------------------------------------------------+
-*/
-// $Id: ITAConfigUtilsSimpleIniImpl.cpp 2825 2012-07-27 14:26:20Z stienen $
-
 #include "ITAConfigUtils.h"
 
 #ifdef USE_SIMPLEINI
