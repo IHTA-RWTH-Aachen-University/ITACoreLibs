@@ -1,14 +1,15 @@
 #include <ITAHDFTSpectrum.h>
 
 #include <ITAFastMath.h>
-#include <stdio.h>
 #include <ITAException.h>
 #include <ITAStringUtils.h>
-#include <cmath>
-#include <complex>
-#include <math.h>
 #include <ITANumericUtils.h>
-#include "ITASampleBuffer.h"
+#include <ITASampleBuffer.h>
+
+#include <cmath>
+#include <cmath>
+#include <stdio.h>
+
 
 ITAHDFTSpectrum::ITAHDFTSpectrum()
 	: m_iSize( 0 )

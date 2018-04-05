@@ -2,8 +2,10 @@
 
 #include <ITAConstants.h>
 #include <ITASampleBuffer.h>
+#include <ITANumericUtils.h>
 
 #include <cassert>
+
 // Calculate cubic spline set (second derivatives, ypp) for equidistant data
 void spline_cubic_set_equidistant( const int n, const float* y, float* ypp );
 
@@ -98,7 +100,7 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 
 			if( i == iOutputLength - 1 )
 			{
-				assert( x_input == ( float ) iInputLength - iInputStartOffset );
+				assert( std::lroundf( x_input ) == iInputLength - iInputStartOffset );
 			}
 
 			// Linkes/rechtes Nachbarsample in der Eingabe

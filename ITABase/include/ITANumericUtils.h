@@ -45,6 +45,7 @@ ITA_BASE_API bool isPow2( unsigned int x );
 ITA_BASE_API unsigned int nextPow2( unsigned int x );
 
 // Rundung auf Compilern definieren die dies nicht standardmäßig mitliefern
+// not so nice!! consider namespacing this very typical function names
 
 #ifndef HAVE_ROUND
 ITA_BASE_API inline double round( double x )
