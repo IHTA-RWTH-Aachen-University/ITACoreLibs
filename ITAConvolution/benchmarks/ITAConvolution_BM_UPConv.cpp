@@ -55,9 +55,9 @@ struct ParameterSet
 #ifdef DEBUG
 		iNumFrames = 100;
 #else
-		iNumFrames = 1e3;
+		iNumFrames = 1e2;
 #endif
-		iScalingApproximation = 128;
+		iScalingApproximation = 64;
 	};
 
 	inline void SetSomeDependentParameters()
