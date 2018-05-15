@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2017
+ *		RWTH Aachen University, Germany, 2015-2018
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -116,7 +116,7 @@ ITA_BASE_API void INIFileRequireNonemptyKey(const std::string& sINIFilename,
  * |  Diese Funktionen lösen Ausnahmen aus falls:                                                 |
  * |                                                                                              |
  * |  - die INI-Datei nicht existiert                                                             |
- * |  - der Wert nicht als gewünschter Datentyp interpretierbar ist.                              |              |
+ * |  - der Wert nicht als gewünschter Datentyp interpretierbar ist.                              |
  * |                                                                                              |
  * +----------------------------------------------------------------------------------------------+ */
 

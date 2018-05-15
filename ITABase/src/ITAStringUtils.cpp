@@ -1,5 +1,3 @@
-// $Id: ITAStringUtils.cpp 4123 2015-07-14 12:59:59Z fwefers $
-
 #include <ITAStringUtils.h>
 
 #include <assert.h>

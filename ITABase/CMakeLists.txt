@@ -21,7 +21,7 @@ endif ()
 
 
 if( NOT DEFINED ITA_BASE_WITH_FASTMATH_IPP )
-	set( ITA_BASE_WITH_FASTMATH_IPP OFF CACHE BOOL "Build with IPP implementation of fast math ops" )
+	set( ITA_BASE_WITH_FASTMATH_IPP OFF CACHE BOOL "Build with IPP implementation of fast math ops (requires license for redistribution)" )
 endif( )
 
 if( NOT DEFINED ITA_BASE_WITH_FASTMATH_ASSEMBLER )
@@ -214,6 +214,9 @@ endif( )
 
 if( ITA_VISTA_BUILD_STATIC )
 	add_definitions( -DVISTABASE_STATIC -DVISTAMATH_STATIC -DVISTAASPECTS_STATIC -DVISTATOOLS_STATIC -DVISTAINTERPROCCOMM_STATIC )
+	if( WIN32 )
+		list( APPEND VISTA_USE_PACKAGE_LIBRARIES Ws2_32 )
+	endif( )
 endif( )
 
 if( NOT WIN32 )
