@@ -119,21 +119,21 @@ namespace ITABase
 	  * There is no real difference between a factor and a gain except that gains are commonly used in DSP (i.e. for "gain" control
 	  * of audio signal channels) and factors are more common in acoustic materials such as absorption and transmission "factor".
 	  */
-	typedef CThirdOctaveGainMagnitudeSpectrum CITAThirdOctaveFactorMagnitudeSpectrum;
+	typedef CThirdOctaveGainMagnitudeSpectrum CThirdOctaveFactorMagnitudeSpectrum;
 
 
 
 	//! A decibel magnitude spectrum with values that have been transformed into logarithmic scale. Values are mostly between -\infinity and 0, but can also exceed.
-	class CITAThirdOctaveDecibelMagnitudeSpectrum : public CThirdOctaveMagnitudeSpectrum
+	class CThirdOctaveDecibelMagnitudeSpectrum : public CThirdOctaveMagnitudeSpectrum
 	{
 	public:
-		inline CITAThirdOctaveDecibelMagnitudeSpectrum()
+		inline CThirdOctaveDecibelMagnitudeSpectrum()
 			: CThirdOctaveMagnitudeSpectrum()
 		{
 
 		};
 
-		virtual ~CITAThirdOctaveDecibelMagnitudeSpectrum() {};
+		virtual ~CThirdOctaveDecibelMagnitudeSpectrum() {};
 
 		inline void SetIdentity()
 		{
