@@ -70,7 +70,7 @@ public:
 		pFilter->Release();	// Auto-release
 	}
 
-	inline virtual void SetMagnitudes( const CITAThirdOctaveGainMagnitudeSpectrum& oMags, const bool bSmoothChangeover = true )
+	inline virtual void SetMagnitudes( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oMags, const bool bSmoothChangeover = true )
 	{
 		m_pGenerator->GenerateFilter( oMags, m_pfFilter );
 		ITAUPFilter* pFilter = m_pConvolver->RequestFilter();

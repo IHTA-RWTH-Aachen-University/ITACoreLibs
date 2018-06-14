@@ -62,7 +62,7 @@ public:
 	void SetDumpFilename( const std::string& sFilename );
 
 	// Filter erzeugen
-	void GenerateFilter( const CITAThirdOctaveGainMagnitudeSpectrum& oTOMagnitudes, float* pfFilterCoeffs );
+	void GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOMagnitudes, float* pfFilterCoeffs );
 
 private:
 	double m_dSamplerate;		// Abtastrate der Ausgabefilter [Hz]

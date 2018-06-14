@@ -5,7 +5,7 @@
 
 #include <cassert>
 
-CITAThirdOctaveFilterbank* CITAThirdOctaveFilterbank::Create( const double dSampleRate, const int iBlockLength, const	int iMethod )
+CITAThirdOctaveFilterbank* CITAThirdOctaveFilterbank::Create( const double dSampleRate, const int iBlockLength, const int iMethod )
 {
 	switch( iMethod )
 	{

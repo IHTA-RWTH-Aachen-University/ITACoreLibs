@@ -8,6 +8,8 @@
 
 #include <spline.h>
 
+using namespace ITABase;
+
 CITAThirdOctaveFIRFilterGenerator::CITAThirdOctaveFIRFilterGenerator( const double dSampleRate, const int iFilterLength )
 	: m_dSamplerate( dSampleRate )
 	, m_iFilterLength( iFilterLength )
@@ -18,11 +20,11 @@ CITAThirdOctaveFIRFilterGenerator::CITAThirdOctaveFIRFilterGenerator( const doub
 	, m_pfBuf2( nullptr )
 	, m_bWindow( false )
 {
-	m_iInputFreqs = CITAThirdOctaveMagnitudeSpectrum::GetNumBands() + 2;
+	m_iInputFreqs = CThirdOctaveMagnitudeSpectrum::GetNumBands() + 2;
 	m_pfInputFreqs = fm_falloc( m_iInputFreqs, true );
 	m_pfInputFreqs[ 0 ] = 0;	// Left margin
-	for( int i = 0; i < CITAThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
-		m_pfInputFreqs[ i + 1 ] = CITAThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ i ];
+	for( int i = 0; i < CThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
+		m_pfInputFreqs[ i + 1 ] = CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ i ];
 	m_pfInputFreqs[ m_iInputFreqs - 1 ] = ( float ) dSampleRate / 2;	// Right margin: Nyquist frequency
 
 	m_pfInputData = fm_falloc( m_iInputFreqs, true );
@@ -78,7 +80,7 @@ void CITAThirdOctaveFIRFilterGenerator::SetDumpFilename( const std::string& sFil
 	m_sDumpFilename = sFilename;
 }
 
-void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const CITAThirdOctaveGainMagnitudeSpectrum& oTOGainMagnitudes, float* pfFilterCoeffs )
+void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOGainMagnitudes, float* pfFilterCoeffs )
 {
 	m_sw.start();
 
@@ -100,7 +102,7 @@ void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const CITAThirdOctaveGai
 	// 1st step: Interpolate the magnitudes
 
 	m_pfInputData[ 0 ] = 1.0f;
-	for( int i = 0; i < CITAThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
+	for( int i = 0; i < CThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
 		 m_pfInputData[ 1 + i ] = float( oTOGainMagnitudes[ i ] );
 	m_pfInputData[ m_iInputFreqs - 1 ] = 0.0f; // @todo jst: check if this is good
 

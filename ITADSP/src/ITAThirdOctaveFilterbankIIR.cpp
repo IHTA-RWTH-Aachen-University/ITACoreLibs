@@ -19,7 +19,7 @@ CITAThirdOctaveFilterbankIIR::CITAThirdOctaveFilterbankIIR( const double dSample
 	if( dSampleRate != ITADSPThirdOctaveFilterbankIIR::dSamplingFrequency )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Filterbank does not support this samplingrate" );
 
-	if( m_nBandsInternal != CITAThirdOctaveGainMagnitudeSpectrum::GetNumBands() )
+	if( m_nBandsInternal != ITABase::CThirdOctaveGainMagnitudeSpectrum::GetNumBands() )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Filterbank does not match third octave band number" );
 
 	// Initialize biquads
@@ -51,7 +51,7 @@ int CITAThirdOctaveFilterbankIIR::GetLatency() const
 	return 0;
 }
 
-void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const CITAThirdOctaveGainMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover )
+void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover )
 {
 	CITAThirdOctaveFilterbankIIR::MagnitudeUpdate oUpdate;
 	oUpdate.oMags = oMagnitudes;
