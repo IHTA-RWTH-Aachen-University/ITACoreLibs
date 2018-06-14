@@ -1,13 +1,11 @@
 #include <ITAFFTUtils.h>
 
-#include <ITAHDFTSpectra.h>
-#include <ITAHDFTSpectrum.h>
 #include <ITAAudiofileWriter.h>
 #include <ITAFileSystemUtils.h>
 
 #include <ITAFFT.h>
 
-ITA_FFT_API void ITAFFTUtils::Convert( const ITAHDFTSpectrum* pSpectrum, ITASampleBuffer& sbIR )
+void ITAFFTUtils::Convert( const ITABase::CHDFTSpectrum* pSpectrum, ITASampleBuffer& sbIR )
 {
 	sbIR.Init( pSpectrum->GetDFTSize() - 1, true );
 	ITASampleBuffer sbSpectrum( pSpectrum->GetDFTSize(), true ); // local copy
@@ -26,7 +24,7 @@ ITA_FFT_API void ITAFFTUtils::Convert( const ITAHDFTSpectrum* pSpectrum, ITASamp
 	return;
 }
 
-ITA_FFT_API void ITAFFTUtils::Convert( const ITAHDFTSpectra* pSpectra, ITASampleFrame& sfIR )
+void ITAFFTUtils::Convert( const ITABase::CHDFTSpectra* pSpectra, ITASampleFrame& sfIR )
 {
 	sfIR.Init( pSpectra->GetNumChannels(), pSpectra->GetDFTSize() - 1, true );
 	ITASampleBuffer sbSourceData( pSpectra->GetDFTSize(), true ); // local copy
@@ -48,7 +46,7 @@ ITA_FFT_API void ITAFFTUtils::Convert( const ITAHDFTSpectra* pSpectra, ITASample
 	return;
 }
 
-ITA_FFT_API void ITAFFTUtils::Export( const ITAHDFTSpectrum* pSpectrum, const std::string& sFilePath, bool bNormalize /*= false */ )
+void ITAFFTUtils::Export( const ITABase::CHDFTSpectrum* pSpectrum, const std::string& sFilePath, bool bNormalize /*= false */ )
 {
 	std::string sFilePathComplete = sFilePath;
 	if( getFilenameSuffix( sFilePath ).empty() )
@@ -65,7 +63,7 @@ ITA_FFT_API void ITAFFTUtils::Export( const ITAHDFTSpectrum* pSpectrum, const st
 	return;
 }
 
-ITA_FFT_API void ITAFFTUtils::Export( const ITAHDFTSpectra* pSpectra, const std::string& sFilePath, bool bNormalize /*= false */ )
+void ITAFFTUtils::Export( const ITABase::CHDFTSpectra* pSpectra, const std::string& sFilePath, bool bNormalize /*= false */ )
 {
 	std::string sFilePathComplete = sFilePath;
 	if( getFilenameSuffix( sFilePath ).empty() )
