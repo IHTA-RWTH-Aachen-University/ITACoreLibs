@@ -24,6 +24,7 @@
 #include <vector>
 
 #include <ITADataSourceRealization.h>
+#include <ITAHDFTSpectra.h>
 
 // Forward declarations
 class ITAUPConvolution;
@@ -31,7 +32,6 @@ class ITAUPFilter;
 class ITAUPFilterPool;
 class ITAUPTrigger;
 class ITADatasource;
-class ITAHDFTSpectra;
 
 //! ITACircularNCTCStreamFilter realizes the CTC filtering
 /**
@@ -66,7 +66,7 @@ public:
 	ITADatasource* GetOutputDatasource() const;
 
 	//! Exchange filters
-	void ExchangeFilters( const std::vector< ITAHDFTSpectra* >& vpCTCFilter );
+	void ExchangeFilters( const std::vector< ITABase::CHDFTSpectra* >& vpCTCFilter );
 
 	//! Set gains of loudspeaker two-channel connvolvers (N-sized vector of floats)
 	void SetGains( const std::vector< float >& vfGains, bool bSetImmediately=false );

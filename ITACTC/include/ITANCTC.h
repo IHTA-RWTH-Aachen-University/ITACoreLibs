@@ -278,7 +278,7 @@ public:
 	/**
 	  * \important	Not thread safe
 	  */
-	bool GetHRTF( std::vector< ITAHDFTSpectra* >& vpHRTF ) const;
+	bool GetHRTF( std::vector< ITABase::CHDFTSpectra* >& vpHRTF ) const;
 
 	//! Returns the currently used head pose
 	/**
@@ -300,10 +300,10 @@ public:
 	  *
 	  * @note Will raise ITAException on error
 	  */
-	void CalculateFilter( std::vector< ITAHDFTSpectra* >& vpSpectra ) const;
+	void CalculateFilter( std::vector< ITABase::CHDFTSpectra* >& vpSpectra ) const;
 
 	//! Calculate the Wiener-Hopf factorization
-	void WienerHopfFactorization( const ITAHDFTSpectrum* voSpecIn, ITAHDFTSpectrum* voSpecOutPlus, ITAHDFTSpectrum* voSpecOutMinus );
+	void WienerHopfFactorization( const ITABase::CHDFTSpectrum* voSpecIn, ITABase::CHDFTSpectrum* voSpecOutPlus, ITABase::CHDFTSpectrum* voSpecOutMinus );
 
 protected:
 
@@ -323,10 +323,10 @@ private:
 	mutable ITASampleFrame m_sfCTC_temp;	//!< Internal CTC helper
 
 	std::vector< float > m_vfWeights;				//!< Diagonal values for the weighting matrix (W or Z), only non-zero entries allowed
-	std::vector< ITAHDFTSpectra* > m_vpHRTFs;		//!< N-dim vector with two-channel HRTF sets for each LS direction
-	std::vector< ITAHDFTSpectra* > m_vpHelper2x2;	//!< Two-by-two helper matrix
-	ITAHDFTSpectrum* t;		//!< Helper
-	ITAHDFTSpectrum* det;	//!< Helper
+	std::vector< ITABase::CHDFTSpectra* > m_vpHRTFs;		//!< N-dim vector with two-channel HRTF sets for each LS direction
+	std::vector< ITABase::CHDFTSpectra* > m_vpHelper2x2;	//!< Two-by-two helper matrix
+	ITABase::CHDFTSpectrum* t;		//!< Helper
+	ITABase::CHDFTSpectrum* det;	//!< Helper
 
 	int GetLoudspeakerSide( const int ) const;
 

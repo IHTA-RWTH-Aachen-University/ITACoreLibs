@@ -76,7 +76,7 @@ ITADatasource* ITANCTCStreamFilter::GetOutputDatasource() const
 	return m_pdsOutput;
 }
 
-void ITANCTCStreamFilter::ExchangeFilters( const std::vector< ITAHDFTSpectra* >& vpCTCFilter )
+void ITANCTCStreamFilter::ExchangeFilters( const std::vector< ITABase::CHDFTSpectra* >& vpCTCFilter )
 {
 	// Helper (todo jst: use member variable for less alloc)
 	ITASampleBuffer sbImpulseResponse( oConfig.iFilterLength, true );
@@ -88,10 +88,10 @@ void ITANCTCStreamFilter::ExchangeFilters( const std::vector< ITAHDFTSpectra* >&
 	
 	for( int n=0; n < oConfig.N; n++ )
 	{
-		const ITAHDFTSpectra* oCTCFilter( vpCTCFilter[n] );
+		const ITABase::CHDFTSpectra* oCTCFilter( vpCTCFilter[ n ] );
 
-		const ITAHDFTSpectrum& oCTCFilterL( *(*oCTCFilter)[0] );
-		const ITAHDFTSpectrum& oCTCFilterR( *(*oCTCFilter)[1] );
+		const ITABase::CHDFTSpectrum& oCTCFilterL( *( *oCTCFilter )[ 0 ] );
+		const ITABase::CHDFTSpectrum& oCTCFilterR( *( *oCTCFilter )[ 1 ] );
 
 		int iIdxLeft = 2*n+0;
 		int iIdxRight = iIdxLeft+1;
