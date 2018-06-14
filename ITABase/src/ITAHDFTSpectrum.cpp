@@ -10,15 +10,17 @@
 #include <cmath>
 #include <stdio.h>
 
+using namespace ITABase;
 
-ITAHDFTSpectrum::ITAHDFTSpectrum()
+
+CHDFTSpectrum::CHDFTSpectrum()
 	: m_iSize( 0 )
 	, m_iDFTSize( 0 )
 	, m_fSampleRate( 0 )
 {
 }
 
-ITAHDFTSpectrum::ITAHDFTSpectrum( const float fSampleRate, const int iDFTSize, const bool bZeroInit )
+CHDFTSpectrum::CHDFTSpectrum( const float fSampleRate, const int iDFTSize, const bool bZeroInit )
 	: m_iSize( -1 )
 	, m_iDFTSize( iDFTSize )
 	, m_fSampleRate( fSampleRate )
@@ -27,7 +29,7 @@ ITAHDFTSpectrum::ITAHDFTSpectrum( const float fSampleRate, const int iDFTSize, c
 	Init( iDFTSize, bZeroInit ); // sets size and resolution
 }
 
-ITAHDFTSpectrum::ITAHDFTSpectrum( const ITAHDFTSpectrum* pSource )
+CHDFTSpectrum::CHDFTSpectrum( const CHDFTSpectrum* pSource )
 	: m_iSize( 0 )
 	, m_iDFTSize( 0 )
 	, m_fSampleRate( 0 )
@@ -37,7 +39,7 @@ ITAHDFTSpectrum::ITAHDFTSpectrum( const ITAHDFTSpectrum* pSource )
 	CopyFrom( *pSource );
 }
 
-ITAHDFTSpectrum::ITAHDFTSpectrum( const ITAHDFTSpectrum& oSource )
+CHDFTSpectrum::CHDFTSpectrum( const CHDFTSpectrum& oSource )
 	: m_iSize( 0 )
 	, m_iDFTSize( 0 )
 	, m_fSampleRate( 0 )
@@ -47,11 +49,11 @@ ITAHDFTSpectrum::ITAHDFTSpectrum( const ITAHDFTSpectrum& oSource )
 	CopyFrom( oSource );
 }
 
-ITAHDFTSpectrum::~ITAHDFTSpectrum()
+CHDFTSpectrum::~CHDFTSpectrum()
 {
 }
 
-void ITAHDFTSpectrum::Init( const int iDFTSize, const bool bZeroinit )
+void CHDFTSpectrum::Init( const int iDFTSize, const bool bZeroinit )
 {
 	m_iDFTSize = iDFTSize;
 	m_iSize = ( int ) floor( ( float ) m_iDFTSize / 2.0 ) + 1;
@@ -65,27 +67,27 @@ void ITAHDFTSpectrum::Init( const int iDFTSize, const bool bZeroinit )
 			m_vfData[ i ] = 0.0f;
 }
 
-int ITAHDFTSpectrum::GetSize() const
+int CHDFTSpectrum::GetSize() const
 {
 	return m_iSize;
 }
 
-int ITAHDFTSpectrum::GetDFTSize() const
+int CHDFTSpectrum::GetDFTSize() const
 {
 	return m_iDFTSize;
 }
 
-float ITAHDFTSpectrum::GetSampleRate() const
+float CHDFTSpectrum::GetSampleRate() const
 {
 	return m_fSampleRate;
 }
 
-void ITAHDFTSpectrum::SetSampleRate( const float fSampleRate )
+void CHDFTSpectrum::SetSampleRate( const float fSampleRate )
 {
 	m_fSampleRate = fSampleRate;
 }
 
-float ITAHDFTSpectrum::GetFrequencyResolution() const
+float CHDFTSpectrum::GetFrequencyResolution() const
 {
 	if( m_iDFTSize == 0 || m_fSampleRate <= 0.0f )
 		ITA_EXCEPT_INVALID_PARAMETER( "DFT size or sampling rate invalid" );
@@ -93,12 +95,12 @@ float ITAHDFTSpectrum::GetFrequencyResolution() const
 	return ( m_iDFTSize == 0 ? 0 : ( m_fSampleRate / ( float ) m_iDFTSize ) );
 }
 
-float* ITAHDFTSpectrum::GetData() const
+float* CHDFTSpectrum::GetData() const
 {
 	return &m_vfData[ 0 ];
 }
 
-void ITAHDFTSpectrum::SetUnity()
+void CHDFTSpectrum::SetUnity()
 {
 	for( int i = 0; i < m_iSize; i++ )
 	{
@@ -111,7 +113,7 @@ void ITAHDFTSpectrum::SetUnity()
 	return;
 }
 
-void ITAHDFTSpectrum::SetZero()
+void CHDFTSpectrum::SetZero()
 {
 	for( int i = 0; i < m_iSize; i++ )
 	{
@@ -124,7 +126,7 @@ void ITAHDFTSpectrum::SetZero()
 	return;
 }
 
-void ITAHDFTSpectrum::Add( const float fReal, const float fImag )
+void CHDFTSpectrum::Add( const float fReal, const float fImag )
 {
 	for( int i = 0; i < 2 * m_iSize; i += 2 ) {
 		m_vfData[ i ] += fReal;
@@ -132,17 +134,17 @@ void ITAHDFTSpectrum::Add( const float fReal, const float fImag )
 	}
 }
 
-void ITAHDFTSpectrum::SetCoeffRI( const int iIndex, const float fReal, const float fImag )
+void CHDFTSpectrum::SetCoeffRI( const int iIndex, const float fReal, const float fImag )
 {
 	SetCoeffsRI( iIndex, 1, fReal, fImag );
 }
 
-void ITAHDFTSpectrum::SetCoeffsRI( const float fReal, const float fImag )
+void CHDFTSpectrum::SetCoeffsRI( const float fReal, const float fImag )
 {
 	SetCoeffsRI( 0, m_iSize, fReal, fImag );
 }
 
-void ITAHDFTSpectrum::SetCoeffsRI( const int iOffset, const int iCount, const  float fReal, const  float fImag )
+void CHDFTSpectrum::SetCoeffsRI( const int iOffset, const int iCount, const  float fReal, const  float fImag )
 {
 	if( ( iOffset < 0 ) || ( iOffset >= m_iSize ) || ( iCount < 0 ) || ( iOffset + iCount > m_iSize ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Index/count out of bounds" );
@@ -153,17 +155,17 @@ void ITAHDFTSpectrum::SetCoeffsRI( const int iOffset, const int iCount, const  f
 	}
 }
 
-void ITAHDFTSpectrum::SetCoeffMP( const int iIndex, const float fMagnitude, const float fPhase )
+void CHDFTSpectrum::SetCoeffMP( const int iIndex, const float fMagnitude, const float fPhase )
 {
 	SetCoeffsMP( iIndex, 1, fMagnitude, fPhase );
 }
 
-void ITAHDFTSpectrum::SetCoeffsMP( const  float fMagnitude, const  float fPhase )
+void CHDFTSpectrum::SetCoeffsMP( const  float fMagnitude, const  float fPhase )
 {
 	SetCoeffsMP( 0, m_iSize, fMagnitude, fPhase );
 }
 
-void ITAHDFTSpectrum::SetCoeffsMP( const int iOffset, const  int iCount, const  float fMagnitude, const float fPhase )
+void CHDFTSpectrum::SetCoeffsMP( const int iOffset, const  int iCount, const  float fMagnitude, const float fPhase )
 {
 	if( ( iOffset < 0 ) || ( iOffset >= m_iSize ) || ( iCount < 0 ) || ( iOffset + iCount > m_iSize ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Index/count out of bounds" );
@@ -171,17 +173,17 @@ void ITAHDFTSpectrum::SetCoeffsMP( const int iOffset, const  int iCount, const  
 	SetCoeffsRI( fMagnitude * cos( fPhase ), fMagnitude * sin( fPhase ) );
 }
 
-void ITAHDFTSpectrum::SetMagnitudePreservePhase( const int iIndex, const  float fMagnitude )
+void CHDFTSpectrum::SetMagnitudePreservePhase( const int iIndex, const  float fMagnitude )
 {
 	SetMagnitudesPreservePhases( iIndex, 1, fMagnitude );
 }
 
-void ITAHDFTSpectrum::SetMagnitudesPreservePhases( const float fMagnitude )
+void CHDFTSpectrum::SetMagnitudesPreservePhases( const float fMagnitude )
 {
 	SetMagnitudesPreservePhases( 0, m_iSize, fMagnitude );
 }
 
-void ITAHDFTSpectrum::SetMagnitudesPreservePhases( const  int iOffset, const int iCount, const float fMagnitude )
+void CHDFTSpectrum::SetMagnitudesPreservePhases( const  int iOffset, const int iCount, const float fMagnitude )
 {
 	if( ( iOffset < 0 ) || ( iOffset >= m_iSize ) || ( iCount < 0 ) || ( iOffset + iCount > m_iSize ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Index/count out of bounds" );
@@ -190,17 +192,17 @@ void ITAHDFTSpectrum::SetMagnitudesPreservePhases( const  int iOffset, const int
 		csabsparg( m_vfData[ 2 * i ], m_vfData[ 2 * i + 1 ], fMagnitude, m_vfData[ 2 * i ], m_vfData[ 2 * i + 1 ] );
 }
 
-void ITAHDFTSpectrum::SetPhasePreserveMagnitude( const int iIndex, const  float fPhase )
+void CHDFTSpectrum::SetPhasePreserveMagnitude( const int iIndex, const  float fPhase )
 {
 	SetPhasesPreserveMagnitudes( iIndex, 1, fPhase );
 }
 
-void ITAHDFTSpectrum::SetPhasesPreserveMagnitudes( const float fPhase )
+void CHDFTSpectrum::SetPhasesPreserveMagnitudes( const float fPhase )
 {
 	SetPhasesPreserveMagnitudes( 0, m_iSize, fPhase );
 }
 
-void ITAHDFTSpectrum::SetPhasesPreserveMagnitudes( const  int iOffset, const  int iCount, const float fPhase )
+void CHDFTSpectrum::SetPhasesPreserveMagnitudes( const  int iOffset, const  int iCount, const float fPhase )
 {
 	if( ( iOffset < 0 ) || ( iOffset >= m_iSize ) || ( iCount < 0 ) || ( iOffset + iCount > m_iSize ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Index/count out of bounds" );
@@ -209,7 +211,7 @@ void ITAHDFTSpectrum::SetPhasesPreserveMagnitudes( const  int iOffset, const  in
 		csargpabs( m_vfData[ 2 * i ], m_vfData[ 2 * i + 1 ], fPhase, m_vfData[ 2 * i ], m_vfData[ 2 * i + 1 ] );
 }
 
-void ITAHDFTSpectrum::Sub( const float fReal, const float fImag )
+void CHDFTSpectrum::Sub( const float fReal, const float fImag )
 {
 	for( int i = 0; i < 2 * m_iSize; i += 2 )
 	{
@@ -218,7 +220,7 @@ void ITAHDFTSpectrum::Sub( const float fReal, const float fImag )
 	}
 }
 
-void ITAHDFTSpectrum::Add( const ITAHDFTSpectrum& s )
+void CHDFTSpectrum::Add( const CHDFTSpectrum& s )
 {
 	if( s.GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Spectra must have the same size" );
@@ -226,7 +228,7 @@ void ITAHDFTSpectrum::Add( const ITAHDFTSpectrum& s )
 	fm_add( GetData(), s.GetData(), 2 * m_iSize );
 }
 
-void ITAHDFTSpectrum::Add( const ITAHDFTSpectrum* pSource )
+void CHDFTSpectrum::Add( const CHDFTSpectrum* pSource )
 {
 	if( pSource->GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Source spectrum must be of same size" );
@@ -236,7 +238,7 @@ void ITAHDFTSpectrum::Add( const ITAHDFTSpectrum* pSource )
 	return;
 }
 
-void ITAHDFTSpectrum::Sub( const ITAHDFTSpectrum& s )
+void CHDFTSpectrum::Sub( const CHDFTSpectrum& s )
 {
 	if( s.GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Spectra must have the same size" );
@@ -244,7 +246,7 @@ void ITAHDFTSpectrum::Sub( const ITAHDFTSpectrum& s )
 	fm_sub( GetData(), s.GetData(), 2 * m_iSize );
 }
 
-void ITAHDFTSpectrum::Sub( const ITAHDFTSpectrum* pSource )
+void CHDFTSpectrum::Sub( const CHDFTSpectrum* pSource )
 {
 	if( pSource->GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Source spectrum must be of same size" );
@@ -254,7 +256,7 @@ void ITAHDFTSpectrum::Sub( const ITAHDFTSpectrum* pSource )
 	return;
 }
 
-void ITAHDFTSpectrum::Mul( const ITAHDFTSpectrum& s )
+void CHDFTSpectrum::Mul( const CHDFTSpectrum& s )
 {
 	if( s.GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Spectra must have the same size" );
@@ -264,7 +266,7 @@ void ITAHDFTSpectrum::Mul( const ITAHDFTSpectrum& s )
 	return;
 }
 
-void ITAHDFTSpectrum::Mul( const ITAHDFTSpectrum* pSource )
+void CHDFTSpectrum::Mul( const CHDFTSpectrum* pSource )
 {
 	if( pSource->GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Spectra must have the same size" );
@@ -292,7 +294,7 @@ void ITAHDFTSpectrum::Mul( const ITAHDFTSpectrum* pSource )
 	return;
 }
 
-void ITAHDFTSpectrum::MulConj( const ITAHDFTSpectrum* pSource )
+void CHDFTSpectrum::MulConj( const CHDFTSpectrum* pSource )
 {
 	if( pSource->GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Source spectrum must be of same size" );
@@ -320,13 +322,13 @@ void ITAHDFTSpectrum::MulConj( const ITAHDFTSpectrum* pSource )
 	return;
 }
 
-void ITAHDFTSpectrum::Mul( const float fFactor )
+void CHDFTSpectrum::Mul( const float fFactor )
 {
 	fm_mul( GetData(), fFactor, m_iSize * 2 );
 	return;
 }
 
-void ITAHDFTSpectrum::Div( const ITAHDFTSpectrum& s )
+void CHDFTSpectrum::Div( const CHDFTSpectrum& s )
 {
 	if( s.GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Spectra must have the same size" );
@@ -336,7 +338,7 @@ void ITAHDFTSpectrum::Div( const ITAHDFTSpectrum& s )
 	return;
 }
 
-void ITAHDFTSpectrum::Div( const ITAHDFTSpectrum* pSource )
+void CHDFTSpectrum::Div( const CHDFTSpectrum* pSource )
 {
 	if( pSource->GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Source spectrum must be of same size" );
@@ -346,7 +348,7 @@ void ITAHDFTSpectrum::Div( const ITAHDFTSpectrum* pSource )
 	return;
 }
 
-float ITAHDFTSpectrum::CalcMagnitude( const  int iIndex ) const
+float CHDFTSpectrum::CalcMagnitude( const  int iIndex ) const
 {
 	if( iIndex >= m_iDFTSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Index out of range" );
@@ -354,21 +356,21 @@ float ITAHDFTSpectrum::CalcMagnitude( const  int iIndex ) const
 	return cabsf( m_vfData[ 2 * iIndex ], m_vfData[ 2 * iIndex + 1 ] );
 }
 
-void ITAHDFTSpectrum::CalcMagnitudes( float* pfMagnitudes ) const
+void CHDFTSpectrum::CalcMagnitudes( float* pfMagnitudes ) const
 {
 	if( pfMagnitudes )
 		for( int i = 0; i < m_iSize; i++ )
 			pfMagnitudes[ i ] = CalcMagnitude( i );
 }
 
-void ITAHDFTSpectrum::CalcPhases( float* pfPhases )
+void CHDFTSpectrum::CalcPhases( float* pfPhases )
 {
 	if( pfPhases )
 		for( int i = 0; i < m_iSize; i++ )
 			pfPhases[ i ] = canglef( m_vfData[ 2 * i ], m_vfData[ 2 * i + 1 ] );
 }
 
-void ITAHDFTSpectrum::Log( const  bool bComplex )
+void CHDFTSpectrum::Log( const  bool bComplex )
 {
 	for( int i = 0; i < m_iSize; i++ )
 	{
@@ -388,7 +390,7 @@ void ITAHDFTSpectrum::Log( const  bool bComplex )
 	}
 }
 
-void ITAHDFTSpectrum::Exp( const  bool bComplex )
+void CHDFTSpectrum::Exp( const  bool bComplex )
 {
 	for( int i = 0; i < m_iSize; i++
 		){
@@ -408,23 +410,23 @@ void ITAHDFTSpectrum::Exp( const  bool bComplex )
 	}
 }
 
-void ITAHDFTSpectrum::Negate() {
+void CHDFTSpectrum::Negate() {
 	for( int i = 0; i < 2 * m_iSize; i++ )
 		m_vfData[ i ] = -m_vfData[ i ];
 }
 
-void ITAHDFTSpectrum::Conjugate() {
+void CHDFTSpectrum::Conjugate() {
 	for( int i = 0; i < m_iSize; i++ )
 		m_vfData[ 2 * i + 1 ] *= -1;
 }
 
-float ITAHDFTSpectrum::FindMax() const
+float CHDFTSpectrum::FindMax() const
 {
 	int iDummy;
 	return FindMax( iDummy );
 }
 
-float ITAHDFTSpectrum::FindMax( int& iMaxIndex ) const
+float CHDFTSpectrum::FindMax( int& iMaxIndex ) const
 {
 	int i = 0;
 	float x = 0;
@@ -441,7 +443,7 @@ float ITAHDFTSpectrum::FindMax( int& iMaxIndex ) const
 	return x;
 }
 
-void ITAHDFTSpectrum::CopyFrom( const ITAHDFTSpectrum& s )
+void CHDFTSpectrum::CopyFrom( const CHDFTSpectrum& s )
 {
 	if( s.GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Spectra must have the same size" );
@@ -449,7 +451,7 @@ void ITAHDFTSpectrum::CopyFrom( const ITAHDFTSpectrum& s )
 	fm_copy( GetData(), s.GetData(), m_iSize * 2 );
 }
 
-void ITAHDFTSpectrum::CopyFrom( const ITAHDFTSpectrum& s, const int iOffset, const  int iCount )
+void CHDFTSpectrum::CopyFrom( const CHDFTSpectrum& s, const int iOffset, const  int iCount )
 {
 	if( s.GetSize() != m_iSize )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Spectra must have the same size" );
@@ -459,7 +461,7 @@ void ITAHDFTSpectrum::CopyFrom( const ITAHDFTSpectrum& s, const int iOffset, con
 		m_vfData[ i ] = s.GetData()[ i ];
 }
 
-ITAHDFTSpectrum& ITAHDFTSpectrum::operator=( const ITAHDFTSpectrum& rhs )
+CHDFTSpectrum& CHDFTSpectrum::operator=( const CHDFTSpectrum& rhs )
 {
 	// Selbstzuweisung abfangen
 	if( &rhs == this ) return *this;
@@ -474,7 +476,7 @@ ITAHDFTSpectrum& ITAHDFTSpectrum::operator=( const ITAHDFTSpectrum& rhs )
 	return *this;
 }
 
-std::string ITAHDFTSpectrum::ToString()
+std::string CHDFTSpectrum::ToString()
 {
 	std::string s = IntToString( m_iSize ) + " complex coefficients; spectrum = (";
 	for( int i = 0; i < 2 * m_iSize; i += 2 )
@@ -487,7 +489,7 @@ std::string ITAHDFTSpectrum::ToString()
 	return s;
 }
 
-float ITAHDFTSpectrum::GetEnergy() const
+float CHDFTSpectrum::GetEnergy() const
 {
 	float energy = 0;
 	for( int i = 0; i < m_iSize; i++ ) {
@@ -497,14 +499,14 @@ float ITAHDFTSpectrum::GetEnergy() const
 	return energy / ( ( float ) m_iSize );
 }
 
-void ITAHDFTSpectrum::Copy( const ITAHDFTSpectrum* pSource )
+void CHDFTSpectrum::Copy( const CHDFTSpectrum* pSource )
 {
 	// TODO: FastMath? Jetzt gibt es Probleme mit SIMD-Alignment?
 	for( int i = 0; i < 2 * m_iSize; i++ )
 		m_vfData[ i ] = pSource->GetData()[ i ];
 }
 
-void ITAHDFTSpectrum::SetCoeff( const int iIndex, std::complex< float >& cfCoeff )
+void CHDFTSpectrum::SetCoeff( const int iIndex, std::complex< float >& cfCoeff )
 {
 	SetCoeffRI( iIndex, cfCoeff.real(), cfCoeff.imag() );
 }

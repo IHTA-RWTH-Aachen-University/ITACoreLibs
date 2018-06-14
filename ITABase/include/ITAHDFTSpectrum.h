@@ -25,200 +25,205 @@
 #include <string>
 #include <vector>
 
-/**
- * Diese Klasse realisiert half-size DFT-Spektren. Dies sind die DFT-Spektren
- * rein reellwertiger Signale, wie sie in der Akustik/Audiosignalverarbeitung
- * üblich sind. Das DFT-Spektrum solcher Signale erfüllt die Hermitische Symetrie.
- * Daher müssen von n komplexwertigen diskreten Fourierkoeffizienten eines
- * vollständigen DFT-Spektrums nur n/2+1 komplexwertigen Koeffizienten
- * gespeichert werden.
- *
- * Grundsätzlich werden die komplexwertigen Fourierkoeffizienten im
- * interleaved Speicherlayout abgelegt, d.h. Re(0), Im(0), Re(1), Im(1), ...
- *
- * Die Klasse stellt Methoden für die Arbeit mit solchen Spektren bereit.
- *
- */
-
-class ITA_BASE_API ITAHDFTSpectrum
+namespace ITABase
 {
-public:
-	//! Standard-Konstruktor
-	ITAHDFTSpectrum();
 
-	//! Constructor
 	/**
-	  * Erzeugt ein Spektrum mit vorgegebener Größe und optional zu Null gesetztem Puffer
-	  *
-	  * \param fSampleRate Sampling rate
-	  * \param iDFTSize DFT-Spektrum-Größe
-	  * \param bZeroInit Setzt den Speicher bei wahr auf Null
-	  */
-	explicit ITAHDFTSpectrum( const float fSampleRate, const int iDFTSize, const bool bZeroInit );
-
-	//! Kopierkonstruktor (Zeiger)
-	/**
-	 * Erzeugt einen unabhängiges Spektrum als Kopie des gegebenen Spektrums.
-	 * Das neue Spektrum hat die selbe Länge und enthält die gleichen Werte
-	 * wie das Quellspektrum.
+	 * Diese Klasse realisiert half-size DFT-Spektren. Dies sind die DFT-Spektren
+	 * rein reellwertiger Signale, wie sie in der Akustik/Audiosignalverarbeitung
+	 * üblich sind. Das DFT-Spektrum solcher Signale erfüllt die Hermitische Symetrie.
+	 * Daher müssen von n komplexwertigen diskreten Fourierkoeffizienten eines
+	 * vollständigen DFT-Spektrums nur n/2+1 komplexwertigen Koeffizienten
+	 * gespeichert werden.
 	 *
-	 * \param pSource Zeiger auf das Quellspektrum
-	 */
-	explicit ITAHDFTSpectrum( const ITAHDFTSpectrum* pSource );
-
-	//! Kopierkonstruktor (Referenz)
-	/**
-	 * Erzeugt einen unabhängiges Spektrum als Kopie des gegebenen Spektrums.
-	 * Das neue Spektrum hat die selbe Länge und enthält die gleichen Werte
-	 * wie das Quellspektrum.
+	 * Grundsätzlich werden die komplexwertigen Fourierkoeffizienten im
+	 * interleaved Speicherlayout abgelegt, d.h. Re(0), Im(0), Re(1), Im(1), ...
 	 *
-	 * \param oSource Zeiger auf das Quellspektrum
+	 * Die Klasse stellt Methoden für die Arbeit mit solchen Spektren bereit.
+	 *
 	 */
-	explicit ITAHDFTSpectrum( const ITAHDFTSpectrum& oSource );
 
-	//! Destruktor
-	virtual ~ITAHDFTSpectrum();
+	class ITA_BASE_API CHDFTSpectrum
+	{
+	public:
+		//! Standard-Konstruktor
+		CHDFTSpectrum();
 
-	// Initialisieren
-	/**
-	 * init(0) gibt belegten Speicher frei
-	 * vorherige Werte werden grundsätzlich verworfen!
-	 */
-	void Init( const int iDFTSize, const bool bZeroinit = true );
+		//! Constructor
+		/**
+		  * Erzeugt ein Spektrum mit vorgegebener Größe und optional zu Null gesetztem Puffer
+		  *
+		  * \param fSampleRate Sampling rate
+		  * \param iDFTSize DFT-Spektrum-Größe
+		  * \param bZeroInit Setzt den Speicher bei wahr auf Null
+		  */
+		explicit CHDFTSpectrum( const float fSampleRate, const int iDFTSize, const bool bZeroInit );
 
-	// Größe des Spektrums (Anzahl Koeffizienten insgesamt) zurückgeben
-	// Hinweis: Symmetrische Koeffizienten werden hier nicht mitgezählt.
-	int GetSize() const;
+		//! Kopierkonstruktor (Zeiger)
+		/**
+		 * Erzeugt einen unabhängiges Spektrum als Kopie des gegebenen Spektrums.
+		 * Das neue Spektrum hat die selbe Länge und enthält die gleichen Werte
+		 * wie das Quellspektrum.
+		 *
+		 * \param pSource Zeiger auf das Quellspektrum
+		 */
+		explicit CHDFTSpectrum( const CHDFTSpectrum* pSource );
 
-	// Länge des korrespondieren Zeitsignals zurückgeben (Größe der DFT)
-	int GetDFTSize() const;
+		//! Kopierkonstruktor (Referenz)
+		/**
+		 * Erzeugt einen unabhängiges Spektrum als Kopie des gegebenen Spektrums.
+		 * Das neue Spektrum hat die selbe Länge und enthält die gleichen Werte
+		 * wie das Quellspektrum.
+		 *
+		 * \param oSource Zeiger auf das Quellspektrum
+		 */
+		explicit CHDFTSpectrum( const CHDFTSpectrum& oSource );
 
-	// Abtastrate des korrespondieren Zeitsignals zurückgeben
-	float GetSampleRate() const;
+		//! Destruktor
+		virtual ~CHDFTSpectrum();
 
-	// Abtastrate des korrespondieren Zeitsignals setzen
-	void SetSampleRate( const float fSampleRate );
+		// Initialisieren
+		/**
+		 * init(0) gibt belegten Speicher frei
+		 * vorherige Werte werden grundsätzlich verworfen!
+		 */
+		void Init( const int iDFTSize, const bool bZeroinit = true );
 
-	// Frequenzauflösung des Spektrums [Hz] zurückgeben
-	float GetFrequencyResolution() const;
+		// Größe des Spektrums (Anzahl Koeffizienten insgesamt) zurückgeben
+		// Hinweis: Symmetrische Koeffizienten werden hier nicht mitgezählt.
+		int GetSize() const;
 
-	// Datenzeiger abrufen
-	float* GetData() const;
+		// Länge des korrespondieren Zeitsignals zurückgeben (Größe der DFT)
+		int GetDFTSize() const;
 
-	// DFT Koeffizient(en) setzen (Real-/Imaginärteil bzw. Betrag/Phase)
-	void SetCoeffRI( const  int iIndex, const float fReal, const float fImag = 0 );
-	void SetCoeffsRI( const float fReal, const  float fImag = 0 );
-	void SetCoeffsRI( const  int iOffset, const  int iCount, const  float fReal, const  float fImag = 0 );
+		// Abtastrate des korrespondieren Zeitsignals zurückgeben
+		float GetSampleRate() const;
 
-	//! Set coefficient by index
-	void SetCoeff( const int iIndex, std::complex< float >& cfCoeff );
+		// Abtastrate des korrespondieren Zeitsignals setzen
+		void SetSampleRate( const float fSampleRate );
 
-	void SetCoeffMP( const int iIndex, const  float fMagnitude, const  float fPhase );
-	void SetCoeffsMP( const  float fMagnitude, const float fPhase );
-	void SetCoeffsMP( const int iOffset, const int iCount, const  float fMagnitude, const  float fPhase );
+		// Frequenzauflösung des Spektrums [Hz] zurückgeben
+		float GetFrequencyResolution() const;
 
-	//! Betragswert setzen, vorhandene Phasen erhalten
-	void SetMagnitudePreservePhase( const  int iIndex, const float fMagnitude );
-	void SetMagnitudesPreservePhases( const  float fMagnitude );
-	void SetMagnitudesPreservePhases( const  int iOffset, const  int iCount, const float fMagnitude );
+		// Datenzeiger abrufen
+		float* GetData() const;
 
-	//! Phase setzen, vorhandene Beträge erhalten
-	void SetPhasePreserveMagnitude( const int iIndex, const float fPhase );
-	void SetPhasesPreserveMagnitudes( const float fPhase );
-	void SetPhasesPreserveMagnitudes( const int iOffset, const int iCount, const float fPhase );
+		// DFT Koeffizient(en) setzen (Real-/Imaginärteil bzw. Betrag/Phase)
+		void SetCoeffRI( const  int iIndex, const float fReal, const float fImag = 0 );
+		void SetCoeffsRI( const float fReal, const  float fImag = 0 );
+		void SetCoeffsRI( const  int iOffset, const  int iCount, const  float fReal, const  float fImag = 0 );
 
-	// Konstante addieren
-	void Add( const float fReal, const float fImag = 0 );
-	void Sub( const float fReal, const float fImag = 0 );
+		//! Set coefficient by index
+		void SetCoeff( const int iIndex, std::complex< float >& cfCoeff );
 
-	// Spektrum addieren
-	void Add( const ITAHDFTSpectrum& s );
-	void Add( const ITAHDFTSpectrum* );
-	void Sub( const ITAHDFTSpectrum& s );
-	void Sub( const ITAHDFTSpectrum* );
-	void Mul( const ITAHDFTSpectrum& s );
-	void Mul( const float fFactor );
-	void Mul( const ITAHDFTSpectrum* );
+		void SetCoeffMP( const int iIndex, const  float fMagnitude, const  float fPhase );
+		void SetCoeffsMP( const  float fMagnitude, const float fPhase );
+		void SetCoeffsMP( const int iOffset, const int iCount, const  float fMagnitude, const  float fPhase );
 
-	//! Multiplies the conjugate of the given spectrum without data copy
-	void MulConj( const ITAHDFTSpectrum* );
+		//! Betragswert setzen, vorhandene Phasen erhalten
+		void SetMagnitudePreservePhase( const  int iIndex, const float fMagnitude );
+		void SetMagnitudesPreservePhases( const  float fMagnitude );
+		void SetMagnitudesPreservePhases( const  int iOffset, const  int iCount, const float fMagnitude );
 
-	//! Devide spectrum
-	void Div( const ITAHDFTSpectrum& s );
-	void Div( const ITAHDFTSpectrum* );
+		//! Phase setzen, vorhandene Beträge erhalten
+		void SetPhasePreserveMagnitude( const int iIndex, const float fPhase );
+		void SetPhasesPreserveMagnitudes( const float fPhase );
+		void SetPhasesPreserveMagnitudes( const int iOffset, const int iCount, const float fPhase );
 
-	//! Betragsspektrum berechnen und in gegebenes Array speichern
-	// Zeiger dürfen Null sein
-	void CalcMagnitudes( float* pfMagnitudes ) const;
+		// Konstante addieren
+		void Add( const float fReal, const float fImag = 0 );
+		void Sub( const float fReal, const float fImag = 0 );
 
-	//! Calculates magnitude from real and imaginary part for a given frequency bin
-	float CalcMagnitude( const int iIndex ) const;
+		// Spektrum addieren
+		void Add( const CHDFTSpectrum& s );
+		void Add( const CHDFTSpectrum* );
+		void Sub( const CHDFTSpectrum& s );
+		void Sub( const CHDFTSpectrum* );
+		void Mul( const CHDFTSpectrum& s );
+		void Mul( const float fFactor );
+		void Mul( const CHDFTSpectrum* );
 
-	//! Phasenspektrum berechnen und in gegebenes Array speichern
-	// Zeiger dürfen Null sein
-	void CalcPhases( float* pfPhasess );
+		//! Multiplies the conjugate of the given spectrum without data copy
+		void MulConj( const CHDFTSpectrum* );
 
-	//! Betragsgrößten Koeffizienten ermitteln
-	float FindMax() const;
-	float FindMax( int& iMaxIndex ) const;
+		//! Devide spectrum
+		void Div( const CHDFTSpectrum& s );
+		void Div( const CHDFTSpectrum* );
 
-	//! Negieren (Multiplikation mit -1 bzw. Phasendrehungum 180°)
-	void Negate();
+		//! Betragsspektrum berechnen und in gegebenes Array speichern
+		// Zeiger dürfen Null sein
+		void CalcMagnitudes( float* pfMagnitudes ) const;
 
-	//! Konjugiert das Spectrum
-	void Conjugate();
+		//! Calculates magnitude from real and imaginary part for a given frequency bin
+		float CalcMagnitude( const int iIndex ) const;
 
-	//! Set unity DFT coeffs (re == 1, im == 0)
-	void SetUnity();
+		//! Phasenspektrum berechnen und in gegebenes Array speichern
+		// Zeiger dürfen Null sein
+		void CalcPhases( float* pfPhasess );
 
-	//! Set unity DFT coeffs (re == 1, im == 0)
-	void SetZero();
+		//! Betragsgrößten Koeffizienten ermitteln
+		float FindMax() const;
+		float FindMax( int& iMaxIndex ) const;
 
-	//! Komplexen bzw. rellen natürlichen Logarithmus berechnen
-	/**
-	  * Reller log entspricht dem Betrag des komplexen log.
-	  * Intern wird std::logf verwendet, so dass Betrag 0 den Wert -HUGE_VAL und der relle
-	  * Logarithmus für negative Werte den Wert NAN zurückgibt
-	  */
-	void Log( const bool bComplex = true );
+		//! Negieren (Multiplikation mit -1 bzw. Phasendrehungum 180°)
+		void Negate();
 
-	//! Komplexe bzw. reelle Exponentialfunktion berechnen
-	/**
-	  * Intern wird std::exp verwendet, so dass große Beträge +-HUGE_VAL zurückgeben
-	  */
-	void Exp( const bool bComplex = true );
+		//! Konjugiert das Spectrum
+		void Conjugate();
 
-	//! Alle Filterkoeffizienten eines anderen Spektrums in dieses kopieren
-	void CopyFrom( const ITAHDFTSpectrum& s );
-	void Copy( const ITAHDFTSpectrum* );
+		//! Set unity DFT coeffs (re == 1, im == 0)
+		void SetUnity();
 
-	//! Einen Teil der Filterkoeffizienten eines anderen Spektrums in dieses kopieren
-	void CopyFrom( const ITAHDFTSpectrum& s, const int iOffset, const int iCount );
+		//! Set unity DFT coeffs (re == 1, im == 0)
+		void SetZero();
 
-	//! Zuweisungsoperator
-	/**
-	 * Dieser Operator weist dem Spektrum eines anderen Spektrums zu.
-	 * Hierzu wird zunächst die Größe des Spektrums angepasst.
-	 * Anschließend werden alle Koeffizienten kopiert.
-	 */
-	ITAHDFTSpectrum& operator=( const ITAHDFTSpectrum& rhs );
+		//! Komplexen bzw. rellen natürlichen Logarithmus berechnen
+		/**
+		  * Reller log entspricht dem Betrag des komplexen log.
+		  * Intern wird std::logf verwendet, so dass Betrag 0 den Wert -HUGE_VAL und der relle
+		  * Logarithmus für negative Werte den Wert NAN zurückgibt
+		  */
+		void Log( const bool bComplex = true );
 
-	//! Zeichenkette mit den Werten zurückgeben
-	std::string ToString();
+		//! Komplexe bzw. reelle Exponentialfunktion berechnen
+		/**
+		  * Intern wird std::exp verwendet, so dass große Beträge +-HUGE_VAL zurückgeben
+		  */
+		void Exp( const bool bComplex = true );
 
-	//! Calculates the energy of the spectrum
-	/**
-	* Returns the energy of a HDFTSpectrum as a float
-	*/
-	float GetEnergy() const;
+		//! Alle Filterkoeffizienten eines anderen Spektrums in dieses kopieren
+		void CopyFrom( const CHDFTSpectrum& s );
+		void Copy( const CHDFTSpectrum* );
+
+		//! Einen Teil der Filterkoeffizienten eines anderen Spektrums in dieses kopieren
+		void CopyFrom( const CHDFTSpectrum& s, const int iOffset, const int iCount );
+
+		//! Zuweisungsoperator
+		/**
+		 * Dieser Operator weist dem Spektrum eines anderen Spektrums zu.
+		 * Hierzu wird zunächst die Größe des Spektrums angepasst.
+		 * Anschließend werden alle Koeffizienten kopiert.
+		 */
+		CHDFTSpectrum& operator=( const CHDFTSpectrum& rhs );
+
+		//! Zeichenkette mit den Werten zurückgeben
+		std::string ToString();
+
+		//! Calculates the energy of the spectrum
+		/**
+		* Returns the energy of a HDFTSpectrum as a float
+		*/
+		float GetEnergy() const;
 
 
-private:
-	int m_iSize;
-	int m_iDFTSize;
-	float m_fSampleRate;
+	private:
+		int m_iSize;
+		int m_iDFTSize;
+		float m_fSampleRate;
 
-	mutable std::vector< float > m_vfData;
-};
+		mutable std::vector< float > m_vfData;
+	};
+
+}
 
 #endif // __ITA_HDFT_SPECTRUM_H__

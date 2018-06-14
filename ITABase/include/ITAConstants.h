@@ -24,8 +24,9 @@
 
 // STL
 #include <cmath>
-#include <numeric>
 #include <limits>
+#include <numeric>
+#include <vector>
 
 namespace ITAConstants
 {
@@ -58,6 +59,12 @@ namespace ITAConstants
 	static float MINUS_INFINITY_F = -std::numeric_limits< float >::infinity();
 	static double INFINITY_D = std::numeric_limits< double >::infinity();
 	static double MINUS_INFINITY_D = -std::numeric_limits< double >::infinity();
+
+	static std::vector< float > THIRD_OCTAVE_CENTER_FREQUENCIES_ISO_F = { 20, 25, 31.5f, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000 };
+	static std::vector< double > THIRD_OCTAVE_CENTER_FREQUENCIES_ISO_D = { 20, 25, 31.5f, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000 };
+
+	static std::vector< float > OCTAVE_CENTER_FREQUENCIES_ISO_F = { 31.5f, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 };
+	static std::vector< double > OCTAVE_CENTER_FREQUENCIES_ISO_D = { 31.5f, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 };
 };
 
 #endif // INCLUDE_WATCHER_ITA_CONSTANTS

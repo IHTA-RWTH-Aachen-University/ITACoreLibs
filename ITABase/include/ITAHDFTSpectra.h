@@ -26,84 +26,89 @@
 // STL includes
 #include <vector>
 
-class ITAHDFTSpectrum;
-
-//! Multi-channel half-sided discrete fourier spectra
-/**
-  *
-  * This class describes DFT spectrum data with variable number channels
-  * and provides functionality for manipulation and math operations.
-  *
-  * This class extends the \ITAHDFTSpectrum for multi-channel applications.
-  *
-  */
-class ITA_BASE_API ITAHDFTSpectra
+namespace ITABase
 {
-public:
 
-	//! Constructor that initializes the
-	ITAHDFTSpectra( const float fSampleRate, const int iNumChannels, const int iDFTSize, const bool bZeroInit=true );
+	class CHDFTSpectrum;
 
-	//! Constructor that uses a non-empty HDFTSpectrum vector
-	ITAHDFTSpectra( const std::vector< ITAHDFTSpectrum* >& vpSpectrumVec );
-
-	//! Standard destructor
-	~ITAHDFTSpectra();
-
-	//! Return number of channels
+	//! Multi-channel half-sided discrete fourier spectra
 	/**
-	  * \return Number of spectra / dimension of filter
+	  *
+	  * This class describes DFT spectrum data with variable number channels
+	  * and provides functionality for manipulation and math operations.
+	  *
+	  * This class extends the \ITAHDFTSpectrum for multi-channel applications.
+	  *
 	  */
-	int GetNumChannels() const;
+	class ITA_BASE_API CHDFTSpectra
+	{
+	public:
 
-	//! Return DFT size
-	/**
-	  * \return Number of coeffs + 1 for DC value
-	  */
-	int GetDFTSize() const;
+		//! Constructor that initializes the
+		CHDFTSpectra( const float fSampleRate, const int iNumChannels, const int iDFTSize, const bool bZeroInit = true );
 
-	//! Return sampling rate
-	double GetSampleRate() const;
+		//! Constructor that uses a non-empty HDFTSpectrum vector
+		CHDFTSpectra( const std::vector< CHDFTSpectrum* >& vpSpectrumVec );
 
-	//! Adds the given spectra channel-wise
-	void add( const ITAHDFTSpectra* );
+		//! Standard destructor
+		~CHDFTSpectra();
 
-	//! Subtracts the given spectra channel-wise
-	void sub( const ITAHDFTSpectra* );
+		//! Return number of channels
+		/**
+		  * \return Number of spectra / dimension of filter
+		  */
+		int GetNumChannels() const;
 
-	//! Multiplies the given spectra channel-wise
-	void mul( const ITAHDFTSpectra* );
+		//! Return DFT size
+		/**
+		  * \return Number of coeffs + 1 for DC value
+		  */
+		int GetDFTSize() const;
 
-	//! Multiplies the conjugate of the given spectra without data copy channel-wise
-	void mul_conj( const ITAHDFTSpectra* );
+		//! Return sampling rate
+		double GetSampleRate() const;
 
-	//! Multiplies a scalar
-	void mul_scalar( double );
+		//! Adds the given spectra channel-wise
+		void add( const CHDFTSpectra* );
 
-	//! Divides the given spectra channel-wise
-	void div( const ITAHDFTSpectra* );
+		//! Subtracts the given spectra channel-wise
+		void sub( const CHDFTSpectra* );
 
-	//! Set unity (all coefficiants real one)
-	void SetUnity();
+		//! Multiplies the given spectra channel-wise
+		void mul( const CHDFTSpectra* );
 
-	//! Set unity (all coefficiants real one)
-	void SetZero();
+		//! Multiplies the conjugate of the given spectra without data copy channel-wise
+		void mul_conj( const CHDFTSpectra* );
 
-	//! Copy from another Spectra
-	void CopyFrom(const ITAHDFTSpectra* otherSpectra);
+		//! Multiplies a scalar
+		void mul_scalar( double );
 
-	//! Returns maximum energy from all spectra
-	float GetMaxEnergy( int* piChannelIndex = nullptr ) const;
+		//! Divides the given spectra channel-wise
+		void div( const CHDFTSpectra* );
 
-	//! Subscript operator gives direct access to spectrum channel
-	const ITAHDFTSpectrum* operator[]( const int ) const;
-	ITAHDFTSpectrum* operator[]( const int );
+		//! Set unity (all coefficiants real one)
+		void SetUnity();
 
-private:
-	//! Standard constructor
-	ITAHDFTSpectra();
+		//! Set unity (all coefficiants real one)
+		void SetZero();
 
-	std::vector< ITAHDFTSpectrum* > m_vpSpectra; //! DFT spectra
-};
+		//! Copy from another Spectra
+		void CopyFrom( const CHDFTSpectra* otherSpectra );
+
+		//! Returns maximum energy from all spectra
+		float GetMaxEnergy( int* piChannelIndex = nullptr ) const;
+
+		//! Subscript operator gives direct access to spectrum channel
+		const CHDFTSpectrum* operator[]( const int ) const;
+		CHDFTSpectrum* operator[]( const int );
+
+	private:
+		//! Standard constructor
+		CHDFTSpectra();
+
+		std::vector< CHDFTSpectrum* > m_vpSpectra; //! DFT spectra
+	};
+
+}
 
 #endif // INCLUDE_WATCHER_ITA_HDFT_SPECTRA

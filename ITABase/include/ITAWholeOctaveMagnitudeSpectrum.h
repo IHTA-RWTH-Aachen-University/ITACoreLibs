@@ -21,30 +21,36 @@
 
 #include <ITABaseDefinitions.h>
 #include <ITAMagnitudeSpectrum.h>
+#include <ITAConstants.h>
 
 
-//! Third octave Magnitude spectrum
-/**
-  * Class for third octave magnitude spectra with predefined center frequencies.
-  *
-  * Will raise CITAException on errors.
-  *
-  * @sa 
-  *
-  */
-class ITA_BASE_API CITAThirdOctaveMagnitudeSpectrum : public CITAMagnitudeSpectrum
+namespace ITABase
 {
-public:
-	inline CITAThirdOctaveMagnitudeSpectrum()
-		: CITAMagnitudeSpectrum( 10 )
+
+	//! Third octave Magnitude spectrum
+	/**
+	  * Class for third octave magnitude spectra with predefined center frequencies.
+	  *
+	  * Will raise CITAException on errors.
+	  *
+	  * @sa
+	  *
+	  */
+	class ITA_BASE_API CThirdOctaveMagnitudeSpectrum : public CMagnitudeSpectrum
 	{
-		m_vfCenterFrequencies = { 31.5f, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 };
+	public:
+		inline CThirdOctaveMagnitudeSpectrum()
+			: CMagnitudeSpectrum( 10 )
+		{
+			m_vfCenterFrequencies = ITAConstants::OCTAVE_CENTER_FREQUENCIES_ISO_F;
+		};
+
+		virtual inline ~CThirdOctaveMagnitudeSpectrum() {};
+
+	protected:
+		void SetCenterFrequencies( const std::vector<float>& vfCenterFrequencies );
 	};
 
-	virtual inline ~CITAThirdOctaveMagnitudeSpectrum() {};
-
-protected:
-	void SetCenterFrequencies( const std::vector<float>& vfCenterFrequencies );
-};
+}
 
 #endif // INCLUDE_WATCHER_ITA_THIRD_OCTAVE_MAGNITUDE_SPECTRUM

@@ -4,57 +4,59 @@
 #include <numeric>
 #include <limits>
 
-CITAMagnitudeSpectrum::CITAMagnitudeSpectrum( const int nNumBands )
+using namespace ITABase;
+
+CMagnitudeSpectrum::CMagnitudeSpectrum( const int nNumBands )
 	: CITASpectrum( nNumBands )
 {
 }
 
-std::vector< float > CITAMagnitudeSpectrum::GetMagnitudesCopy() const
+std::vector< float > CMagnitudeSpectrum::GetMagnitudesCopy() const
 {
 	return CITASpectrum::GetValuesCopy();
 }
 
-const std::vector< float >& CITAMagnitudeSpectrum::GetMagnitudes() const
+const std::vector< float >& CMagnitudeSpectrum::GetMagnitudes() const
 {
 	return CITASpectrum::GetValues();
 }
 
-void CITAMagnitudeSpectrum::SetMagnitudes( const std::vector< float >& vfMagnitudes )
+void CMagnitudeSpectrum::SetMagnitudes( const std::vector< float >& vfMagnitudes )
 {
 	CITASpectrum::SetValues( vfMagnitudes );
 }
 
-void CITAMagnitudeSpectrum::SetMagnitude( const int iFrequencyBandIndex, const float fMagnitudeValue )
+void CMagnitudeSpectrum::SetMagnitude( const int iFrequencyBandIndex, const float fMagnitudeValue )
 {
 	CITASpectrum::SetValue( iFrequencyBandIndex, fMagnitudeValue );
 }
 
 // ----- ----------- -------------------
 
-CITADecibelMagnitudeSpectrum::CITADecibelMagnitudeSpectrum( const int iNumBands )
-	: CITAMagnitudeSpectrum( iNumBands )
+CDecibelMagnitudeSpectrum::CDecibelMagnitudeSpectrum( const int iNumBands )
+	: CMagnitudeSpectrum( iNumBands )
 {
 	CITASpectrum::SetValueUnit( "dB" );
 }
 
-CITADecibelMagnitudeSpectrum::~CITADecibelMagnitudeSpectrum()
+CDecibelMagnitudeSpectrum::~CDecibelMagnitudeSpectrum()
 {
 
 }
 
-void CITADecibelMagnitudeSpectrum::SetIdentity()
+void CDecibelMagnitudeSpectrum::SetIdentity()
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
 		m_vfValues[ n ] = 0;
 }
 
-void CITADecibelMagnitudeSpectrum::SetZero()
+void CDecibelMagnitudeSpectrum::SetZero()
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
 		m_vfValues[ n ] = -std::numeric_limits< float >::infinity();
 }
 
-bool CITADecibelMagnitudeSpectrum::IsIdentity() const
+bool CDecibelMagnitudeSpectrum::IsIdentity() const
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
 	{
@@ -65,7 +67,7 @@ bool CITADecibelMagnitudeSpectrum::IsIdentity() const
 	return true;
 }
 
-bool CITADecibelMagnitudeSpectrum::IsZero() const
+bool CDecibelMagnitudeSpectrum::IsZero() const
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
 	{
@@ -78,30 +80,30 @@ bool CITADecibelMagnitudeSpectrum::IsZero() const
 
 // ----- ----------- -------------------
 
-CITAGainMagnitudeSpectrum::CITAGainMagnitudeSpectrum( const int iNumBands )
-	: CITAMagnitudeSpectrum( iNumBands )
+CGainMagnitudeSpectrum::CGainMagnitudeSpectrum( const int iNumBands )
+	: CMagnitudeSpectrum( iNumBands )
 {
 	CITASpectrum::SetValueUnit( "gain" );
 }
 
-CITAGainMagnitudeSpectrum::~CITAGainMagnitudeSpectrum()
+CGainMagnitudeSpectrum::~CGainMagnitudeSpectrum()
 {
 
 }
 
-void CITAGainMagnitudeSpectrum::SetIdentity()
+void CGainMagnitudeSpectrum::SetIdentity()
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
 		m_vfValues[ n ] = 1.0f;
 }
 
-void CITAGainMagnitudeSpectrum::SetZero()
+void CGainMagnitudeSpectrum::SetZero()
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
 		m_vfValues[ n ] = 0.0f;
 }
 
-bool CITAGainMagnitudeSpectrum::IsIdentity() const
+bool CGainMagnitudeSpectrum::IsIdentity() const
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
 	{
@@ -112,7 +114,7 @@ bool CITAGainMagnitudeSpectrum::IsIdentity() const
 	return true;
 }
 
-bool CITAGainMagnitudeSpectrum::IsZero() const
+bool CGainMagnitudeSpectrum::IsZero() const
 {
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
 	{
