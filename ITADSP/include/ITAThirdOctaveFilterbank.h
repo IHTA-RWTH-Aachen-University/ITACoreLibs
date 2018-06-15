@@ -30,7 +30,7 @@
   * Sie wird durch die Realisierungsmethoden (#FilterbankRealisationMethods) mittels Factory Method
   * erstellt und kann dann Eingabesamples im Process()-Schritt filtern.
   *
-  * Die Datensätze der Terzbandspektren werden durch die Klasse \CITAThirdOctaveMagnitudeSpectrum verwaltet.
+  * Die Datensätze der Terzbandspektren werden durch die Klasse \CThirdOctaveMagnitudeSpectrum verwaltet.
   *
   */
 class ITA_DSP_API CITAThirdOctaveFilterbank

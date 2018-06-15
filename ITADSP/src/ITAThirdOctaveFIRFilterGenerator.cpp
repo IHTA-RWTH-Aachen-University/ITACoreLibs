@@ -20,11 +20,11 @@ CITAThirdOctaveFIRFilterGenerator::CITAThirdOctaveFIRFilterGenerator( const doub
 	, m_pfBuf2( nullptr )
 	, m_bWindow( false )
 {
-	m_iInputFreqs = CThirdOctaveMagnitudeSpectrum::GetNumBands() + 2;
+	m_iInputFreqs = CThirdOctaveGainMagnitudeSpectrum::GetNumBands() + 2;
 	m_pfInputFreqs = fm_falloc( m_iInputFreqs, true );
 	m_pfInputFreqs[ 0 ] = 0;	// Left margin
-	for( int i = 0; i < CThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
-		m_pfInputFreqs[ i + 1 ] = CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ i ];
+	for( int i = 0; i < CThirdOctaveGainMagnitudeSpectrum::GetNumBands(); i++ )
+		m_pfInputFreqs[ i + 1 ] = CThirdOctaveGainMagnitudeSpectrum::GetCenterFrequencies()[ i ];
 	m_pfInputFreqs[ m_iInputFreqs - 1 ] = ( float ) dSampleRate / 2;	// Right margin: Nyquist frequency
 
 	m_pfInputData = fm_falloc( m_iInputFreqs, true );
@@ -102,7 +102,7 @@ void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const ITABase::CThirdOct
 	// 1st step: Interpolate the magnitudes
 
 	m_pfInputData[ 0 ] = 1.0f;
-	for( int i = 0; i < CThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
+	for( int i = 0; i < CThirdOctaveGainMagnitudeSpectrum::GetNumBands(); i++ )
 		 m_pfInputData[ 1 + i ] = float( oTOGainMagnitudes[ i ] );
 	m_pfInputData[ m_iInputFreqs - 1 ] = 0.0f; // @todo jst: check if this is good
 

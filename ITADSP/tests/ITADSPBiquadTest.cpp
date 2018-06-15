@@ -31,8 +31,8 @@
 using namespace std;
 
 const double g_dSampleRate = 44100;
-//const int g_iFilterLength = int( ceil( g_dSampleRate / CITAThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
-const int g_iFilterLength = int( 10 * ceil( g_dSampleRate / CITAThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
+//const int g_iFilterLength = int( ceil( g_dSampleRate / CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
+const int g_iFilterLength = int( 10 * ceil( g_dSampleRate / ITABase::CThirdOctaveGainMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
 
 void TestThirdOctaveFilterGeneratorFIRIdentity();
 void TestThirdOctaveFilterGeneratorFIRZero();
@@ -48,7 +48,7 @@ int main( int, char** )
 
 void TestThirdOctaveFilterGeneratorFIRIdentity()
 {
-	CITAThirdOctaveGainMagnitudeSpectrum oMags;
+	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
 	oMags.SetIdentity();
 
 	ITASampleBuffer oFilter( g_iFilterLength );
@@ -63,7 +63,7 @@ void TestThirdOctaveFilterGeneratorFIRIdentity()
 
 void TestThirdOctaveFilterGeneratorFIRZero()
 {
-	CITAThirdOctaveGainMagnitudeSpectrum oMags;
+	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
 	oMags.SetZero();
 
 	ITASampleBuffer oFilter( g_iFilterLength );
@@ -78,12 +78,12 @@ void TestThirdOctaveFilterGeneratorFIRZero()
 
 void TestThirdOctaveFilterGeneratorFIRSingleBands()
 {
-	ITASampleFrame oFilter( CITAThirdOctaveMagnitudeSpectrum::GetNumBands(), g_iFilterLength, true );
+	ITASampleFrame oFilter( ITABase::CThirdOctaveGainMagnitudeSpectrum::GetNumBands(), g_iFilterLength, true );
 
 	CITAThirdOctaveFIRFilterGenerator oFilterGenerator( g_dSampleRate, g_iFilterLength );
 
-	CITAThirdOctaveGainMagnitudeSpectrum oMags;
-	for( int i = 0; i < CITAThirdOctaveMagnitudeSpectrum::GetNumBands(); i++ )
+	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
+	for( int i = 0; i < ITABase::CThirdOctaveGainMagnitudeSpectrum::GetNumBands(); i++ )
 	{
 		oMags.SetZero();
 		oMags[ i ] = 1.0f;
