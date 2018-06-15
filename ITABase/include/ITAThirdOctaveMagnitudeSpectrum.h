@@ -119,7 +119,7 @@ namespace ITABase
 	  * There is no real difference between a factor and a gain except that gains are commonly used in DSP (i.e. for "gain" control
 	  * of audio signal channels) and factors are more common in acoustic materials such as absorption and transmission "factor".
 	  */
-	typedef CThirdOctaveGainMagnitudeSpectrum CITAThirdOctaveFactorMagnitudeSpectrum;
+	typedef CThirdOctaveGainMagnitudeSpectrum CThirdOctaveFactorMagnitudeSpectrum;
 
 
 
