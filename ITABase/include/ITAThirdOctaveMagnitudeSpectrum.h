@@ -124,16 +124,16 @@ namespace ITABase
 
 
 	//! A decibel magnitude spectrum with values that have been transformed into logarithmic scale. Values are mostly between -\infinity and 0, but can also exceed.
-	class CITAThirdOctaveDecibelMagnitudeSpectrum : public CThirdOctaveMagnitudeSpectrum
+	class CThirdOctaveDecibelMagnitudeSpectrum : public CThirdOctaveMagnitudeSpectrum
 	{
 	public:
-		inline CITAThirdOctaveDecibelMagnitudeSpectrum()
+		inline CThirdOctaveDecibelMagnitudeSpectrum()
 			: CThirdOctaveMagnitudeSpectrum()
 		{
 
 		};
 
-		virtual ~CITAThirdOctaveDecibelMagnitudeSpectrum() {};
+		virtual ~CThirdOctaveDecibelMagnitudeSpectrum() {};
 
 		inline void SetIdentity()
 		{
