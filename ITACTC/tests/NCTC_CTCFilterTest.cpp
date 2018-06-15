@@ -9,6 +9,8 @@
 
 #include <iostream>
 
+using namespace ITABase;
+
 int main( int, char** )
 {
 	// HRIR
@@ -96,9 +98,9 @@ int main( int, char** )
 	ctc.SetHRIR( pHRIR );
 	ctc.UpdateHeadPose( oHead );
 
-	std::vector< ITAHDFTSpectra* > vpCTCFilter;
+	std::vector< CHDFTSpectra* > vpCTCFilter;
 	for( int n=0; n<ctc.GetNumChannels(); n++ )
-		vpCTCFilter.push_back( new ITAHDFTSpectra( oNCTCConfig.fSampleRate, 2, oNCTCConfig.iCTCFilterLength+1, true ) );
+		vpCTCFilter.push_back( new CHDFTSpectra( oNCTCConfig.fSampleRate, 2, oNCTCConfig.iCTCFilterLength+1, true ) );
 	
 	try
 	{
@@ -127,7 +129,7 @@ int main( int, char** )
 	std::cout << " ( " << sw.std_deviation() * 1.0e6 << " us )" << std::endl;
 
 	// Export HRTFs
-	std::vector<ITAHDFTSpectra*> vpHRTF;
+	std::vector<CHDFTSpectra*> vpHRTF;
 
 	ctc.GetHRTF(vpHRTF);
 
