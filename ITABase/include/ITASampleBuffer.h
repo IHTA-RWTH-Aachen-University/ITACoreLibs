@@ -121,7 +121,7 @@ public:
 	/**
 	 * Fades in sample region [iOffset, iOffset+iCount] using given fading function
 	 */
-	void Fade( int iOffset, int iCount, int iFadeDirection, int iFadeFunction );
+	void Fade( int iOffset, int iCount, int iFadingSign, int iFadingFunction = ITABase::FadingFunction::COSINE_SQUARE );
 
 	//! Crossfade
 	/**
@@ -133,8 +133,8 @@ public:
 	 * Danach werden iCount Samples zwischen den beiden Puffern kreuzgeblendet.
 	 * Dahinter folgen nur noch Samples dieses Puffers.
 	 */
-	void Crossfade( const ITASampleBuffer* psbSrc, int iOffset, int iCount, int iFadeDirection, int iFadeFunction );
-	void Crossfade( const ITASampleBuffer& sbSrc, int iOffset, int iCount, int iFadeDirection, int iFadeFunction );
+	void Crossfade( const ITASampleBuffer* psbSrc, int iOffset, int iCount, int iCrossfadeDirection, int iFadingFunction = ITABase::FadingFunction::COSINE_SQUARE );
+	void Crossfade( const ITASampleBuffer& sbSrc, int iOffset, int iCount, int iCrossfadeDirection, int iFadingFunction = ITABase::FadingFunction::COSINE_SQUARE );
 
 	//! Envelope
 	/**
@@ -333,30 +333,10 @@ public:
 
 	//! Werte als Zeichenkette zurückgeben
 	std::string ValuesToString() const;
-	
+
 	void Load( const std::string& sFilePath );
 	void Load( const std::string& sFilePath, float& fSampleRate );
 	void Store( const std::string& sFilePath, const float fSampleRate = 44100.0f ) const;
-
-	//! Überblendfunktionen
-	enum
-	{
-		LINEAR = 0,			//!< Lineare Überblendung aka. Rampe
-		COSINE_SQUARE = 1	//!< Cosinus-Quadrat Überblendung (aka Hanning-Fenster)
-	};
-
-	//! Überblendrichtungen
-	enum
-	{
-		FADE_IN = 0,	//!< Einblenden
-		FADE_OUT = 1	//!< Ausblenden
-	};
-
-	enum
-	{
-		CROSSFADE_TO_SOURCE = 0,	//!< Kreuzblende hin zum Quellsignal
-		CROSSFADE_FROM_SOURCE = 1	//!< Kreuzblende weg vom Quellsignal
-	};
 
 private:
 	int m_iLength;
