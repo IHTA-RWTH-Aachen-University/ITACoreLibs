@@ -49,14 +49,7 @@ public:
 
 		CParams();
 	} oParams;
-
-	//! Output write modes
-	enum
-	{
-		OUTPUT_OVERWRITE = 0, //!< Overwrites output
-		OUTPUT_ADD = 1		  //!< Adds to the output
-	};
-
+	
 	CITABiquad();
 
 	virtual inline ~CITABiquad() {};

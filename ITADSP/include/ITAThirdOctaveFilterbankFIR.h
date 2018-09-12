@@ -45,7 +45,7 @@ public:
 		m_pGenerator = new CITAThirdOctaveFIRFilterGenerator( dSampleRate, m_iFilterLength );
 
 		m_pConvolver = new ITAUPConvolution( iBlockLength, m_iFilterLength );
-		m_pConvolver->SetFilterExchangeMode( ITAUPConvolution::CROSSFADE_COSINE_SQUARE );
+		m_pConvolver->SetFilterExchangeFadingFunction( ITABase::FadingFunction::COSINE_SQUARE );
 		m_pConvolver->SetFilterCrossfadeLength( 32 );
 
 		SetIdentity( false );
@@ -66,7 +66,7 @@ public:
 		fm_zero( m_pfFilter, m_iFilterLength );
 		m_pfFilter[ iLatency ] = 1;
 		pFilter->Load( m_pfFilter, m_iFilterLength );
-		m_pConvolver->ExchangeFilter( pFilter, ( bSmoothChangeover ? ITAUPConvolution::AUTO : ITAUPConvolution::SWITCH ) );
+		m_pConvolver->ExchangeFilter( pFilter, ( bSmoothChangeover ? ITABase::FadingFunction::COSINE_SQUARE : ITABase::FadingFunction::SWITCH ) );
 		pFilter->Release();	// Auto-release
 	}
 
@@ -75,7 +75,7 @@ public:
 		m_pGenerator->GenerateFilter( oMags, m_pfFilter );
 		ITAUPFilter* pFilter = m_pConvolver->RequestFilter();
 		pFilter->Load( m_pfFilter, m_iFilterLength );
-		m_pConvolver->ExchangeFilter( pFilter, ( bSmoothChangeover ? ITAUPConvolution::AUTO : ITAUPConvolution::SWITCH ) );
+		m_pConvolver->ExchangeFilter( pFilter, ( bSmoothChangeover ? ITABase::FadingFunction::COSINE_SQUARE : ITABase::FadingFunction::SWITCH ) );
 		pFilter->Release();	// Auto-release
 	}
 

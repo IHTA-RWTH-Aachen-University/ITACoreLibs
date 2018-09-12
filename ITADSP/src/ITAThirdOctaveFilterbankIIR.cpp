@@ -98,7 +98,7 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_sfTempFilterBuf.GetData(), m_sfTempFilterBuf.GetData(), m_iBlockLength );
 
 				const float fGain = oLatestMagnitudeUpdate.oMags[ i ];
-				const int iOutputWriteMode = ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD );
+				const int iOutputWriteMode = ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD );
 				m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, fGain, iOutputWriteMode );
 			}
 		}
@@ -117,7 +117,7 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 				// Letztes Biquad mit Gain: tmp => output
 				const float fGain1 = m_oMagnitudesInternal[ i ];
 				const float fGain2 = oLatestMagnitudeUpdate.oMags[ i ];
-				m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, fGain1, fGain2, ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD ) );
+				m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, fGain1, fGain2, ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
 			}
 		}
 
@@ -136,7 +136,7 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 				m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_sfTempFilterBuf.GetData(), m_sfTempFilterBuf.GetData(), m_iBlockLength );
 
 			// Letztes Biquad mit Gain: tmp => output
-			m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, m_oMagnitudesInternal[ i ], ( i == 0 ? CITABiquad::OUTPUT_OVERWRITE : CITABiquad::OUTPUT_ADD ) );
+			m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, m_oMagnitudesInternal[ i ], ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
 		}
 	}
 

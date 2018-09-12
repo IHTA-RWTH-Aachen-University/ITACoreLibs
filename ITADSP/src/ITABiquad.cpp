@@ -1,5 +1,6 @@
 ﻿#include <ITABiquad.h>
 #include <ITAException.h>
+#include <ITABaseDefinitions.h>
 
 CITABiquad::CITABiquad()
 {
@@ -49,7 +50,7 @@ void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const i
 	z1 = m_vfAccumulators[ 0 ];
 	z2 = m_vfAccumulators[ 1 ];
 
-	if( iOutputMode == CITABiquad::OUTPUT_ADD )
+	if( iOutputMode == ITABase::MixingMethod::ADD )
 	{
 		for( int i = 0; i < iNumSamples; i++ )
 		{
@@ -61,7 +62,7 @@ void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const i
 			z1 = z0;
 		}
 	}
-	else if( iOutputMode == CITABiquad::OUTPUT_OVERWRITE )
+	else if( iOutputMode == ITABase::MixingMethod::OVERWRITE )
 	{
 		for( int i = 0; i < iNumSamples; i++ )
 		{
@@ -98,7 +99,7 @@ void CITABiquad::Process( const float* pfInputData, float* out, const int iNumSa
 	// Factor for linear gain
 	const float fLinearGainFactor = ( fOutputGain2 - fOutputGain1 ) / float( iNumSamples );
 
-	if( iOutputWriteMode == OUTPUT_ADD )
+	if( iOutputWriteMode == ITABase::MixingMethod::ADD )
 	{
 		for( int i = 0; i < iNumSamples; i++ )
 		{
@@ -113,7 +114,7 @@ void CITABiquad::Process( const float* pfInputData, float* out, const int iNumSa
 		}
 
 	}
-	else if( iOutputWriteMode == CITABiquad::OUTPUT_OVERWRITE )
+	else if( iOutputWriteMode == ITABase::MixingMethod::OVERWRITE )
 	{
 		for( int i = 0; i < iNumSamples; i++ )
 		{
