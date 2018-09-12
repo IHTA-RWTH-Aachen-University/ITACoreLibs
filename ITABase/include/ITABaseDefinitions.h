@@ -31,44 +31,50 @@
 
 namespace ITABase
 {
-	enum MixingMethod
+	namespace MixingMethod
 	{
-		OVERWRITE = 0, //!< Overwrites the target buffer with new samples
-		ADD = 1, //!< Adds (mixes) the new samples to the target buffer
-	};
-
-	enum SwitchingMethod
-	{
-
-	};
+		enum
+		{
+			OVERWRITE = 0, //!< Overwrites the target buffer with new samples
+			ADD = 1, //!< Adds (mixes) the new samples to the target buffer
+		};
+	}
 
 	//! Überblendfunktionen
-	enum FadingFunction
+	namespace FadingFunction
 	{
-		LINEAR = 0,			//!< Lineare Überblendung aka. Rampe
-		COSINE_SQUARE = 1,	//!< Cosinus-Quadrat Überblendung (aka Hanning-Fenster)
-	};
+		enum
+		{
+			SWITCH = -1,
+			LINEAR = 0,			//!< Lineare Überblendung aka. Rampe
+			COSINE_SQUARE,	//!< Cosinus-Quadrat Überblendung (aka Hanning-Fenster)
+		};
+	}
 
 	//! Fading sign
 	/**
 	  * Direction how to fade, i.e. in or out
 	  */
-	enum FadingSign
+	namespace FadingSign
 	{
-		IN = 0,	//!< Fade in
-		OUT = 1,	//!< Fade out
-	};
-
+		enum
+		{
+			FADE_IN = 0,	//!< Fade in
+			FADE_OUT,	//!< Fade out
+		};
+	}
 	//! Crossfade direction
 	/**
 	  * Fading direction from source or to source
 	  */
-	enum CrossfadeDirection
+	namespace CrossfadeDirection
 	{
-		TO_SOURCE = 0,	//!< Crossfade to the source signal
-		OFF_SOURCE = 1,	//!< Crossfade off source signal
-	};
-
+		enum
+		{
+			TO_SOURCE = 0,	//!< Crossfade to the source signal
+			FROM_SOURCE,	//!< Crossfade off source signal
+		};
+	}
 }
 
 #endif // INCLUDE_WATCHER_ITA_BASE_DEFINITIONS

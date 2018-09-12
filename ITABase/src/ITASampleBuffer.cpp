@@ -161,7 +161,7 @@ void ITASampleBuffer::Crossfade( const ITASampleBuffer* psbSrc, int iOffset, int
 	
 	switch( iCrossfadeDirection )
 	{
-	case ITABase::CrossfadeDirection::OFF_SOURCE:
+	case ITABase::CrossfadeDirection::FROM_SOURCE:
 	{
 		// Samples am Anfang kopieren
 		for( int i = 0; i < iOffset; i++ )

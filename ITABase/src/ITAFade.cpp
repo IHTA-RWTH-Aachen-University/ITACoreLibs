@@ -17,11 +17,12 @@ void Fade( float* pfData, int iFadeLength, int iFadingSign, int iFadeFunction, i
 
 	float alpha;
 
-	switch( iFadeFunction ) {
+	switch( iFadeFunction )
+	{
 	case ITABase::FadingFunction::LINEAR:
 	{
 		alpha = 1 / ( float ) iFadeLength;
-		if( iFadingSign == ITABase::FadingSign::IN )
+		if( iFadingSign == ITABase::FadingSign::FADE_IN )
 		{
 			// Einblenden
 			for( int i = 0; i < iLength; i++ )
@@ -54,7 +55,7 @@ void Fade( float* pfData, int iFadeLength, int iFadingSign, int iFadeFunction, i
 	{
 		alpha = ITAConstants::HALF_PI_F / ( float ) iFadeLength;
 
-		if( iFadingSign == ITABase::FadingSign::IN )
+		if( iFadingSign == ITABase::FadingSign::FADE_IN )
 			for( int i = 0; i < iLength; i++ )
 			{
 				// Saubere Werte vor bzw. hinter der Blendphase
@@ -116,7 +117,8 @@ void Crossfade( const float* pfSrc1, const float* pfSrc2, float* pfDest, int iFa
 	{
 		alpha = ITAConstants::HALF_PI_F / ( float ) iFadeLength;
 
-		for( int i = 0; i < iFadeLength; i++ ) {
+		for( int i = 0; i < iFadeLength; i++ )
+		{
 			float c = cos( alpha * ( float ) i );
 			float csq = ( float ) ( c*c );
 			pfDest[ i ] = csq*pfSrc1[ i ] + ( 1 - csq )*pfSrc2[ i ];
