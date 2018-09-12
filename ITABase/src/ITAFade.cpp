@@ -1,30 +1,31 @@
 #include <ITAFade.h>
 
+#include <ITAConstants.h>
 #include <ITAException.h>
 
 #include <cmath>
 
-void Fade( float* pfData, int iFadeLength, int iFadeFlags )
+void Fade( float* pfData, int iFadeLength, int iFadingSign, int iFadeFunction )
 {
-	Fade( pfData, iFadeLength, iFadeFlags, 0, iFadeLength );
+	Fade( pfData, iFadeLength, iFadingSign, iFadeFunction, 0, iFadeLength );
 }
 
-void Fade( float* pfData, int iFadeLength, int iFadeFlags, int iOffset, int iLength )
+void Fade( float* pfData, int iFadeLength, int iFadingSign, int iFadeFunction, int iOffset, int iLength )
 {
-	if( iFadeLength == 0 ) return;
+	if( iFadeLength == 0 )
+		return;
 
-	int iFadeFunction = iFadeFlags & 6;
-	int iFadeDirection = iFadeFlags & 1;
-
-	const float halfPi = 1.5707963267948966192f;
 	float alpha;
 
 	switch( iFadeFunction ) {
-	case ITA_FADE_LINEAR:
+	case ITABase::FadingFunction::LINEAR:
+	{
 		alpha = 1 / ( float ) iFadeLength;
-		if( iFadeDirection == ITA_FADE_IN ) {
+		if( iFadingSign == ITABase::FadingSign::IN )
+		{
 			// Einblenden
-			for( int i = 0; i < iLength; i++ ) {
+			for( int i = 0; i < iLength; i++ )
+			{
 				// Saubere Werte vor bzw. hinter der Blendphase
 				if( ( i + iOffset ) < 0 )
 					pfData[ i ] = 0;
@@ -33,9 +34,11 @@ void Fade( float* pfData, int iFadeLength, int iFadeFlags, int iOffset, int iLen
 						pfData[ i ] *= alpha * ( float ) ( i + iOffset );
 			}
 		}
-		else {
+		else // fade out
+		{
 			// Ausblenden
-			for( int i = 0; i < iLength; i++ ) {
+			for( int i = 0; i < iLength; i++ )
+			{
 				// Saubere Werte vor bzw. hinter der Blendphase
 				if( ( i + iOffset ) >= iFadeLength )
 					pfData[ i ] = 0;
@@ -46,53 +49,60 @@ void Fade( float* pfData, int iFadeLength, int iFadeFlags, int iOffset, int iLen
 		}
 
 		break;
+	}
+	case ITABase::FadingFunction::COSINE_SQUARE:
+	{
+		alpha = ITAConstants::HALF_PI_F / ( float ) iFadeLength;
 
-	case ITA_FADE_COSINE_SQUARE:
-		alpha = halfPi / ( float ) iFadeLength;
-
-		if( iFadeDirection == ITA_FADE_IN )
-			for( int i = 0; i < iLength; i++ ) {
-			// Saubere Werte vor bzw. hinter der Blendphase
-			if( ( i + iOffset ) < 0 )
-				pfData[ i ] = 0;
-			else
-				if( ( i + iOffset ) < iFadeLength ) {
-				float c = cos( alpha * ( float ) ( i + iOffset ) );
-				float csq = ( float ) ( c*c );
-				pfData[ i ] *= ( 1 - csq );
-				}
+		if( iFadingSign == ITABase::FadingSign::IN )
+			for( int i = 0; i < iLength; i++ )
+			{
+				// Saubere Werte vor bzw. hinter der Blendphase
+				if( ( i + iOffset ) < 0 )
+					pfData[ i ] = 0;
+				else
+					if( ( i + iOffset ) < iFadeLength )
+					{
+						float c = cos( alpha * ( float ) ( i + iOffset ) );
+						float csq = ( float ) ( c*c );
+						pfData[ i ] *= ( 1 - csq );
+					}
 			}
-		else
-			for( int i = 0; i < iLength; i++ ) {
-			// Saubere Werte vor bzw. hinter der Blendphase
-			if( ( i + iOffset ) >= iFadeLength )
-				pfData[ i ] = 0;
-			else
-				if( ( i + iOffset ) >= 0 ) {
-				float c = cos( alpha * ( float ) ( i + iOffset ) );
-				float csq = ( float ) ( c*c );
-				pfData[ i ] *= csq;
-				}
+		else // fade out
+			for( int i = 0; i < iLength; i++ )
+			{
+				// Saubere Werte vor bzw. hinter der Blendphase
+				if( ( i + iOffset ) >= iFadeLength )
+					pfData[ i ] = 0;
+				else
+					if( ( i + iOffset ) >= 0 )
+					{
+						float c = cos( alpha * ( float ) ( i + iOffset ) );
+						float csq = ( float ) ( c*c );
+						pfData[ i ] *= csq;
+					}
 			}
 
 		break;
-
+	}
 	default:
+	{
 		ITA_EXCEPT1( INVALID_PARAMETER, "Invalid flags" );
+	}
 	}
 }
 
-void Crossfade( const float* pfSrc1, const float* pfSrc2, float* pfDest, int iFadeLength, int iFadeFlags ) {
-	if( iFadeLength == 0 ) return;
+void Crossfade( const float* pfSrc1, const float* pfSrc2, float* pfDest, int iFadeLength, int iFadeFunction )
+{
+	if( iFadeLength == 0 )
+		return;
 
-	int iFadeFunction = iFadeFlags & 6;
-	int iFadeDirection = iFadeFlags & 1;
-
-	const float halfPi = 1.5707963267948966192f;
 	float alpha;
 
-	switch( iFadeFunction ) {
-	case ITA_FADE_LINEAR:
+	switch( iFadeFunction )
+	{
+	case ITABase::FadingFunction::LINEAR:
+	{
 		alpha = 1 / ( float ) iFadeLength;
 
 		for( int i = 0; i < iFadeLength; i++ ) {
@@ -101,9 +111,10 @@ void Crossfade( const float* pfSrc1, const float* pfSrc2, float* pfDest, int iFa
 		}
 
 		break;
-
-	case ITA_FADE_COSINE_SQUARE:
-		alpha = halfPi / ( float ) iFadeLength;
+	}
+	case ITABase::FadingFunction::COSINE_SQUARE:
+	{
+		alpha = ITAConstants::HALF_PI_F / ( float ) iFadeLength;
 
 		for( int i = 0; i < iFadeLength; i++ ) {
 			float c = cos( alpha * ( float ) i );
@@ -112,9 +123,10 @@ void Crossfade( const float* pfSrc1, const float* pfSrc2, float* pfDest, int iFa
 		}
 
 		break;
-
+	}
 	default:
+	{
 		ITA_EXCEPT1( INVALID_PARAMETER, "Invalid flags" );
 	}
-
+	}
 }

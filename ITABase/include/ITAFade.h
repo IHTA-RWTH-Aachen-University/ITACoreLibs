@@ -22,14 +22,6 @@
 // ITABase
 #include <ITABaseDefinitions.h>
 
-//! Blend-Modi (Ein-/Ausblenden)
-const int ITA_FADE_IN = 0;
-const int ITA_FADE_OUT = 1;
-
-//! Blend-Funktionen
-const int ITA_FADE_LINEAR = 0 << 1;	//!< Lineare Überblendung aka. Rampe
-const int ITA_FADE_COSINE_SQUARE = 1 << 1;    //!< Cosinus-Quadrat Überblendung
-
 //! Signal blenden
 /**
  * Multipliziert alle Werte im Array pfData mit den entsprechenden Blendkoeffizienten.
@@ -37,9 +29,10 @@ const int ITA_FADE_COSINE_SQUARE = 1 << 1;    //!< Cosinus-Quadrat Überblendung
  *
  * \param pfData		Array mit den zu blendenden Werten
  * \param iFadeLength	Länge der Blendung (darf Länge von pfData nicht überschreiten)
- * \param iFadeFlags	Blend-Parameter
+ * @param iFadingSign  Fade in or out
+ * @param iFadingFunction Fading function
  */
-void ITA_BASE_API Fade(float* pfData, int iFadeLength, int iFadeFlags);
+void ITA_BASE_API Fade(float* pfData, int iFadeLength, int iFadingSign, int iFadingFunction );
 
 //! Signal blenden (erweitert)
 /**
@@ -48,12 +41,13 @@ void ITA_BASE_API Fade(float* pfData, int iFadeLength, int iFadeFlags);
  *
  * \param pfData		Array mit den zu blendenden Werten
  * \param iFadeLength	Länge der Blendung (darf hier die Länge die  pfData nicht überschreiten)
- * \param iFadeFlags	Blend-Parameter
+ * @param iFadingSign  Fade in or out
+ * @param iFadingFunction Fading function
  * \param iOffset		Start-Position in der gesamten Blendung
  *                      (benötigt für Blenden in mehreren Schritten)
  * \param iLength       Anzahl Samples die ab Beginn von pfData modifiziert werden.
  */
-void ITA_BASE_API Fade(float* pfData, int iFadeLength, int iFadeFlags, int iOffset, int iLength);
+void ITA_BASE_API Fade( float* pfData, int iFadeLength, int iFadingSign, int iFadingFunction, int iOffset, int iLength );
 
 //! Signale kreuzblenden
 /**
@@ -64,8 +58,8 @@ void ITA_BASE_API Fade(float* pfData, int iFadeLength, int iFadeFlags, int iOffs
  * \param pfSrc2		Quellpuffer (nach)
  * \param pfDest		Zielpuffer (von)
  * \param iFadeLength	Länge der Kreuzblende (darf Längen der drei Puffer nicht überschreiten)
- * \param iFadeFlags	Blend-Parameter
+ * @param iFadingFunction	Fading function
  */
-void ITA_BASE_API Crossfade(const float* pfSrc1, const float* pfSrc2, float* pfDest, int iFadeLength, int iFadeFlags);
+void ITA_BASE_API Crossfade( const float* pfSrc1, const float* pfSrc2, float* pfDest, int iFadeLength, int iFadingFunction );
 
 #endif // INCLUDE_WATCHER_ITA_FADE
