@@ -239,6 +239,19 @@ void ITASampleBuffer::write( const ITASampleBuffer& sbSrc, int iCount, int iSrcO
 	write( &sbSrc, iCount, iSrcOffset, iDestOffset );
 }
 
+void ITASampleBuffer::AddSamples( const float* pfSrc, int iCount, int iDestOffset )
+{
+	assert( pfSrc != NULL );
+	assert( iCount >= 0 );
+	assert( ( iDestOffset >= 0 ) );
+	assert( ( iDestOffset + iCount ) <= m_iLength );
+
+	for( size_t i = 0; i < (size_t) iCount; i++ )
+	{
+		m_pfData[ i + iDestOffset ] += pfSrc[ i ];
+	}
+}
+
 void ITASampleBuffer::cyclic_read( float* pfDest, int iCount, int iSrcOffset ) const
 {
 	assert( pfDest != NULL );

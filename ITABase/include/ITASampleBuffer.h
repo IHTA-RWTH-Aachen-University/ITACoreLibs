@@ -171,6 +171,36 @@ public:
 	 * \note Kein Schreiben über das Pufferende hinaus!
 	 */
 	void write( const float* pfSrc, int iCount, int iDestOffset = 0 );
+	
+
+	//! Write samples from a source to the buffer (overwrites!)
+	/**
+	 * Writes iCount samples from the given buffer starting at read position 0
+	 * into the sample buffer beginning at given destination offset.
+	 *
+	 * @param pfSrc			Source buffer / float array / vector
+	 * @param iCount		Number of samples to be added from source buffer into sample buffer
+	 * @param iDestOffset	Write position in sample buffer
+	 *
+	 * \@ote Make sure source buffer has iCount valid samples. Buffer will be overwritten by new samples.
+	 */
+	inline void WriteSamples( const float* pfSrc, int iCount, int iDestOffset = 0 )
+	{
+		write( pfSrc, iCount, iDestOffset );
+	};
+
+	//! Add samples from a source to the buffer
+	/**
+	 * Adds iCount samples from the given buffer starting at read position 0
+	 * into the sample buffer beginning at given destination offset.
+	 *
+	 * @param pfSrc			Source buffer / float array / vector
+	 * @param iCount		Number of samples to be added from source buffer into sample buffer
+	 * @param iDestOffset	Write position in sample buffer
+	 *
+	 * \@ote Make sure source buffer has iCount valid samples
+	 */
+	void AddSamples( const float* pfSrc, int iCount, int iDestOffset = 0 );
 
 	//! Samples aus einem anderen Puffer in den Puffer kopieren
 	/**
