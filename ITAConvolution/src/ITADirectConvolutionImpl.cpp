@@ -3,6 +3,7 @@
 #include <ITAUPConvolution.h>
 #include <ITAUPFilter.h>
 
+#include <ITABaseDefinitions.h>
 #include <ITANumericUtils.h>
 
 ITADirectConvolutionImpl::ITADirectConvolutionImpl( const int src1length, const int src2length, const int )
@@ -29,7 +30,7 @@ ITADirectConvolutionImpl::ITADirectConvolutionImpl( const int src1length, const 
 	// Blocklänge = Nächste Zweierpotenz größer der Filterlänge
 	m_iBlockLength = ( int ) nextPow2( ( unsigned int ) iFilterlength );
 	m_pConvolver = new ITAUPConvolution( m_iBlockLength, iFilterlength );
-	m_pConvolver->SetFilterExchangeMode( ITAUPConvolution::SWITCH );
+	m_pConvolver->SetFilterExchangeFadingFunction( ITABase::FadingFunction::SWITCH );
 
 	// Filter holen
 	m_pFilter = m_pConvolver->RequestFilter();

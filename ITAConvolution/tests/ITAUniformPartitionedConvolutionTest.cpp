@@ -16,41 +16,41 @@
 
 using namespace std;
 
-ITAAudiofileReader *pInputReader=NULL, *pFilterReader=NULL;
-ITAAudiofileWriter *pOutputWriter=NULL;
+ITAAudiofileReader *pInputReader = NULL, *pFilterReader = NULL;
+ITAAudiofileWriter *pOutputWriter = NULL;
 vector<float*> vpfInputData;
 vector<float*> vpfOutputData;
 vector<float*> vpfFilterData;
 
 void test1() {
 	// Einfaches Durchfalten. Kein Austausch
-	const int m=16;
-	const int n=8;
-	const int b=4;
-	int o = uprmul(m+n-1, b);
+	const int m = 16;
+	const int n = 8;
+	const int b = 4;
+	int o = uprmul( m + n - 1, b );
 
-	float* s = new float[m];
-	float* h = new float[n];
-	float* g = new float[o];
+	float* s = new float[ m ];
+	float* h = new float[ n ];
+	float* g = new float[ o ];
 
-	memset(s, 0, m*sizeof(float));
-	memset(h, 0, n*sizeof(float));
-	memset(g, 0, o*sizeof(float));
+	memset( s, 0, m*sizeof( float ) );
+	memset( h, 0, n*sizeof( float ) );
+	memset( g, 0, o*sizeof( float ) );
 
-	for (int i=0; i<(m>>1); i++) s[i] = 1;
-	for (int i=0; i<(n>>1); i++) h[i] = 1;
+	for( int i = 0; i < ( m >> 1 ); i++ ) s[ i ] = 1;
+	for( int i = 0; i < ( n >> 1 ); i++ ) h[ i ] = 1;
 
-	ITAUPConvolution* conv = new ITAUPConvolution(b, n);
+	ITAUPConvolution* conv = new ITAUPConvolution( b, n );
 
-	ITAUPFilter* filter1 = new ITAUPFilter(b, n);
-	filter1->Load(h, n);
+	ITAUPFilter* filter1 = new ITAUPFilter( b, n );
+	filter1->Load( h, n );
 
-	conv->ExchangeFilter(filter1);
+	conv->ExchangeFilter( filter1 );
 
-	int j=0;
-	for (int i=0; i<uprdiv(o,b); i++) {
-	//for (int i=0; i<1; i++) {
-		conv->Process(s+j, g+j);
+	int j = 0;
+	for( int i = 0; i < uprdiv( o, b ); i++ ) {
+		//for (int i=0; i<1; i++) {
+		conv->Process( s + j, g + j );
 		j += b;
 	}
 
@@ -64,36 +64,36 @@ void test1() {
 
 void test2() {
 	// Einfaches Durchfalten. Einblenden
-	const int m=16;
-	const int n=8;
-	const int b=4;
-	int o = uprmul(m+n-1, b);
+	const int m = 16;
+	const int n = 8;
+	const int b = 4;
+	int o = uprmul( m + n - 1, b );
 
-	float* s = new float[m];
-	float* h = new float[n];
-	float* g = new float[o];
+	float* s = new float[ m ];
+	float* h = new float[ n ];
+	float* g = new float[ o ];
 
-	memset(s, 0, m*sizeof(float));
-	memset(h, 0, n*sizeof(float));
-	memset(g, 0, o*sizeof(float));
+	memset( s, 0, m*sizeof( float ) );
+	memset( h, 0, n*sizeof( float ) );
+	memset( g, 0, o*sizeof( float ) );
 
-	for (int i=0; i<(m>>1); i++) s[i] = 1;
-	for (int i=0; i<(n>>1); i++) h[i] = 1;
+	for( int i = 0; i < ( m >> 1 ); i++ ) s[ i ] = 1;
+	for( int i = 0; i < ( n >> 1 ); i++ ) h[ i ] = 1;
 
-	ITAUPConvolution* conv = new ITAUPConvolution(b, n);
-	conv->SetFilterExchangeMode(ITAUPConvolution::CROSSFADE_LINEAR);
-	conv->SetFilterCrossfadeLength(3);
+	ITAUPConvolution* conv = new ITAUPConvolution( b, n );
+	conv->SetFilterExchangeFadingFunction( ITABase::FadingFunction::LINEAR );
+	conv->SetFilterCrossfadeLength( 3 );
 
-	ITAUPFilter* filter1 = new ITAUPFilter(b, n);
+	ITAUPFilter* filter1 = new ITAUPFilter( b, n );
 	//conv->destroyFilter(filter1);
-	filter1->Load(h, n);
+	filter1->Load( h, n );
 
-	conv->ExchangeFilter(filter1);
+	conv->ExchangeFilter( filter1 );
 
-	int j=0;
-	for (int i=0; i<uprdiv(o,b); i++) {
-	//for (int i=0; i<1; i++) {
-		conv->Process(s, g);
+	int j = 0;
+	for( int i = 0; i < uprdiv( o, b ); i++ ) {
+		//for (int i=0; i<1; i++) {
+		conv->Process( s, g );
 		j += b;
 	}
 
@@ -107,52 +107,52 @@ void test2() {
 
 void test3() {
 	// Einfaches Durchfalten. Einblenden
-	const int m=16;
-	const int n=8;
-	const int b=4;
-	int o = uprmul(m+n-1, b);
+	const int m = 16;
+	const int n = 8;
+	const int b = 4;
+	int o = uprmul( m + n - 1, b );
 
-	float* s = new float[m];
-	float* h1 = new float[n];
-	float* h2 = new float[n];
-	float* g = new float[o];
+	float* s = new float[ m ];
+	float* h1 = new float[ n ];
+	float* h2 = new float[ n ];
+	float* g = new float[ o ];
 
-	memset(s, 0, m*sizeof(float));
-	memset(h1, 0, n*sizeof(float));
-	memset(h2, 0, n*sizeof(float));
-	memset(g, 0, o*sizeof(float));
+	memset( s, 0, m*sizeof( float ) );
+	memset( h1, 0, n*sizeof( float ) );
+	memset( h2, 0, n*sizeof( float ) );
+	memset( g, 0, o*sizeof( float ) );
 
-	for (int i=0; i<(m>>1); i++) s[i] = 1;
-	for (int i=0; i<(n>>1); i++) h1[i] = 1;
-	h2[n-1] = 1;
+	for( int i = 0; i < ( m >> 1 ); i++ ) s[ i ] = 1;
+	for( int i = 0; i < ( n >> 1 ); i++ ) h1[ i ] = 1;
+	h2[ n - 1 ] = 1;
 
-	ITAUPConvolution* conv = new ITAUPConvolution(b, n);
-	conv->SetFilterExchangeMode(ITAUPConvolution::CROSSFADE_LINEAR);
-	conv->SetFilterCrossfadeLength(3);
+	ITAUPConvolution* conv = new ITAUPConvolution( b, n );
+	conv->SetFilterExchangeFadingFunction( ITABase::FadingFunction::LINEAR );
+	conv->SetFilterCrossfadeLength( 3 );
 
-	ITAUPFilterPool* pool = new ITAUPFilterPool(b, n, 0);
+	ITAUPFilterPool* pool = new ITAUPFilterPool( b, n, 0 );
 	ITAUPFilter* filter1 = pool->RequestFilter();
 	ITAUPFilter* filter2 = pool->RequestFilter();
 	//conv->destroyFilter(filter1);
-	filter1->Load(h1, n);
-	filter2->Load(h2, n);
+	filter1->Load( h1, n );
+	filter2->Load( h2, n );
 
-	conv->ExchangeFilter(filter1);
+	conv->ExchangeFilter( filter1 );
 
-	int j=0;
-	for (int i=0; i<uprdiv(o,b); i++) {
-	//for (int i=0; i<1; i++) {
-		if (i == 1) conv->ExchangeFilter(filter2);
+	int j = 0;
+	for( int i = 0; i < uprdiv( o, b ); i++ ) {
+		//for (int i=0; i<1; i++) {
+		if( i == 1 ) conv->ExchangeFilter( filter2 );
 		//                               vvv f�r Bereichspr�fung auf s 
-		conv->Process(s, g);
+		conv->Process( s, g );
 		j += b;
 	}
 
 	//writeAudiofile("out.wav", g, o, 44100);
-	printf("s = (%s)\n", FloatArrayToString(s, m, 1).c_str());
-	printf("h1 = (%s)\n", FloatArrayToString(h1, n, 1).c_str());
-	printf("h2 = (%s)\n", FloatArrayToString(h2, n, 1).c_str());
-	printf("g = (%s)\n", FloatArrayToString(g, m+n-1, 1).c_str());
+	printf( "s = (%s)\n", FloatArrayToString( s, m, 1 ).c_str() );
+	printf( "h1 = (%s)\n", FloatArrayToString( h1, n, 1 ).c_str() );
+	printf( "h2 = (%s)\n", FloatArrayToString( h2, n, 1 ).c_str() );
+	printf( "g = (%s)\n", FloatArrayToString( g, m + n - 1, 1 ).c_str() );
 
 
 	delete conv;
@@ -166,16 +166,16 @@ void test3() {
 
 void test_filterpool() {
 	// Einfaches Durchfalten. Einblenden
-	const int b=8;
-	const int n=8;
-	float* s = new float[n];
+	const int b = 8;
+	const int n = 8;
+	float* s = new float[ n ];
 
-	ITAUPConvolution* conv = new ITAUPConvolution(b, n);
-	ITAUPFilterPool* pool = new ITAUPFilterPool(b, n, 0);
+	ITAUPConvolution* conv = new ITAUPConvolution( b, n );
+	ITAUPFilterPool* pool = new ITAUPFilterPool( b, n, 0 );
 
 	ITAUPFilter* f1 = pool->RequestFilter();
 	conv->ExchangeFilter( f1 );
-	conv->Process(s, s);
+	conv->Process( s, s );
 	f1->Release();
 
 	ITAUPFilter* f2 = pool->RequestFilter();
@@ -183,7 +183,7 @@ void test_filterpool() {
 	conv->Process( s, s );
 
 	ITAUPFilter* f3 = pool->RequestFilter();
-	conv->ExchangeFilter(f2);
+	conv->ExchangeFilter( f2 );
 	conv->Process( s, s );
 
 	delete conv;
@@ -192,7 +192,7 @@ void test_filterpool() {
 	delete[] s;
 }
 
-int main(int argc, char* argv[]) {
+int main( int argc, char* argv[] ) {
 
 	test1();
 	//test2();

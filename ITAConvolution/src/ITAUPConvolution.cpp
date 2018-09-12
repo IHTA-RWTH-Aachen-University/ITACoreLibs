@@ -16,7 +16,7 @@
 ITAUPConvolution::ITAUPConvolution()
 	: m_iBlocklength( 0 ),
 	m_iMaxFilterlength( 0 ),
-	m_iExchangeMode( SWITCH ),
+	m_iExchangeFadingFunction( ITABase::FadingFunction::SWITCH ),
 	m_iCrossfadeLength( 0 ),
 	m_pfTimeInputBuffer( NULL ),
 	m_pfTimeOutputBuffer1( NULL ),
@@ -33,7 +33,7 @@ ITAUPConvolution::ITAUPConvolution()
 ITAUPConvolution::ITAUPConvolution( const int iBlocklength, const int iMaxFilterlength, ITAUPFilterPool* pFilterPool )
 	: m_iBlocklength( iBlocklength ),
 	m_iMaxFilterlength( iMaxFilterlength ),
-	m_iExchangeMode( SWITCH ),
+	m_iExchangeFadingFunction( ITABase::FadingFunction::SWITCH ),
 	m_iCrossfadeLength( 0 ),
 	m_pfTimeInputBuffer( NULL ),
 	m_pfTimeOutputBuffer1( NULL ),
@@ -147,14 +147,14 @@ void ITAUPConvolution::SetFilterExchangeTrigger( const ITAUPTrigger* pTrigger )
 	m_oTriggerWatch.SetWatchedTrigger( pTrigger );
 }
 
-int ITAUPConvolution::GetFilterExchangeMode()
+int ITAUPConvolution::GetFilterExchangeFadingFunction()
 {
-	return m_iExchangeMode;
+	return m_iExchangeFadingFunction;
 }
 
-void ITAUPConvolution::SetFilterExchangeMode( const int iMode )
+void ITAUPConvolution::SetFilterExchangeFadingFunction( const int iMode )
 {
-	m_iExchangeMode = iMode;
+	m_iExchangeFadingFunction = iMode;
 }
 
 int ITAUPConvolution::GetFilterCrossfadeLength()
@@ -221,7 +221,7 @@ ITAUPFilter* ITAUPConvolution::GetActiveFilter()
 	return m_pCurrentFilter;
 }
 
-void ITAUPConvolution::ExchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode, const int iCrossfadeLength )
+void ITAUPConvolution::ExchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeFadingFunction, const int iCrossfadeLength )
 {
 	//DEBUG_PRINTF("[ITAUPConvolution 0x%08Xh] Exchanging to filter 0x%08Xh\n", this, pNewFilter);
 
@@ -232,8 +232,8 @@ void ITAUPConvolution::ExchangeFilter( ITAUPFilter* pNewFilter, const int iExcha
 	// Nächstes Filter in die Austausch-Queue einfügen
 	FilterUpdate oUpdate;
 	oUpdate.pFilter = pNewFilter;
-	oUpdate.iExchangeMode = ( iExchangeMode == AUTO ? ( int ) m_iExchangeMode : iExchangeMode );
-	oUpdate.iCrossfadeLength = ( iCrossfadeLength == AUTO ? ( int ) m_iCrossfadeLength : iCrossfadeLength );
+	oUpdate.iExchangeMode = ( iExchangeFadingFunction == ITABase::FadingFunction::SWITCH ? ( int ) m_iExchangeFadingFunction : iExchangeFadingFunction );
+	oUpdate.iCrossfadeLength = ( iCrossfadeLength == ITABase::FadingFunction::SWITCH ? ( int ) m_iCrossfadeLength : iCrossfadeLength );
 	m_qExchangeFilters.push( oUpdate );
 }
 
@@ -301,7 +301,7 @@ void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength
 	m_pFFT->execute( m_pfTimeInputBuffer, X );
 
 	// Globale Austausch-Parameter
-	int xmode = m_iExchangeMode;
+	int iFadingModeInternal = m_iExchangeFadingFunction; // AUTO = -1
 	int iCrossfadeLength = m_iCrossfadeLength;
 
 	// Werte holen [atomar]
@@ -322,10 +322,10 @@ void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength
 			Z = oUpdate.pFilter;
 
 			// Lokale Parameter übernehmen
-			xmode = oUpdate.iExchangeMode;
+			iFadingModeInternal = oUpdate.iExchangeMode;
 			iCrossfadeLength = oUpdate.iCrossfadeLength;
 			// Wichtig: Ein Switching bei den Updates ist dominant
-			bForceSwitch |= ( xmode == SWITCH );
+			bForceSwitch |= ( iFadingModeInternal == ITABase::FadingFunction::SWITCH );
 
 			//DEBUG_PRINTF("[ITAUPConvolution 0x%08Xh] Popped next filter 0x%08Xh\n", this, Z);
 			if( N ) N->m_oState.RemovePrep();
@@ -340,13 +340,13 @@ void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength
 
 	if( bForceSwitch )
 	{
-		xmode = SWITCH;
+		iFadingModeInternal = ITABase::FadingFunction::SWITCH;
 		iCrossfadeLength = 0;
 	}
 
 	// Im Fall von Umschalten das alte Filter sofort freigeben (wird nicht mehr benötigt)
 	// Dies gilt auch falls keine Ausgabedaten ausgegeben werden sollen.
-	if( ( xmode == SWITCH ) || ( !pfOutputData ) )
+	if( ( iFadingModeInternal == ITABase::FadingFunction::SWITCH ) || ( !pfOutputData ) )
 	{
 		if( C != N )
 		{
@@ -412,7 +412,7 @@ void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength
 			else
 			{
 				// Keine effektiven Filterteile => Ausgabe ist Null
-				if( iOutputMode == OUTPUT_OVERWRITE )
+				if( iOutputMode == ITABase::MixingMethod::OVERWRITE )
 					memset( pfOutputData, 0, iOutputCount*sizeof( float ) );
 				return;
 			}
@@ -422,7 +422,7 @@ void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength
 		else
 		{
 			// Abkürzung: Leeres Filter -> Keine Ausgangsdaten
-			if( iOutputMode == OUTPUT_OVERWRITE )
+			if( iOutputMode == ITABase::MixingMethod::OVERWRITE )
 			{
 				for( int i = 0; i < iOutputCount; i++ )
 					pfOutputData[ i ] = 0;
@@ -462,8 +462,9 @@ void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength
 
 				m_pIFFT->execute( m_pfFreqMixdownBuffer, m_pfTimeOutputBuffer1 );
 
-				int iFadeOptions = ITA_FADE_OUT | ( xmode == CROSSFADE_LINEAR ? ITA_FADE_LINEAR : ITA_FADE_COSINE_SQUARE );
-				Fade( m_pfTimeOutputBuffer1, iCrossfadeLength, iFadeOptions, 0, iCrossfadeLength );
+				const int iFadingSign = ITABase::FadingSign::FADE_OUT;
+				const int iFadingFunction = ( iFadingModeInternal == ITABase::FadingFunction::LINEAR ? ITABase::FadingFunction::LINEAR : ITABase::FadingFunction::COSINE_SQUARE );
+				Fade( m_pfTimeOutputBuffer1, iCrossfadeLength, iFadingSign, iFadingFunction, 0, iCrossfadeLength );
 
 			}
 			else
@@ -505,8 +506,9 @@ void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength
 				}
 				m_pIFFT->execute( m_pfFreqMixdownBuffer, m_pfTimeOutputBuffer2 );
 
-				int iFadeOptions = ITA_FADE_IN | ( xmode == CROSSFADE_LINEAR ? ITA_FADE_LINEAR : ITA_FADE_COSINE_SQUARE );
-				Fade( m_pfTimeOutputBuffer2, iCrossfadeLength, iFadeOptions, 0, iCrossfadeLength );
+				const int iFadingSign = ITABase::FadingSign::FADE_IN;
+				const int iFadingFunction = ( iFadingModeInternal == ITABase::FadingFunction::LINEAR ? ITABase::FadingFunction::LINEAR : ITABase::FadingFunction::COSINE_SQUARE );
+				Fade( m_pfTimeOutputBuffer2, iCrossfadeLength, iFadingSign, iFadingFunction, 0, iCrossfadeLength );
 			}
 			else
 			{
@@ -541,7 +543,7 @@ void ITAUPConvolution::CopyOutputApplyGain1( float* pfDest, const float* pfSrc, 
 	if( ( fGain1 == fGain2 ) && ( fGain1 != 1 ) )
 	{
 		// Keine Änderung und neues Gain nicht 1 => Konstanter Gain
-		if( iOutputMode == OUTPUT_OVERWRITE )
+		if( iOutputMode == ITABase::MixingMethod::OVERWRITE )
 		{
 			// Ausgabe Überschreiben
 			for( int i = 0; i < iOutputLength; i++ )
@@ -560,7 +562,7 @@ void ITAUPConvolution::CopyOutputApplyGain1( float* pfDest, const float* pfSrc, 
 		// Verstärkung ändert sich => Linear interpolierter Gain
 		float c = ( fGain2 - fGain1 ) / ( float ) m_iBlocklength;
 
-		if( iOutputMode == OUTPUT_OVERWRITE )
+		if( iOutputMode == ITABase::MixingMethod::OVERWRITE )
 		{
 			// Ausgabe Überschreiben
 			for( int i = 0; i < iOutputLength; i++ )
@@ -586,7 +588,7 @@ void ITAUPConvolution::CopyOutputApplyGain2( float* pfDest, const float* pfSrc1,
 	if( ( fGain1 == fGain2 ) && ( fGain1 != 1 ) )
 	{
 		// Keine Änderung und neues Gain nicht 1 => Konstanter Gain
-		if( iOutputMode == OUTPUT_OVERWRITE ) {
+		if( iOutputMode == ITABase::MixingMethod::OVERWRITE ) {
 			// Ausgabe Überschreiben
 			for( int i = 0; i < ( std::min )( iCrossfadeLength, iOutputLength ); i++ )
 				pfDest[ i ] = ( pfSrc1[ i ] + pfSrc2[ i ] ) * fGain1;
@@ -608,7 +610,7 @@ void ITAUPConvolution::CopyOutputApplyGain2( float* pfDest, const float* pfSrc1,
 		// Verstärkung ändert sich => Linear interpolierter Gain
 		float c = ( fGain2 - fGain1 ) / ( float ) m_iBlocklength;
 
-		if( iOutputMode == OUTPUT_OVERWRITE )
+		if( iOutputMode == ITABase::MixingMethod::OVERWRITE )
 		{
 			// Ausgabe Überschreiben
 			for( int i = 0; i < ( std::min )( iCrossfadeLength, iOutputLength ); i++ )

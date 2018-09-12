@@ -59,7 +59,7 @@ public:
 			ITA_EXCEPT1( MODAL_EXCEPTION, "Input data source not defined yet" );
 
 		const float* pfInputData = pdsInput->GetBlockPointer( 0, pStreamInfo );
-		Process( pfInputData, GetBlocklength(), m_pdsOutput->GetWritePointer( 0 ), GetBlocklength(), ITAUPConvolution::OUTPUT_OVERWRITE );
+		Process( pfInputData, GetBlocklength(), m_pdsOutput->GetWritePointer( 0 ), GetBlocklength(), ITABase::MixingMethod::OVERWRITE );
 		m_pdsOutput->IncrementWritePointer();
 	};
 

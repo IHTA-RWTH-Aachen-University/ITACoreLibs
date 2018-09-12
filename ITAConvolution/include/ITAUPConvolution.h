@@ -21,6 +21,7 @@
 
 #include <ITAConvolutionDefinitions.h>
 
+#include <ITABaseDefinitions.h>
 #include <ITACriticalSection.h>
 #include <ITAUncopyable.h>
 #include <vector>
@@ -61,22 +62,6 @@ class ITAFFT;
 class ITA_CONVOLUTION_API ITAUPConvolution : public ITAUncopyable
 {
 public:
-	//! Austausch-Modi
-	enum
-	{
-		SWITCH = 0,					//!< Hartes Umschalten
-		CROSSFADE_LINEAR,			//!< Lineare Kreuzblende
-		CROSSFADE_COSINE_SQUARE		//!< Cosinus-Quadrat Kreuzblende
-	};
-
-	//! Ausgabe-Modi
-	enum
-	{
-		OUTPUT_OVERWRITE = 0,		//!< Daten im Ausgabepuffer mit neuen Daten überschreiben
-		OUTPUT_MIX,					//!< Neue Daten in den Ausgabepuffer einmischen
-	};
-
-	static const int AUTO = -1;
 
 	//! Standard-Konstruktor
 	/**
@@ -118,10 +103,10 @@ public:
 	void SetFilterExchangeTrigger( const ITAUPTrigger* pTrigger );
 
 	//! Filteraustausch-Modus zurückgeben
-	int GetFilterExchangeMode();
+	int GetFilterExchangeFadingFunction();
 
 	//! Filteraustausch-Modus setzen
-	void SetFilterExchangeMode( const int iMode );
+	void SetFilterExchangeFadingFunction( const int iMode );
 
 	//! überblendlänge [Samples] des Filteraustauschs zurückgeben
 	int GetFilterCrossfadeLength();
@@ -162,7 +147,7 @@ public:
 	/**
 	 * Hinweis: Nullzeiger => Aktives Filter entfernen
 	 */
-	void ExchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode = AUTO, const int iCrossfadeLength = AUTO );
+	void ExchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode = ITABase::FadingFunction::COSINE_SQUARE, const int iCrossfadeLength = -1 );
 
 	//! Löscht alle internen Samplepuffer
 	void clear();
@@ -178,7 +163,7 @@ public:
 	 */
 
 	// TODO: Hier wird Austausch durchgeführt!
-	void Process( const float* pfInputData, float* pfOutputData, const int iOutputMode = OUTPUT_OVERWRITE );
+	void Process( const float* pfInputData, float* pfOutputData, const int iOutputMode = ITABase::MixingMethod::OVERWRITE );
 
 	//! Faltungsmethode (Erweitert)
 	/**
@@ -192,7 +177,7 @@ public:
 	 * \param iOutputMode   Ausgabemodus (überschreiben oder Einmischen)
 	 */
 
-	void Process( const float* pfInputData, const int iInputLength, float* pfOutputData, const int iOutputLength, const int iOutputMode = OUTPUT_OVERWRITE );
+	void Process( const float* pfInputData, const int iInputLength, float* pfOutputData, const int iOutputLength, const int iOutputMode = ITABase::MixingMethod::OVERWRITE );
 
 private:
 	typedef struct
@@ -205,7 +190,7 @@ private:
 	int m_iBlocklength;
 	int m_iMaxFilterlength;
 
-	std::atomic< int > m_iExchangeMode;				// Austauschmodus
+	std::atomic< int > m_iExchangeFadingFunction;				// Austauschmodus
 	std::atomic< int > m_iCrossfadeLength;			// überblendlänge
 	std::atomic< float > m_fCurrentGain;				// Aktuelle Verstärkung
 	std::atomic< float > m_fNewGain;					// Gewünschte Verstärkung
