@@ -33,7 +33,8 @@ bool INIFileKeyExists( const std::string& sINIFilename, const std::string& sSect
 	return false;
 }
 
-void INIFileUseFile( const std::string& sINIFilename ) {
+void INIFileUseFile( const std::string& sINIFilename )
+{
 	// Sicherstellen das die INI-Datei existiert
 	// [fwe 2008-11-07] Bugfix, baby! Das geht beim reinen Schreiben nicht: INIFileRequireINIFile(sINIFilename);
 
@@ -478,11 +479,13 @@ bool INIFileWriteStringList( const std::string& sINIFilename,
  * |                                                                                         |
  * +-----------------------------------------------------------------------------------------+ */
 
-bool INIFileSectionExists( const std::string& sSection ) {
+bool INIFileSectionExists( const std::string& sSection )
+{
 	return INIFileSectionExists( sCurrentINIFile, sSection );
 }
 
-std::vector<std::string> INIFileGetSections() {
+std::vector<std::string> INIFileGetSections()
+{
 	return INIFileGetSections( sCurrentINIFile );
 }
 
@@ -530,39 +533,48 @@ bool INIFileReadBool( const std::string& sKey, bool bDefaultValue ) {
 	return INIFileReadBool( sCurrentINIFile, sCurrentSection, sKey, bDefaultValue );
 }
 
-std::string INIFileReadString( const std::string& sKey, std::string sDefaultValue ) {
+std::string INIFileReadString( const std::string& sKey, std::string sDefaultValue )
+{
 	return INIFileReadString( sCurrentINIFile, sCurrentSection, sKey, sDefaultValue );
 }
 
-std::vector<int> INIFileReadIntList( const std::string& sKey, char cSeparator ) {
+std::vector<int> INIFileReadIntList( const std::string& sKey, char cSeparator )
+{
 	return INIFileReadIntList( sCurrentINIFile, sCurrentSection, sKey, cSeparator );
 }
 
-std::vector<unsigned int> INIFileReadUIntList( const std::string& sKey, char cSeparator ) {
+std::vector<unsigned int> INIFileReadUIntList( const std::string& sKey, char cSeparator )
+{
 	return INIFileReadUIntList( sCurrentINIFile, sCurrentSection, sKey, cSeparator );
 }
 
-std::vector<float> INIFileReadFloatList( const std::string& sKey, char cSeparator ) {
+std::vector<float> INIFileReadFloatList( const std::string& sKey, char cSeparator )
+{
 	return INIFileReadFloatList( sCurrentINIFile, sCurrentSection, sKey, cSeparator );
 }
 
-std::vector<double> INIFileReadDoubleList( const std::string& sKey, char cSeparator ) {
+std::vector<double> INIFileReadDoubleList( const std::string& sKey, char cSeparator )
+{
 	return INIFileReadDoubleList( sCurrentINIFile, sCurrentSection, sKey, cSeparator );
 }
 
-std::vector<std::string> INIFileReadStringList( const std::string& sKey, char cSeparator ) {
+std::vector<std::string> INIFileReadStringList( const std::string& sKey, char cSeparator )
+{
 	return INIFileReadStringList( sCurrentINIFile, sCurrentSection, sKey, cSeparator );
 }
 
-int INIFileReadIntExplicit( const std::string& sKey ) {
+int INIFileReadIntExplicit( const std::string& sKey )
+{
 	return INIFileReadIntExplicit( sCurrentINIFile, sCurrentSection, sKey );
 }
 
-unsigned int INIFileReadUIntExplicit( const std::string& sKey ) {
+unsigned int INIFileReadUIntExplicit( const std::string& sKey )
+{
 	return INIFileReadUIntExplicit( sCurrentINIFile, sCurrentSection, sKey );
 }
 
-long INIFileReadLongExplicit( const std::string& sKey ) {
+long INIFileReadLongExplicit( const std::string& sKey )
+{
 	return INIFileReadLongExplicit( sCurrentINIFile, sCurrentSection, sKey );
 }
 

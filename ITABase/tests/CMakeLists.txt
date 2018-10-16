@@ -17,6 +17,16 @@ vista_create_default_info_file( ITAStringUtilsTest )
 set_property( TARGET ITAStringUtilsTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 
 
+add_executable( ConfigUtilsTest ConfigUtilsTest.cpp )
+target_link_libraries( ConfigUtilsTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ConfigUtilsTest )
+vista_install( ConfigUtilsTest )
+vista_create_default_info_file( ConfigUtilsTest )
+
+set_property( TARGET ConfigUtilsTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+
+
 add_executable( ITABaseSampleBufferTest ITABaseSampleBufferTest.cpp )
 target_link_libraries( ITABaseSampleBufferTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 

@@ -25,85 +25,92 @@ std::string FixPath( const std::string& sPath )
 		return std::string( "." ) + PATH_SEPARATOR + sPath;
 }
 
-std::vector<std::string> INIFileGetSections(const std::string& sINIFilename) {
+std::vector<std::string> INIFileGetSections( const std::string& sINIFilename )
+{
 	// [fwe: Bugfix 2008-09-09] Sicherstellen das die Datei überhaupt existiert
-	INIFileRequireINIFile(sINIFilename);
+	INIFileRequireINIFile( sINIFilename );
 
 	// fwe: Insgesamt 64k Zeichen für die Liste der Sektionsnamen 
 	//      sollte für die meisten Anwendungen reichen
 	const unsigned int SECTION_NAME_BUFFER_SIZE = 65536;
-	char buf[SECTION_NAME_BUFFER_SIZE];
+	char buf[ SECTION_NAME_BUFFER_SIZE ];
 	std::vector<std::string> vsResult;
-	
-	if (GetPrivateProfileSectionNamesA(buf, SECTION_NAME_BUFFER_SIZE, FixPath(sINIFilename).c_str()) > 0) {
+
+	if( GetPrivateProfileSectionNamesA( buf, SECTION_NAME_BUFFER_SIZE, FixPath( sINIFilename ).c_str() ) > 0 )
+	{
 		char* p = buf;
 		unsigned int l;
-	
-		while ((l = (unsigned int) strlen(p)) > 0) {
-			vsResult.push_back(p);
-			p += l+1;
+
+		while( ( l = ( unsigned int ) strlen( p ) ) > 0 ) {
+			vsResult.push_back( p );
+			p += l + 1;
 		}
 	}
 
 	return vsResult;
 }
 
-std::vector<std::string> INIFileGetKeys(const std::string& sINIFilename, const std::string& sSection) {
+std::vector<std::string> INIFileGetKeys( const std::string& sINIFilename, const std::string& sSection )
+{
 	// [fwe: Bugfix 2008-09-09] Sicherstellen das die Datei überhaupt existiert
-	INIFileRequireINIFile(sINIFilename);
+	INIFileRequireINIFile( sINIFilename );
 
 	// fwe: Insgesamt 64k Zeichen für die Liste der Sektionsnamen 
 	//      sollte für die meisten Anwendungen reichen
 	const unsigned int SECTION_BUFFER_SIZE = 65536;
-	char buf[SECTION_BUFFER_SIZE];
+	char buf[ SECTION_BUFFER_SIZE ];
 	std::vector<std::string> vsResult;
-	
-	if (GetPrivateProfileSectionA(sSection.c_str(), buf, SECTION_BUFFER_SIZE, FixPath(sINIFilename).c_str()) > 0) {
+
+	if( GetPrivateProfileSectionA( sSection.c_str(), buf, SECTION_BUFFER_SIZE, FixPath( sINIFilename ).c_str() ) > 0 )
+	{
 		char* p = buf;
 		unsigned int l;
-	
-		while ((l = (unsigned int) strlen(p)) > 0) {
+
+		while( ( l = ( unsigned int ) strlen( p ) ) > 0 )
+		{
 			std::string s = p;
 			// Windows macht einen Fehler und gibt hier auch auskommentierte Schlüssel zurück. Deshalb Filtern:
-			if (s[0] != '#') {
+			if( s[ 0 ] != '#' ) {
 				// Gleichheitszeichen suchen
-				std::string t = s.substr(0, s.find_first_of('='));
-				
-				if (!t.empty()) vsResult.push_back(t);
+				std::string t = s.substr( 0, s.find_first_of( '=' ) );
+
+				if( !t.empty() ) vsResult.push_back( t );
 			}
 
-			p += l+1;
+			p += l + 1;
 		}
 	}
 
 	return vsResult;
 }
 
-std::string INIFileReadString(const std::string& sINIFilename, const std::string& sSection, const std::string& sKey, std::string sDefaultValue) {
+std::string INIFileReadString( const std::string& sINIFilename, const std::string& sSection, const std::string& sKey, std::string sDefaultValue )
+{
 	// Sicherstellen das die INI-Datei existiert
-	INIFileRequireINIFile(sINIFilename);
+	INIFileRequireINIFile( sINIFilename );
 
 	// Zeichenpuffer
-	char buf[MAX_VALUE_STRING_LENGTH];
-	
-	GetPrivateProfileStringA(sSection.c_str(),
-		 				     sKey.c_str(),
-							 sDefaultValue.c_str(),
-                             (LPSTR) buf,
-							 (DWORD) MAX_VALUE_STRING_LENGTH,
-							 FixPath(sINIFilename).c_str());
+	char buf[ MAX_VALUE_STRING_LENGTH ];
 
-	return std::string(buf);
+	GetPrivateProfileStringA( sSection.c_str(),
+		sKey.c_str(),
+		sDefaultValue.c_str(),
+		( LPSTR ) buf,
+		( DWORD ) MAX_VALUE_STRING_LENGTH,
+		FixPath( sINIFilename ).c_str() );
+
+	return std::string( buf );
 }
 
-bool INIFileWriteString(const std::string& sINIFilename, const std::string& sSection, const std::string& sKey, const std::string& sValue) {
+bool INIFileWriteString( const std::string& sINIFilename, const std::string& sSection, const std::string& sKey, const std::string& sValue )
+{
 	// [fwe 2011-06-14] Improvement: Put a whitespace after the = in the file. Looks much nicer ;-)
-	std::string s(" ");
-	s.append(sValue);
-	return (WritePrivateProfileStringA(sSection.c_str(),
-		                               sKey.c_str(),
-		                               s.c_str(),
-		                               FixPath(sINIFilename).c_str()) == TRUE);
+	std::string s( " " );
+	s.append( sValue );
+	return ( WritePrivateProfileStringA( sSection.c_str(),
+		sKey.c_str(),
+		s.c_str(),
+		FixPath( sINIFilename ).c_str() ) == TRUE );
 }
 
 #endif // _WIN32
