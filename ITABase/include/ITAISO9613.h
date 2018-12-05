@@ -37,7 +37,7 @@ namespace ITABase
 		  * \param fDistance Distance [m]
 		  * \param fTemperature Temperature [°C]
 		  * \param fHumidity Relative humidity [%]
-		  * \param fStaticPressure Static air pressure [Pa]
+		  * \param fStaticPressure Static air pressure [kPa]
 		  *
 		  * @return Atmospheric absorption in dB
 		  */
@@ -51,7 +51,7 @@ namespace ITABase
 		  * \param fDistance Distance [m]
 		  * \param fTemperature Temperature [°C]
 		  * \param fHumidity Relative humidity [%]
-		  * \param fStaticPressure Static air pressure [Pa]
+		  * \param fStaticPressure Static air pressure [kPa]
 		  *
 		  * @return Atmospheric absorption in linear factors (instead of decibels)
 		  */
@@ -65,7 +65,7 @@ namespace ITABase
 		  * \param fDistance Distance [m]
 		  * \param fTemperature Temperature [°C]
 		  * \param fHumidity Relative humidity [%]
-		  * \param fStaticPressure Static air pressure [Pa]
+		  * \param fStaticPressure Static air pressure [kPa]
 		  */
 		ITA_BASE_API void  AtmosphericAbsorptionLevel( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity, double dStaticPressure = 101.325);
 

@@ -26,6 +26,15 @@ vista_create_default_info_file( ConfigUtilsTest )
 
 set_property( TARGET ConfigUtilsTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 
+add_executable( AttenuationISO9613Test AttenuationISO9613Test.cpp )
+target_link_libraries( AttenuationISO9613Test ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( AttenuationISO9613Test )
+vista_install( AttenuationISO9613Test )
+vista_create_default_info_file( AttenuationISO9613Test )
+
+set_property( TARGET AttenuationISO9613Test PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+
 
 add_executable( ITABaseSampleBufferTest ITABaseSampleBufferTest.cpp )
 target_link_libraries( ITABaseSampleBufferTest ${VISTA_USE_PACKAGE_LIBRARIES} )

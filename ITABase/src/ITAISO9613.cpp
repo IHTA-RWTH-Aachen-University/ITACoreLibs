@@ -64,7 +64,7 @@ double ISO9613::AtmosphericAbsorptionLevel( double dFrequency, double dDistance,
 	return dAirAbsorptionDecibel;
 }
 
-double ISO9613::AtmosphericAbsorptionFactor(double dFrequency, double dDistance, double dTemperature, double dHumidity, double dStaticPressure)
+double ISO9613::AtmosphericAbsorptionFactor(double dFrequency, double dDistance, double dTemperature, double dHumidity, double dStaticPressure /*= 101.325*/)
 {
 	double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel(dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure);
 	
