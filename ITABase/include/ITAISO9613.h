@@ -36,12 +36,26 @@ namespace ITABase
 		  * \param dFrequency Base frequency [Hz]
 		  * \param fDistance Distance [m]
 		  * \param fTemperature Temperature [°C]
-		  * \param fStaticPressure Static air pressure [Pa]
 		  * \param fHumidity Relative humidity [%]
+		  * \param fStaticPressure Static air pressure [Pa]
 		  *
 		  * @return Atmospheric absorption in dB
 		  */
-		double AtmosphericAbsorption( double dFrequency, double dDistance, double dTemperature, double dStaticPressure, double dHumidity );
+		ITA_BASE_API double AtmosphericAbsorptionLevel( double dFrequency, double dDistance, double dTemperature, double dHumidity, double dStaticPressure = 101.325);
+
+		//! Calculates the atmospheric absorption after ISO 9613-1 for one frequency in linear factors (instead of decibels)
+		/**
+		  * Standard: ISO 9613-1:1993
+		  *
+		  * \param dFrequency Base frequency [Hz]
+		  * \param fDistance Distance [m]
+		  * \param fTemperature Temperature [°C]
+		  * \param fHumidity Relative humidity [%]
+		  * \param fStaticPressure Static air pressure [Pa]
+		  *
+		  * @return Atmospheric absorption in linear factors (instead of decibels)
+		  */
+		ITA_BASE_API double AtmosphericAbsorptionFactor(double dFrequency, double dDistance, double dTemperature, double dHumidity, double dStaticPressure = 101.325);
 
 		//! Calculates the atmospheric absorption after ISO 9613-1: A_{atm} (formula 8) in decibels
 		/**
@@ -50,13 +64,13 @@ namespace ITABase
 		  * \param oA_atm_dB Third-octave magnitude spectrum with atmospheric attenuation values in decibel
 		  * \param fDistance Distance [m]
 		  * \param fTemperature Temperature [°C]
-		  * \param fStaticPressure Static air pressure [Pa]
 		  * \param fHumidity Relative humidity [%]
+		  * \param fStaticPressure Static air pressure [Pa]
 		  */
-		void AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dStaticPressure, double dHumidity );
+		ITA_BASE_API void  AtmosphericAbsorptionLevel( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity, double dStaticPressure = 101.325);
 
 		//! Calculates the atmospheric absorption in linear factors (instead of decibels)
-		void AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dStaticPressure, double dHumidity );
+		ITA_BASE_API void AtmosphericAbsorptionFactor( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dHumidity, double dStaticPressure = 101.325);
 
 	}
 }
