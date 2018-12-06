@@ -68,13 +68,13 @@ double ISO9613::AtmosphericAbsorptionFactor(double dFrequency, double dDistance,
 {
 	double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel(dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure);
 	
-	//Factor of absorped signal energy [0:1]
+	//Factor of absorbed signal energy [0:1]
 	double dAirAbsorptionFactor = 1 - pow(10, -dAirAbsorptionDecibel / 10.0);
 
 	return dAirAbsorptionFactor;
 }
 
-void ISO9613::AtmosphericAbsorptionLevel(ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity, double dStaticPressure/*= 101.325*/)
+void ISO9613::AtmosphericAbsorption(ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity, double dStaticPressure/*= 101.325*/)
 {
 	// loop over all frequencies
 	for (int i = 0; i < oA_atm_dB.GetNumBands(); i++)
@@ -85,7 +85,7 @@ void ISO9613::AtmosphericAbsorptionLevel(ITABase::CThirdOctaveDecibelMagnitudeSp
 	}
 }
 
-void ISO9613::AtmosphericAbsorptionFactor(ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dHumidity, double dStaticPressure/*= 101.325*/)
+void ISO9613::AtmosphericAbsorption(ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dHumidity, double dStaticPressure/*= 101.325*/)
 {
 	// loop over all frequencies and converting from decibel to a factor between 0 and 1
 	for (int i = 0; i < oA_atm_factor.GetNumBands(); i++)

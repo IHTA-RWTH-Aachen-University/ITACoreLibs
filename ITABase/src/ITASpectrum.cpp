@@ -96,13 +96,22 @@ void CITASpectrum::Add( const float fSummand )
 		m_vfValues[ n ] += fSummand;
 }
 
-void CITASpectrum::Add( const CITASpectrum& oOtherSpetrum )
+void CITASpectrum::Add( const CITASpectrum& oOtherSpectrum )
 {
-	if( GetNumBands() != oOtherSpetrum.GetNumBands() )
+	if( GetNumBands() != oOtherSpectrum.GetNumBands() )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Number of bands mismatching, can not add spectra" );
 
 	for( size_t n = 0; n < m_vfValues.size(); n++ )
-		m_vfValues[ n ] += oOtherSpetrum[ int( n ) ];
+		m_vfValues[ n ] += oOtherSpectrum[ int( n ) ];
+}
+
+void CITASpectrum::Sub(const CITASpectrum& oOtherSpectrum)
+{
+	if (GetNumBands() != oOtherSpectrum.GetNumBands())
+		ITA_EXCEPT1(INVALID_PARAMETER, "Number of bands mismatching, can not sub spectra");
+
+	for (size_t n = 0; n < m_vfValues.size(); n++)
+		m_vfValues[n] -= oOtherSpectrum[int(n)];
 }
 
 bool CITASpectrum::CompareEqualValues( const CITASpectrum& oOtherSpectrum, const float fThreshold /*= 10.0e-10 */ ) const

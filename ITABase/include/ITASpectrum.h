@@ -78,6 +78,9 @@ public:
 	//! Element-wise addition
 	void Add( const CITASpectrum& oOtherSpetrum );
 	
+	//! Element-wise subtraction
+	void Sub(const CITASpectrum& oOtherSpetrum);
+
 	//! Compare equality of values (ignores center frequencies, but requires matching number of bands)
 	bool CompareEqualValues( const CITASpectrum& oOtherSpectrum, const float fThreshold = 10.0e-10 ) const;
 	
