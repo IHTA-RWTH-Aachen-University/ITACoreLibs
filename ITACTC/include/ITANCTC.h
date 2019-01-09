@@ -25,7 +25,6 @@
 #include <string>
 #include <vector>
 
-#include <ITAAtomicPrimitives.h>
 #include <ITAFFT.h>
 #include <ITASampleFrame.h>
 #include <ITAStopWatch.h>
