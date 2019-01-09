@@ -7,6 +7,7 @@
 #include <ITASampleFrame.h>
 #include <ITAStopWatch.h>
 #include <ITAConstants.h>
+#include <ITAStreamProbe.h>
 
 // ITA sampler
 #include <ITASoundSampler.h>
@@ -24,7 +25,7 @@
 #include <time.h>
 #include <iostream>
 #include <conio.h>
-#include "ITAStreamProbe.h"
+#include <cassert>
 
 
 using namespace std;
