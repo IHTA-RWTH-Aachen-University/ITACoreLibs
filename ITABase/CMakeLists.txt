@@ -10,7 +10,6 @@ vista_use_package( VistaCoreLibs REQUIRED COMPONENTS VistaBase VistaInterProcCom
 vista_use_package( sndfile )
 vista_use_package( samplerate )
 vista_use_package( IPP QUIET )
-vista_use_package( PCRE QUIET )
 vista_use_package( SimpleIni QUIET )
 vista_use_package( SPLINE REQUIRED )
 
@@ -52,6 +51,10 @@ if( NOT DEFINED ITA_BASE_WITH_OLD_RAVEN_OPS )
 	set( ITA_BASE_WITH_OLD_RAVEN_OPS OFF CACHE BOOL "Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility, adds GPL-licensed libs!)" )
 endif( )
 
+if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
+	vista_use_package( PCRE QUIET )
+endif( )
+
 
 # includes
 include_directories( "include" )
@@ -59,7 +62,6 @@ include_directories( "include" )
 
 # files
 set( ITABaseHeader
-	"include/ITAASCIITable.h"
 	"include/ITAAudioSample.h"
 	"include/ITABaseDefinitions.h"
 	"include/ITABlockMath.h"
@@ -99,7 +101,6 @@ set( ITABaseHeader
 	"include/ITAWinPCClock.h"
 	)
 set( ITABaseSources
-	"src/ITAASCIITable.cpp"
 	"src/ITABlockMath.cpp"
 	"src/ITABufferedAudioFileWriter.cpp"
 	"src/ITAClock.cpp"
@@ -193,7 +194,8 @@ endif( )
 
 if( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 	add_definitions( -DPCRE_STATIC )
-	list( APPEND ITABaseSources "src/ITAStringUtilsPCRE.cpp" )
+	list( APPEND ITABaseHeaders "include/ITAASCIITable.h" )
+	list( APPEND ITABaseSources "src/ITAStringUtilsPCRE.cpp" "src/ITAASCIITable.cpp" )
 else( )
 	list( APPEND ITABaseSources "src/ITAStringUtils.cpp" )
 endif( )
