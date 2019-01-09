@@ -29,6 +29,7 @@
 
 #include <ITAException.h>
 
+#include <cassert>
 #include <string>
 #include <iostream>
 #include <sstream>
