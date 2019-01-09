@@ -246,7 +246,7 @@ void CITAVariableDelayLine::SetDelaySamples( float fDelaySamples )
 	// gleich von 0 auf fDelaySamples umgesetzt und bei
 	// Crossfading und Interpolieren gibts unerwünschte Effekte
 	if( !m_bStarted )
-		m_fCurrentDelay = m_fNewDelay;
+		m_fCurrentDelay.exchange( m_fNewDelay );
 }
 
 void CITAVariableDelayLine::SetDelayTime( float fDelaySecs )

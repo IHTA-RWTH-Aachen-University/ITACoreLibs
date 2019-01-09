@@ -21,10 +21,11 @@
 
 #include <ITADSPDefinitions.h>
 
-#include <ITAAtomicPrimitives.h>
 #include <ITACriticalSection.h>
 #include <ITADataLog.h>
 #include <ITAStopWatch.h>
+
+#include <atomic>
 
 //! Vorwärtsdeklarationen
 class ITASampleBuffer;
@@ -237,8 +238,8 @@ private:
 	int m_iWriteCursor;					//!< Der Schreibzeiger ist immer Vielfaches der Blocklänge
 	int m_iMaxDelay;					//!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
 	int m_iSwitchingAlgorithm;			//!< Eingestellter Algorithmus zum Umschalten der Verzögerung
-	ITAAtomicFloat m_fCurrentDelay;		//!< Aktuelle Verzögerung in Samples
-	ITAAtomicFloat m_fNewDelay;			//!< Neue Verzögerung in Samples
+	std::atomic< float > m_fCurrentDelay;		//!< Aktuelle Verzögerung in Samples
+	std::atomic< float > m_fNewDelay;			//!< Neue Verzögerung in Samples
 	bool m_bFracDelays;					//!< Fractional Delay Filterung an/aus
 
 	int m_iFadeLength;					//!< Überblendlänge für das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklänge oder 32 Samples)

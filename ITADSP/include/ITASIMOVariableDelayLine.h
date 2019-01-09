@@ -99,7 +99,7 @@ public:
 			fOldReadCursorSamples = 0.0f;
 		};
 
-		inline CITAVDLReadCursor( CITAVDLReadCursor& rhs )
+		inline CITAVDLReadCursor( const CITAVDLReadCursor& rhs )
 		{
 			fNewReadCursorSamples.store( rhs.fNewReadCursorSamples );
 			fOldReadCursorSamples.store( rhs.fOldReadCursorSamples );

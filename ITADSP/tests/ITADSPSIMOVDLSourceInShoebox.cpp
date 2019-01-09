@@ -30,6 +30,7 @@
 #include <ITAFileDataSource.h>
 #include <ITAStreamInfo.h>
 
+#include <cassert>
 #include <iostream>
 #include <cmath>
 #include <vector>
