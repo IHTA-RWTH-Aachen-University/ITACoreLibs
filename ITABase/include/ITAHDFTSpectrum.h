@@ -103,21 +103,26 @@ namespace ITABase
 		void SetSampleRate( const float fSampleRate );
 
 		// Frequenzauflösung des Spektrums [Hz] zurückgeben
-		float GetFrequencyResolution() const;
+		float GetFrequencyResolution() const; 
+		
+		float GetFrequencyOfBin( const int iBinIndex ) const;
 
 		// Datenzeiger abrufen
 		float* GetData() const;
 
 		// DFT Koeffizient(en) setzen (Real-/Imaginärteil bzw. Betrag/Phase)
-		void SetCoeffRI( const  int iIndex, const float fReal, const float fImag = 0 );
+		void SetCoeffRI( const int iIndex, const float fReal, const float fImag = 0 );
 		void SetCoeffsRI( const float fReal, const  float fImag = 0 );
-		void SetCoeffsRI( const  int iOffset, const  int iCount, const  float fReal, const  float fImag = 0 );
+		void SetCoeffsRI( const int iOffset, const  int iCount, const  float fReal, const  float fImag = 0 );
+
+		//! Get complex value by index
+		std::complex< float > GetCoeff( const int iIndex ) const;
 
 		//! Set coefficient by index
 		void SetCoeff( const int iIndex, std::complex< float >& cfCoeff );
 
 		void SetCoeffMP( const int iIndex, const  float fMagnitude, const  float fPhase );
-		void SetCoeffsMP( const  float fMagnitude, const float fPhase );
+		void SetCoeffsMP( const float fMagnitude, const float fPhase );
 		void SetCoeffsMP( const int iOffset, const int iCount, const  float fMagnitude, const  float fPhase );
 
 		//! Betragswert setzen, vorhandene Phasen erhalten
@@ -223,7 +228,6 @@ namespace ITABase
 
 		mutable std::vector< float > m_vfData;
 	};
-
 }
 
 #endif // __ITA_HDFT_SPECTRUM_H__

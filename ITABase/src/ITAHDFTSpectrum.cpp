@@ -510,3 +510,15 @@ void CHDFTSpectrum::SetCoeff( const int iIndex, std::complex< float >& cfCoeff )
 {
 	SetCoeffRI( iIndex, cfCoeff.real(), cfCoeff.imag() );
 }
+
+float CHDFTSpectrum::GetFrequencyOfBin( const int iBinIndex ) const
+{
+	return GetFrequencyResolution() * ( float ) iBinIndex;
+}
+
+std::complex< float > CHDFTSpectrum::GetCoeff( const int iIndex ) const
+{
+	if( iIndex < 0 || 2 * iIndex + 1 >= m_vfData.size() )
+		ITA_EXCEPT_INVALID_PARAMETER( "Coefficient index out of bounds" );
+	return{ m_vfData[ 2 * iIndex ], m_vfData[ 2 * iIndex + 1 ] };
+}

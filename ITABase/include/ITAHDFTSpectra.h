@@ -65,8 +65,13 @@ namespace ITABase
 		  */
 		int GetDFTSize() const;
 
+		//! Returns the frequency of a bin by index (0 .. DFT-size - 1)
+		float GetFrequencyOfBin( const int iBinIndex ) const;
+
 		//! Return sampling rate
 		double GetSampleRate() const;
+
+		float GetFrequencyResolution() const;
 
 		//! Adds the given spectra channel-wise
 		void add( const CHDFTSpectra* );
@@ -108,7 +113,6 @@ namespace ITABase
 
 		std::vector< CHDFTSpectrum* > m_vpSpectra; //! DFT spectra
 	};
-
 }
 
 #endif // INCLUDE_WATCHER_ITA_HDFT_SPECTRA
