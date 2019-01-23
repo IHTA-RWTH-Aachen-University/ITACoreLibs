@@ -5,6 +5,8 @@
 
 #include <ITAFFT.h>
 
+#include <cassert>
+
 void ITAFFTUtils::Convert( const ITABase::CHDFTSpectrum* pSpectrum, ITASampleBuffer& sbIR )
 {
 	sbIR.Init( pSpectrum->GetDFTSize() - 1, true );
@@ -42,7 +44,41 @@ void ITAFFTUtils::Convert( const ITABase::CHDFTSpectra* pSpectra, ITASampleFrame
 
 	// Normalize after IFFT
 	sfIR.div_scalar( float( sfIR.length() ) );
-	
+
+	return;
+}
+
+void ITAFFTUtils::Convert( const ITABase::CFiniteImpulseResponse& oIR, ITABase::CHDFTSpectrum* pSpectrum )
+{
+	assert( pSpectrum->GetSampleRate() == oIR.GetSampleRate() );
+	ITASampleBuffer sbSourceData( pSpectrum->GetDFTSize() - 1, true ); // local copy
+	ITAFFT fft( ITAFFT::FFT_R2C, oIR.GetLength(), sbSourceData.GetData(), pSpectrum->GetData() );
+
+	// Make local copy of input (will be destroyed by in-place FFT)
+	sbSourceData.write( pSpectrum->GetData(), sbSourceData.GetLength() );
+	float* fIn = sbSourceData.GetData();
+	float* fOut = pSpectrum->GetData();
+	fft.execute( fIn, fOut );
+
+	return;
+}
+
+void ITAFFTUtils::Convert( const ITABase::CMultichannelFiniteImpulseResponse& oIR, ITABase::CHDFTSpectra* pSpectra )
+{
+	assert( pSpectra->GetSampleRate() == oIR.GetSampleRate() );
+	ITASampleBuffer sbSourceData( pSpectra->GetDFTSize() - 1, true ); // local copy
+	ITAFFT fft( ITAFFT::FFT_R2C, oIR.GetLength(), sbSourceData.GetData(), (*pSpectra)[0]->GetData() );
+
+	for( int n = 0; n < pSpectra->GetNumChannels(); n++ )
+	{
+		auto pSpectrum = (*pSpectra)[ n ];
+		// Make local copy of input (will be destroyed by in-place FFT)
+		sbSourceData.write( pSpectrum->GetData(), sbSourceData.GetLength() );
+		float* fIn = sbSourceData.GetData();
+		float* fOut = pSpectrum->GetData();
+		fft.execute( fIn, fOut );
+	}
+
 	return;
 }
 
@@ -59,7 +95,7 @@ void ITAFFTUtils::Export( const ITABase::CHDFTSpectrum* pSpectrum, const std::st
 		sbIR.Normalize();
 
 	writeAudiofile( sFilePathFinal, &sbIR, pSpectrum->GetSampleRate(), ITAQuantization::ITA_FLOAT );
-	
+
 	return;
 }
 

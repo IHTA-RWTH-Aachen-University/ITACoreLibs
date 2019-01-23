@@ -19,12 +19,15 @@
 #ifndef INCLUDE_WATCHER_ITA_FFT_UTILS
 #define INCLUDE_WATCHER_ITA_FFT_UTILS
 
-#include <ITAFFTDefinitions.h>
+#include "ITAFFTDefinitions.h"
 
 #include <ITAHDFTSpectra.h>
 #include <ITAHDFTSpectrum.h>
+#include <ITAHDFTSpectra.h>
 #include <ITASampleBuffer.h>
 #include <ITASampleFrame.h>
+#include <ITAFiniteImpulseResponse.h>
+#include <ITAMultichannelFiniteImpulseResponse.h>
 
 
 namespace ITAFFTUtils
@@ -44,6 +47,10 @@ namespace ITAFFTUtils
 	  * \param[in] bNormalize Normalize time data
 	  */
 	ITA_FFT_API void Convert( const ITABase::CHDFTSpectra* pFreqDomainSpectra, ITASampleFrame& sfIR );
+
+
+	ITA_FFT_API void Convert( const ITABase::CFiniteImpulseResponse& oIR, ITABase::CHDFTSpectrum* pSpectrum );
+	ITA_FFT_API void Convert( const ITABase::CMultichannelFiniteImpulseResponse& oIR, ITABase::CHDFTSpectra* pSpectra );
 
 	//! Export a single-channel HDFT spectrum as a WAV file
 	/**
