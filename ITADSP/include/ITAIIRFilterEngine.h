@@ -78,6 +78,8 @@ public:
 	  */
 	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain, const int iOutputMode );
 	
+	void Process(const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputWriteMode);
+
 
 private:
 	ITADSP::CIIRCoefficients m_oCoeffs;
