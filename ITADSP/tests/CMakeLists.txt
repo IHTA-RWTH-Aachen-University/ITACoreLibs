@@ -19,6 +19,16 @@ if( ITA_VISTA_BUILD_STATIC )
 endif( )
 
 
+add_executable( ITADSPIIRFilterTest ITADSPIIRFilterTest.cpp )
+target_link_libraries( ITADSPIIRFilterTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITADSPIIRFilterTest )
+vista_install( ITADSPIIRFilterTest )
+vista_create_default_info_file( ITADSPIIRFilterTest )
+
+set_property( TARGET ITADSPIIRFilterTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
+
 add_executable( ITADSPBiquadTest ITADSPBiquadTest.cpp )
 target_link_libraries( ITADSPBiquadTest ${VISTA_USE_PACKAGE_LIBRARIES} )
 

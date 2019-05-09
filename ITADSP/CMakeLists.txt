@@ -22,6 +22,7 @@ set( ITADSPHeader
 	"include/ITASIMOVariableDelayLine.h"
 	"include/ITAVariableDelayLine.h"
 	"include/ITABiquad.h"
+	"include/ITAIIRFilterEngine.h"
 	"include/ITAThirdOctaveFilterbank.h"
 	"include/ITAThirdOctaveFilterbankFIR.h"
 	"include/ITAThirdOctaveFilterbankIIR.h"
@@ -30,6 +31,7 @@ set( ITADSPHeader
 set( ITADSPSources
 	"src/ITASIMOVariableDelayLine.cpp"
 	"src/ITABiquad.cpp"
+	"src/ITAIIRFilterEngine.cpp"
 	"src/ITAThirdOctaveFilterbank.cpp"
 	"src/ITAThirdOctaveFilterbankIIR.cpp"
 	"src/ITAThirdOctaveFIRFilterGenerator.cpp"
