@@ -1,0 +1,44 @@
+﻿/*
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2018
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
+
+#ifndef IW_ITA_IIR_FILTER_GENERATOR
+#define IW_ITA_IIR_FILTER_GENERATOR
+
+#include <ITADSPDefinitions.h>
+#include <ITAIIRCoefficients.h>
+#include <ITAFiniteImpulseResponse.h>
+
+namespace ITADSP
+{
+
+	//! Implements digital biquad component for IIR filtering
+	/**
+	  * @todo jst: translate comments to English.
+	  *
+	  * Diese Klasse realisiert ein Biquad IIR Filter. Es hat einen globalen Verstärkungsfaktor (Gain),
+	  * damit eine Kaskadierung vieler Biquads zur Bandfilterung benutzt werden kann.
+	  * Die Umsetzung erfolgt in Kanonischer Form, um möglichst wenig Multiplizierer/Addierer und
+	  * Verzögerer zu benutzen.
+	  */
+	namespace IIRFilterGenerator
+	{
+		ITA_DSP_API void Yulewalk( const ITABase::CFiniteImpulseResponse& oIR, unsigned int uiOrder, CIIRCoefficients& oCoeffs );
+	}
+}
+
+#endif // IW_ITA_IIR_FILTER_GENERATOR

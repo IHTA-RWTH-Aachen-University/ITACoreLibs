@@ -28,6 +28,15 @@ vista_create_default_info_file( ITADSPIIRFilterTest )
 
 set_property( TARGET ITADSPIIRFilterTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
 
+add_executable( ITADSPIIRFilterGeneratorTest ITADSPIIRFilterGeneratorTest.cpp )
+target_link_libraries( ITADSPIIRFilterGeneratorTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITADSPIIRFilterGeneratorTest )
+vista_install( ITADSPIIRFilterGeneratorTest )
+vista_create_default_info_file( ITADSPIIRFilterGeneratorTest )
+
+set_property( TARGET ITADSPIIRFilterGeneratorTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
 
 add_executable( ITADSPBiquadTest ITADSPBiquadTest.cpp )
 target_link_libraries( ITADSPBiquadTest ${VISTA_USE_PACKAGE_LIBRARIES} )
