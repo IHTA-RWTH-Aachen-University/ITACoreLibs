@@ -18,6 +18,7 @@
 
 
 #include <ITAIIRFilterEngine.h>
+#include <ITAIIRCoefficients.h>
 
 #include <ITAAudiofileWriter.h>
 #include <ITAStringUtils.h>
@@ -33,13 +34,13 @@ const double g_dSampleRate = 44100;
 
 int main( int, char** )
 {
-	
-	std::vector< float > vfNumerator = { 1, 2, 3, 2, 1 };
-	std::vector< float > vfDenominator = { 0.56f,  0.78f, 0.63f, 0.21f };
+	ITADSP::CIIRCoefficients oCoeffs;
+	oCoeffs.uiOrder = 4
+	oCoeffs.vfNumerator = { 1, 2, 3, 2, 1 };
+	oCoeffs.vfDenominator = { 0.56f, 0.78f, 0.63f, 0.21f };
 
-	unsigned int iOrder = 4;
-	CITAIIRFilterEngine oIIRFilterEngine( iOrder );
-	oIIRFilterEngine.SetParameters( vfNumerator, vfDenominator );
+	CITAIIRFilterEngine oIIRFilterEngine( oCoeffs.uiOrder );
+	oIIRFilterEngine.SetCoefficients( oCoeffs );
 
 	ITASampleBuffer sbInput( 1024 );
 	sbInput[ 0 ] = 1.0f;

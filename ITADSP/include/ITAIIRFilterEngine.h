@@ -20,6 +20,8 @@
 #define IW_ITA_IIR_FILTER_ENGINE
 
 #include <ITADSPDefinitions.h>
+#include <ITAIIRCoefficients.h>
+
 #include <vector>
 
 //! Implements digital biquad component for IIR filtering
@@ -39,14 +41,16 @@ public:
 
 	virtual inline ~CITAIIRFilterEngine() {};
 
+	void Reset();
+
 	//! Clears all accumulators
 	void ClearAccumulators();
 
-	void Reset();
+	unsigned int GetOrder() const;
 
-	void SetParametersToZero();
-	void SetParametersToIdentity();
-	void SetParameters( const std::vector< float >& vfNominator, const std::vector< float >& vfDenominator );
+	void SetCoefficientsToZero();
+	void SetCoefficientsToIdentity();
+	void SetCoefficients( const ITADSP::CIIRCoefficients& oCoefficients );
 
 	//! Filter samples, simple variant without any gain (factor)
 	/**
@@ -76,8 +80,7 @@ public:
 	
 
 private:
-	std::vector< float > m_vfNumerator; //!< Nominators
-	std::vector< float > m_vfDenominator; //!< Denominators
+	ITADSP::CIIRCoefficients m_oCoeffs;
 	std::vector< float > m_vfAccumulator; //!< Accumulators
 };
 

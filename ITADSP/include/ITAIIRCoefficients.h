@@ -32,6 +32,13 @@ namespace ITADSP
 		std::vector< float > vfNumerator;
 		std::vector< float > vfDenominator;
 
+		void InitializeOrder( unsigned int uiOrder_ )
+		{
+			uiOrder = uiOrder_;
+			vfNumerator.resize( uiOrder + 1 );
+			vfDenominator.resize( uiOrder );
+		};
+
 		inline void SetZero()
 		{
 
@@ -39,7 +46,8 @@ namespace ITADSP
 
 		inline void SetIdentity()
 		{
-
+			SetZero();
+			vfDenominator[ 0 ] = 1.0f;
 		};
 	};
 
