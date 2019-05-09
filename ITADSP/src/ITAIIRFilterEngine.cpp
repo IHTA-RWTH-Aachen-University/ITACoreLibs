@@ -51,81 +51,66 @@ void CITAIIRFilterEngine::ClearAccumulators()
 
 void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData, const int iNumSamples )
 {
-	/* Biquad example:
-
-	Local accumulators
-	float z0, z1, z2;
-
-	// Restore accumulators from last process call
-	z1 = m_vfAccumulators[ 0 ];
-	z2 = m_vfAccumulators[ 1 ];
 
 	for( int i = 0; i < iNumSamples; i++ )
 	{
-		// w[n] = x[n] - a_1*w[n-1] - a_2*w[n-2]
-		z0 = oParams.g * pfInputData[ i ] - oParams.a1 * z1 - oParams.a2 * z2;
+		m_vfAccumulator.insert( m_vfAccumulator.begin(), pfInputData[i]); // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+		for (int j = 0; j < m_vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (normalised to 1)
+			m_vfAccumulator[0] -= m_vfDenominator[j] * m_vfAccumulator[ j + 1]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+		}
 
-		// y[n] = b_0*w[n] + b_1*w[n-1] + b_2*w[n-2]
-		pfOutputData[ i ] = oParams.b0 * z0 + oParams.b1 * z1 + oParams.b2 * z2;
+		for (int j = 0; j < m_vfNumerator.size(); j++) {
+			pfOutputData[i] = m_vfNumerator[j] * m_vfAccumulator[j]; //add output sample y(n) += b(j)*v(j) (note, default iOutput mode here set to OVERWRITE)
+		}
 
-		// Shift accumulators
-		z2 = z1;
-		z1 = z0;
+		if (m_vfAccumulator.size() > m_vfDenominator.size()) //if the accumulator is larger than the filter order, delete the last element
+			m_vfAccumulator.pop_back();
 	}
-
-	// Store accumulators for next process call
-	m_vfAccumulators[ 0 ] = z1;
-	m_vfAccumulators[ 1 ] = z2;
-
-	*/
-
+	
 	return;
 }
 
 void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain, const int iOutputMode )
 {
-	/* Biquad example:
-
-	// Local accumulators
-	float z0, z1, z2;
-
-	z1 = m_vfAccumulators[ 0 ];
-	z2 = m_vfAccumulators[ 1 ];
 
 	if( iOutputMode == ITABase::MixingMethod::ADD )
 	{
-		for( int i = 0; i < iNumSamples; i++ )
+		for (int i = 0; i < iNumSamples; i++)
 		{
-			z0 = oParams.g * pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
-			pfOutputData[ i ] += ( oParams.b0*z0 + oParams.b1*z1 + oParams.b2*z2 ) * fOutputGain;
+			m_vfAccumulator.insert(m_vfAccumulator.begin(), pfInputData[i]); // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+			for (int j = 0; j < m_vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (normalised to 1)
+				m_vfAccumulator[0] -= m_vfDenominator[j] * m_vfAccumulator[j + 1]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			}
 
-			// Shift accumulators
-			z2 = z1;
-			z1 = z0;
+			for (int j = 0; j < m_vfNumerator.size(); j++) {
+				pfOutputData[i] += m_vfNumerator[j] * m_vfAccumulator[j]; //add output sample y(n) += b(j)*v(j)
+			}
+
+			if (m_vfAccumulator.size() > m_vfDenominator.size()) //if the accumulator is larger than the filter order, delete the last element
+				m_vfAccumulator.pop_back();
 		}
 	}
 	else if( iOutputMode == ITABase::MixingMethod::OVERWRITE )
 	{
-		for( int i = 0; i < iNumSamples; i++ )
+		for (int i = 0; i < iNumSamples; i++)
 		{
-			z0 = oParams.g*pfInputData[ i ] - oParams.a1*z1 - oParams.a2*z2;
-			pfOutputData[ i ] = ( oParams.b0 * z0 + oParams.b1 * z1 + oParams.b2*z2 ) * fOutputGain;
+			m_vfAccumulator.insert(m_vfAccumulator.begin(), pfInputData[i]); // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+			for (int j = 0; j < m_vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (normalised to 1)
+				m_vfAccumulator[0] -= m_vfDenominator[j] * m_vfAccumulator[j + 1]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			}
 
-			// Shift accumulators
-			z2 = z1;
-			z1 = z0;
+			for (int j = 0; j < m_vfNumerator.size(); j++) {
+				pfOutputData[i] = m_vfNumerator[j] * m_vfAccumulator[j]; //add output sample y(n) += b(j)*v(j)
+			}
+
+			if (m_vfAccumulator.size() > m_vfDenominator.size()) //if the accumulator is larger than the filter order, delete the last element
+				m_vfAccumulator.pop_back();
 		}
 	}
 	else
 	{
 		ITA_EXCEPT1( INVALID_PARAMETER, "Unrecognized output write mode in CITABiquad" );
 	}
-
-	// Store accumulators
-	m_vfAccumulators[ 0 ] = z1;
-	m_vfAccumulators[ 1 ] = z2;
-
-	*/
 
 	return;
 }

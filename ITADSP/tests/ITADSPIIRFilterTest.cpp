@@ -33,12 +33,13 @@ const double g_dSampleRate = 44100;
 
 int main( int, char** )
 {
-	std::vector< float > vfNominator = { 1, 0, 0, 0 };
-	std::vector< float > vfDenominator = { 0.5, -0.5, 0 };
+	
+	std::vector< float > vfNumerator = { 1, 2, 3, 2, 1 };
+	std::vector< float > vfDenominator = { 0.56f,  0.78f, 0.63f, 0.21f };
 
-	unsigned int iOrder = 3;
+	unsigned int iOrder = 4;
 	CITAIIRFilterEngine oIIRFilterEngine( iOrder );
-	oIIRFilterEngine.SetParameters( vfNominator, vfDenominator );
+	oIIRFilterEngine.SetParameters( vfNumerator, vfDenominator );
 
 	ITASampleBuffer sbInput( 1024 );
 	sbInput[ 0 ] = 1.0f;
@@ -53,4 +54,5 @@ int main( int, char** )
 	writeAudiofile( sFilePath, &sbOutput, g_dSampleRate );
 
 	return 255;
+
 }
