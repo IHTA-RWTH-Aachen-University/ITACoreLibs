@@ -31,6 +31,11 @@ namespace ITADSP
 		unsigned int uiOrder;
 		std::vector< float > vfNumerator;
 		std::vector< float > vfDenominator;
+		
+		CIIRCoefficients( unsigned int uiOrder = 0 )
+		{
+			InitializeOrder( uiOrder );
+		};
 
 		void InitializeOrder( unsigned int uiOrder_ )
 		{

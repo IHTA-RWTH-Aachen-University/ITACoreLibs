@@ -37,7 +37,7 @@ namespace ITADSP
 	  */
 	namespace IIRFilterGenerator
 	{
-		ITA_DSP_API void Yulewalk( const ITABase::CFiniteImpulseResponse& oIR, unsigned int uiOrder, CIIRCoefficients& oCoeffs );
+		ITA_DSP_API void Yulewalk( const ITABase::CFiniteImpulseResponse& oIR, CIIRCoefficients& oCoeffs );
 	}
 }
 
