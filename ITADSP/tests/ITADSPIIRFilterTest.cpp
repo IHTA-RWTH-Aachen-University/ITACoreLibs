@@ -19,6 +19,7 @@
 
 #include <ITAIIRFilterEngine.h>
 #include <ITAIIRCoefficients.h>
+#include <ITAIIRUtils.h>
 
 #include <ITAAudiofileWriter.h>
 #include <ITAStringUtils.h>
@@ -35,9 +36,13 @@ const double g_dSampleRate = 44100;
 int main( int, char** )
 {
 	ITADSP::CIIRCoefficients oCoeffs;
-	oCoeffs.uiOrder = 4
+	oCoeffs.uiOrder = 4;
 	oCoeffs.vfNumerator = { 1, 2, 3, 2, 1 };
 	oCoeffs.vfDenominator = { 0.56f, 0.78f, 0.63f, 0.21f };
+
+#ifdef WITH_JSON_SUPPORT
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_coeffs.json", oCoeffs );
+#endif
 
 	CITAIIRFilterEngine oIIRFilterEngine( oCoeffs.uiOrder );
 	oIIRFilterEngine.SetCoefficients( oCoeffs );

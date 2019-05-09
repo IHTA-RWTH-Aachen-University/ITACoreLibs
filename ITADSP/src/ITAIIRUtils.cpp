@@ -16,16 +16,16 @@ void ITADSP::ExportIIRCoefficientsToJSON( const std::string& sJSONFilePath, cons
 	JSONNode jnNumerator;
 	jnNumerator.set_name( "numerator" );
 
-	for( auto fVal : oCoefficients.vfNumerator )
-		jnNumerator.push_back( JSONNode( fVal ) );
+	for( int i = 0; i < oCoefficients.vfNumerator.size(); i++ )
+		jnNumerator.push_back( JSONNode( "b" + std::to_string( i ), oCoefficients.vfNumerator[ i ] ) );
 
 	jnCoefficients.push_back( jnNumerator );
 
 	JSONNode jnDenominator;
-	jnDenominator.set_name( "numerator" );
+	jnDenominator.set_name( "denominator" );
 
-	for( auto fVal : oCoefficients.vfDenominator )
-		jnDenominator.push_back( JSONNode( fVal ) );
+	for( int i = 0; i < oCoefficients.vfDenominator.size(); i++ )
+		jnDenominator.push_back( JSONNode( "a" + std::to_string( i + 1 ), oCoefficients.vfDenominator[i] ) );
 
 	jnCoefficients.push_back( jnDenominator );
 
