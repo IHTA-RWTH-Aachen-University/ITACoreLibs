@@ -11,6 +11,11 @@ vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAConvolution REQUIRED FIND_DEPENDENCIES ) # required for FIR filtering (uses block convolver)
 vista_use_package( TBB REQUIRED FIND_DEPENDENCIES )
 vista_use_package( SPLINE REQUIRED FIND_DEPENDENCIES )
+vista_find_package( libjson OPTIONAL QUIET )
+
+if( NOT DEFINED ITA_DSP_WITH_JSON_SUPPORT )
+	set( ITA_DSP_WITH_JSON_SUPPORT ${LIBJSON_FOUND} CACHE BOOL "Build ITA DSP with JSON support" )
+endif( )
 
 # includes
 include_directories( "include" )
@@ -23,6 +28,7 @@ set( ITADSPHeader
 	"include/ITAVariableDelayLine.h"
 	"include/ITABiquad.h"
 	"include/ITAIIRFilterEngine.h"
+	"include/ITAIIRUtils.h"
 	"include/ITAThirdOctaveFilterbank.h"
 	"include/ITAThirdOctaveFilterbankFIR.h"
 	"include/ITAThirdOctaveFilterbankIIR.h"
@@ -31,6 +37,7 @@ set( ITADSPHeader
 set( ITADSPSources
 	"src/ITASIMOVariableDelayLine.cpp"
 	"src/ITABiquad.cpp"
+	"src/ITAIIRUtils.cpp"
 	"src/ITAIIRFilterEngine.cpp"
 	"src/ITAThirdOctaveFilterbank.cpp"
 	"src/ITAThirdOctaveFilterbankIIR.cpp"
@@ -57,6 +64,11 @@ if( NOT WIN32 )
 	add_definitions( -std=gnu++11)
 endif( )
 
+
+if( ITA_DSP_WITH_JSON_SUPPORT )
+	vista_use_package( libjson REQUIRED )
+	add_definitions( -DWITH_JSON_SUPPORT )
+endif( )
 
 # linker
 add_library( ITADSP ${ITADSPHeader} ${ITADSPSources} )
