@@ -140,15 +140,15 @@ void CITAIIRFilterEngine::Process(const float* pfInputData, float* pfOutputData,
 			const float fSampleGain = fOutputGain1 + i * fLinearGainFactor;
 
 			m_vfAccumulator.insert(m_vfAccumulator.begin(), pfInputData[i]); // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (normalised to 1)
-				m_vfAccumulator[0] -= m_vfDenominator[j] * m_vfAccumulator[j + 1]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			for (int j = 0; j < m_oCoeffs.vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (normalised to 1)
+				m_vfAccumulator[ 0 ] -= m_oCoeffs.vfDenominator[ j ] * m_vfAccumulator[ j + 1 ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
-			for (int j = 0; j < m_vfNumerator.size(); j++) {
-				pfOutputData[i] += m_vfNumerator[j] * m_vfAccumulator[j] * fSampleGain; //add output sample y(n) += b(j)*v(j)
+			for( int j = 0; j < m_oCoeffs.vfNumerator.size(); j++ ) {
+				pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ j ] * fSampleGain; //add output sample y(n) += b(j)*v(j)
 			}
 
-			if (m_vfAccumulator.size() > m_vfDenominator.size()) //if the accumulator is larger than the filter order, delete the last element
+			if( m_vfAccumulator.size() > m_oCoeffs.vfDenominator.size() ) //if the accumulator is larger than the filter order, delete the last element
 				m_vfAccumulator.pop_back();
 		
 		}
@@ -161,16 +161,16 @@ void CITAIIRFilterEngine::Process(const float* pfInputData, float* pfOutputData,
 			const float fSampleGain = fOutputGain1 + i * fLinearGainFactor;
 
 			m_vfAccumulator.insert(m_vfAccumulator.begin(), pfInputData[i]); // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (normalised to 1)
-				m_vfAccumulator[0] -= m_vfDenominator[j] * m_vfAccumulator[j + 1]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			for( int j = 0; j < m_oCoeffs.vfDenominator.size(); j++ ) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (normalised to 1)
+				m_vfAccumulator[ 0 ] -= m_oCoeffs.vfDenominator[ j ] * m_vfAccumulator[ j + 1 ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
-			for (int j = 0; j < m_vfNumerator.size(); j++) {
-				pfOutputData[i] = m_vfNumerator[j] * m_vfAccumulator[j]; //add output sample y(n) += b(j)*v(j)
+			for( int j = 0; j < m_oCoeffs.vfNumerator.size(); j++ ) {
+				pfOutputData[ i ] = m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ j ]; //add output sample y(n) += b(j)*v(j)
 			}
 			pfOutputData[i] *= fSampleGain;
 
-			if (m_vfAccumulator.size() > m_vfDenominator.size()) //if the accumulator is larger than the filter order, delete the last element
+			if( m_vfAccumulator.size() > m_oCoeffs.vfDenominator.size() ) //if the accumulator is larger than the filter order, delete the last element
 				m_vfAccumulator.pop_back();
 		}
 	}
