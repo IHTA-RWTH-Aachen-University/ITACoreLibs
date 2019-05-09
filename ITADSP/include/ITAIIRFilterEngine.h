@@ -84,6 +84,7 @@ public:
 private:
 	ITADSP::CIIRCoefficients m_oCoeffs;
 	std::vector< float > m_vfAccumulator; //!< Accumulators
+	unsigned int m_uiCursor;
 };
 
 #endif // IW_ITA_IIR_FILTER_ENGINE

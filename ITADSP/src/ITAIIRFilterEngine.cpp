@@ -5,9 +5,10 @@
 #include <cassert>
 
 CITAIIRFilterEngine::CITAIIRFilterEngine( unsigned int uiOrder )
+	: m_uiCursor( 0 )
 {
 	m_oCoeffs.InitializeOrder( uiOrder );
-	m_vfAccumulator.resize( uiOrder );
+	m_vfAccumulator.resize( uiOrder + 1 );
 	
 	Reset();
 }
@@ -20,7 +21,7 @@ void CITAIIRFilterEngine::Reset()
 
 unsigned int CITAIIRFilterEngine::GetOrder() const
 {
-	return (unsigned int) m_vfAccumulator.size();
+	return (unsigned int)( m_vfAccumulator.size() - 1 );
 }
 
 void CITAIIRFilterEngine::SetCoefficientsToZero()
@@ -61,17 +62,15 @@ void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData
 
 	for( int i = 0; i < iNumSamples; i++ )
 	{
-		m_vfAccumulator.insert( m_vfAccumulator.begin(), pfInputData[i]); // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+		m_vfAccumulator[ m_uiCursor ] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
 		for (int j = 0; j < m_oCoeffs.vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (normalised to 1)
-			m_vfAccumulator[ 0 ] -= m_oCoeffs.vfDenominator[ j ] * m_vfAccumulator[ j + 1 ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 		}
+		m_uiCursor = ( m_uiCursor + 1 ) % m_vfAccumulator.size();
 
 		for( int j = 0; j < m_oCoeffs.vfNumerator.size(); j++ ) {
-			pfOutputData[ i ] = m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ j ]; //add output sample y(n) += b(j)*v(j) (note, default iOutput mode here set to OVERWRITE)
+			pfOutputData[ i ] = m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[(m_uiCursor + j ) % m_vfAccumulator.size() ]; //add output sample y(n) += b(j)*v(j) (note, default iOutput mode here set to OVERWRITE)
 		}
-
-		if( m_vfAccumulator.size() > m_oCoeffs.vfDenominator.size() ) //if the accumulator is larger than the filter order, delete the last element
-			m_vfAccumulator.pop_back();
 	}
 	
 	return;
