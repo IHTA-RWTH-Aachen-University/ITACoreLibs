@@ -39,6 +39,7 @@ int main( int, char** )
 	oCoeffs.uiOrder = 2;
 	oCoeffs.vfNumerator = { 1, 2, 1 };
 	oCoeffs.vfDenominator = { 0.56f, 0.78f };
+	oCoeffs.is_ARMA = true;
 
 #ifdef WITH_JSON_SUPPORT
 	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_coeffs.json", oCoeffs );

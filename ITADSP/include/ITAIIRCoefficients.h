@@ -29,19 +29,26 @@ namespace ITADSP
 	struct CIIRCoefficients
 	{
 		unsigned int uiOrder;
+		bool is_ARMA;
 		std::vector< float > vfNumerator;
 		std::vector< float > vfDenominator;
 		
-		CIIRCoefficients( unsigned int uiOrder = 0 )
+		CIIRCoefficients( unsigned int uiOrder = 0, bool is_ARMA_init = true )
 		{
+			is_ARMA = is_ARMA_init;
 			InitializeOrder( uiOrder );
 		};
+
 
 		void InitializeOrder( unsigned int uiOrder_ )
 		{
 			uiOrder = uiOrder_;
-			vfNumerator.resize( uiOrder + 1 );
-			vfDenominator.resize( uiOrder );
+			if( is_ARMA )
+				vfNumerator.resize( uiOrder + 1 );
+			else
+				vfNumerator.resize( 1 );
+			
+			vfDenominator.resize( uiOrder + 1 );
 		};
 
 		inline void SetZero()
