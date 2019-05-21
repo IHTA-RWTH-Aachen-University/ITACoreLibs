@@ -8,5 +8,7 @@
 	"denominator" : {
 		"a1" : 0.56,
 		"a2" : 0.78
-	}
+	},
+	"design_algorithm" : "",
+	"is_ARMA" : true
 }
