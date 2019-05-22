@@ -8,11 +8,11 @@ include( VistaCommon )
 # dependencies
 vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
 vista_use_package( fftw )
-vista_use_package( MKL )
+vista_find_package( MKL QUIET )
 #vista_find_package( FFTS )
 
 if ( NOT WIN32 )
-	vista_use_package ( Threads REQUIRED )
+	vista_use_package( Threads REQUIRED )
 	list ( APPEND VISTA_USE_PACKAGE_LIBRARIES pthread )
 endif ()
 
