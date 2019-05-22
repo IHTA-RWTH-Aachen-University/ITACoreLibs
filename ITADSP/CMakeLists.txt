@@ -12,9 +12,14 @@ vista_use_package( ITAConvolution REQUIRED FIND_DEPENDENCIES ) # required for FI
 vista_use_package( TBB REQUIRED FIND_DEPENDENCIES )
 vista_use_package( SPLINE REQUIRED FIND_DEPENDENCIES )
 vista_find_package( libjson OPTIONAL QUIET )
+vista_find_package( MKL OPTIONAL QUIET )
 
 if( NOT DEFINED ITA_DSP_WITH_JSON_SUPPORT )
 	set( ITA_DSP_WITH_JSON_SUPPORT ${LIBJSON_FOUND} CACHE BOOL "Build ITA DSP with JSON support" )
+endif( )
+
+if( NOT ITA_DSP_WITH_INTEL_MKL_SUPPORT )
+	set( ITA_DSP_WITH_INTEL_MKL_SUPPORT ${MKL_FOUND} CACHE BOOL "Build ITA DSP with Intel MKL support" )
 endif( )
 
 # includes

@@ -96,3 +96,8 @@ vista_install( ITADSPThirdOctaveFilterbankTest )
 vista_create_default_info_file( ITADSPThirdOctaveFilterbankTest )
 
 set_property( TARGET ITADSPThirdOctaveFilterbankTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
+
+if( ITA_DSP_WITH_INTEL_MKL_SUPPORT )
+	add_subdirectory( "mkl" )
+endif( )
