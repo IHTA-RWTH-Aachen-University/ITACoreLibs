@@ -23,11 +23,18 @@ void ITADSP::ExportIIRCoefficientsToJSON( const std::string& sJSONFilePath, cons
 
 	JSONNode jnDenominator;
 	jnDenominator.set_name( "denominator" );
-
+	
 	for( int i = 0; i < oCoefficients.vfDenominator.size(); i++ )
 		jnDenominator.push_back( JSONNode( "a" + std::to_string( i + 1 ), oCoefficients.vfDenominator[i] ) );
 
 	jnCoefficients.push_back( jnDenominator );
+
+	jnCoefficients.push_back(JSONNode("design_algorithm", oCoefficients.design_algorithm));
+
+	jnCoefficients.push_back(JSONNode("is_ARMA", oCoefficients.is_ARMA));
+
+
+
 
 	std::ofstream fsOut( sJSONFilePath );
 	fsOut << jnCoefficients.write_formatted();

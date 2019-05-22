@@ -41,8 +41,8 @@ void CITAIIRFilterEngine::SetCoefficients( const ITADSP::CIIRCoefficients& oCoef
 	if( oCoefficients.uiOrder != m_oCoeffs.uiOrder )
 		ITA_EXCEPT_INVALID_PARAMETER( "Order missmatch in coefficients" );
 
-	if( oCoefficients.vfNumerator.size() != m_oCoeffs.vfNumerator.size() )
-		ITA_EXCEPT_INVALID_PARAMETER( "Number of numerator does not match filter order" );
+	//if( oCoefficients.vfNumerator.size() != m_oCoeffs.vfNumerator.size() )
+	//	ITA_EXCEPT_INVALID_PARAMETER( "Number of numerator does not match filter order" );
 
 	if( oCoefficients.vfDenominator.size() != m_oCoeffs.vfDenominator.size() )
 		ITA_EXCEPT_INVALID_PARAMETER( "Number of denominator does not match filter order" );
@@ -79,8 +79,8 @@ void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData
 	for( int i = 0; i < iNumSamples; i++ )
 	{
 		m_vfAccumulator[ m_uiCursor ] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-		for (int j = 0; j < m_oCoeffs.vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-			m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+		for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+			m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j+1 ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 		}
 
 		pfOutputData[i] = m_oCoeffs.vfNumerator[0] * m_vfAccumulator[ m_uiCursor ]; //overrides whatever might have been there already
@@ -102,8 +102,8 @@ void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData
 		for (int i = 0; i < iNumSamples; i++)
 		{
 			m_vfAccumulator[m_uiCursor] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_oCoeffs.vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j+1] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
 			for (int j = 0; j < m_oCoeffs.vfNumerator.size(); j++) {
@@ -118,8 +118,8 @@ void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData
 		for (int i = 0; i < iNumSamples; i++)
 		{
 			m_vfAccumulator[m_uiCursor] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_oCoeffs.vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j+1] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
 			pfOutputData[i] = m_oCoeffs.vfNumerator[0] * m_vfAccumulator[m_uiCursor]; //overrides whatever might have been there already
@@ -156,8 +156,8 @@ void CITAIIRFilterEngine::Process(const float* pfInputData, float* pfOutputData,
 			const float fSampleGain = fOutputGain1 + i * fLinearGainFactor;
 
 			m_vfAccumulator[m_uiCursor] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_oCoeffs.vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j+1] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
 			for (int j = 0; j < m_oCoeffs.vfNumerator.size(); j++) {
@@ -176,8 +176,8 @@ void CITAIIRFilterEngine::Process(const float* pfInputData, float* pfOutputData,
 			const float fSampleGain = fOutputGain1 + i * fLinearGainFactor;
 
 			m_vfAccumulator[m_uiCursor] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_oCoeffs.vfDenominator.size(); j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j+1] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
 			pfOutputData[i] = m_oCoeffs.vfNumerator[0] * m_vfAccumulator[m_uiCursor]; //overrides whatever might have been there already

@@ -23,6 +23,7 @@
 #include <ITAIIRCoefficients.h>
 
 #include <vector>
+#include <string>
 
 namespace ITADSP
 {
@@ -30,6 +31,7 @@ namespace ITADSP
 	{
 		unsigned int uiOrder;
 		bool is_ARMA;
+		std::string design_algorithm;
 		std::vector< float > vfNumerator;
 		std::vector< float > vfDenominator;
 		
