@@ -1,13 +1,116 @@
 ﻿#include <ITAIIRFilterGenerator.h>
 #include <ITAException.h>
+#include <ITAConstants.h>
+#include <algorithm>
+#include <iostream>
+
 
 void ITADSP::IIRFilterGenerator::Yulewalk( const ITABase::CFiniteImpulseResponse& oIR, CIIRCoefficients& oCoeffs )
 {
-	// a bit inefficient ... 
-	//oCoeffs.InitializeOrder( oCoeffs.uiOrder );
 
-	ITA_EXCEPT_NOT_IMPLEMENTED;
+	int na = oCoeffs.vfDenominator.size();
+	int n = oIR.GetLength();
+	int n2 = floor((n + 1) / 2);
+	int nb = na;
+	int nr = 4 * na;
+	//nt = 0:nr-1
+
+	//pick nr coefficients
+	ITASampleBuffer R(nr, false);
+	for (int i = 0; i < nr; i++) 
+		R.GetData()[i] = oIR.GetData()[i] * (0.54 + 0.46*cos(ITAConstants::PI_F*i/(nr-1)));
+
+
+	//window used t extract right wing of two sided covaianc sequence
+	ITASampleBuffer Rwindow(n, true);
+	Rwindow[0] = 0.5f;
+	for (int i = 1; i <= n2; i++ )
+		Rwindow[i] = 1.0f;
+
+	//find roots of 
+	
+	float *A = new float(oCoeffs.vfDenominator.size());
+
+	denf( A, R, na );
+
+
 }
+
+
+void ITADSP::IIRFilterGenerator::denf(float *A, const ITASampleBuffer& R, int na) {
+	//output coefficients A of length na + 1, input vector R, and order na
+
+	float **out;
+	out = new float*[R.GetLength() - na - 1];
+	for (int i = 0; i < R.GetLength() - na - 1; i++) {
+		out[i] = new float[na];
+	}
+
+	toeplitz( out, R, na);
+
+	for (int i = 0; i < R.GetLength() - na - 1; i++) {
+		for (int j = 0; j < na; j++) {
+			std::cout << out[i][j] << '\t';
+		}
+		std::cout << '\n';
+	}
+
+}
+
+
+
+void ITADSP::IIRFilterGenerator::toeplitz(float **out, const ITASampleBuffer &row, const ITASampleBuffer &column) {
+	//return a toeplitz matrix out constructed from input vectors row and column
+
+	//initialise 2d array out to size [column][row]
+	out = new float*[column.GetLength()];
+	for (int i = 0; i < column.GetLength(); i++) {
+		out[i] = new float[row.GetLength()];
+	}
+
+	int test = std::min(row.GetLength(), column.GetLength());
+
+	//set the upper diagonal (excluding leading edge)
+	for (int i = 1; i < row.GetLength(); i++) {
+		for( int j=0; j<test-i; j++ )
+			out[j][j+i] = row[i];
+	}
+
+	//set lower diagonal (including leading edge)
+	for (int i = 0; i < column.GetLength(); i++) {
+		for (int j = 0; j < test-i; j++)
+			out[j+i][j] = column[i];
+	}
+
+	return;
+}
+
+void ITADSP::IIRFilterGenerator::toeplitz(float **out, const ITASampleBuffer &in, int na) {
+	//return a toeplitz matrix out constructed from input vectors row and column
+	/*
+	//initialise 2d array out to size [in.GetLength()-na-1][na]
+	out = new float*[in.GetLength() - na - 1];
+	for (int i = 0; i < in.GetLength() - na - 1; i++) {
+		out[i] = new float[na];
+	}
+	*/
+
+	//set the upper diagonal (excluding leading edge)
+	for (int i = 1; i < na; i++) {
+		for (int j = 0; j < na - i; j++)
+			out[j][j + i] = in[na-i];
+	}
+
+	//set lower diagonal (including leading edge)
+	for (int i = 0; i < in.GetLength()-na-1; i++) {
+		for (int j = 0; j < na - i; j++)
+			out[j + i][j] = in[na+i-1];
+	}
+
+	return;
+}
+
+
 
 
 void ITADSP::IIRFilterGenerator::Burg(const ITABase::CFiniteImpulseResponse& oIR, CIIRCoefficients& oCoeffs) {
