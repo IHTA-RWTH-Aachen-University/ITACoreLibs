@@ -15,7 +15,7 @@
  * ----------------------------------------------------------------
  *
  * Processes a sine signal through single-input multiple-output 
- * variable delay line with two cursors at different delays and
+ * variable delay line with 4 cursors at different delays and
  * exports the i/o streams to hard drive.
  * 
  */
