@@ -43,8 +43,8 @@ const float fMaxReservedDelaySamples = 5 * iBlockLength;
 const float fSimulateSeconds = 10;
 const float fInitialDelaySamples = 10 * 2 * iBlockLength - 1;
 
-const string sInFilePath = "SIMOVDL_in.wav";
-const string sOutFilePath = "SIMOVDL_out.wav";
+const string sInFilePath = "ITADSPSIMOVDLTest_in.wav";
+const string sOutFilePath = "ITADSPSIMOVDLTest_out.wav";
 
 int main( int, char** )
 {

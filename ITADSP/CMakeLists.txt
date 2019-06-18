@@ -30,6 +30,7 @@ include_directories( "include" )
 set( ITADSPHeader
 	"include/ITADSPDefinitions.h"
 	"include/ITASIMOVariableDelayLine.h"
+	"include/ITASIMOVariableDelayLineBase.h"
 	"include/ITAVariableDelayLine.h"
 	"include/ITABiquad.h"
 	"include/ITAIIRFilterGenerator.h"
@@ -42,6 +43,7 @@ set( ITADSPHeader
 	)
 set( ITADSPSources
 	"src/ITASIMOVariableDelayLine.cpp"
+	"src/ITASIMOVariableDelayLineBase.cpp"
 	"src/ITABiquad.cpp"
 	"src/ITAIIRUtils.cpp"
 	"src/ITAIIRFilterGenerator.cpp"
