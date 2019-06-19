@@ -37,13 +37,13 @@ namespace ITADSP
 		
 		CIIRCoefficients( unsigned int uiOrder = 0, bool is_ARMA_init = true )
 		{
-			is_ARMA = is_ARMA_init;
-			InitializeOrder( uiOrder );
+			Initialise(uiOrder, is_ARMA_init);
 		};
 
 
-		void InitializeOrder( unsigned int uiOrder_ )
+		void Initialise( unsigned int uiOrder_, bool is_ARMA_ )
 		{
+			is_ARMA = is_ARMA_;
 			uiOrder = uiOrder_;
 			if( is_ARMA )
 				vfNumerator.resize( uiOrder + 1 );
@@ -51,6 +51,17 @@ namespace ITADSP
 				vfNumerator.resize( 1 );
 			
 			vfDenominator.resize( uiOrder + 1 );
+		};
+
+		void InitialiseOrder(unsigned int uiOrder_ )
+		{
+			uiOrder = uiOrder_;
+			if (is_ARMA)
+				vfNumerator.resize(uiOrder + 1);
+			else
+				vfNumerator.resize(1);
+
+			vfDenominator.resize(uiOrder + 1);
 		};
 
 		inline void SetZero()

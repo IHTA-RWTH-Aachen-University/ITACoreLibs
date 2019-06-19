@@ -7,9 +7,8 @@
 CITAIIRFilterEngine::CITAIIRFilterEngine( unsigned int uiOrder )
 	: m_uiCursor( 0 )
 {
-	m_oCoeffs.InitializeOrder( uiOrder );
+	m_oCoeffs.InitialiseOrder( uiOrder );
 	m_vfAccumulator.resize( uiOrder + 1 );
-	
 	Reset();
 }
 
