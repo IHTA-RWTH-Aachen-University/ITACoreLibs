@@ -21,6 +21,8 @@
 
 #include <ITADSPDefinitions.h>
 
+#include <ITASIMOVariableDelayLineBase.h>
+
 #include <ITACriticalSection.h>
 #include <ITADataLog.h>
 #include <ITAStopWatch.h>
@@ -70,7 +72,7 @@ class IITASampleInterpolationRoutine;
  * - Wächst automatisch mit Setzen der Verzögerung
  */
 
-class ITA_DSP_API CITASIMOVariableDelayLine
+class ITA_DSP_API CITASIMOVariableDelayLine : public CITASIMOVariableDelayLineBase
 {
 public:
 	//! Umsetzung der Verzögerungsänderung
@@ -85,33 +87,6 @@ public:
 		LINEAR_INTERPOLATION,			//!< Stauchen und Strecken im Zeitbereich durch lineare Interpolation (Polynominterpolation der Ordnung 1)
 		WINDOWED_SINC_INTERPOLATION,	//!< Stauchen und Strecken im Zeitbereich durch Interpolation mittels gefensterter si-Funktion
 		CUBIC_SPLINE_INTERPOLATION,		//!< Stauchen und Strecken im Zeitbereich durch kubische Spline-Interpolation
-	};
-
-	struct CITAVDLReadCursor
-	{
-		std::atomic< float > fNewReadCursorSamples; //!< Read cursor that will be forwarded to on next processing block
-		std::atomic< float > fOldReadCursorSamples; //!< Read cursor from last calculation
-
-		//! Default constructor for read cursor with zero delay
-		inline CITAVDLReadCursor()
-		{
-			fNewReadCursorSamples = 0.0f;
-			fOldReadCursorSamples = 0.0f;
-		};
-
-		inline CITAVDLReadCursor( const CITAVDLReadCursor& rhs )
-		{
-			fNewReadCursorSamples.store( rhs.fNewReadCursorSamples );
-			fOldReadCursorSamples.store( rhs.fOldReadCursorSamples );
-		};
-
-		inline CITAVDLReadCursor& operator =( const CITAVDLReadCursor& rhs )
-		{
-			fNewReadCursorSamples.store( rhs.fNewReadCursorSamples );
-			fOldReadCursorSamples.store( rhs.fOldReadCursorSamples );
-
-			return *this;
-		}
 	};
 
 	//! Konstruktor der variablen Verzögerungsleitung
@@ -150,13 +125,6 @@ public:
 	//! Minimal mögliche Verzögerung in Sekunden zurückgeben
 	float GetMinimumDelayTime() const;
 
-	//! Maximal Verzögerung zurückgeben [Samples]
-	/**
-	  * Maximale mögliche Verzögerung auf dem momentan
-	  *	reservierten Pufferspeicher in Samples zurückgeben
-	  */
-	float GetReservedMaximumDelaySamples() const;
-
 	//! Maximal Verzögerung zurückgeben [Sekunden] 
 	/**
 	  * Maximale mögliche Verzögerung auf dem momentan
@@ -166,67 +134,11 @@ public:
 	  */
 	float GetReservedMaximumDelayTime() const;
 
-	//! Pufferspeicher reservieren für die angegebene maximale Verzögerung [Samples]
-	/**
-	  * \note Die vorhandenen Daten bleiben erhalten
-	  * \note Nicht vor parallelem Einstieg sicher
-	  */
-	void ReserveMaximumDelaySamples( const float fMaxDelaySamples );
-
 	//! Pufferspeicher reservieren für die angegebene maximale Verzögerung [Sekunden]
 	/**
 	  * Wie ReserveMaximumDelaySamples(), nur für Zeit in Sekunden
 	  */
 	void ReserveMaximumDelayTime( const float fMaxDelaySecs );
-
-	//! Adds a new reading cursor 
-	/**
-	  * @return Cursor ID
-	  */
-	int AddCursor();
-
-	//! Remove cursor
-	/**
-	  * Removes cursor of given ID
-	  * @param[in] iCursorID Cursor ID
-	  * @return False, if cursor not valid
-	  */
-	bool RemoveCursor( const int iCursorID );
-
-	//! Checks existance of a cursor
-	/**
-	  * @param[in] iCursorID Cursor identifier
-	  * @return True, if cursor exists, false otherwise
-	  */
-	bool CursorExists( const int iCursorID ) const;
-
-	//! Returns the IDs of the current cursors
-	/**
-	  * @return Cursor identifier
-	  */
-	std::vector< int > GetCursorIDs() const;
-
-	//! Returns number of current cursors
-	/**
-	  * @return Number of user cursors
-	  */
-	int GetNumCursors() const;
-
-	//! Overall current latency of a cursor in samples
-	/**
-	  * \return Delay and fractional delay in samples (which is rounded during VDL processing)
-	  *
-	  * \note Raises ITAException if cursor not valid
-	  */
-	float GetCurrentDelaySamples( const int iCursorID ) const;
-
-	//! Overall new latency of a cursor in samples (not yet effective)
-	/**
-	  * \return New delay and fractional delay in samples (which is rounded during VDL processing)
-	  *
-	  * \note Raises ITAException if cursor not valid
-	  */
-	float GetNewDelaySamples( const int iCursorID ) const;
 
 	//! Overall current latency of a cursor in seconds
 	/**
@@ -244,28 +156,11 @@ public:
 	  */
 	float GetNewDelayTime( const int iCursorID ) const;
 
-	//! Verzögerung setzen [Samples]
-	/**
-	  * Setzt die Verzögerung der VDL. Die Verzögerungsanpassung wird
-	  * sofort auf den aktuellen Leseblock angewendet.
-	  *
-	  * \note	Vergrößert gegebenenfalls den internen Puffer auf das Doppelte der aktuellen Größe.
-	  *			Dies kann unter Umständen zu einem Blockausfall führen, da die Operation teuer ist.
-	  *			Es empfiehlt sich bereits bei der Initialisierung für ausreichend Speicher zu sorgen,
-	  *			siehe ReserveMaximumDelaySamples().
-	  *
-	  * \note	Die Funktion darf nicht parallel betreten werden (non-reentrant)
-	  */
-	void SetDelaySamples( const int iID, const float fDelaySamples );
-
 	//! Verzögerung setzen [Sekunden]
 	/**
 	  * Wie SetDelaySamples(), aber für Zeit in Sekunden.
 	  */
 	void SetDelayTime( const int iID, const float fDelaySecs );
-
-	//! Löscht alle internen gespeicherten Samples und setzt die Distanz auf 0
-	void Clear();
 
 	//! Pushes a block of samples at front of delay line
 	/**
@@ -307,22 +202,12 @@ public:
 private:
 	double m_dSampleRate;				//!< Audio-Abtastrate
 	int m_iBlockLength;					//!< Audio-Blockgröße
-	int m_iVDLBufferSize;				//!< Größe des Puffers zum Speichern verzögerter Samples
-	ITASampleBuffer* m_psbVDLBuffer;	//!< Buffer for samples (variable size at multiples of block leng, but minimum is 2 blocks)
-	ITASampleBuffer* m_psbTemp;			//!< Temporärer Puffer zum Arbeiten mit Samples (Größe: 2xBlocklänge) (das könnte evtl. knapp sein)
-	ITACriticalSection m_csBuffer;		//!< Zugriff auf Puffer schützen
 
-	int m_iWriteCursor;					//!< Der Schreibzeiger ist immer Vielfaches der Blocklänge
 	int m_iMaxDelay;					//!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
 	int m_iSwitchingAlgorithm;			//!< Eingestellter Algorithmus zum Umschalten der Verzögerung
 
-	std::map< int, CITAVDLReadCursor > m_lUserCursors;		//!< List of read cursors (managed by user) @todo maybe enforced thread-safe access required
-	std::map< int, CITAVDLReadCursor > m_lInternalCursors;		//!< List of read cursors (synced for processing)
-
 	int m_iFadeLength;					//!< Überblendlänge für das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklänge oder 32 Samples)
-
-	bool m_bStarted;					//!< Statusvariable zur Initialisierung
-
+	
 	bool m_bBenchmark;
 	ITAStopWatch m_swProcess;			//!< StopWatch zur Überwachung der Berechnungsschleife
 

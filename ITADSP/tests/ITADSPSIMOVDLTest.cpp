@@ -15,7 +15,7 @@
  * ----------------------------------------------------------------
  *
  * Processes a sine signal through single-input multiple-output 
- * variable delay line with two cursors at different delays and
+ * variable delay line with 4 cursors at different delays and
  * exports the i/o streams to hard drive.
  * 
  */
@@ -43,8 +43,8 @@ const float fMaxReservedDelaySamples = 5 * iBlockLength;
 const float fSimulateSeconds = 10;
 const float fInitialDelaySamples = 10 * 2 * iBlockLength - 1;
 
-const string sInFilePath = "SIMOVDL_in.wav";
-const string sOutFilePath = "SIMOVDL_out.wav";
+const string sInFilePath = "ITADSPSIMOVDLTest_in.wav";
+const string sOutFilePath = "ITADSPSIMOVDLTest_out.wav";
 
 int main( int, char** )
 {

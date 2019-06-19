@@ -1,5 +1,5 @@
 %% load
-simo_io = ita_merge( ita_read( 'SIMOVDL_in.wav' ), ita_read( 'SIMOVDL_out.wav' ) );
+simo_io = ita_merge( ita_read( 'ITADSPSIMOVDLTest_in.wav' ), ita_read( 'ITADSPSIMOVDLTest_out.wav' ) );
 
 %% prepare
 simo_io_snipped = ita_time_crop( simo_io, [ 1 512 ], 'samples' );
