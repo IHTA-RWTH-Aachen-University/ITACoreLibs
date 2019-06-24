@@ -198,7 +198,7 @@ void CITASIMOVariableDelayLineBase::Increment( const int iNumSamples )
 	m_iWriteCursor = ( m_iWriteCursor + iNumSamples ) % m_iVDLBufferSize;
 }
 
-void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSamples, float* pfOutput )
+void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSamples, float* pfOutput, const int iOverlapLeft /*=0*/, const int iOverlapRight /*=0*/ )
 {
 	if( !CursorExists( iCursorID ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );

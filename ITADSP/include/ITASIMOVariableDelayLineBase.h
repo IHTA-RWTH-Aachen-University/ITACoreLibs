@@ -208,7 +208,7 @@ public:
 	  * @param[in] iNumSamples Sample count
 	  * @param[out] psbOutput Buffer target for processed samples (must be initialized)
 	  */
-	void Read( const int iCursorID, const int iNumSamples, float* pfOutputSamples );
+	void Read( const int iCursorID, const int iNumSamples, float* pfOutputSamples, const int iOverlapLeft = 0, const int iOverlapRight = 0 );
 
 	//! Increment write cursor (use write( N ) -> read(n1), read(n2), ... read(nn) -> increment( N )
 	void Increment( const int iNumSamples );

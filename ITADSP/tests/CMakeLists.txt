@@ -98,6 +98,16 @@ vista_create_default_info_file( ITADSPThirdOctaveFilterbankTest )
 set_property( TARGET ITADSPThirdOctaveFilterbankTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
 
 
+add_executable( ITASIMOVariableDelayLineBaseTest ITASIMOVariableDelayLineBaseTest.cpp )
+target_link_libraries( ITASIMOVariableDelayLineBaseTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( ITASIMOVariableDelayLineBaseTest )
+vista_install( ITASIMOVariableDelayLineBaseTest )
+vista_create_default_info_file( ITASIMOVariableDelayLineBaseTest )
+
+set_property( TARGET ITASIMOVariableDelayLineBaseTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
+
 if( ITA_DSP_WITH_INTEL_MKL_SUPPORT )
 	add_subdirectory( "mkl" )
 endif( )
