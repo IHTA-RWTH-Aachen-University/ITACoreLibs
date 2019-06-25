@@ -155,7 +155,7 @@ int CITASIMOVariableDelayLineBase::GetOverlappingSamplesLeft( const int iCursorI
 	return oReadCursor.iOverlapSamplesLeft;
 }
 
-int CITASIMOVariableDelayLineBase::GetOverlappingSamplesLeft( const int iCursorID ) const
+int CITASIMOVariableDelayLineBase::GetOverlappingSamplesRight( const int iCursorID ) const
 {
 	if( !CursorExists( iCursorID ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
@@ -274,13 +274,12 @@ void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSam
 	{
 		// No change of delay, simply copy samples from read cursor
 		int iReadCursor = ( m_iWriteCursor - iCurrentDelayLocalCopy + m_iVDLBufferSize ) % m_iVDLBufferSize;
-		m_psbVDLBuffer->cyclic_read( pfOutput, iNumSamples, iReadCursor );
+		m_psbVDLBuffer->cyclic_read( pfOutput, GetEffectiveReadLength( iCursorID, iNumSamples ), iReadCursor );
 
 		return;
 	}
 	else
 	{
-		int iDelayDifference = iNewDelayLocalCopy - iCurrentDelayLocalCopy;
 		int iReadCursor = ( m_iWriteCursor - iCurrentDelayLocalCopy + m_iVDLBufferSize ) % m_iVDLBufferSize;
 		int iEffectiveNumSamples = GetEffectiveReadLength( iCursorID, iNumSamples );
 		//assert( GetHeadroomSamples( iCursorID ) > iEffectiveNumSamples );
