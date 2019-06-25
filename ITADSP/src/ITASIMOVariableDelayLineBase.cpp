@@ -7,6 +7,7 @@
 
 #include <spline.h>
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 
@@ -102,8 +103,67 @@ int CITASIMOVariableDelayLineBase::AddCursor()
 
 	const int iID = iMaxNumber + 1;
 	m_lUserCursors[ iID ] = CITAVDLReadCursor();
-	
+
 	return iID;
+}
+
+void CITASIMOVariableDelayLineBase::SetOverlapSamples( const int iCursorID, const int iLeft, const int iRight )
+{
+	if( !CursorExists( iCursorID ) )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Invalid read cursor id" );
+
+	std::map< int, CITAVDLReadCursor >::iterator it = m_lUserCursors.find( iCursorID );
+	CITAVDLReadCursor& oReadCursor( it->second );
+
+	oReadCursor.iOverlapSamplesLeft = iLeft;
+	oReadCursor.iOverlapSamplesRight = iRight;
+}
+
+int CITASIMOVariableDelayLineBase::GetEffectiveReadLength( const int iCursorID, const int iLength ) const
+{
+	if( !CursorExists( iCursorID ) )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
+
+	auto cit = m_lUserCursors.find( iCursorID );
+	auto& oReadCursor( cit->second );
+
+	int iDelayDifference = oReadCursor.iNewReadCursorSamples - oReadCursor.iOldReadCursorSamples;
+	int iEffectiveReadLength = oReadCursor.iOverlapSamplesLeft + iLength + oReadCursor.iOverlapSamplesRight - iDelayDifference;
+
+	return std::max( 0, iEffectiveReadLength );
+}
+
+int CITASIMOVariableDelayLineBase::GetHeadroomSamples( const int iCursorID ) const
+{
+	ITA_EXCEPT1( NOT_IMPLEMENTED, "Function is faulty" );
+	auto cit = m_lUserCursors.find( iCursorID );
+	auto& oReadCursor( cit->second );
+	int iDelta = m_iWriteCursor - oReadCursor.iOldReadCursorSamples;
+	if( iDelta < 0 )
+		iDelta += m_iVDLBufferSize;
+	return iDelta;
+}
+
+int CITASIMOVariableDelayLineBase::GetOverlappingSamplesLeft( const int iCursorID ) const
+{
+	if( !CursorExists( iCursorID ) )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
+
+	auto cit = m_lUserCursors.find( iCursorID );
+	auto& oReadCursor( cit->second );
+
+	return oReadCursor.iOverlapSamplesLeft;
+}
+
+int CITASIMOVariableDelayLineBase::GetOverlappingSamplesLeft( const int iCursorID ) const
+{
+	if( !CursorExists( iCursorID ) )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
+
+	auto cit = m_lUserCursors.find( iCursorID );
+	auto& oReadCursor( cit->second );
+
+	return oReadCursor.iOverlapSamplesRight;
 }
 
 bool CITASIMOVariableDelayLineBase::CursorExists( const int iCursorID ) const
@@ -198,14 +258,17 @@ void CITASIMOVariableDelayLineBase::Increment( const int iNumSamples )
 	m_iWriteCursor = ( m_iWriteCursor + iNumSamples ) % m_iVDLBufferSize;
 }
 
-void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSamples, float* pfOutput, const int iOverlapLeft /*=0*/, const int iOverlapRight /*=0*/ )
+void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSamples, float* pfOutput )
 {
 	if( !CursorExists( iCursorID ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
 
-	int iCurrentDelayLocalCopy = m_lUserCursors[ iCursorID ].iOldReadCursorSamples;
-	int iNewDelayLocalCopy = m_lUserCursors[ iCursorID ].iNewReadCursorSamples;
-	
+	auto cit = m_lUserCursors.find( iCursorID );
+	auto& oReadCursor( m_lUserCursors[ iCursorID ] );
+
+	int iCurrentDelayLocalCopy = oReadCursor.iOldReadCursorSamples;
+	int iNewDelayLocalCopy = oReadCursor.iNewReadCursorSamples;
+
 	// Use a fast-forward copy in case of no new delay (static situation)
 	if( iNewDelayLocalCopy == iCurrentDelayLocalCopy )
 	{
@@ -215,7 +278,15 @@ void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSam
 
 		return;
 	}
+	else
+	{
+		int iDelayDifference = iNewDelayLocalCopy - iCurrentDelayLocalCopy;
+		int iReadCursor = ( m_iWriteCursor - iCurrentDelayLocalCopy + m_iVDLBufferSize ) % m_iVDLBufferSize;
+		int iEffectiveNumSamples = GetEffectiveReadLength( iCursorID, iNumSamples );
+		//assert( GetHeadroomSamples( iCursorID ) > iEffectiveNumSamples );
+		m_psbVDLBuffer->cyclic_read( pfOutput, iEffectiveNumSamples, iReadCursor - oReadCursor.iOverlapSamplesLeft );
+	}
 
-	// Neue Verzögerung speichern
+	// Swap new delay
 	m_lUserCursors[ iCursorID ].iOldReadCursorSamples = iNewDelayLocalCopy;
 }

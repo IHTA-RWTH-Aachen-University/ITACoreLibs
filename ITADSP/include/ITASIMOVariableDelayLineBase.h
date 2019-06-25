@@ -77,23 +77,32 @@ public:
 		std::atomic< int > iNewReadCursorSamples; //!< Read cursor that will be forwarded to on next processing block
 		std::atomic< int > iOldReadCursorSamples; //!< Read cursor from last calculation
 
+		int iOverlapSamplesLeft; //! Defines the overlapping samples to the left (towards write cursor) included in each read() call
+		int iOverlapSamplesRight; //! Defines the overlapping samples to the right (towards beginning of delay line) included in each read() call
+
 		//! Default constructor for read cursor with zero delay
 		inline CITAVDLReadCursor()
 		{
 			iNewReadCursorSamples = 0;
 			iOldReadCursorSamples = 0;
+			iOverlapSamplesLeft = 0;
+			iOverlapSamplesRight = 0;
 		};
 
 		inline CITAVDLReadCursor( const CITAVDLReadCursor& rhs )
 		{
 			iNewReadCursorSamples.store( rhs.iNewReadCursorSamples );
 			iOldReadCursorSamples.store( rhs.iOldReadCursorSamples );
+			iOverlapSamplesLeft = rhs.iOverlapSamplesLeft;
+			iOverlapSamplesRight = rhs.iOverlapSamplesRight;
 		};
 
 		inline CITAVDLReadCursor& operator =( const CITAVDLReadCursor& rhs )
 		{
 			iNewReadCursorSamples.store( rhs.iNewReadCursorSamples );
 			iOldReadCursorSamples.store( rhs.iOldReadCursorSamples );
+			iOverlapSamplesLeft = rhs.iOverlapSamplesLeft;
+			iOverlapSamplesRight = rhs.iOverlapSamplesRight;
 
 			return *this;
 		};
@@ -185,6 +194,29 @@ public:
 	  */
 	void SetDelaySamples( const int iID, const int iDelaySamples );
 
+	//! Sets the overlapping region to the left & right of a read block (required for interpolation at boundary)
+	void SetOverlapSamples( const int iCursorID, const int iLeft, const int iRight );
+
+	//! Returns the effective number of samples return by next read() call (includes switch to new delay & overlapping samples!)
+	/**
+	  * @param[in] iCursorID Cursor identifier
+	  * @param[in] iLength Number of samples that should be read from the VDL
+	  *
+	  * @return Effective number of samples required for read() call
+	  */
+	int GetEffectiveReadLength( const int iCursorID, int iLength ) const;
+
+	//! Returns the headroom between write and read cursor
+	int GetHeadroomSamples( const int iCursorID ) const;
+
+	int GetOverlappingSamplesLeft( const int iCursorID ) const;
+	int GetOverlappingSamplesRight( const int iCursorID ) const;
+
+	inline int GetOverlappingSamples( const int iCursorID ) const
+	{
+		return GetOverlappingSamplesLeft( iCursorID ) + GetOverlappingSamplesRight( iCursorID );
+	};
+
 	//! Löscht alle internen gespeicherten Samples und setzt die Distanz auf 0
 	void Clear();
 
@@ -206,9 +238,9 @@ public:
 	  *
 	  * @param[in] iCursorID Cursor identifier
 	  * @param[in] iNumSamples Sample count
-	  * @param[out] psbOutput Buffer target for processed samples (must be initialized)
+	  * @param[out] pfOutputSamples Buffer target for processed samples (must be initialized and requires GetEffectiveReadLength() samples)
 	  */
-	void Read( const int iCursorID, const int iNumSamples, float* pfOutputSamples, const int iOverlapLeft = 0, const int iOverlapRight = 0 );
+	void Read( const int iCursorID, const int iNumSamples, float* pfOutputSamples );
 
 	//! Increment write cursor (use write( N ) -> read(n1), read(n2), ... read(nn) -> increment( N )
 	void Increment( const int iNumSamples );

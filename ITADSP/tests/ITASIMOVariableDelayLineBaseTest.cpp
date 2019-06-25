@@ -63,8 +63,10 @@ int main( int, char** )
 
 	int iCursor1 = pSIMOVDL->AddCursor();
 	pSIMOVDL->SetDelaySamples( iCursor1, 0 );
+	pSIMOVDL->SetOverlapSamples( iCursor1, 0, 0 );
 	int iCursor2 = pSIMOVDL->AddCursor();
-	pSIMOVDL->SetDelaySamples( iCursor2, 0 );
+	pSIMOVDL->SetDelaySamples( iCursor2, 120 );
+	pSIMOVDL->SetOverlapSamples( iCursor2, 1, 1 ); // E.g. for linear interpolation one additional sample at left & right bounds
 
 	ITAAudiofileProperties props;
 	props.iChannels = 1;
@@ -88,22 +90,24 @@ int main( int, char** )
 	cout << "Processing ";
 
 	unsigned int n = 0;
-	int iVariableLength = 0;
+	int iVariableDelaySamples = pSIMOVDL->GetNewDelaySamples( iCursor2 );
 	unsigned int nVariableSamplesWritten = 0;
 	while( n < uiNumberOfFrames )
 	{
 		// Add new samples
 		psbInput->write( pIntputStream->GetBlockPointer( 0, &oState ), uiBlocklength );
-		pSIMOVDL->Write( uiBlocklength, psbInput->GetData() );
+		pSIMOVDL->Write( ( int ) uiBlocklength, psbInput->GetData() );
 
-		pSIMOVDL->Read( iCursor1, uiBlocklength, psbOutputCursor1->GetData() );
+		pSIMOVDL->Read( iCursor1, ( int ) uiBlocklength, psbOutputCursor1->GetData() );
 
 		//iVariableLength = VistaRandomNumberGenerator::GetStandardRNG()->GenerateInt32( 1, min( iMaxReservedDelaySamples, int( 2 * uiBlocklength ) ) );
-		if( iMaxReservedDelaySamples > iVariableLength )
-			iVariableLength++;
-		assert( iVariableLength <= psbOutputCursor2->GetLength() );
-		pSIMOVDL->SetDelaySamples( iCursor2, iVariableLength );
-		pSIMOVDL->Read( iCursor2, iVariableLength, psbOutputCursor2->GetData() );
+		if( iMaxReservedDelaySamples > iVariableDelaySamples )
+			iVariableDelaySamples++;
+		pSIMOVDL->SetDelaySamples( iCursor2, iVariableDelaySamples );
+		int iEffectiveReadLength = pSIMOVDL->GetEffectiveReadLength( iCursor2, ( int ) uiBlocklength );
+		if( iEffectiveReadLength < psbOutputCursor2->GetLength() )
+			psbOutputCursor2->Init( iEffectiveReadLength );
+		pSIMOVDL->Read( iCursor2, ( int ) uiBlocklength, psbOutputCursor2->GetData() );
 
 
 		std::vector< float* > pIn;
@@ -115,11 +119,11 @@ int main( int, char** )
 		writer_out_cursor1->write( uiBlocklength, pOut1 );
 
 		std::vector< float* > pOut2;
-		pOut2.push_back( psbOutputCursor2->GetData() );
-		if( nVariableSamplesWritten + iVariableLength < props.iLength )
+		pOut2.push_back( psbOutputCursor2->GetData() + pSIMOVDL->GetOverlappingSamplesLeft( iCursor2 ) );
+		if( nVariableSamplesWritten + iVariableDelaySamples < props.iLength )
 		{
-			writer_out_cursor2->write( iVariableLength, pOut2 );
-			nVariableSamplesWritten += iVariableLength;
+			writer_out_cursor2->write( iEffectiveReadLength - pSIMOVDL->GetOverlappingSamples( iCursor2 ), pOut2 );
+			nVariableSamplesWritten += iVariableDelaySamples;
 		}
 		else
 		{
