@@ -48,6 +48,8 @@ const float g_fSampleRate = 44100;
 
 void VDLIIRTest();
 
+void Burg_Time_Test();
+
 //absorption filter
 vector<float> abs_Magnitudes = { 0.02f,0.02f,0.02f,0.0233333f,0.0266667f,0.03f,0.03f,0.03f,0.03f,0.03f,0.03f,0.03f,0.03f,0.03f,0.03f,0.0333333f,0.0366667f,0.04f,0.0433333f,0.0466667f,0.05f,0.0566667f,0.0633333f,0.07f,0.07f,0.07f,0.07f,0.0733333f,0.0766667f,0.08f,0.08f };
 	
@@ -62,7 +64,9 @@ vector<float> diff_Magnitudes = {0.111934553579764f,	0.106460935614618f,	0.10069
 
 int main(int, char**)
 {
-	VDLIIRTest();
+	//VDLIIRTest();
+	Burg_Time_Test();
+
 	return 255;
 	//Load an target impulse response from file (oIR)
 	ITABase::CFiniteImpulseResponse oIR;
@@ -142,6 +146,53 @@ int main(int, char**)
 
 
 
+void Burg_Time_Test() {
+
+	int filter_order = 4;
+
+	//Generate an impulse response (oIR2) from frequency third octave magnitude data
+	ITABase::CFiniteImpulseResponse oIR(1024, g_fSampleRate);
+	CITAThirdOctaveFIRFilterGenerator oIRGenerator(oIR.GetSampleRate(), oIR.GetLength());
+
+	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
+	oMags.SetMagnitudes(abs_Magnitudes);
+
+	oIRGenerator.GenerateFilter(oMags, oIR.GetData(), true);
+
+	CITAIIRFilterEngine oIIRFilterEngine(filter_order); //create an IIR filter
+
+	int max_runs = 100000, max_filter_order = 20;
+	int interval = 10;
+	double tolerence = 1e-8;
+	int i,j;
+
+	for (j = 1; j < max_filter_order; j++) { //loop over filer orders
+		double running_avg = 0, old_avg = tolerence;
+
+		for (i = 0; i < max_runs; i++) { //loop over repeated trials to average over
+
+			ITADSP::CIIRCoefficients oBurgCoeffs(j, false);
+
+			ITAStopWatch sw;
+
+			sw.start(); //start timing
+			ITADSP::IIRFilterGenerator::Burg(oIR, oBurgCoeffs);
+			double run_time = sw.stop();
+
+			running_avg += run_time;
+
+			if (i%interval == 0) {
+
+				if (fabs(running_avg - old_avg) / (double)(i + 1) < tolerence) {
+					break;
+				}
+				old_avg = running_avg;
+			}
+		}
+
+		cout << "After " << i - 1 << " runs, the average time to compute the " << j << " th order Burg coefficients was: " << running_avg / (i + 1) << endl;
+	}
+}
 
 
 
