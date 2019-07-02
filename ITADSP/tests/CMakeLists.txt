@@ -77,3 +77,7 @@ vista_install( ITADSPThirdOctaveFilterbankTest )
 vista_create_default_info_file( ITADSPThirdOctaveFilterbankTest )
 
 set_property( TARGET ITADSPThirdOctaveFilterbankTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP" )
+
+if( DSPFILTERS_FOUND OR TRUE )
+	add_subdirectory( "dspfilters" )
+endif( )
