@@ -78,6 +78,9 @@ namespace ITABase
 		  */
 		void Init( const int iLength, const float fSampleRate, const bool bZeroInit = true );
 
+		//! Set a dirac pulse / delta function (first sample 1, rest 0)
+		void SetDirac();
+
 
 	private:
 		//! Disable this Init method from sample buffer
