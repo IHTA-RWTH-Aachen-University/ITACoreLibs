@@ -20,6 +20,7 @@
 
 #include <DspFilters/Butterworth.h>
 
+#include <ITAConstants.h>
 #include <ITAFiniteImpulseResponse.h>
 
 #include <cassert>
@@ -30,6 +31,7 @@
 using namespace std;
 using namespace Dsp;
 using namespace ITABase;
+using namespace ITAConstants;
 
 float fSampleRate = 44100.0f;
 const int iOrder = 10;
@@ -40,6 +42,8 @@ void manual_low_pass_1kHz();
 void manual_high_pass_1kHz();
 void manual_band_pass_1kHz();
 void tri_band();
+void downcast_test();
+void octave_bands();
 
 int main( int, char** )
 {
@@ -49,12 +53,17 @@ int main( int, char** )
 
 	tri_band();
 
+	downcast_test();
+
+	octave_bands();
+
 	return 255;
 }
 
 void manual_low_pass_1kHz()
 {
 	SimpleFilter< Butterworth::LowPass< iOrder >, iChannels > oBandPassFilter;
+
 
 	float fCuttoffFrequency = 1000.0f;
 	oBandPassFilter.setup( iOrder, fSampleRate, fCuttoffFrequency );
@@ -134,4 +143,51 @@ void tri_band()
 	pf = oIR.GetData();
 	oHPF.process( iFilterLength, &pf );
 	oIR.Store( "NativeDspFiltersTest_IR_Triband_High.wav" );
+}
+
+void downcast_test()
+{
+	SimpleFilter< Butterworth::BandPass< iOrder >, iChannels > oBandPassFilter;
+	SimpleFilter< Butterworth::BandPass< iOrder >, iChannels >* pBPF = &oBandPassFilter;
+	float fV = 1.0f;
+	float* pf = &fV;
+	pBPF->process( 1, &pf );
+}
+
+void octave_bands()
+{
+	CFiniteImpulseResponse oIR( iFilterLength, fSampleRate );
+
+	float fLowPassFrequencyCuttoff = OCTAVE_CENTER_FREQUENCIES_ISO_F[0] * sqrt( 2.0f );
+	SimpleFilter< Butterworth::LowPass< iOrder >, iChannels > oLPF;
+	oLPF.setup( iOrder, fSampleRate, fLowPassFrequencyCuttoff );
+
+	oIR.SetDirac();
+	float* pf = oIR.GetData();
+	oLPF.process( iFilterLength, &pf );
+	oIR.Store( "NativeDspFiltersTest_IR_OctaveBands_LP.wav" );
+	
+	for( size_t i = 1; i < OCTAVE_CENTER_FREQUENCIES_ISO_F.size() - 1; i++ )
+	{
+		float fMidCenterFrequency = OCTAVE_CENTER_FREQUENCIES_ISO_F[i];
+		float fMidBandWidth = ( OCTAVE_CENTER_FREQUENCIES_ISO_F[ i + 1 ] - OCTAVE_CENTER_FREQUENCIES_ISO_F[ i - 1 ] ) / 2.15f;
+		
+		SimpleFilter< Butterworth::BandPass< iOrder >, iChannels > oBPF;
+		assert( fMidBandWidth > 0 );
+		oBPF.setup( iOrder, fSampleRate, fMidCenterFrequency, fMidBandWidth );
+
+		oIR.SetDirac();
+		pf = oIR.GetData();
+		oBPF.process( iFilterLength, &pf );
+		oIR.Store( "NativeDspFiltersTest_IR_OctaveBands_BP" + std::to_string( ( long ) ( i ) ) + ".wav" );
+	}
+
+	float fHighPassFrequencyCuttoff = OCTAVE_CENTER_FREQUENCIES_ISO_F[ OCTAVE_CENTER_FREQUENCIES_ISO_F.size() - 1 ] / sqrt( 2.0f );
+	SimpleFilter< Butterworth::HighPass< iOrder >, iChannels > oHPF;
+	oHPF.setup( iOrder, fSampleRate, fHighPassFrequencyCuttoff );
+
+	oIR.SetDirac();
+	pf = oIR.GetData();
+	oHPF.process( iFilterLength, &pf );
+	oIR.Store( "NativeDspFiltersTest_IR_OctaveBands_HP.wav" );
 }
