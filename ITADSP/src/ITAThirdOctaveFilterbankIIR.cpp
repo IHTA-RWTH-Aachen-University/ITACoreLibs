@@ -13,13 +13,13 @@
 CITAThirdOctaveFilterbankIIR::CITAThirdOctaveFilterbankIIR( const double dSampleRate, const int iBlockLength )
 	: m_dSampleRate( dSampleRate )
 	, m_iBlockLength( iBlockLength )
-	, m_nBandsInternal( int( ITADSPThirdOctaveFilterbankIIR::vfFrequencies.size() ) )
+	, m_nBandsInternal( ITADSPThirdOctaveFilterbankIIR::ITA_BIQUAD_FILTER_NUM_BANDS )
 	, m_nBiquadsPerBand( ITADSPThirdOctaveFilterbankIIR::ITA_BIQUAD_FILTER_NUM_BIQUADS_PER_BAND )
 {
 	if( dSampleRate != ITADSPThirdOctaveFilterbankIIR::dSamplingFrequency )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Filterbank does not support this samplingrate" );
 
-	if( m_nBandsInternal != ITABase::CThirdOctaveGainMagnitudeSpectrum::GetNumBands() )
+	if( m_nBandsInternal + 1 != ITABase::CThirdOctaveGainMagnitudeSpectrum::GetNumBands() )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Filterbank does not match third octave band number" );
 
 	// Initialize biquads
@@ -33,7 +33,7 @@ CITAThirdOctaveFilterbankIIR::CITAThirdOctaveFilterbankIIR( const double dSample
 			const std::vector< float >& vfBiquad( vvfBandBiquads[ j ] );
 			CITABiquad& oBiquad( m_vBiquads[ i * m_nBiquadsPerBand + j ] );
 			oBiquad.oParams.g = vfBiquad[ 0 ];
-			oBiquad.oParams.a0 = vfBiquad[ 1 ];
+			//oBiquad.oParams.a0 = vfBiquad[ 1 ];
 			oBiquad.oParams.a1 = vfBiquad[ 2 ];
 			oBiquad.oParams.a2 = vfBiquad[ 3 ];
 			oBiquad.oParams.b0 = vfBiquad[ 4 ];

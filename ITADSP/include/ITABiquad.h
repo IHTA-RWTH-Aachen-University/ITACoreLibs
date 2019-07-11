@@ -20,7 +20,6 @@
 #define IW_ITA_BIQUAD
 
 #include <ITADSPDefinitions.h>
-#include <vector>
 
 //! Implements digital biquad component for IIR filtering
 /**
@@ -48,6 +47,14 @@ public:
 		float a2; //!< Numerator 3
 
 		CParams();
+
+		//! Set parameter old school
+		/**
+		* @param[in] Filter parameters coefficients in order: g, b0, b1, b2, a1, a2
+		*
+		* @note Double check order.
+		*/
+		void SetParameters( const float params[] );
 	} oParams;
 	
 	CITABiquad();
@@ -100,7 +107,7 @@ public:
 	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputMode );
 
 private:
-	std::vector< float > m_vfAccumulators; //!< Accumulators
+	float z[ 2 ]; //!< Accumulators
 };
 
 #endif // IW_ITA_BIQUAD
