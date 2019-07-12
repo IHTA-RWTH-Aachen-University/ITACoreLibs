@@ -9,8 +9,7 @@ CITABiquad::CITABiquad()
 
 void CITABiquad::ClearAccumulators()
 {
-	m_vfAccumulators.push_back( 0.0f );
-	m_vfAccumulators.push_back( 0.0f );
+	z[ 0 ] = z[ 1 ] = 0;
 }
 
 void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const int iNumSamples )
@@ -19,8 +18,8 @@ void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const i
 	float z0, z1, z2;
 
 	// Restore accumulators from last process call
-	z1 = m_vfAccumulators[ 0 ];
-	z2 = m_vfAccumulators[ 1 ];
+	z1 = z[ 0 ];
+	z2 = z[ 1 ];
 
 	for( int i = 0; i < iNumSamples; i++ )
 	{
@@ -36,8 +35,8 @@ void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const i
 	}
 
 	// Store accumulators for next process call
-	m_vfAccumulators[ 0 ] = z1;
-	m_vfAccumulators[ 1 ] = z2;
+	z[ 0 ] = z1;
+	z[ 1 ] = z2;
 
 	return;
 }
@@ -47,8 +46,8 @@ void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const i
 	// Local accumulators
 	float z0, z1, z2;
 
-	z1 = m_vfAccumulators[ 0 ];
-	z2 = m_vfAccumulators[ 1 ];
+	z1 = z[ 0 ];
+	z2 = z[ 1 ];
 
 	if( iOutputMode == ITABase::MixingMethod::ADD )
 	{
@@ -80,8 +79,8 @@ void CITABiquad::Process( const float* pfInputData, float* pfOutputData, const i
 	}
 
 	// Store accumulators
-	m_vfAccumulators[ 0 ] = z1;
-	m_vfAccumulators[ 1 ] = z2;
+	z[ 0 ] = z1;
+	z[ 1 ] = z2;
 
 	return;
 }
@@ -93,8 +92,8 @@ void CITABiquad::Process( const float* pfInputData, float* out, const int iNumSa
 
 	// Local accumulators
 	float z0, z1, z2;
-	z1 = m_vfAccumulators[ 0 ];
-	z2 = m_vfAccumulators[ 1 ];
+	z1 = z[ 0 ];
+	z2 = z[ 1 ];
 
 	// Factor for linear gain
 	const float fLinearGainFactor = ( fOutputGain2 - fOutputGain1 ) / float( iNumSamples );
@@ -134,8 +133,8 @@ void CITABiquad::Process( const float* pfInputData, float* out, const int iNumSa
 	}
 
 	// Store accumulators
-	m_vfAccumulators[ 0 ] = z1;
-	m_vfAccumulators[ 1 ] = z2;
+	z[ 0 ] = z1;
+	z[ 1 ] = z2;
 }
 
 CITABiquad::CParams::CParams()
@@ -146,4 +145,14 @@ CITABiquad::CParams::CParams()
 	, b1( 0 )
 	, b2( 0 )
 {
+}
+
+void CITABiquad::CParams::SetParameters( const float params[] )
+{
+	g = params[ 0 ];
+	b0 = params[ 1 ];
+	b1 = params[ 2 ];
+	b2 = params[ 3 ];
+	a1 = params[ 4 ];
+	a2 = params[ 5 ];
 }

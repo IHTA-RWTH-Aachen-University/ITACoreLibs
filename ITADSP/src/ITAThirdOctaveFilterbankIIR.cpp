@@ -1,68 +1,67 @@
 #include <ITAThirdOctaveFilterbankIIR.h>
 
-//#include "ITAThirdOctaveFilterbankCoefficients.h"
-#include "ITADSPThirdOctaveFilterbankIIRCoefficients.h"
+#include "ITAThirdOctaveFilterbankIIRCoefficients.h"
 
 #include <ITAFastMath.h>
 #include <ITAStopWatch.h>
 #include <ITAException.h>
-#include <ITANumericUtils.h>
 
 #include <cassert>
 
 CITAThirdOctaveFilterbankIIR::CITAThirdOctaveFilterbankIIR( const double dSampleRate, const int iBlockLength )
-	: m_dSampleRate( dSampleRate )
-	, m_iBlockLength( iBlockLength )
-	, m_nBandsInternal( int( ITADSPThirdOctaveFilterbankIIR::vfFrequencies.size() ) )
-	, m_nBiquadsPerBand( ITADSPThirdOctaveFilterbankIIR::ITA_BIQUAD_FILTER_NUM_BIQUADS_PER_BAND )
+	: m_dSampleRate( dSampleRate ),
+	m_iBlockLength( iBlockLength ),
+	m_nBandsInternal( FB_NUM_BANDS ),
+	m_nBiquadsPerBand( FB_NUM_BIQUADS_PER_BAND ),
+	m_pfTempFilterBuf( nullptr ),
+	m_pfTempOutputBuf( nullptr )
 {
-	if( dSampleRate != ITADSPThirdOctaveFilterbankIIR::dSamplingFrequency )
+	if( dSampleRate != FB_SAMPLINGRATE )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Filterbank does not support this samplingrate" );
 
-	if( m_nBandsInternal != ITABase::CThirdOctaveGainMagnitudeSpectrum::GetNumBands() )
-		ITA_EXCEPT1( INVALID_PARAMETER, "Filterbank does not match third octave band number" );
-
 	// Initialize biquads
-	int nBiquads = m_nBandsInternal * m_nBiquadsPerBand;
+	int nBiquads = m_nBandsInternal*m_nBiquadsPerBand;
 	m_vBiquads.resize( nBiquads );
 	for( int i = 0; i < m_nBandsInternal; i++ )
 	{
-		const std::vector< std::vector< float > >& vvfBandBiquads( ITADSPThirdOctaveFilterbankIIR::vvvfSOSMatrixCoefficients[ i ] );
-		for( int j = 0; j < vvfBandBiquads.size(); j++ )
+		for( int j = 0; j < m_nBiquadsPerBand; j++ )
 		{
-			const std::vector< float >& vfBiquad( vvfBandBiquads[ j ] );
-			CITABiquad& oBiquad( m_vBiquads[ i * m_nBiquadsPerBand + j ] );
-			oBiquad.oParams.g = vfBiquad[ 0 ];
-			oBiquad.oParams.a0 = vfBiquad[ 1 ];
-			oBiquad.oParams.a1 = vfBiquad[ 2 ];
-			oBiquad.oParams.a2 = vfBiquad[ 3 ];
-			oBiquad.oParams.b0 = vfBiquad[ 4 ];
-			oBiquad.oParams.b1 = vfBiquad[ 5 ];
-			oBiquad.oParams.b2 = vfBiquad[ 6 ];
+			m_vBiquads[ i*m_nBiquadsPerBand + j ].oParams.SetParameters( FB_BIQUAD_PARAMS[ i ][ j ] );
 		}
 	}
 
-	m_sfTempFilterBuf.Init( m_iBlockLength, true );
-	m_pfTempOutputBuf.Init( m_iBlockLength, true );
+	m_pfTempFilterBuf = fm_falloc( m_iBlockLength, true );
+	m_pfTempOutputBuf = fm_falloc( m_iBlockLength, true );
+}
+
+CITAThirdOctaveFilterbankIIR::~CITAThirdOctaveFilterbankIIR()
+{
+	fm_free( m_pfTempFilterBuf );
+	fm_free( m_pfTempOutputBuf );
 }
 
 int CITAThirdOctaveFilterbankIIR::GetLatency() const
 {
-	return 0;
+	return 0; // [stienen] sicher?
 }
 
-void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oMagnitudes, const bool bSmoothChangeover )
+void CITAThirdOctaveFilterbankIIR::SetGains( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oGains, bool bSmoothChangeover )
 {
-	CITAThirdOctaveFilterbankIIR::MagnitudeUpdate oUpdate;
-	oUpdate.oMags = oMagnitudes;
+	GainUpdate oUpdate;
+	oUpdate.oGains = oGains;
 	oUpdate.iBlendSamples = ( bSmoothChangeover ? 1 : 0 );
-	m_vMagnitudesQueue.push( oUpdate );
+	m_qGains.push( oUpdate );
+}
+
+void CITAThirdOctaveFilterbankIIR::SetMagnitudes( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oGains, const bool bSmoothChangeover /*= true */ )
+{
+	SetGains( oGains, bSmoothChangeover );
 }
 
 void CITAThirdOctaveFilterbankIIR::Clear()
 {
-	for( size_t i = 0; i < m_vBiquads.size(); i++ )
-		m_vBiquads[ i ].ClearAccumulators();
+	for( int i = 0; i < ( int )
+		m_vBiquads.size(); i++ ) m_vBiquads[ i ].ClearAccumulators();
 }
 
 void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* pfOutputSamples )
@@ -73,33 +72,39 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 	// Für Schleifen unten
 	assert( m_nBiquadsPerBand >= 2 );
 
+	// TODO: Fehler lösen. Warum kommt aus den hohen Bändern nix? Scheinen nicht stabil zu sein?!
 	const int iMaxBand = m_nBandsInternal - 1;
-	const int iLastBandIndex = m_nBiquadsPerBand - 1;
+	//const int iMaxBand = 10;
+	const int k = m_nBiquadsPerBand - 1;	// Index des letzten Biquads pro Band
 
-	// Empty queue and use latest magnitude update
-	CITAThirdOctaveFilterbankIIR::MagnitudeUpdate oLatestMagnitudeUpdate;
+	if( m_nBandsInternal == 0 )
+		return; // [stienen] lieber assert? Filter ohne Bänder?
+
+	// Gains übernehmen
+	GainUpdate oUpdate;
 	bool bUpdateGains = false;
-	while( m_vMagnitudesQueue.try_pop( oLatestMagnitudeUpdate ) )
+	while( m_qGains.try_pop( oUpdate ) )
+	{
 		bUpdateGains = true;
-
-	// Processing will first work through the biquads per band and then add samples target buffer at last biquad of band
+	}
 
 	if( bUpdateGains )
 	{
-		bool bSwitchGains = ( oLatestMagnitudeUpdate.iBlendSamples == 0 );
+		bool bSwitchGains = ( oUpdate.iBlendSamples == 0 );
 
 		if( bSwitchGains )
 		{
 			for( int i = 0; i < iMaxBand; i++ )
 			{
-				m_vBiquads[ i*m_nBiquadsPerBand + 0 ].Process( pfInputSamples, m_sfTempFilterBuf.GetData(), m_iBlockLength );
+				// Erster Biquad in der Sequenz: input => tmp
+				m_vBiquads[ i*m_nBiquadsPerBand + 0 ].Process( pfInputSamples, m_pfTempFilterBuf, m_iBlockLength );
 
-				for( int j = 1; j < iLastBandIndex; j++ )
-					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_sfTempFilterBuf.GetData(), m_sfTempFilterBuf.GetData(), m_iBlockLength );
+				// Biquads dazwischen: tmp => tmp
+				for( int j = 1; j < k; j++ )
+					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_pfTempFilterBuf, m_pfTempFilterBuf, m_iBlockLength );
 
-				const float fGain = oLatestMagnitudeUpdate.oMags[ i ];
-				const int iOutputWriteMode = ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD );
-				m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, fGain, iOutputWriteMode );
+				// Letztes Biquad mit Gain: tmp => output
+				m_vBiquads[ i*m_nBiquadsPerBand + k ].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, oUpdate.oGains[ i ], ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
 			}
 		}
 		else
@@ -108,20 +113,18 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 			for( int i = 0; i < iMaxBand; i++ )
 			{
 				// Erster Biquad in der Sequenz: input => tmp
-				m_vBiquads[ i*m_nBiquadsPerBand + 0 ].Process( pfInputSamples, m_sfTempFilterBuf.GetData(), m_iBlockLength );
+				m_vBiquads[ i*m_nBiquadsPerBand + 0 ].Process( pfInputSamples, m_pfTempFilterBuf, m_iBlockLength );
 
 				// Biquads dazwischen: tmp => tmp
-				for( int j = 1; j < iLastBandIndex; j++ )
-					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_sfTempFilterBuf.GetData(), m_sfTempFilterBuf.GetData(), m_iBlockLength );
+				for( int j = 1; j < k; j++ )
+					m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_pfTempFilterBuf, m_pfTempFilterBuf, m_iBlockLength );
 
 				// Letztes Biquad mit Gain: tmp => output
-				const float fGain1 = m_oMagnitudesInternal[ i ];
-				const float fGain2 = oLatestMagnitudeUpdate.oMags[ i ];
-				m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, fGain1, fGain2, ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
+				m_vBiquads[ i*m_nBiquadsPerBand + k ].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, m_oGainsInternal[ i ], oUpdate.oGains[ i ], ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
 			}
 		}
 
-		m_oMagnitudesInternal = oLatestMagnitudeUpdate.oMags;
+		m_oGainsInternal = oUpdate.oGains;
 	}
 	else
 	{
@@ -129,17 +132,17 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 		for( int i = 0; i < iMaxBand; i++ )
 		{
 			// Erster Biquad in der Sequenz: input => tmp
-			m_vBiquads[ i*m_nBiquadsPerBand + 0 ].Process( pfInputSamples, m_sfTempFilterBuf.GetData(), m_iBlockLength );
+			m_vBiquads[ i*m_nBiquadsPerBand + 0 ].Process( pfInputSamples, m_pfTempFilterBuf, m_iBlockLength );
 
 			// Biquads dazwischen: tmp => tmp
-			for( int j = 1; j < iLastBandIndex; j++ )
-				m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_sfTempFilterBuf.GetData(), m_sfTempFilterBuf.GetData(), m_iBlockLength );
+			for( int j = 1; j < k; j++ )
+				m_vBiquads[ i*m_nBiquadsPerBand + j ].Process( m_pfTempFilterBuf, m_pfTempFilterBuf, m_iBlockLength );
 
 			// Letztes Biquad mit Gain: tmp => output
-			m_vBiquads[ i*m_nBiquadsPerBand + iLastBandIndex ].Process( m_sfTempFilterBuf.GetData(), m_pfTempOutputBuf.GetData(), m_iBlockLength, m_oMagnitudesInternal[ i ], ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
+			m_vBiquads[ i*m_nBiquadsPerBand + k ].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, m_oGainsInternal[ i ], ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
 		}
 	}
 
-	// Hand over output samples
-	fm_copy( pfOutputSamples, m_pfTempOutputBuf.GetData(), m_iBlockLength );
+	// Ausgabe bereitstellen
+	memcpy( pfOutputSamples, m_pfTempOutputBuf, m_iBlockLength*sizeof( float ) );
 }

@@ -111,3 +111,7 @@ set_property( TARGET ITASIMOVariableDelayLineBaseTest PROPERTY FOLDER "ITACoreLi
 if( ITA_DSP_WITH_INTEL_MKL_SUPPORT )
 	add_subdirectory( "mkl" )
 endif( )
+
+if( DSPFILTERS_FOUND OR TRUE )
+	add_subdirectory( "dspfilters" )
+endif( )
