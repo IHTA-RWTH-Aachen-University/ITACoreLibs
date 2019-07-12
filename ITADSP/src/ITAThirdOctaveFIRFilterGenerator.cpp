@@ -80,78 +80,78 @@ void CITAThirdOctaveFIRFilterGenerator::SetDumpFilename( const std::string& sFil
 	m_sDumpFilename = sFilename;
 }
 
-void CITAThirdOctaveFIRFilterGenerator::GenerateFilter(const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOGainMagnitudes, float* pfFilterCoeffs, bool bMinimumPhase /*=false*/)
+void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOGainMagnitudes, float* pfFilterCoeffs, bool bMinimumPhase /*=false*/ )
 {
 	m_sw.start();
 
-	if (oTOGainMagnitudes.IsZero())
+	if( oTOGainMagnitudes.IsZero() )
 	{
-		for (int i = 0; i < m_iFilterLength; i++)
-			pfFilterCoeffs[i] = 0.0f;
+		for( int i = 0; i < m_iFilterLength; i++ )
+			pfFilterCoeffs[ i ] = 0.0f;
 		return;
 	}
 
-	if (oTOGainMagnitudes.IsIdentity())
+	if( oTOGainMagnitudes.IsIdentity() )
 	{
-		for (int i = 0; i < m_iFilterLength; i++)
-			pfFilterCoeffs[i] = 0.0f;
-		pfFilterCoeffs[int(m_iFilterLength / 2)] = 1.0f;
+		for( int i = 0; i < m_iFilterLength; i++ )
+			pfFilterCoeffs[ i ] = 0.0f;
+		pfFilterCoeffs[ int( m_iFilterLength / 2 ) ] = 1.0f;
 		return;
 	}
 
 	// 1st step: Interpolate the magnitudes
 
-	m_pfInputData[0] = 1.0f;
-	for (int i = 0; i < CThirdOctaveGainMagnitudeSpectrum::GetNumBands(); i++)
-		m_pfInputData[1 + i] = float(oTOGainMagnitudes[i]);
-	m_pfInputData[m_iInputFreqs - 1] = 0.0f; // @todo jst: check if this is good
+	m_pfInputData[ 0 ] = 1.0f;
+	for( int i = 0; i < CThirdOctaveGainMagnitudeSpectrum::GetNumBands(); i++ )
+		m_pfInputData[ 1 + i ] = float( oTOGainMagnitudes[ i ] );
+	m_pfInputData[ m_iInputFreqs - 1 ] = 0.0f; // @todo jst: check if this is good
 
 	// Initialize cubic spline interpolation
-	m_ypp = spline_cubic_set(m_iInputFreqs,
+	m_ypp = spline_cubic_set( m_iInputFreqs,
 		m_pfInputFreqs,
 		m_pfInputData,
 		1, // Left boundary condition => 1st derivative m=0
 		0,
 		1, // Right boundary condition => 1st derivative m=0
-		0);
+		0 );
 	float fDummy;
-	const float fScale = 1 / (float)m_iFilterLength;
+	const float fScale = 1 / ( float ) m_iFilterLength;
 
 	// No DC offset, ever!
-	m_pfBuf1[0] = 0;
-	m_pfBuf1[1] = 0;
+	m_pfBuf1[ 0 ] = 0;
+	m_pfBuf1[ 1 ] = 0;
 
 
-	if (bMinimumPhase) {
-		for (int i = 1; i < m_iDFTCoeffs; i++)
+	if( bMinimumPhase ) {
+		for( int i = 1; i < m_iDFTCoeffs; i++ )
 		{
-			float x = spline_cubic_val(m_iInputFreqs,
+			float x = spline_cubic_val( m_iInputFreqs,
 				m_pfInputFreqs,
 				i*m_fDeltaF,
 				m_pfInputData,
 				m_ypp,
 				&fDummy,
-				&fDummy);
+				&fDummy );
 
 			// Phase-shift by half the FFT-period
-			m_pfBuf1[2 * i] =  pow( x * fScale, 2 ) * m_iFilterLength; //minimum phase
-			m_pfBuf1[2 * i + 1] = 0;
+			m_pfBuf1[ 2 * i ] = pow( x * fScale, 2 ) * m_iFilterLength; //minimum phase
+			m_pfBuf1[ 2 * i + 1 ] = 0;
 		}
 	}
 	else {
-		for (int i = 1; i < m_iDFTCoeffs; i++)
+		for( int i = 1; i < m_iDFTCoeffs; i++ )
 		{
-			float x = spline_cubic_val(m_iInputFreqs,
+			float x = spline_cubic_val( m_iInputFreqs,
 				m_pfInputFreqs,
 				i*m_fDeltaF,
 				m_pfInputData,
 				m_ypp,
 				&fDummy,
-				&fDummy);
+				&fDummy );
 
 			// Phase-shift by half the FFT-period: Negate all odd DFT coefficients
-			m_pfBuf1[2 * i] = ((i % 2) == 0) ? x * fScale : -x * fScale;
-			m_pfBuf1[2 * i + 1] = 0;
+			m_pfBuf1[ 2 * i ] = ( ( i % 2 ) == 0 ) ? x * fScale : -x * fScale;
+			m_pfBuf1[ 2 * i + 1 ] = 0;
 		}
 	}
 
