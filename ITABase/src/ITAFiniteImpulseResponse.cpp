@@ -40,3 +40,8 @@ float CFiniteImpulseResponse::GetNyquistFrequency() const
 {
 	return GetSampleRate() / 2.0f;
 }
+
+void ITABase::CFiniteImpulseResponse::SetDirac()
+{
+	Identity();
+}
