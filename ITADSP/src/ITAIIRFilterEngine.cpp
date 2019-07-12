@@ -4,9 +4,18 @@
 
 #include <cassert>
 
+CITAIIRFilterEngine::CITAIIRFilterEngine()
+	:m_uiCursor( 0 )
+{
+}
+
 CITAIIRFilterEngine::CITAIIRFilterEngine( unsigned int uiOrder )
 	: m_uiCursor( 0 )
 {
+	Initialise(uiOrder);
+}
+
+void CITAIIRFilterEngine::Initialise( unsigned int uiOrder ) {
 	m_oCoeffs.InitialiseOrder( uiOrder );
 	m_vfAccumulator.resize( uiOrder + 1 );
 	Reset();

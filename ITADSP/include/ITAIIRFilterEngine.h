@@ -36,10 +36,14 @@
 class ITA_DSP_API CITAIIRFilterEngine
 {
 public:
-	
+	CITAIIRFilterEngine();
+
 	CITAIIRFilterEngine( unsigned int iOrder );
 
 	virtual inline ~CITAIIRFilterEngine() {};
+
+	void Initialise(unsigned int uiOrder);
+
 
 	void Reset();
 

@@ -113,10 +113,12 @@ public:
 	 * @param iReservedMaxDelaySamples	Initiale maximale Verzögerung [Anzahl Samples]
 	 */
 	CITASIMOVariableDelayLineBase( const int iReservedMaxDelaySamples );
+	CITASIMOVariableDelayLineBase();
 
 	//! Destruktor der variablen Verzögerungsleitung
 	~CITASIMOVariableDelayLineBase();
 	
+	void Initialise(const int iReservedMaxDelaySamples);
 	//! Maximal Verzögerung zurückgeben [Samples]
 	/**
 	  * Maximale mögliche Verzögerung auf dem momentan

@@ -16,13 +16,13 @@ CITASIMOVariableDelayLineBase::CITASIMOVariableDelayLineBase( const int iReserve
 	: m_psbVDLBuffer( nullptr )
 	, m_psbTemp( nullptr )
 {
-	assert( iReservedMaxDelaySamples > 0 );
+	Initialise(iReservedMaxDelaySamples);
+}
 
-	m_psbTemp = new ITASampleBuffer( iReservedMaxDelaySamples, true );
-
-	ReserveMaximumDelaySamples( iReservedMaxDelaySamples );
-
-	Clear();
+CITASIMOVariableDelayLineBase::CITASIMOVariableDelayLineBase()
+	: m_psbVDLBuffer(nullptr)
+	, m_psbTemp(nullptr)
+{
 }
 
 void CITASIMOVariableDelayLineBase::Clear()
@@ -39,6 +39,17 @@ CITASIMOVariableDelayLineBase::~CITASIMOVariableDelayLineBase()
 {
 	delete m_psbVDLBuffer;
 	delete m_psbTemp;
+}
+
+void CITASIMOVariableDelayLineBase::Initialise(const int ReservedMaxDelaySamples)
+{
+	assert(ReservedMaxDelaySamples > 0);
+
+	m_psbTemp = new ITASampleBuffer(ReservedMaxDelaySamples, true);
+
+	ReserveMaximumDelaySamples(ReservedMaxDelaySamples);
+
+	Clear();
 }
 
 int CITASIMOVariableDelayLineBase::GetReservedMaximumDelaySamples() const
@@ -201,7 +212,7 @@ int CITASIMOVariableDelayLineBase::GetCurrentDelaySamples( const int iCursorID )
 	std::map< int, CITAVDLReadCursor >::const_iterator cit = m_lUserCursors.find( iCursorID );
 	const CITAVDLReadCursor& oReadCursor( cit->second );
 
-	return oReadCursor.iNewReadCursorSamples;
+	return oReadCursor.iOldReadCursorSamples;
 }
 
 int CITASIMOVariableDelayLineBase::GetNewDelaySamples( const int iCursorID ) const
