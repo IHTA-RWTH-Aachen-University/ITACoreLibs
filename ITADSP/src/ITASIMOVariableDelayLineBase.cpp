@@ -281,22 +281,13 @@ void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSam
 	int iNewDelayLocalCopy = oReadCursor.iNewReadCursorSamples;
 
 	// Use a fast-forward copy in case of no new delay (static situation)
-	if( iNewDelayLocalCopy == iCurrentDelayLocalCopy )
-	{
-		// No change of delay, simply copy samples from read cursor
-		int iReadCursor = ( m_iWriteCursor - iCurrentDelayLocalCopy + m_iVDLBufferSize ) % m_iVDLBufferSize;
-		m_psbVDLBuffer->cyclic_read( pfOutput, GetEffectiveReadLength( iCursorID, iNumSamples ), iReadCursor );
+	int iReadCursor = ( m_iWriteCursor - iCurrentDelayLocalCopy + m_iVDLBufferSize ) % m_iVDLBufferSize;
 
-		return;
-	}
-	else
-	{
-		int iReadCursor = ( m_iWriteCursor - iCurrentDelayLocalCopy + m_iVDLBufferSize ) % m_iVDLBufferSize;
-		int iEffectiveNumSamples = GetEffectiveReadLength( iCursorID, iNumSamples );
-		//assert( GetHeadroomSamples( iCursorID ) > iEffectiveNumSamples );
-		m_psbVDLBuffer->cyclic_read( pfOutput, iEffectiveNumSamples, iReadCursor - oReadCursor.iOverlapSamplesLeft );
-	}
+	int iEffectiveNumSamples = GetEffectiveReadLength( iCursorID, iNumSamples );
+	m_psbVDLBuffer->cyclic_read( pfOutput, iEffectiveNumSamples, iReadCursor - oReadCursor.iOverlapSamplesLeft );
 
-	// Swap new delay
-	m_lUserCursors[ iCursorID ].iOldReadCursorSamples = iNewDelayLocalCopy;
+	if( iNewDelayLocalCopy != iCurrentDelayLocalCopy )
+	{
+		m_lUserCursors[ iCursorID ].iOldReadCursorSamples = iNewDelayLocalCopy;
+	}
 }
