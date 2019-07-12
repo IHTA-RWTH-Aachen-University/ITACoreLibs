@@ -24,17 +24,10 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 	if( iInputStartOffset < 1 )
 		return false;
 
-	// Samples, die aufgeholt (>0) bzw. abgebremst (<0) werden müssen
-	int iDeltaDelay = ( iInputLength - iInputStartOffset ) - iOutputLength;
 
 	// Resamplingfaktor
-	float r = 1 + iDeltaDelay / ( float ) iOutputLength;
+	float r = (iInputLength - iInputStartOffset + 1) / ( float ) iOutputLength;
 
-	// Grenzen prüfen, in denen Resampling betrieben werden kann.
-	// Dies kann schon mal auftreten, wenn eine Quelle manuell versetzt wird
-	// und sich dadurch eine zu hohe Relativgeschwindigkeit ergibt.
-	if( ( r > 1.5 ) || ( r < 0.5 ) )
-		return false;
 
 	// TODO klären ob diese resampling grenzen überhaupt gelten, theor. gibt es keine einschränkung hier!
 
@@ -54,10 +47,6 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 			// Die Position des letzten Samples muss übereinstimmen mit dem letzten 
 			// Eingabesample, dann wurde die Zeit erfolgreich eingeholt bzw.
 			// abgebremst.
-			if( i == iOutputLength - 1 )
-			{
-				assert( iOutputLength + iDeltaDelay == iInputLength - iInputStartOffset );
-			}
 
 			// Linkes/rechtes Nachbarsample in der Eingabe
 			int a = ( int ) floor( x_input );
@@ -98,11 +87,6 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 		{
 			// Position in der Eingabe berechnen
 			float x_input = ( i + 1 )*r;
-
-			if( i == iOutputLength - 1 )
-			{
-				assert( std::lroundf( x_input ) == iInputLength - iInputStartOffset );
-			}
 
 			// Linkes/rechtes Nachbarsample in der Eingabe
 			int a = ( int ) floor( x_input );
