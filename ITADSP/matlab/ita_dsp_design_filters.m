@@ -5,8 +5,8 @@ freqs = ita_ANSI_center_frequencies;
 
 %% Export to C/C++ header using std::vector
 
-target_file = 'ITADSPThirdOctaveFilterbankIIRCoefficients.h';
-proto_file = 'ITADSPThirdOctaveFilterbankCoefficients.proto.h';
+target_file = '../src/ITAThirdOctaveFilterbankIIRCoefficients.h';
+proto_file = 'ITAThirdOctaveFilterbankIIRCoefficients.proto.h';
 copyfile( proto_file, target_file );
 
 fd = fopen( target_file, 'r' );
