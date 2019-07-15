@@ -51,6 +51,18 @@ namespace ITABase
 		};
 	}
 
+	//! Interpolation methods
+	namespace InterpolationFunctions
+	{
+		enum
+		{
+			NONE = -1,
+			LINEAR = 0,			//!< Linear interpolation
+			CUBIC_SPLINE,	//!< Cubic spline interpolation
+			WINDOWED_SINC, //!< Windowed sinc interpolation
+		};
+	}
+
 	//! Fading sign
 	/**
 	  * Direction how to fade, i.e. in or out
