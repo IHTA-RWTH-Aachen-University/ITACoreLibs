@@ -105,13 +105,24 @@ void CITASpectrum::Add( const CITASpectrum& oOtherSpectrum )
 		m_vfValues[ n ] += oOtherSpectrum[ int( n ) ];
 }
 
-void CITASpectrum::Sub(const CITASpectrum& oOtherSpectrum)
+void CITASpectrum::Sub( const CITASpectrum& oOtherSpectrum )
 {
-	if (GetNumBands() != oOtherSpectrum.GetNumBands())
-		ITA_EXCEPT1(INVALID_PARAMETER, "Number of bands mismatching, can not sub spectra");
+	if( GetNumBands() != oOtherSpectrum.GetNumBands() )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Number of bands mismatching, can not sub spectra" );
 
-	for (size_t n = 0; n < m_vfValues.size(); n++)
-		m_vfValues[n] -= oOtherSpectrum[int(n)];
+	for( size_t n = 0; n < m_vfValues.size(); n++ )
+		m_vfValues[ n ] -= oOtherSpectrum[ int( n ) ];
+}
+
+void CITASpectrum::Invert()
+{
+	for( size_t n = 0; n < m_vfValues.size(); n++ )
+	{
+		if( m_vfValues[ n ] == 0.0f )
+			ITA_EXCEPT_INVALID_PARAMETER( "Could not invert spectrum, encountered values of zero" );
+		
+		m_vfValues[ n ] = 1.0f / m_vfValues[ n ];
+	}
 }
 
 bool CITASpectrum::CompareEqualValues( const CITASpectrum& oOtherSpectrum, const float fThreshold /*= 10.0e-10 */ ) const

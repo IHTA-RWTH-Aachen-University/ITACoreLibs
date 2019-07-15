@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2018
+ *		RWTH Aachen University, Germany, 2015-2019
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -80,6 +80,9 @@ public:
 	
 	//! Element-wise subtraction
 	void Sub(const CITASpectrum& oOtherSpectrum);
+
+	//! Element-wise inversion (throws ITAException if values are zero)
+	void Invert();
 
 	//! Compare equality of values (ignores center frequencies, but requires matching number of bands)
 	bool CompareEqualValues( const CITASpectrum& oOtherSpectrum, const float fThreshold = 10.0e-10 ) const;
