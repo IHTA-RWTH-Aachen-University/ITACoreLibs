@@ -1,6 +1,7 @@
 #include <ITAInterpolation.h>
 
 #include <ITAConstants.h>
+#include <ITAException.h>
 #include <ITASampleBuffer.h>
 #include <ITANumericUtils.h>
 
@@ -15,9 +16,13 @@ float spline_cubic_val_equidistant( const float fX, const float* y, const std::v
 
 bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, const int iInputLength, const int iInputStartOffset, ITASampleBuffer* pOutput, const int iOutputLength, const int iOutputOffset /*=0*/ ) const
 {
-
-	assert(pOutput->GetLength() >= iOutputLength + iOutputOffset);
-	assert(pInput->GetLength() >= iInputLength + iInputStartOffset);
+	assert( pOutput->GetLength() >= iOutputLength + iOutputOffset );
+	assert( pInput->GetLength() >= iInputLength + iInputStartOffset );
+	
+	if( iOutputLength < 1 )
+		ITA_EXCEPT_INVALID_PARAMETER( "Requested output length for interpolation must be at least 1" );
+	if( iInputLength < 1 )
+		ITA_EXCEPT_INVALID_PARAMETER( "Provided input length for interpolation must be at least 1" );
 
 	// Interpolation ist nur möglich, wenn der Eingabe-Offset auf dem Eingabepuffer
 	// größer oder gleich 1 ist, da sonst keine Stützwerte vorhanden sind.

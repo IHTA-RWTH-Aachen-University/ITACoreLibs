@@ -65,6 +65,8 @@ public:
 	*
 	* \return True, if interpolation algorithm could be executed
 	*
+	* @note Raises an exception on bad input
+	*
 	*/
 	virtual bool Interpolate( const ITASampleBuffer* pInput, const int iInputLength, const int iInputStartOffset, ITASampleBuffer* pOutput, const int iOutputLength, const int iOutputOffset = 0 ) const = 0;
 };
