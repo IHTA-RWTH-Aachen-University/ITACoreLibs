@@ -75,26 +75,13 @@ class IITASampleInterpolationRoutine;
 class ITA_DSP_API CITASIMOVariableDelayLine : public CITASIMOVariableDelayLineBase
 {
 public:
-	//! Umsetzung der Verzögerungsänderung
-	/**
-	  * Auflistung der Algorithmen, die zur Umsetzung einer Verzögerungsänderung
-	  * zur Verfügung stehen.
-	  */
-	enum SwitchingAlgorithm
-	{
-		SWITCH = 0,						//!< Hartes umschalten
-		CROSSFADE,						//!< Überblenden im Zeitbereich mittels Kreuzblende (Kosinus-Quadrat)
-		LINEAR_INTERPOLATION,			//!< Stauchen und Strecken im Zeitbereich durch lineare Interpolation (Polynominterpolation der Ordnung 1)
-		WINDOWED_SINC_INTERPOLATION,	//!< Stauchen und Strecken im Zeitbereich durch Interpolation mittels gefensterter si-Funktion
-		CUBIC_SPLINE_INTERPOLATION,		//!< Stauchen und Strecken im Zeitbereich durch kubische Spline-Interpolation
-	};
 
 	//! Konstruktor der variablen Verzögerungsleitung
 	/**
 	 * \param dSamplerate				Abtastrate [Hz]
 	 * \param iBlocklength				Streaming-Blocklänge [Anzahl Samples]
 	 * \param fReservedMaxDelaySamples	Initiale maximale Verzögerung [Anzahl Samples]
-	 * \param iAlgorithm				Algorithmus (siehe #SwitchingAlgorithm)
+	 * \param iAlgorithm				Algorithmus (siehe #ITABase::InterpolationFunctions)
 	 */
 	CITASIMOVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const int iAlgorithm );
 

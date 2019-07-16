@@ -28,13 +28,13 @@ CITASIMOVariableDelayLine::CITASIMOVariableDelayLine( const double dSamplerate, 
 
 	m_iFadeLength = std::min( m_iBlockLength, 32 );
 
-	if( m_iSwitchingAlgorithm == LINEAR_INTERPOLATION )
+	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::LINEAR)
 		m_pInterpolationRoutine = new CITASampleLinearInterpolation();
 
-	if( m_iSwitchingAlgorithm == CUBIC_SPLINE_INTERPOLATION )
+	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::CUBIC_SPLINE)
 		m_pInterpolationRoutine = new CITASampleCubicSplineInterpolation();
 
-	if( m_iSwitchingAlgorithm == WINDOWED_SINC_INTERPOLATION )
+	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::WINDOWED_SINC)
 		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation();
 }
 
@@ -137,9 +137,9 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	int iDeltaDelay = iNewIntDelay - iCurrentIntDelay;
 
 	// Falls Interpolation gewünscht ist, Grenzen prüfen
-	if( ( iAlgorithmLocalCopy == LINEAR_INTERPOLATION ) ||
-		( iAlgorithmLocalCopy == WINDOWED_SINC_INTERPOLATION ) ||
-		( iAlgorithmLocalCopy == CUBIC_SPLINE_INTERPOLATION ) )
+	if( ( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::LINEAR ) ||
+		( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::CUBIC_SPLINE) ||
+		( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::WINDOWED_SINC) )
 	{
 
 		/*
@@ -169,7 +169,7 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 		// Wenn Voraussetzungen verletzt werden, für diesen Bearbeitungsschritt auf weiches Umschalten wechseln
 		if( ( fResamplingFactor <= MIN_RESAMPLING_FACTOR ) || ( fResamplingFactor > MAX_RESAMPLING_FACTOR ) )
 		{
-			iAlgorithmLocalCopy = CROSSFADE;
+			iAlgorithmLocalCopy = ITABase::InterpolationFunctions::NONE;
 		}
 	}
 
@@ -190,17 +190,8 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	switch( iAlgorithmLocalCopy )
 	{
 
-		// o Hartes Umschalten
-	case SWITCH:
-	{
-		// Direkt neue Verzögerung nehmen. Einfach kopieren. Keine Rücksicht nehmen.
-		psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
-
-		break;
-	}
-
 	// o Umschalten mittels Kreuzblende
-	case CROSSFADE:
+	case ITABase::InterpolationFunctions::NONE:
 	{
 		// Kreuzblende mittels temporärem Puffer
 		assert( m_iFadeLength <= m_psbTemp->length() ); // Zu große Blende für diesen Puffer

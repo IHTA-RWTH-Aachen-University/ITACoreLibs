@@ -120,8 +120,11 @@ int CITASIMOVariableDelayLineBase::AddCursor()
 
 void CITASIMOVariableDelayLineBase::SetOverlapSamples( const int iCursorID, const int iLeft, const int iRight )
 {
-	if( !CursorExists( iCursorID ) )
-		ITA_EXCEPT1( INVALID_PARAMETER, "Invalid read cursor id" );
+	if (!CursorExists(iCursorID))
+		ITA_EXCEPT1(INVALID_PARAMETER, "Invalid read cursor id");
+
+	if (iLeft<0 || iRight<0)
+		ITA_EXCEPT1(INVALID_PARAMETER, "Invalid overlap to the left or right for this cursor");
 
 	std::map< int, CITAVDLReadCursor >::iterator it = m_lUserCursors.find( iCursorID );
 	CITAVDLReadCursor& oReadCursor( it->second );
