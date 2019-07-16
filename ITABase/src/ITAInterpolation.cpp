@@ -16,17 +16,16 @@ float spline_cubic_val_equidistant( const float fX, const float* y, const std::v
 bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, const int iInputLength, const int iInputStartOffset, ITASampleBuffer* pOutput, const int iOutputLength, const int iOutputOffset /*=0*/ ) const
 {
 
-	assert( pOutput->length() >= iOutputLength + iOutputOffset );
+	assert(pOutput->GetLength() >= iOutputLength + iOutputOffset);
+	assert(pInput->GetLength() >= iInputLength + iInputStartOffset);
 
 	// Interpolation ist nur möglich, wenn der Eingabe-Offset auf dem Eingabepuffer
 	// größer oder gleich 1 ist, da sonst keine Stützwerte vorhanden sind.
 	assert( iInputStartOffset > 0 );
-	if( iInputStartOffset < 1 )
-		return false;
 
 
 	// Resamplingfaktor
-	float r = (iInputLength - iInputStartOffset + 1) / ( float ) iOutputLength;
+	float r = iInputLength / ( float ) iOutputLength;
 
 
 	// TODO klären ob diese resampling grenzen überhaupt gelten, theor. gibt es keine einschränkung hier!
@@ -41,8 +40,8 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 		// Samples des Überlappungspuffers am Anfang einbeziehen
 		for( int i = 0; i < iOutputLength; i++ )
 		{
-			// Position in der Eingabe berechnen
-			float x_input = ( i + 1 )*r;
+			// Calculate the position in the input buffer
+			float x_input = ( i + 1 ) * r + iInputStartOffset - 1;
 
 			// Die Position des letzten Samples muss übereinstimmen mit dem letzten 
 			// Eingabesample, dann wurde die Zeit erfolgreich eingeholt bzw.
@@ -56,7 +55,7 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 			float frac = x_input - ( float ) a;
 
 			// Die Linke Seite liegt immer innerhalb des Ausgangs
-			assert( ( a >= 0 ) && ( a < iInputLength ) );
+			assert( ( a >= 0 ) && ( b < (iInputLength + iInputStartOffset)) );
 
 			// Sample genau getroffen (z.B. a=b=0)
 			if( a == b )
@@ -66,7 +65,7 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 			else
 			{
 				// Zwischenwert anhand linkem und rechtem Stützwert ermitteln
-				assert( ( b >= 1 ) && ( b < iInputLength ) );
+				assert( ( b >= 1 ) && ( b < iInputLength +iInputStartOffset) );
 
 				// Steigung (leicht lesbare Implementierung, wird vom Compiler wegoptimiert)
 				float left_val = ( *pInput )[ a ];
@@ -86,7 +85,7 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 		for( int i = 0; i < iOutputLength; i++ )
 		{
 			// Position in der Eingabe berechnen
-			float x_input = ( i + 1 )*r;
+			float x_input = ( i + 1 ) * r + iInputStartOffset - 1;
 
 			// Linkes/rechtes Nachbarsample in der Eingabe
 			int a = ( int ) floor( x_input );
@@ -96,7 +95,7 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 			float frac = x_input - ( float ) a;
 
 			// Die Linke Seite liegt immer innerhalb des Ausgangs
-			assert( ( a >= 0 ) && ( a < ( iInputLength ) ) );
+			assert( ( a >= iInputStartOffset - 1) && ( b < ( iInputLength + iInputStartOffset ) ) );
 
 			// Sample genau getroffen (z.B. a=b=0)
 			if( a == b )
