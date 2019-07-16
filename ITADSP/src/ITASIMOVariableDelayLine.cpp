@@ -249,10 +249,11 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 
 		// Interpolieren: Temporärpuffer (Größe Size+Offset) --> Output (Größe Blocklänge)
 		// Input Offset = iLeft -> effektive Inputlänge = iSize
+		// But: iInputLength is the length of sample to be interpolated from! (in & out length determines resampling factor)
 		// iRight wird implizit durch die Interpolationsroutine verwendet, d.h.
 		// bei iInputLength von iLeft+iSize wird auf weitere Daten zugegriffen, die 
 		// rechts davon liegen und im Temporärpuffer vorhanden sein müssen!
-		int iInputLength = iLeft + iSize;
+		int iInputLength = iSize;
 		int iInputStartOffset = iLeft;
 		m_pInterpolationRoutine->Interpolate( m_psbTemp, iInputLength, iInputStartOffset, psbOutput, m_iBlockLength );
 
