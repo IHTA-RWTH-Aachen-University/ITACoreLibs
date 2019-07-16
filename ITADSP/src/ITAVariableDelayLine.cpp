@@ -438,7 +438,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		// iRight wird implizit durch die Interpolationsroutine verwendet, d.h.
 		// bei iInputLength von iLeft+iSize wird auf weitere Daten zugegriffen, die 
 		// rechts davon liegen und im Temporärpuffer vorhanden sein müssen!
-		int iInputLength = iLeft + iSize;
+		int iInputLength = iSize;
 		int iInputStartOffset = iLeft;
 		m_pInterpolationRoutine->Interpolate( m_psbTemp, iInputLength, iInputStartOffset, psbOutput, m_iBlockLength );
 
