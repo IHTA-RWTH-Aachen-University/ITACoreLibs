@@ -255,7 +255,7 @@ void CITASIMOVariableDelayLineBase::SetDelaySamples( const int iID, const int iD
 	oReadCursor.iNewReadCursorSamples = iDelaySamples;
 
 	// If not started, set both to avoid artifact on first block
-	if( !m_bStarted )
+	if( !m_bStarted || !oReadCursor.bInitialized )
 		oReadCursor.iOldReadCursorSamples = iDelaySamples;
 }
 
@@ -293,4 +293,7 @@ void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSam
 	{
 		m_lUserCursors[ iCursorID ].iOldReadCursorSamples = iNewDelayLocalCopy;
 	}
+
+	if (!oReadCursor.bInitialized)
+		oReadCursor.bInitialized = true;
 }

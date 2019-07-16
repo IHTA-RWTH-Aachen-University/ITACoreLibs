@@ -80,9 +80,12 @@ public:
 		int iOverlapSamplesLeft; //! Defines the overlapping samples to the left (towards write cursor) included in each read() call
 		int iOverlapSamplesRight; //! Defines the overlapping samples to the right (towards beginning of delay line) included in each read() call
 
+		bool bInitialized;
+
 		//! Default constructor for read cursor with zero delay
 		inline CITAVDLReadCursor()
 		{
+			bInitialized = false;
 			iNewReadCursorSamples = 0;
 			iOldReadCursorSamples = 0;
 			iOverlapSamplesLeft = 0;
@@ -95,6 +98,7 @@ public:
 			iOldReadCursorSamples.store( rhs.iOldReadCursorSamples );
 			iOverlapSamplesLeft = rhs.iOverlapSamplesLeft;
 			iOverlapSamplesRight = rhs.iOverlapSamplesRight;
+			bInitialized = rhs.bInitialized;
 		};
 
 		inline CITAVDLReadCursor& operator =( const CITAVDLReadCursor& rhs )
@@ -103,6 +107,7 @@ public:
 			iOldReadCursorSamples.store( rhs.iOldReadCursorSamples );
 			iOverlapSamplesLeft = rhs.iOverlapSamplesLeft;
 			iOverlapSamplesRight = rhs.iOverlapSamplesRight;
+			bInitialized = rhs.bInitialized;
 
 			return *this;
 		};
