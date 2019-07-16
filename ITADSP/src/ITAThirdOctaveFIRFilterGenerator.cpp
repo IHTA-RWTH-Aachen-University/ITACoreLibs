@@ -101,10 +101,12 @@ void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const ITABase::CThirdOct
 
 	// 1st step: Interpolate the magnitudes
 
-	m_pfInputData[ 0 ] = 1.0f;
 	for( int i = 0; i < CThirdOctaveGainMagnitudeSpectrum::GetNumBands(); i++ )
 		m_pfInputData[ 1 + i ] = float( oTOGainMagnitudes[ i ] );
-	m_pfInputData[ m_iInputFreqs - 1 ] = 0.0f; // @todo jst: check if this is good
+
+	// Bounndaries must be defined in a meaningful way.
+	m_pfInputData[ 0 ] = m_pfInputData[ 1 ];
+	m_pfInputData[ m_iInputFreqs - 1 ] = 0.0f;
 
 	// Initialize cubic spline interpolation
 	m_ypp = spline_cubic_set( m_iInputFreqs,
