@@ -27,11 +27,16 @@
 
 namespace ITADSP
 {
+	enum FilterDesignAlgorithm //used to select the algorithm used to design filter coefficients
+	{
+		BURG = 0, //Use the Burg algorithm for designing the filter coefficients
+	};
+
 	struct CIIRCoefficients
 	{
 		unsigned int uiOrder;
 		bool is_ARMA;
-		std::string design_algorithm;
+		int design_algorithm;
 		std::vector< float > vfNumerator;
 		std::vector< float > vfDenominator;
 		

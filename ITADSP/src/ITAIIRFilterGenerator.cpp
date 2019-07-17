@@ -127,10 +127,13 @@ void ITADSP::IIRFilterGenerator::Burg(const ITABase::CFiniteImpulseResponse& oIR
 	std::vector<float> a_temp;
 	a_temp.resize(oCoeffs.uiOrder + 1);
 	
+	for (auto it = oCoeffs.vfDenominator.begin(); it != oCoeffs.vfDenominator.end(); it++)
+		*it = 0.0f;
+
 	oCoeffs.vfNumerator[0] = InnerProduct( oIR.GetData(), oIR.GetData(), oIR.GetLength()) / oIR.GetLength();
 	oCoeffs.vfDenominator[0] = 1.0f;
 	oCoeffs.is_ARMA = false;
-	oCoeffs.design_algorithm = "Burg"; //record that the Burg algorithm was used to generate the coefficients
+	oCoeffs.design_algorithm = ITADSP::BURG; //record that the Burg algorithm was used to generate the coefficients
 
 	for (int m = 0; m < oCoeffs.uiOrder; m++) {
 		k = (-2 * InnerProduct(ebp.GetData(), efp.GetData()+m, buffer_length)) / 
