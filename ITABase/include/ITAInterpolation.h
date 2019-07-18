@@ -57,13 +57,15 @@ public:
 	* and right-side samples can be retrieved via the function GetOverlapSamples().
 	*
 	* \param pInput			 In buffer pointer
-	* \param iInputLength		 Length of input samples
+	* \param iInputLength		 Length of input samples to run interpolation on (not including overlapping samples required for algorithm, this is given by iInputStartOffset)
 	* \param iInputStartOffset Offset on input buffer (usually = left-side overlap samples)
 	* \param pOutput			 Out buffer pointer
 	* \param iOutputLength	 Length of requested output sample
-	* \param iOutputOffset	 Offset in output buffer
+	* \param iOutputOffset	 Offset where to write into output buffer
 	*
 	* \return True, if interpolation algorithm could be executed
+	*
+	* @note Raises an exception on bad input
 	*
 	*/
 	virtual bool Interpolate( const ITASampleBuffer* pInput, const int iInputLength, const int iInputStartOffset, ITASampleBuffer* pOutput, const int iOutputLength, const int iOutputOffset = 0 ) const = 0;
