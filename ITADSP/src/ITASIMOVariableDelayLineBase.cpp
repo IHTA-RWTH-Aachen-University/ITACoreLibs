@@ -284,10 +284,10 @@ void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSam
 	int iNewDelayLocalCopy = oReadCursor.iNewReadCursorSamples;
 
 	// Use a fast-forward copy in case of no new delay (static situation)
-	int iReadCursor = ( m_iWriteCursor - iCurrentDelayLocalCopy + m_iVDLBufferSize ) % m_iVDLBufferSize;
+	int iReadCursorWithOverlapLeft = ( m_iWriteCursor - iCurrentDelayLocalCopy - oReadCursor.iOverlapSamplesLeft + m_iVDLBufferSize ) % m_iVDLBufferSize;
 
 	int iEffectiveNumSamples = GetEffectiveReadLength( iCursorID, iNumSamples );
-	m_psbVDLBuffer->cyclic_read( pfOutput, iEffectiveNumSamples, iReadCursor - oReadCursor.iOverlapSamplesLeft );
+	m_psbVDLBuffer->cyclic_read( pfOutput, iEffectiveNumSamples, iReadCursorWithOverlapLeft );
 
 	if( iNewDelayLocalCopy != iCurrentDelayLocalCopy )
 	{
