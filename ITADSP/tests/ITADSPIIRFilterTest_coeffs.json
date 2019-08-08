@@ -6,9 +6,10 @@
 		"b2" : 1
 	},
 	"denominator" : {
-		"a1" : 0.56,
-		"a2" : 0.78
+		"a1" : 1,
+		"a2" : 0.56,
+		"a3" : 0.78
 	},
-	"design_algorithm" : "",
+	"design_algorithm" : -858993460,
 	"is_ARMA" : true
 }

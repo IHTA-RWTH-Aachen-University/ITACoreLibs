@@ -48,15 +48,13 @@ void CITAIIRFilterEngine::SetCoefficients( const ITADSP::CIIRCoefficients& oCoef
 	if( oCoefficients.uiOrder != m_oCoeffs.uiOrder )
 		ITA_EXCEPT_INVALID_PARAMETER( "Order missmatch in coefficients" );
 
-	//if( oCoefficients.vfNumerator.size() != m_oCoeffs.vfNumerator.size() )
-	//	ITA_EXCEPT_INVALID_PARAMETER( "Number of numerator does not match filter order" );
+	if( oCoefficients.vfNumerator.size() != m_oCoeffs.vfNumerator.size() )
+		ITA_EXCEPT_INVALID_PARAMETER( "Numerator count mismatch" );
 
 	if( oCoefficients.vfDenominator.size() != m_oCoeffs.vfDenominator.size() )
-		ITA_EXCEPT_INVALID_PARAMETER( "Number of denominator does not match filter order" );
-	
+		ITA_EXCEPT_INVALID_PARAMETER( "Denominator count mismatch" );
+
 	m_oCoeffs = oCoefficients;
-	//m_oCoeffs.vfNumerator = oCoefficients.vfNumerator;
-	//m_oCoeffs.vfDenominator = oCoefficients.vfDenominator;
 }
 
 void CITAIIRFilterEngine::ClearAccumulators()

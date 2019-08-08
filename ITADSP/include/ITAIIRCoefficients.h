@@ -29,7 +29,8 @@ namespace ITADSP
 {
 	enum FilterDesignAlgorithm //used to select the algorithm used to design filter coefficients
 	{
-		BURG = 0, //Use the Burg algorithm for designing the filter coefficients
+		UNSPECIFIED = 0,
+		BURG = 1, //Use the Burg algorithm for designing the filter coefficients
 	};
 
 	struct CIIRCoefficients
@@ -41,6 +42,7 @@ namespace ITADSP
 		std::vector< float > vfDenominator;
 		
 		CIIRCoefficients( unsigned int uiOrder = 0, bool is_ARMA_init = true )
+			: design_algorithm( ITADSP::UNSPECIFIED )
 		{
 			Initialise(uiOrder, is_ARMA_init);
 		};
@@ -71,13 +73,17 @@ namespace ITADSP
 
 		inline void SetZero()
 		{
-
+			for( size_t i = 1; i < vfNumerator.size(); i++ )
+				vfNumerator[ i ] = 0.0f;
 		};
 
 		inline void SetIdentity()
 		{
 			SetZero();
+			vfNumerator[ 0 ] = 1;
 			vfDenominator[ 0 ] = 1.0f;
+			for( size_t i = 1; i < vfDenominator.size(); i++ )
+				vfDenominator[ i ] = 0.0f;
 		};
 	};
 

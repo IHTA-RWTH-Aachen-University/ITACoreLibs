@@ -35,19 +35,6 @@ const double g_dSampleRate = 44100;
 
 int main( int, char** )
 {
-	ITADSP::CIIRCoefficients oCoeffs;
-	oCoeffs.uiOrder = 2;
-	oCoeffs.vfNumerator = { 1, 2, 1 };
-	oCoeffs.vfDenominator = { 0.56f, 0.78f };
-	oCoeffs.is_ARMA = true;
-
-#ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_coeffs.json", oCoeffs );
-#endif
-
-	CITAIIRFilterEngine oIIRFilterEngine( oCoeffs.uiOrder );
-	oIIRFilterEngine.SetCoefficients( oCoeffs );
-
 	ITASampleBuffer sbInput( 1024 );
 	sbInput[ 0 ] = 1.0f;
 	const float* pfIn = sbInput.GetData();
@@ -55,10 +42,39 @@ int main( int, char** )
 
 	ITASampleBuffer sbOutput( 1024 );
 	float* pfOut = sbOutput.GetData();
-	oIIRFilterEngine.Process( pfIn, pfOut, iSamples );
 
-	std::string sFilePath = "ITADSPIIRFilterTest_out.wav";
-	writeAudiofile( sFilePath, &sbOutput, g_dSampleRate );
+
+	ITADSP::CIIRCoefficients oCoeffs;
+	oCoeffs.uiOrder = 2;
+	oCoeffs.vfNumerator = { 1, 2, 1 };
+	oCoeffs.vfDenominator = { 1, 0.56f, 0.78f };
+	oCoeffs.is_ARMA = true;
+#ifdef WITH_JSON_SUPPORT
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_coeffs.json", oCoeffs );
+#endif
+
+	CITAIIRFilterEngine oIIRFilterEngine( oCoeffs.uiOrder );
+	oIIRFilterEngine.SetCoefficients( oCoeffs );
+	oIIRFilterEngine.Process( pfIn, pfOut, iSamples );
+	writeAudiofile( "ITADSPIIRFilterTest_out.wav", &sbOutput, g_dSampleRate );
+
+
+	CITAIIRFilterEngine oIIRFilterEngine_Uninitialized( oCoeffs.uiOrder );
+	oIIRFilterEngine_Uninitialized.Process( pfIn, pfOut, iSamples );
+	writeAudiofile( "ITADSPIIRFilterTest_out_uninitialized.wav", &sbOutput, g_dSampleRate );
+
+	
+	CITAIIRFilterEngine oIIRFilterEngine_Identity( oCoeffs.uiOrder );
+	oIIRFilterEngine_Identity.SetCoefficientsToIdentity();
+	oIIRFilterEngine_Identity.Process( pfIn, pfOut, iSamples );
+	writeAudiofile( "ITADSPIIRFilterTest_out_identity.wav", &sbOutput, g_dSampleRate );
+
+
+	CITAIIRFilterEngine oIIRFilterEngine_Zero( oCoeffs.uiOrder );
+	oIIRFilterEngine_Zero.SetCoefficientsToZero();
+	oIIRFilterEngine_Zero.Process( pfIn, pfOut, iSamples );
+	writeAudiofile( "ITADSPIIRFilterTest_out_zero.wav", &sbOutput, g_dSampleRate );
+
 
 	return 255;
 
