@@ -23,6 +23,7 @@
 #include <ITAIIRCoefficients.h>
 
 #include <vector>
+#include <atomic>
 
 //! Implements digital biquad component for IIR filtering
 /**
@@ -36,13 +37,11 @@
 class ITA_DSP_API CITAIIRFilterEngine
 {
 public:
-	CITAIIRFilterEngine();
-
-	CITAIIRFilterEngine( unsigned int iOrder );
+	CITAIIRFilterEngine( unsigned int iOrder = 0, bool bIsARMA = false );
 
 	virtual inline ~CITAIIRFilterEngine() {};
 
-	void Initialise(unsigned int uiOrder);
+	void Initialise( unsigned int uiOrder, bool bIsArma );
 
 
 	void Reset();
@@ -54,7 +53,7 @@ public:
 
 	void SetCoefficientsToZero();
 	void SetCoefficientsToIdentity();
-	void SetCoefficients( const ITADSP::CIIRCoefficients& oCoefficients );
+	void SetCoefficients( const ITADSP::CFilterCoefficients& oCoefficients );
 
 	//! Filter samples, simple variant without any gain (factor)
 	/**
@@ -67,7 +66,7 @@ public:
 	  * @note Input and output samples must have same length
 	  */
 	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples );
-	
+
 	//! Filter samples, simple variant with given gain (factor)
 	/**
 	  * Direct second canonical form.
@@ -81,12 +80,14 @@ public:
 	  * @note Input and output samples must have same length
 	  */
 	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain, const int iOutputMode );
-	
-	void Process(const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputWriteMode);
+
+	void Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputWriteMode );
 
 
 private:
-	ITADSP::CIIRCoefficients m_oCoeffs;
+	ITADSP::CFilterCoefficients m_oCoeffs;
+	ITADSP::CFilterCoefficients m_oCoeffsNew;
+	std::atomic< bool > m_bNewFilterCoefficients;
 	std::vector< float > m_vfAccumulator; //!< Accumulators
 	unsigned int m_uiCursor;
 };

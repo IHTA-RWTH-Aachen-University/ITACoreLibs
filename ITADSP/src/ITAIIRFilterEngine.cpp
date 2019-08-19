@@ -4,20 +4,21 @@
 
 #include <cassert>
 
-CITAIIRFilterEngine::CITAIIRFilterEngine()
-	:m_uiCursor( 0 )
-{
-}
-
-CITAIIRFilterEngine::CITAIIRFilterEngine( unsigned int uiOrder )
+CITAIIRFilterEngine::CITAIIRFilterEngine( unsigned int uiOrder /* = 0 */, bool bIsARMA /* = false */ )
 	: m_uiCursor( 0 )
+	, m_bNewFilterCoefficients( false )
 {
-	Initialise(uiOrder);
+	Initialise( uiOrder, bIsARMA );
 }
 
-void CITAIIRFilterEngine::Initialise( unsigned int uiOrder ) {
-	m_oCoeffs.InitialiseOrder( uiOrder );
+void CITAIIRFilterEngine::Initialise( unsigned int uiOrder, bool bIsARMA )
+{
+	m_oCoeffsNew.Initialise( uiOrder, bIsARMA );
+	m_oCoeffs = m_oCoeffsNew;
+	m_bNewFilterCoefficients = true; // trigger swap in streaming context
+
 	m_vfAccumulator.resize( uiOrder + 1 );
+
 	Reset();
 }
 
@@ -29,32 +30,28 @@ void CITAIIRFilterEngine::Reset()
 
 unsigned int CITAIIRFilterEngine::GetOrder() const
 {
-	return (unsigned int)( m_vfAccumulator.size() - 1 );
+	return ( unsigned int ) ( m_vfAccumulator.size() - 1 );
 }
 
 void CITAIIRFilterEngine::SetCoefficientsToZero()
 {
-	m_oCoeffs.SetZero();
+	m_oCoeffsNew.SetZero();
+	m_bNewFilterCoefficients = true; // trigger swap in streaming context
 }
 
 void CITAIIRFilterEngine::SetCoefficientsToIdentity()
 {
-	m_oCoeffs.SetIdentity();
+	m_oCoeffsNew.SetIdentity();
+	m_bNewFilterCoefficients = true; // trigger swap in streaming context
 }
 
-void CITAIIRFilterEngine::SetCoefficients( const ITADSP::CIIRCoefficients& oCoefficients )
+void CITAIIRFilterEngine::SetCoefficients( const ITADSP::CFilterCoefficients& oNewCoeffs )
 {
-	assert( oCoefficients.uiOrder == GetOrder() );
-	if( oCoefficients.uiOrder != m_oCoeffs.uiOrder )
-		ITA_EXCEPT_INVALID_PARAMETER( "Order missmatch in coefficients" );
+	if( oNewCoeffs.uiOrder != m_oCoeffs.uiOrder )
+		ITA_EXCEPT_INVALID_PARAMETER( "Order missmatch in filter coefficients" );
 
-	if( oCoefficients.vfNumerator.size() != m_oCoeffs.vfNumerator.size() )
-		ITA_EXCEPT_INVALID_PARAMETER( "Numerator count mismatch" );
-
-	if( oCoefficients.vfDenominator.size() != m_oCoeffs.vfDenominator.size() )
-		ITA_EXCEPT_INVALID_PARAMETER( "Denominator count mismatch" );
-
-	m_oCoeffs = oCoefficients;
+	m_oCoeffsNew = oNewCoeffs;
+	m_bNewFilterCoefficients = true; // trigger swap in streaming context
 }
 
 void CITAIIRFilterEngine::ClearAccumulators()
@@ -82,122 +79,131 @@ void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData
 	//after this (i=4), the read cursor returns to 0, and the value for m_vfAccumulator(0) calculated at i=0 is overwritten as it is the least recent entry.
 	//This cycle repeats for all samples in the input buffer
 
+	if( m_bNewFilterCoefficients )
+	{
+		m_oCoeffs = m_oCoeffsNew;
+		m_bNewFilterCoefficients = false;
+	}
+
 	for( int i = 0; i < iNumSamples; i++ )
 	{
-		m_vfAccumulator[ m_uiCursor ] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-		for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-			m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j+1 ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+		m_vfAccumulator[ m_uiCursor ] = pfInputData[ i ]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+		for( int j = 0; j < m_oCoeffs.vfDenominator.size() - 1; j++ ) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+			m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j + 1 ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 		}
 
-		pfOutputData[i] = m_oCoeffs.vfNumerator[0] * m_vfAccumulator[ m_uiCursor ]; //overrides whatever might have been there already
+		pfOutputData[ i ] = m_oCoeffs.vfNumerator[ 0 ] * m_vfAccumulator[ m_uiCursor ]; //overrides whatever might have been there already
 		for( int j = 1; j < m_oCoeffs.vfNumerator.size(); j++ ) {
-			pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[( m_uiCursor + j ) % m_vfAccumulator.size() ]; //add output sample y(n) += b(j)*v(j)
+			pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ ( m_uiCursor + j ) % m_vfAccumulator.size() ]; //add output sample y(n) += b(j)*v(j)
 		}
 
-		m_uiCursor = ( m_vfAccumulator.size() + m_uiCursor - 1 ) % m_vfAccumulator.size(); //move the read cursor one space back
+		m_uiCursor = (unsigned int) ( m_vfAccumulator.size() + m_uiCursor - 1 ) % m_vfAccumulator.size(); //move the read cursor one space back
 	}
-	
-	return;
 }
 
 void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain, const int iOutputMode )
 {
+	if( m_bNewFilterCoefficients )
+	{
+		m_oCoeffs = m_oCoeffsNew;
+		m_bNewFilterCoefficients = false;
+	}
 
 	if( iOutputMode == ITABase::MixingMethod::ADD )
 	{
-		for (int i = 0; i < iNumSamples; i++)
+		for( int i = 0; i < iNumSamples; i++ )
 		{
-			m_vfAccumulator[m_uiCursor] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j+1] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			m_vfAccumulator[ m_uiCursor ] = pfInputData[ i ]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+			for( int j = 0; j < m_oCoeffs.vfDenominator.size() - 1; j++ ) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+				m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j + 1 ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
-			for (int j = 0; j < m_oCoeffs.vfNumerator.size(); j++) {
+			for( int j = 0; j < m_oCoeffs.vfNumerator.size(); j++ ) {
 				pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ ( m_uiCursor + j ) % m_vfAccumulator.size() ] * fOutputGain; //add output sample y(n) += b(j)*v(j)
 			}
 
-			m_uiCursor = (m_vfAccumulator.size() + m_uiCursor - 1) % m_vfAccumulator.size(); //move the read cursor one space back
+			m_uiCursor = ( unsigned int ) ( m_vfAccumulator.size() + m_uiCursor - 1 ) % m_vfAccumulator.size(); //move the read cursor one space back
 		}
 	}
 	else if( iOutputMode == ITABase::MixingMethod::OVERWRITE )
 	{
-		for (int i = 0; i < iNumSamples; i++)
+		for( int i = 0; i < iNumSamples; i++ )
 		{
-			m_vfAccumulator[m_uiCursor] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j+1] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			m_vfAccumulator[ m_uiCursor ] = pfInputData[ i ]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+			for( int j = 0; j < m_oCoeffs.vfDenominator.size() - 1; j++ ) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+				m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j + 1 ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
 			pfOutputData[ i ] = m_oCoeffs.vfNumerator[ 0 ] * m_vfAccumulator[ m_uiCursor ] * fOutputGain; //overrides whatever might have been there already
-			for (int j = 1; j < m_oCoeffs.vfNumerator.size(); j++) {
+			for( int j = 1; j < m_oCoeffs.vfNumerator.size(); j++ ) {
 				pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ ( m_uiCursor + j ) % m_vfAccumulator.size() ] * fOutputGain; //add output sample y(n) += b(j)*v(j)
 			}
 
-			m_uiCursor = (m_vfAccumulator.size() + m_uiCursor - 1) % m_vfAccumulator.size(); //move the read cursor one space back
+			m_uiCursor = ( unsigned int ) ( m_vfAccumulator.size() + m_uiCursor - 1 ) % m_vfAccumulator.size(); //move the read cursor one space back
 		}
 	}
 	else
 	{
 		ITA_EXCEPT1( INVALID_PARAMETER, "Unrecognized output write mode in CITAFilterEngine" );
 	}
-
-	return;
 }
 
-
-
-
-void CITAIIRFilterEngine::Process(const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputWriteMode)
+void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData, const int iNumSamples, const float fOutputGain1, const float fOutputGain2, const int iOutputWriteMode )
 {
-	if (iNumSamples == 0)
+	if( iNumSamples == 0 )
 		return;
 
-	// Factor for linear gain
-	const float fLinearGainFactor = (fOutputGain2 - fOutputGain1) / float(iNumSamples);
-
-	if (iOutputWriteMode == ITABase::MixingMethod::ADD)
+	if( m_bNewFilterCoefficients )
 	{
-		for (int i = 0; i < iNumSamples; i++)
+		m_oCoeffs = m_oCoeffsNew;
+		m_bNewFilterCoefficients = false;
+	}
+
+	// Factor for linear gain
+	const float fLinearGainFactor = ( fOutputGain2 - fOutputGain1 ) / float( iNumSamples );
+
+	if( iOutputWriteMode == ITABase::MixingMethod::ADD )
+	{
+		for( int i = 0; i < iNumSamples; i++ )
 		{
 			const float fSampleGain = fOutputGain1 + i * fLinearGainFactor;
 
-			m_vfAccumulator[m_uiCursor] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j+1] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			m_vfAccumulator[ m_uiCursor ] = pfInputData[ i ]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+			for( int j = 0; j < m_oCoeffs.vfDenominator.size() - 1; j++ ) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+				m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j + 1 ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
-			for (int j = 0; j < m_oCoeffs.vfNumerator.size(); j++) {
-				pfOutputData[i] += m_oCoeffs.vfNumerator[j] * m_vfAccumulator[(m_uiCursor + j) % m_vfAccumulator.size()] * fSampleGain; //add output sample y(n) += b(j)*v(j)
+			for( int j = 0; j < m_oCoeffs.vfNumerator.size(); j++ ) {
+				pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ ( m_uiCursor + j ) % m_vfAccumulator.size() ] * fSampleGain; //add output sample y(n) += b(j)*v(j)
 			}
 
-			m_uiCursor = (m_vfAccumulator.size() + m_uiCursor - 1) % m_vfAccumulator.size(); //move the read cursor one space back
-		
+			m_uiCursor = ( unsigned int ) ( m_vfAccumulator.size() + m_uiCursor - 1 ) % m_vfAccumulator.size(); //move the read cursor one space back
+
 		}
 
 	}
-	else if (iOutputWriteMode == ITABase::MixingMethod::OVERWRITE)
+	else if( iOutputWriteMode == ITABase::MixingMethod::OVERWRITE )
 	{
-		for (int i = 0; i < iNumSamples; i++)
+		for( int i = 0; i < iNumSamples; i++ )
 		{
 			const float fSampleGain = fOutputGain1 + i * fLinearGainFactor;
 
-			m_vfAccumulator[m_uiCursor] = pfInputData[i]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
-			for (int j = 0; j < m_oCoeffs.vfDenominator.size()-1; j++) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
-				m_vfAccumulator[m_uiCursor] -= m_oCoeffs.vfDenominator[j+1] * m_vfAccumulator[(m_uiCursor + j + 1) % m_vfAccumulator.size()]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
+			m_vfAccumulator[ m_uiCursor ] = pfInputData[ i ]; // v(n) = x(n), insert ith sample of input data at the start of the accumulator
+			for( int j = 0; j < m_oCoeffs.vfDenominator.size() - 1; j++ ) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
+				m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j + 1 ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
 
-			pfOutputData[i] = m_oCoeffs.vfNumerator[0] * m_vfAccumulator[m_uiCursor]; //overrides whatever might have been there already
-			for (int j = 1; j < m_oCoeffs.vfNumerator.size(); j++) {
-				pfOutputData[i] += m_oCoeffs.vfNumerator[j] * m_vfAccumulator[(m_uiCursor + j) % m_vfAccumulator.size()]; //add output sample y(n) += b(j)*v(j)
+			pfOutputData[ i ] = m_oCoeffs.vfNumerator[ 0 ] * m_vfAccumulator[ m_uiCursor ]; //overrides whatever might have been there already
+			for( int j = 1; j < m_oCoeffs.vfNumerator.size(); j++ ) {
+				pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ ( m_uiCursor + j ) % m_vfAccumulator.size() ]; //add output sample y(n) += b(j)*v(j)
 			}
-			pfOutputData[i] *= fSampleGain;
+			pfOutputData[ i ] *= fSampleGain;
 
-			m_uiCursor = (m_vfAccumulator.size() + m_uiCursor - 1) % m_vfAccumulator.size(); //move the read cursor one space back
+			m_uiCursor = ( unsigned int ) ( m_vfAccumulator.size() + m_uiCursor - 1 ) % m_vfAccumulator.size(); //move the read cursor one space back
 		}
 	}
 	else
 	{
-		ITA_EXCEPT1(INVALID_PARAMETER, "Unrecognized output write mode in CITAFilterEngine");
+		ITA_EXCEPT1( INVALID_PARAMETER, "Unrecognized output write mode in CITAFilterEngine" );
 	}
-
 }

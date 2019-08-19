@@ -26,7 +26,7 @@
 
 namespace ITADSP
 {
-	void ITA_DSP_API ExportIIRCoefficientsToJSON( const std::string& sJSONFilePath, const CIIRCoefficients& oCoefficients );
+	void ITA_DSP_API ExportIIRCoefficientsToJSON( const std::string& sJSONFilePath, const CFilterCoefficients& oCoefficients );
 }
 
 

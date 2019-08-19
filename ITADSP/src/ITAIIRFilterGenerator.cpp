@@ -5,7 +5,7 @@
 #include <iostream>
 
 
-void ITADSP::IIRFilterGenerator::Yulewalk( const ITABase::CFiniteImpulseResponse& oIR, CIIRCoefficients& oCoeffs )
+void ITADSP::IIRFilterGenerator::Yulewalk( const ITABase::CFiniteImpulseResponse& oIR, CFilterCoefficients& oCoeffs )
 {
 
 	int na = oCoeffs.vfDenominator.size();
@@ -113,7 +113,7 @@ void ITADSP::IIRFilterGenerator::toeplitz(float **out, const ITASampleBuffer &in
 
 
 
-void ITADSP::IIRFilterGenerator::Burg(const ITABase::CFiniteImpulseResponse& oIR, CIIRCoefficients& oCoeffs) {
+void ITADSP::IIRFilterGenerator::Burg(const ITABase::CFiniteImpulseResponse& oIR, CFilterCoefficients& oCoeffs) {
 	//oIR -> targe impulse response -> x,     filter order = 	oCoeffs.uiOrder -> p
 	float k;
 	int buffer_length = oIR.GetLength() - 1;
@@ -132,8 +132,8 @@ void ITADSP::IIRFilterGenerator::Burg(const ITABase::CFiniteImpulseResponse& oIR
 
 	oCoeffs.vfNumerator[0] = InnerProduct( oIR.GetData(), oIR.GetData(), oIR.GetLength()) / oIR.GetLength();
 	oCoeffs.vfDenominator[0] = 1.0f;
-	oCoeffs.is_ARMA = false;
-	oCoeffs.design_algorithm = ITADSP::BURG; //record that the Burg algorithm was used to generate the coefficients
+	oCoeffs.bIsARMA = false;
+	oCoeffs.iDesignAlgorithm = ITADSP::BURG; //record that the Burg algorithm was used to generate the coefficients
 
 	for (int m = 0; m < oCoeffs.uiOrder; m++) {
 		k = (-2 * InnerProduct(ebp.GetData(), efp.GetData()+m, buffer_length)) / 

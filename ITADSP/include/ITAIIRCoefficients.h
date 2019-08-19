@@ -33,55 +33,66 @@ namespace ITADSP
 		BURG = 1, //Use the Burg algorithm for designing the filter coefficients
 	};
 
-	struct CIIRCoefficients
+	struct CFilterCoefficients
 	{
 		unsigned int uiOrder;
-		bool is_ARMA;
-		int design_algorithm;
+		bool bIsARMA;
+		int iDesignAlgorithm;
+
 		std::vector< float > vfNumerator;
 		std::vector< float > vfDenominator;
-		
-		CIIRCoefficients( unsigned int uiOrder = 0, bool is_ARMA_init = true )
-			: design_algorithm( ITADSP::UNSPECIFIED )
+
+		inline CFilterCoefficients( unsigned int uiOrder = 0, bool bARMAInit = false )
+			: iDesignAlgorithm( ITADSP::UNSPECIFIED )
 		{
-			Initialise(uiOrder, is_ARMA_init);
+			Initialise( uiOrder, bARMAInit );
 		};
 
-
-		void Initialise( unsigned int uiOrder_, bool is_ARMA_ )
+		inline void Initialise( unsigned int uiOrder_, bool bARMAInit_ )
 		{
-			is_ARMA = is_ARMA_;
+			bIsARMA = bARMAInit_;
 			uiOrder = uiOrder_;
-			if( is_ARMA )
+			if( bIsARMA )
 				vfNumerator.resize( uiOrder + 1 );
 			else
 				vfNumerator.resize( 1 );
-			
+
 			vfDenominator.resize( uiOrder + 1 );
 		};
 
-		void InitialiseOrder(unsigned int uiOrder_ )
+		inline void InitialiseOrder( unsigned int uiOrder_ )
 		{
 			uiOrder = uiOrder_;
-			if (is_ARMA)
-				vfNumerator.resize(uiOrder + 1);
+			if( bIsARMA )
+				vfNumerator.resize( uiOrder + 1 );
 			else
-				vfNumerator.resize(1);
+				vfNumerator.resize( 1 );
 
-			vfDenominator.resize(uiOrder + 1);
+			vfDenominator.resize( uiOrder + 1 );
 		};
 
 		inline void SetZero()
 		{
 			for( size_t i = 1; i < vfNumerator.size(); i++ )
 				vfNumerator[ i ] = 0.0f;
+
+			if( vfDenominator.size() > 0 )
+				vfDenominator[ 0 ] = 1.0f;
+
+			for( size_t i = 1; i < vfDenominator.size(); i++ )
+				vfDenominator[ i ] = 0.0f;
 		};
 
 		inline void SetIdentity()
 		{
 			SetZero();
-			vfNumerator[ 0 ] = 1;
-			vfDenominator[ 0 ] = 1.0f;
+
+			if( vfNumerator.size() > 0 )
+				vfNumerator[ 0 ] = 1.0f;
+
+			if( vfDenominator.size() > 0 )
+				vfDenominator[ 0 ] = 1.0f;
+
 			for( size_t i = 1; i < vfDenominator.size(); i++ )
 				vfDenominator[ i ] = 0.0f;
 		};

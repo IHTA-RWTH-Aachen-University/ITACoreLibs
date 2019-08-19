@@ -6,7 +6,7 @@
 #include <libjson.h>
 #endif
 
-void ITADSP::ExportIIRCoefficientsToJSON( const std::string& sJSONFilePath, const CIIRCoefficients& oCoefficients )
+void ITADSP::ExportIIRCoefficientsToJSON( const std::string& sJSONFilePath, const CFilterCoefficients& oCoefficients )
 {
 #ifdef WITH_JSON_SUPPORT
 
@@ -29,9 +29,9 @@ void ITADSP::ExportIIRCoefficientsToJSON( const std::string& sJSONFilePath, cons
 
 	jnCoefficients.push_back( jnDenominator );
 
-	jnCoefficients.push_back(JSONNode("design_algorithm", oCoefficients.design_algorithm));
+	jnCoefficients.push_back(JSONNode("design_algorithm", oCoefficients.iDesignAlgorithm));
 
-	jnCoefficients.push_back(JSONNode("is_ARMA", oCoefficients.is_ARMA));
+	jnCoefficients.push_back(JSONNode("is_ARMA", oCoefficients.bIsARMA));
 
 
 
