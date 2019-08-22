@@ -93,7 +93,7 @@ std::string BitmaskToString(int iMask, int iNumBits) {
 }
 
 std::string DecibelToString(double dDecibelValue, std::string sMinusInfinity, std::string sUnit) {
-	if (dDecibelValue == ITAConstants::DECIBEL_MINUS_INFINITY)
+	if (dDecibelValue == ITAConstants::MINUS_INFINITY_D)
 		return sMinusInfinity + std::string(" ") + sUnit;
 	else {
 		std::stringstream ssStream;
@@ -283,7 +283,7 @@ std::vector< std::string > splitString( const std::string& s, const std::string&
 std::string ratio_to_db_str_internal(double db, std::string sSuffix) {
 	std::string s;
 	char buf[128];
-	if (db == ITAConstants::DECIBEL_MINUS_INFINITY)
+	if (db == ITAConstants::MINUS_INFINITY_D)
 		s = "-inf";
 	else {
 		// Auf eine Nachkommastelle runden, Aufrunden bei 0.05 -> 0.1

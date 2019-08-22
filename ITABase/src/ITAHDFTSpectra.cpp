@@ -196,3 +196,13 @@ ITABase::CHDFTSpectrum* ITABase::CHDFTSpectra::operator[]( const int iIdx )
 {
 	return m_vpSpectra[ iIdx ];
 }
+
+float ITABase::CHDFTSpectra::GetFrequencyOfBin( const int iBinIndex ) const
+{
+	return m_vpSpectra[ 0 ]->GetFrequencyOfBin( iBinIndex );
+}
+
+float ITABase::CHDFTSpectra::GetFrequencyResolution() const
+{
+	return m_vpSpectra[ 0 ]->GetFrequencyResolution();
+}

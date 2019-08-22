@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2018
+ *		RWTH Aachen University, Germany, 2015-2019
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -48,6 +48,18 @@ namespace ITABase
 			SWITCH = -1,
 			LINEAR = 0,			//!< Lineare Überblendung aka. Rampe
 			COSINE_SQUARE,	//!< Cosinus-Quadrat Überblendung (aka Hanning-Fenster)
+		};
+	}
+
+	//! Interpolation methods
+	namespace InterpolationFunctions
+	{
+		enum
+		{
+			NONE = -1,
+			LINEAR = 0,			//!< Linear interpolation
+			CUBIC_SPLINE,	//!< Cubic spline interpolation
+			WINDOWED_SINC, //!< Windowed sinc interpolation
 		};
 	}
 

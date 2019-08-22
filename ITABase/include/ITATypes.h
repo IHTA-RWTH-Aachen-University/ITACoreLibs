@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2018
+ *		RWTH Aachen University, Germany, 2015-2019
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -25,7 +25,7 @@
 #include <string>
 
 //! Quantization type
-ITA_BASE_API enum struct ITAQuantization
+enum struct ITAQuantization
 {
 	ITA_UNKNOWN_QUANTIZATION,
 	ITA_INT16,
@@ -40,7 +40,7 @@ ITA_BASE_API enum struct ITAQuantization
 ITA_BASE_API std::string toString( ITAQuantization eQuantization );
 
 //! Domain type
-ITA_BASE_API enum struct ITADomain
+enum struct ITADomain
 {
 	ITA_UNKNOWN_DOMAIN,
 	ITA_TIME_DOMAIN,

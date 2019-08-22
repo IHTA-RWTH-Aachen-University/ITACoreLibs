@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2018
+ *		RWTH Aachen University, Germany, 2015-2019
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -52,6 +52,7 @@ public:
 	bool StringToFloatVec( const std::string& s, std::vector<float>& v, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
 	bool StringToDoubleVec( const std::string& s, std::vector<double>& v, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
 	bool StringToStringVec( const std::string& s, std::vector< std::string >& v, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
+	void StringToDoubleVecNoRegex( const std::string& s, std::vector< double >& v );
 
 private:
 	int m_iOpts;
@@ -180,7 +181,7 @@ ITA_BASE_API std::vector<unsigned int> StringToUIntVec( const std::string& s, st
 ITA_BASE_API std::vector<float> StringToFloatVec( const std::string& s, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
 
 //! std::string nach double-Liste parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
-ITA_BASE_API std::vector<double> StringToDoubleVec( const std::string& s, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
+ITA_BASE_API std::vector<double> StringToDoubleVec( const std::string& s );
 
 //! std::string nach String-Liste parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
 ITA_BASE_API std::vector< std::string > StringToStringVec( const std::string& s, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );

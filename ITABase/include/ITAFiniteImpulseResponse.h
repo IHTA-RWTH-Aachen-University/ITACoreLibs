@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2018
+ *		RWTH Aachen University, Germany, 2015-2019
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -77,6 +77,9 @@ namespace ITABase
 		  * @param[in] bZeroInit	   Init with zeros
 		  */
 		void Init( const int iLength, const float fSampleRate, const bool bZeroInit = true );
+
+		//! Set a dirac pulse / delta function (first sample 1, rest 0)
+		void SetDirac();
 
 
 	private:
