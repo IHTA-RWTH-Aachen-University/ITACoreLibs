@@ -26,6 +26,11 @@
 #include <limits>
 #include <vector>
 
+#include <VistaBase/VistaQuaternion.h>
+#include <VistaBase/VistaTransformMatrix.h>
+#include <VistaBase/VistaVector3D.h>
+
+
 // Ein Makro für die Berechnung von Prozentsätzen (Wieviel Prozent p sind P von G?)
 // Wichtiges Feature: Behandlung des Falles G = 0. Rückgabewert in diesem Fall 0.
 #define PERCENT_OF(P, G) (G == 0 ? 0 : 100*(double) P/(double) G)
@@ -341,6 +346,11 @@ ITA_BASE_API void convertVU2YPR( const double vx, const double vy, const double 
 
 //! Orientierung in View-Up-Vektor in Yaw-Pitch-Roll Winkeln umrechnen (Alle Winkel in Bogenmaß)
 ITA_BASE_API void convertVU2YPR( const float vx, const float vy, const float vz, const float ux, const float uy, const float uz, float& yaw, float& pitch, float& roll );
+
+
+//! Orientation in Quaternion: calculate Yaw-Pitch-Roll angles (all angles in radian)
+ITA_BASE_API void calculateYPRAnglesFromQuaternion(VistaQuaternion q, double& dRoll, double& dPitch, double& dYaw);
+
 
 //! Datenklasse für Fehlerwerte
 template< typename T >

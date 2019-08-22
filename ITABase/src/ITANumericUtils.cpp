@@ -6,6 +6,10 @@
 #include <cassert>
 #include <numeric>
 
+#include <VistaBase/VistaQuaternion.h>
+#include <VistaBase/VistaTransformMatrix.h>
+#include <VistaBase/VistaVector3D.h>
+
 using namespace ITAConstants;
 
 int getExp2( const unsigned int x )
@@ -425,6 +429,32 @@ void convertVU2YPR( const double vx, const double vy, const double vz, const dou
 	double u_norm = ux*ux + uy*uy + uz*uz;
 	*/
 }
+
+
+
+void calculateYPRAnglesFromQuaternion(VistaQuaternion q, double& dRoll, double& dPitch, double& dYaw) {
+	//Quaternion: [qx, qy, qz, qw] as described/defined in VistaQuaternion
+	//			  [0,   1,  2,  3]
+	//Taken from http://www.tu-berlin.de/fileadmin/fg169/miscellaneous/Quaternions.pdf
+	//First convert Quaternion to a DCM, then transform DCM to euler
+	double a21 = 2 * (q[0] * q[1] + q[2] * q[3]);;
+	double a22 = pow(q[3], 2) - pow(q[0], 2) + pow(q[1], 2) - pow(q[2], 2);
+
+	double a13 = 2 * (q[0] * q[2] + q[1] * q[3]);
+	double a33 = pow(q[3], 2) - pow(q[0], 2) - pow(q[1], 2) + pow(q[2], 2);
+
+	double a23 = 2 * (q[1] * q[2] - q[0] * q[3]);
+
+	//Calculation is based on Roll around z; Yaw around negative x; Pitch around y
+	dRoll = atan2(-a21, a22);
+	dYaw = -atan2(-a13, a33);
+	dPitch = asin(-a23);
+}
+
+
+
+
+
 
 void pow2space( std::vector<int>& dest, const int a, const int b )
 {
