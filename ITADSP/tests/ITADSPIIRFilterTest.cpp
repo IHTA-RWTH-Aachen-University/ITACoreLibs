@@ -44,11 +44,11 @@ int main( int, char** )
 	float* pfOut = sbOutput.GetData();
 
 
-	ITADSP::CIIRCoefficients oCoeffs;
+	ITADSP::CFilterCoefficients oCoeffs;
 	oCoeffs.uiOrder = 2;
 	oCoeffs.vfNumerator = { 1, 2, 1 };
 	oCoeffs.vfDenominator = { 1, 0.56f, 0.78f };
-	oCoeffs.is_ARMA = true;
+	oCoeffs.bIsARMA = true;
 #ifdef WITH_JSON_SUPPORT
 	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_coeffs.json", oCoeffs );
 #endif
