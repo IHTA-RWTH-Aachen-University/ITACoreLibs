@@ -11,17 +11,19 @@ using namespace std;
 const double g_dSampleRate = 44100;
 const int g_iFilterLength = 512;
 
-void TestThirdOctaveFilterbankIIR();
+void TestThirdOctaveFilterbankIIRBiquad();
+void TestThirdOctaveFilterbankIIRBurg();
 void TestThirdOctaveFilterbankFIR();
 
 int main( int, char** )
 {
-	TestThirdOctaveFilterbankIIR();
+	TestThirdOctaveFilterbankIIRBiquad();
+	TestThirdOctaveFilterbankIIRBurg();
 	TestThirdOctaveFilterbankFIR();
 	return 255;
 }
 
-void TestThirdOctaveFilterbankIIR()
+void TestThirdOctaveFilterbankIIRBiquad()
 {
 	const int iSampleLength = ( 1 << 17 );
 	CITAThirdOctaveFilterbank* pIIRFilterbank = CITAThirdOctaveFilterbank::Create( g_dSampleRate, iSampleLength, CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 );
@@ -43,7 +45,7 @@ void TestThirdOctaveFilterbankIIR()
 	cout << "Runtime identity magnitudes:" << sw.ToString() << endl;
 
 	y.Normalize();
-	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIR_Identity.wav", &y, g_dSampleRate );
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIRBiquad_Identity.wav", &y, g_dSampleRate );
 	y.Zero();
 
 	pIIRFilterbank->Clear();
@@ -57,7 +59,7 @@ void TestThirdOctaveFilterbankIIR()
 	cout << "Runtime zero magnitude:" << sw.ToString() << endl;
 
 	y.Normalize();
-	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIR_Zeros.wav", &y, g_dSampleRate );
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIRBiquad_Zeros.wav", &y, g_dSampleRate );
 
 	pIIRFilterbank->Clear();
 
@@ -77,7 +79,68 @@ void TestThirdOctaveFilterbankIIR()
 	cout << "Runtime real magnitudes:" << sw.ToString() << endl;
 
 	y.Normalize();
-	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIR_SomeBands.wav", &y, g_dSampleRate );
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIRBiquad_SomeBands.wav", &y, g_dSampleRate );
+
+	delete pIIRFilterbank;
+}
+
+void TestThirdOctaveFilterbankIIRBurg()
+{
+	const int iSampleLength = ( 1 << 17 );
+	CITAThirdOctaveFilterbank* pIIRFilterbank = CITAThirdOctaveFilterbank::Create( g_dSampleRate, iSampleLength, CITAThirdOctaveFilterbank::IIR_BURG_ORDER4 );
+
+	ITASampleBuffer x( iSampleLength, true );
+	x[ 0 ] = 1.0f;
+
+	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
+	oMags.SetIdentity();
+
+	pIIRFilterbank->SetMagnitudes( oMags, false );
+
+	ITASampleBuffer y( iSampleLength );
+
+	ITAStopWatch sw;
+	sw.start();
+	pIIRFilterbank->Process( x.GetData(), y.GetData() );
+	sw.stop();
+	cout << "Runtime identity magnitudes:" << sw.ToString() << endl;
+
+	y.Normalize();
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIRBurg_Identity.wav", &y, g_dSampleRate );
+	y.Zero();
+
+	pIIRFilterbank->Clear();
+
+	oMags.SetZero();
+	pIIRFilterbank->SetMagnitudes( oMags, false );
+
+	sw.start();
+	pIIRFilterbank->Process( x.GetData(), y.GetData() );
+	sw.stop();
+	cout << "Runtime zero magnitude:" << sw.ToString() << endl;
+
+	y.Normalize();
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIRBurg_Zeros.wav", &y, g_dSampleRate );
+
+	pIIRFilterbank->Clear();
+
+	// dB values
+	oMags[ 3 ] = 3.0f;
+	oMags[ 10 ] = -3.0f;
+	oMags[ 11 ] = -6.0f;
+	oMags[ 12 ] = -9.0f;
+	oMags[ 13 ] = -9.0f;
+	oMags[ 14 ] = -7.0f;
+
+	pIIRFilterbank->SetMagnitudes( oMags );
+
+	sw.start();
+	pIIRFilterbank->Process( x.GetData(), y.GetData() );
+	sw.stop();
+	cout << "Runtime real magnitudes:" << sw.ToString() << endl;
+
+	y.Normalize();
+	writeAudiofile( "ITADSPThirdOctaveFilterbankTest_IIRBurg_SomeBands.wav", &y, g_dSampleRate );
 
 	delete pIIRFilterbank;
 }

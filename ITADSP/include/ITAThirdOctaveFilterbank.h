@@ -40,7 +40,9 @@ public:
 	enum
 	{
 		FIR_SPLINE_LINEAR_PHASE = 0, //!< Linearphasiges FIR Filter mit Spline-Interpolation
-		IIR_BIQUADS_ORDER10			 //!< Rekursives IIR Filter umgesetzt durch kaskadierte Biquads
+		IIR_BIQUADS_ORDER10,			 //!< Rekursives IIR Filter umgesetzt durch kaskadierte Biquads
+		IIR_BURG_ORDER4, //!< Recursive 4th-order IIR filtering with a Burg coefficient design
+		IIR_BURG_ORDER10, //!< Recursive 10th-order IIR filtering with a Burg coefficient design
 	} FilterbankRealisationMethods;
 
 	//! Factory method zum erzeugen einer Filterbank

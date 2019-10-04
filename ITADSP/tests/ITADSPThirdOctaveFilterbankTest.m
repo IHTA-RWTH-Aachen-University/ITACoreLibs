@@ -3,7 +3,7 @@
 % Loads the results of filterbanks from the test ITADSPThirdOctaveFilterbankTest
 % Requires ITA Toolbox, see http://ita-toolbox.org
 
-iir_ident = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIR_Identity.wav' );
+iir_ident = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquad_Identity.wav' );
 %iir_ident.signalType = 'energy';
 iir_ident.channelNames = { 'Identity' };
 iir_ident.pf
@@ -13,7 +13,7 @@ test_iir_ident2 = ita_normalize_spk( ita_merge( ita_demosound, ita_convolve( ita
 test_iir_ident2.play
 
 
-iir_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIR_Zeros.wav' );
+iir_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquad_Zeros.wav' );
 iir_zeros.channelNames = { 'Zeros' };
 iir_zeros.pf
 % 
@@ -40,14 +40,14 @@ iir_zeros.pf
 % 
 
 
-ITADSPThirdOctaveFilterbankTest_IIR_Zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIR_Zeros.wav' );
-ITADSPThirdOctaveFilterbankTest_IIR_SomeBands = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIR_SomeBands.wav' );
+ITADSPThirdOctaveFilterbankTest_IIRBiquad_Zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquad_Zeros.wav' );
+ITADSPThirdOctaveFilterbankTest_IIRBiquad_SomeBands = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquad_SomeBands.wav' );
 
 
-ITADSPThirdOctaveFilterbankTest_IIR_Zeros.channelNames = { 'Zero' };
-ITADSPThirdOctaveFilterbankTest_IIR_Zeros.pf
+ITADSPThirdOctaveFilterbankTest_IIRBiquad_Zeros.channelNames = { 'Zero' };
+ITADSPThirdOctaveFilterbankTest_IIRBiquad_Zeros.pf
 
-ITADSPThirdOctaveFilterbankTest_IIR_SomeBands.pf
+ITADSPThirdOctaveFilterbankTest_IIRBiquad_SomeBands.pf
 
 %% FIR
 fir_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIR_Zeros.wav' );
@@ -65,4 +65,19 @@ end
 fir_all = ita_merge( fir_zeros, fir_unity, fir_sb );
 
 fir_all.pf
+
+
+%% IIR Burg
+iir_burg_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurg_Zeros.wav' );
+iir_burg_unity = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurg_Identity.wav' );
+iir_burg_sb = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurg_SomeBands.wav' );
+
+iir_burg_sb_unity = iir_burg_sb.ch( 1 );
+for n = 2:iir_burg_sb.nChannels
+    iir_burg_sb_unity = iir_burg_sb_unity + iir_burg_sb.ch( n );
+end
+
+iir_burg_all = ita_merge( iir_burg_zeros, iir_burg_unity, iir_burg_sb );
+
+iir_burg_all.pf
 

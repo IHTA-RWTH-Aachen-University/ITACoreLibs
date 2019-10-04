@@ -64,6 +64,12 @@ int CITAThirdOctaveFIRFilterGenerator::GetFilterLength() const
 {
 	return m_iFilterLength;
 }
+
+double CITAThirdOctaveFIRFilterGenerator::GetSampleRate() const
+{
+	return m_dSamplerate;
+}
+
 int CITAThirdOctaveFIRFilterGenerator::GetLatency() const
 {
 	// Latency = Half DFT period (ceil)

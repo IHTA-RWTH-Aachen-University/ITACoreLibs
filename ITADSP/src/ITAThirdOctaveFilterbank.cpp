@@ -2,6 +2,7 @@
 
 #include <ITAThirdOctaveFilterbankFIR.h>
 #include <ITAThirdOctaveFilterbankIIR.h>
+#include <ITADSP/ThirdOctaveFilterbank/IIRBurg.h>
 
 #include <cassert>
 
@@ -13,6 +14,10 @@ CITAThirdOctaveFilterbank* CITAThirdOctaveFilterbank::Create( const double dSamp
 		return new CITAThirdOctaveFilterbankFIR( dSampleRate, iBlockLength );
 	case IIR_BIQUADS_ORDER10:
 		return new CITAThirdOctaveFilterbankIIR( dSampleRate, iBlockLength );
+	case IIR_BURG_ORDER4:
+		return new ITADSP::ThirdOctaveFilterbank::CIIRBurg( dSampleRate, iBlockLength, 4 );
+	case IIR_BURG_ORDER10:
+		return new ITADSP::ThirdOctaveFilterbank::CIIRBurg( dSampleRate, iBlockLength, 10 );
 	default:
 		assert( false );
 		return nullptr;

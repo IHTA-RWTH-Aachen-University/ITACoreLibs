@@ -28,6 +28,7 @@ include_directories( "include" )
 
 # sources
 set( ITADSPHeader
+	"include/ITADSP/ThirdOctaveFilterbank/IIRBurg.h"
 	"include/ITADSPDefinitions.h"
 	"include/ITASIMOVariableDelayLine.h"
 	"include/ITASIMOVariableDelayLineBase.h"
@@ -42,6 +43,7 @@ set( ITADSPHeader
 	"include/ITAThirdOctaveFIRFilterGenerator.h"
 	)
 set( ITADSPSources
+	"src/ITADSP/ThirdOctaveFilterbank/IIRBurg.cpp"
 	"src/ITASIMOVariableDelayLine.cpp"
 	"src/ITASIMOVariableDelayLineBase.cpp"
 	"src/ITABiquad.cpp"

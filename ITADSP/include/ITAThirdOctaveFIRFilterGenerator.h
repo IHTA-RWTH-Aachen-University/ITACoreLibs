@@ -52,6 +52,9 @@ public:
 	// Filterlänge zurückgeben [Samples]
 	int GetFilterLength() const;
 
+	//! Returns sampling rate [Samples/s]
+	double GetSampleRate() const;
+
 	// Latenz in den Filtern zurückgeben [Samples]
 	int GetLatency() const;
 
