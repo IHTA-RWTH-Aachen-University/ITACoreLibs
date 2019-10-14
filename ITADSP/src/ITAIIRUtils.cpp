@@ -1,4 +1,5 @@
 ﻿#include <ITAIIRUtils.h>
+#include <ITAException.h>
 
 #include <fstream>
 
@@ -41,6 +42,8 @@ void ITADSP::ExportIIRCoefficientsToJSON( const std::string& sJSONFilePath, cons
 	fsOut.close();
 
 #else
-	ITA_EXCEPT_NOT_IMPLEMENTED( "Export function not implemented or no JSON support activated for ITA DSP library" );
+
+	ITA_EXCEPT1( NOT_IMPLEMENTED, "Export function not implemented or no JSON support activated for ITA DSP library" );
+	
 #endif
 }
