@@ -115,3 +115,7 @@ endif( )
 if( DSPFILTERS_FOUND OR TRUE )
 	add_subdirectory( "dspfilters" )
 endif( )
+
+if( ITA_DSP_WITH_PURE_DATA OR TRUE )
+	add_subdirectory( "pd" )
+endif( )
