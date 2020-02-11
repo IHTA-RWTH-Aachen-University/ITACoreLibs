@@ -1,0 +1,3 @@
+ita_read_wav( 'ITADSP_pd_forced_flame_out.wav' )
+ITADSP_pd_forced_flame_out.pt
+ITADSP_pd_forced_flame_out.play
