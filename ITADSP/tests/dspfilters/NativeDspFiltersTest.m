@@ -42,3 +42,10 @@ IR_Octaves_HP = ita_read( 'NativeDspFiltersTest_IR_OctaveBands_HP.wav' );
 IR_Octaves = ita_merge( IR_Octaves_LP, IR_Octaves_BP1, IR_Octaves_BP2,IR_Octaves_BP3, IR_Octaves_BP4, IR_Octaves_BP5, IR_Octaves_BP6, IR_Octaves_BP7, IR_Octaves_BP8, IR_Octaves_HP );
 IR_Octaves = ita_merge( IR_Octaves, IR_Octaves.sum );
 IR_Octaves.pf
+
+
+%% Time-variant filtering
+
+LiveCoeffChangeTest = ita_read( 'NativeDspFiltersTest_LiveCoeffChangeTest.wav' );
+LiveCoeffChangeTest.pt
+LiveCoeffChangeTest.ch(1).play

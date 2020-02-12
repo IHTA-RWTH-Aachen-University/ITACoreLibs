@@ -27,6 +27,8 @@
 #include <iostream>
 #include <cmath>
 #include <vector>
+#include "ITAAudioSample.h"
+#include "VistaTools/VistaRandomNumberGenerator.h"
 
 using namespace std;
 using namespace Dsp;
@@ -44,6 +46,7 @@ void manual_band_pass_1kHz();
 void tri_band();
 void downcast_test();
 void octave_bands();
+void live_coeff_change_test();
 
 int main( int, char** )
 {
@@ -56,6 +59,8 @@ int main( int, char** )
 	downcast_test();
 
 	octave_bands();
+
+	live_coeff_change_test();
 
 	return 255;
 }
@@ -190,4 +195,37 @@ void octave_bands()
 	pf = oIR.GetData();
 	oHPF.process( iFilterLength, &pf );
 	oIR.Store( "NativeDspFiltersTest_IR_OctaveBands_HP.wav" );
+}
+
+void live_coeff_change_test()
+{
+	float fMidCenterFrequency = 1200.0f;
+	float fQ = 2;
+
+	SimpleFilter< Butterworth::BandPass< iOrder >, iChannels > oBPFDynamic, oBPFStatic;
+	assert( fMidCenterFrequency > 0 );
+	oBPFDynamic.setup( iOrder, fSampleRate, fMidCenterFrequency, fMidCenterFrequency / fQ );
+	oBPFStatic.setup( iOrder, fSampleRate, fMidCenterFrequency, fMidCenterFrequency / fQ );
+
+	CITAAudioSample sbCoeffChangeTest( 3, int( fSampleRate * 10 ), fSampleRate );
+
+	for( int n = 0; n < sbCoeffChangeTest.GetLength(); n++ )
+	{
+		float fRandomSample = VistaRandomNumberGenerator::GetStandardRNG()->GenerateFloat( -1.0f, 1.0f );
+		sbCoeffChangeTest[ 0 ][ n ] = fRandomSample;
+		sbCoeffChangeTest[ 1 ][ n ] = fRandomSample;
+
+		float fModulatedCenterFrequency = fMidCenterFrequency + 600.0f * sin( ITAConstants::TWO_PI_F * n / float( sbCoeffChangeTest.GetLength() ) * 10 );
+		sbCoeffChangeTest[ 2 ][ n ] = ( fModulatedCenterFrequency - fMidCenterFrequency ) / 2.0f / fMidCenterFrequency;
+
+		oBPFDynamic.setup( iOrder, fSampleRate, fModulatedCenterFrequency, fModulatedCenterFrequency / fQ );
+
+		float* pfSampleAliasDynamic = &sbCoeffChangeTest[ 0 ][ n ];
+		oBPFDynamic.process( 1, &pfSampleAliasDynamic );
+
+		float* pfSampleAliasStatic = &sbCoeffChangeTest[ 1 ][ n ];
+		oBPFStatic.process( 1, &pfSampleAliasStatic );
+	}
+
+	sbCoeffChangeTest.Store( "NativeDspFiltersTest_LiveCoeffChangeTest.wav" );
 }
