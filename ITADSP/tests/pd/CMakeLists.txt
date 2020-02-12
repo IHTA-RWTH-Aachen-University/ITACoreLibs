@@ -21,11 +21,11 @@ if( ITA_VISTA_BUILD_STATIC )
 endif( )
 
 
-add_executable( ITADSP_pd_forced_flame ITADSP_pd_forced_flame.cpp )
-target_link_libraries( ITADSP_pd_forced_flame ${VISTA_USE_PACKAGE_LIBRARIES} )
+add_executable( ITADSP_pd_jet_engine ITADSP_pd_jet_engine.cpp )
+target_link_libraries( ITADSP_pd_jet_engine ${VISTA_USE_PACKAGE_LIBRARIES} )
 
-vista_configure_app( ITADSP_pd_forced_flame )
-vista_install( ITADSP_pd_forced_flame )
-vista_create_default_info_file( ITADSP_pd_forced_flame )
+vista_configure_app( ITADSP_pd_jet_engine )
+vista_install( ITADSP_pd_jet_engine )
+vista_create_default_info_file( ITADSP_pd_jet_engine )
 
-set_property( TARGET ITADSP_pd_forced_flame PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/pd" )
+set_property( TARGET ITADSP_pd_jet_engine PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/pd" )

@@ -79,11 +79,11 @@ int main( int, char** )
 {
 	ITASampleBuffer oOutputBuffer( g_iOutputLengthSamples );
 
-	float fRPM = 2500.f;
+	float fRPM = 1100.f;
 	ITADSP::PD::CJetEngine oPatch( fRPM );
 	oPatch.Process( oOutputBuffer.GetData(), g_iOutputLengthSamples );
 	
-	string sFilePath = "ITADSP_pd_jet_engine_out.wav";
+	string sFilePath = "ITADSP_pd_jet_engine_out_rpm1100.wav";
 	writeAudiofile( sFilePath, &oOutputBuffer, g_dSampleRate, ITAQuantization::ITA_FLOAT );
 	cout << "Exported result to " << sFilePath << endl;
 
@@ -173,7 +173,10 @@ void ITADSP::PD::CJetEngine::Process( float* pfOutputBuffer, int iNumSamples )
 
 		// Jet engine
 
-		fCurrentSample += m_fTempSample * 0.1f; // combine turbine and flame with factor *~ 0.5 from jet engine patch
+		m_fTempSample *= 0.5f; //  *~ 0.5
+
+		const float fManualBalance = 0.2 / 0.5; // Manual modifier [NOT INCLUDED IN PD PATCH]
+		fCurrentSample += fManualBalance * m_fTempSample; // combine turbine and flame from jet engine patch (with a manual balance that sound better)
 
 		m_oJetEngineLP1.process( 1, &pfTempSampleAlias ); // ~lop 11000
 
