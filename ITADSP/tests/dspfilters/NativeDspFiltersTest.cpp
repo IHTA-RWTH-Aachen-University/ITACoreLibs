@@ -20,14 +20,15 @@
 
 #include <DspFilters/Butterworth.h>
 
+#include <ITAAudioSample.h>
 #include <ITAConstants.h>
 #include <ITAFiniteImpulseResponse.h>
+#include <ITAStopWatch.h>
 
 #include <cassert>
 #include <iostream>
 #include <cmath>
 #include <vector>
-#include "ITAAudioSample.h"
 #include "VistaTools/VistaRandomNumberGenerator.h"
 
 using namespace std;
@@ -208,7 +209,8 @@ void live_coeff_change_test()
 	oBPFStatic.setup( iOrder, fSampleRate, fMidCenterFrequency, fMidCenterFrequency / fQ );
 
 	CITAAudioSample sbCoeffChangeTest( 3, int( fSampleRate * 10 ), fSampleRate );
-
+	
+	ITAStopWatch sw;
 	for( int n = 0; n < sbCoeffChangeTest.GetLength(); n++ )
 	{
 		float fRandomSample = VistaRandomNumberGenerator::GetStandardRNG()->GenerateFloat( -1.0f, 1.0f );
@@ -218,7 +220,9 @@ void live_coeff_change_test()
 		float fModulatedCenterFrequency = fMidCenterFrequency + 600.0f * sin( ITAConstants::TWO_PI_F * n / float( sbCoeffChangeTest.GetLength() ) * 10 );
 		sbCoeffChangeTest[ 2 ][ n ] = ( fModulatedCenterFrequency - fMidCenterFrequency ) / 2.0f / fMidCenterFrequency;
 
+		sw.start();
 		oBPFDynamic.setup( iOrder, fSampleRate, fModulatedCenterFrequency, fModulatedCenterFrequency / fQ );
+		sw.stop(); // takes about 30us on Intel i7 3GHZ from 2015 in debug mode .. not entirely irrelevant :/
 
 		float* pfSampleAliasDynamic = &sbCoeffChangeTest[ 0 ][ n ];
 		oBPFDynamic.process( 1, &pfSampleAliasDynamic );
@@ -226,6 +230,8 @@ void live_coeff_change_test()
 		float* pfSampleAliasStatic = &sbCoeffChangeTest[ 1 ][ n ];
 		oBPFStatic.process( 1, &pfSampleAliasStatic );
 	}
+
+	cout << "SimpleFilter setup routine stats: " << sw << endl;
 
 	sbCoeffChangeTest.Store( "NativeDspFiltersTest_LiveCoeffChangeTest.wav" );
 }
