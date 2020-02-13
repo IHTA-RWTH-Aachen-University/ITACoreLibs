@@ -48,6 +48,7 @@ void tri_band();
 void downcast_test();
 void octave_bands();
 void live_coeff_change_test();
+void very_low_low_pass();
 
 int main( int, char** )
 {
@@ -62,6 +63,8 @@ int main( int, char** )
 	octave_bands();
 
 	live_coeff_change_test();
+
+	very_low_low_pass();
 
 	return 255;
 }
@@ -234,4 +237,47 @@ void live_coeff_change_test()
 	cout << "SimpleFilter setup routine stats: " << sw << endl;
 
 	sbCoeffChangeTest.Store( "NativeDspFiltersTest_LiveCoeffChangeTest.wav" );
+}
+
+void very_low_low_pass()
+{
+	float fVeryLowLowPassFrequencyCuttoff = 0.2f; // 0.2 Hz
+	SimpleFilter< Butterworth::LowPass< 1 >, 1 > oVLLPF;
+	oVLLPF.setup( 1, fSampleRate, fVeryLowLowPassFrequencyCuttoff );
+
+	CFiniteImpulseResponse oSF( iFilterLength * 30, fSampleRate );
+	oSF.SetUnitStepFunction( 0.1f );
+	for( int n = 0; n < 4 * iFilterLength; n++ )
+		oSF[ 2 * 2 * iFilterLength + n ] = 0.2f;
+	for( int n = 0; n < 4 * iFilterLength; n++ )
+		oSF[ 2 * 4 * iFilterLength + n ] = 0.3f;
+	for( int n = 0; n < 4 * iFilterLength; n++ )
+		oSF[ 2 * 6 * iFilterLength + n ] = 0.4f;
+	for( int n = 0; n < 4 * iFilterLength; n++ )
+		oSF[ 2 * 8 * iFilterLength + n ] = 0.5f;
+	for( int n = 0; n < 4 * iFilterLength; n++ )
+		oSF[ 2 * 10 * iFilterLength + n ] = 1.0f;
+	for( int n = 0; n < 4 * iFilterLength; n++ )
+		oSF[ 2 * 12 * iFilterLength + n ] = 0.0f;
+
+	oSF.Store( "NativeDspFiltersTest_SF_VeryLowLowPass_in.wav" );
+
+	for( size_t n = 0; n < oSF.GetLength(); n++ )
+	{
+		auto pf = oSF.GetData() + n;
+		oVLLPF.process( 1, &pf );
+	}
+	oSF.Store( "NativeDspFiltersTest_SF_VeryLowLowPass_out.wav" );
+
+	oVLLPF.reset();
+
+
+	CFiniteImpulseResponse oIR( iFilterLength * 30, fSampleRate );
+	oIR.SetDirac();
+	for( size_t n = 0; n < oIR.GetLength(); n++ )
+	{
+		auto pf = oIR.GetData() + n;
+		oVLLPF.process( 1, &pf);
+	}
+	oIR.Store( "NativeDspFiltersTest_IR_VeryLowLowPass.wav" );
 }

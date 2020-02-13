@@ -49,3 +49,16 @@ IR_Octaves.pf
 LiveCoeffChangeTest = ita_read( 'NativeDspFiltersTest_LiveCoeffChangeTest.wav' );
 LiveCoeffChangeTest.pt
 LiveCoeffChangeTest.ch(1).play
+
+
+%% Very low low pass
+
+vllp_ir = ita_read( 'NativeDspFiltersTest_IR_VeryLowLowPass.wav' );
+vllp_sf_in = ita_read( 'NativeDspFiltersTest_SF_VeryLowLowPass_in.wav' );
+vllp_sf_out = ita_read( 'NativeDspFiltersTest_SF_VeryLowLowPass_out.wav' );
+
+vllp = ita_merge( vllp_ir, vllp_sf_in, vllp_sf_out );
+%vllp.channelUnits = 'energy';
+vllp.channelNames = { 'Impulse response', 'Step function [in]', 'Step function [out]' };
+title 'Very low pass filter (2 Hz) first order zero pole'
+vllp.pt
