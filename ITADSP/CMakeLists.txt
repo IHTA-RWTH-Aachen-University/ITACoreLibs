@@ -11,6 +11,7 @@ vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
 vista_use_package( ITAConvolution REQUIRED FIND_DEPENDENCIES ) # required for FIR filtering (uses block convolver)
 vista_use_package( TBB REQUIRED FIND_DEPENDENCIES )
 vista_use_package( SPLINE REQUIRED FIND_DEPENDENCIES )
+vista_use_package( DspFilters REQUIRED FIND_DEPENDENCIES )
 vista_find_package( libjson OPTIONAL QUIET )
 vista_find_package( MKL OPTIONAL QUIET )
 
@@ -28,6 +29,7 @@ include_directories( "include" )
 
 # sources
 set( ITADSPHeader
+	"include/ITADSP/PD/JetEngine.h"
 	"include/ITADSP/ThirdOctaveFilterbank/IIRBurg.h"
 	"include/ITADSPDefinitions.h"
 	"include/ITASIMOVariableDelayLine.h"
@@ -43,6 +45,7 @@ set( ITADSPHeader
 	"include/ITAThirdOctaveFIRFilterGenerator.h"
 	)
 set( ITADSPSources
+	"src/ITADSP/PD/JetEngine.cpp"
 	"src/ITADSP/ThirdOctaveFilterbank/IIRBurg.cpp"
 	"src/ITASIMOVariableDelayLine.cpp"
 	"src/ITASIMOVariableDelayLineBase.cpp"
