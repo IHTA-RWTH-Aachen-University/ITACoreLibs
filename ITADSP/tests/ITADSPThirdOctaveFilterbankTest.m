@@ -70,14 +70,16 @@ fir_all.pf
 %% IIR Burg
 iir_burg_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurg_Zeros.wav' );
 iir_burg_unity = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurg_Identity.wav' );
+iir_burg_unity_half = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurg_IdentityHalfEnergy.wav' );
 iir_burg_sb = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurg_SomeBands.wav' );
+iir_burg_hp = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurg_HighPass.wav' );
 
 iir_burg_sb_unity = iir_burg_sb.ch( 1 );
 for n = 2:iir_burg_sb.nChannels
     iir_burg_sb_unity = iir_burg_sb_unity + iir_burg_sb.ch( n );
 end
 
-iir_burg_all = ita_merge( iir_burg_zeros, iir_burg_unity, iir_burg_sb );
-
+iir_burg_all = ita_merge( iir_burg_zeros, iir_burg_unity, iir_burg_unity_half, iir_burg_sb, iir_burg_hp );
+iir_burg_all.channelNames = { 'zero', 'ident', 'ident half energy', 'some bands', 'high pass' };
 iir_burg_all.pf
 

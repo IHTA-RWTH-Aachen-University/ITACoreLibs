@@ -44,10 +44,12 @@ namespace ITADSP
 
 		inline CFilterCoefficients( unsigned int uiOrder = 0, bool bARMAInit = false )
 			: iDesignAlgorithm( ITADSP::UNSPECIFIED )
+			, bIsARMA( bARMAInit )
 		{
 			Initialise( uiOrder, bARMAInit );
 		};
 
+		//! Initialize (sets coeffs to zero)
 		inline void Initialise( unsigned int uiOrder_, bool bARMAInit_ )
 		{
 			bIsARMA = bARMAInit_;
@@ -58,8 +60,11 @@ namespace ITADSP
 				vfNumerator.resize( 1 );
 
 			vfDenominator.resize( uiOrder + 1 );
+
+			SetZero();
 		};
 
+		//! Initialize with given order (sets coeffs to zero)
 		inline void InitialiseOrder( unsigned int uiOrder_ )
 		{
 			uiOrder = uiOrder_;
@@ -69,11 +74,13 @@ namespace ITADSP
 				vfNumerator.resize( 1 );
 
 			vfDenominator.resize( uiOrder + 1 );
+
+			SetZero();
 		};
 
 		inline void SetZero()
 		{
-			for( size_t i = 1; i < vfNumerator.size(); i++ )
+			for( size_t i = 0; i < vfNumerator.size(); i++ )
 				vfNumerator[ i ] = 0.0f;
 
 			if( vfDenominator.size() > 0 )
