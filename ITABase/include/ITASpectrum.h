@@ -92,6 +92,9 @@ public:
 
 	//! Index operator for actual values
 	float& operator[]( int iFrequencyBandIndex );
+
+	//! Set entire values of the spectrum by extrapolating range
+	void SetValuesExtrapolated( const std::vector< float >& vfProvidedFrequencies, const std::vector< float >& vfProvidedValues, const int iStrategy = ITABase::InterpolationFunctions::NONE );
 	
 protected:
 	std::vector< float > m_vfValues; //!< Scalar spectrum values of any kind

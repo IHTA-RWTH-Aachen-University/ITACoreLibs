@@ -78,8 +78,11 @@ namespace ITABase
 		  */
 		void Init( const int iLength, const float fSampleRate, const bool bZeroInit = true );
 
-		//! Set a dirac pulse / delta function (first sample 1, rest 0)
-		void SetDirac();
+		//! Set a dirac pulse / delta function (first sample 1 (or amplitude), rest 0)
+		void SetDirac( float fAmplitude = 1.0f );
+
+		//! Set a unit step function (all samples 1 (or amplitude))
+		void SetUnitStepFunction( float fAmplitude = 1.0f );
 
 
 	private:

@@ -41,7 +41,14 @@ float CFiniteImpulseResponse::GetNyquistFrequency() const
 	return GetSampleRate() / 2.0f;
 }
 
-void ITABase::CFiniteImpulseResponse::SetDirac()
+void ITABase::CFiniteImpulseResponse::SetDirac( float fAmplitude /* = 1.0f */ )
 {
-	Identity();
+	Identity(); // also validates buffer
+	if( fAmplitude != 1.0f )
+		ITASampleBuffer::mul_scalar( fAmplitude ); // not efficient, but safe
+}
+
+void ITABase::CFiniteImpulseResponse::SetUnitStepFunction( float fAmplitude /* = 1.0f */ )
+{
+	Fill( fAmplitude );
 }

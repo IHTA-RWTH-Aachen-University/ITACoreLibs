@@ -157,6 +157,43 @@ float& CITASpectrum::operator[]( int iFrequencyBandIndex )
 	return rV;
 }
 
+void CITASpectrum::SetValuesExtrapolated( const std::vector< float >& vfProvidedFrequencies, const std::vector< float >& vfProvidedValues, const int iStrategy /* =NONE */ )
+{
+	if( vfProvidedFrequencies.size() != vfProvidedValues.size() )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Frequency-value count mismatch in interpolation routine" );
+
+	if( vfProvidedFrequencies.size() < 1 )
+		ITA_EXCEPT1( INVALID_PARAMETER, "At least one frequency-value sample must be provided" );
+
+	if( iStrategy != ITABase::InterpolationFunctions::NONE )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Only value repetition at boundaries is supported, yet" );
+
+	if( vfProvidedFrequencies.size() > GetNumBands() )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Provided values must be less than available frequencies to extrapolate range" );
+
+	size_t iExtrapolatedRangeLower = 0;
+	size_t iExtrapolatedRangeUpper = m_vfCenterFrequencies.size();
+	for( size_t i = 0; i < m_vfCenterFrequencies.size(); i++ )
+	{
+		if( m_vfCenterFrequencies[ i ] < vfProvidedFrequencies[ 0 ] )
+		{
+			m_vfValues[ i ] = vfProvidedValues[ 0 ];
+			iExtrapolatedRangeLower = i;
+		}
+		else if( m_vfCenterFrequencies[ i ] > vfProvidedFrequencies[ vfProvidedFrequencies.size() - 1 ] )
+		{
+			m_vfValues[ i ] = vfProvidedValues[ vfProvidedFrequencies.size() - 1 ];
+			if( i < iExtrapolatedRangeUpper )
+				iExtrapolatedRangeUpper = i;
+		}
+		else
+		{
+			// Assign
+			m_vfValues[ i ] = vfProvidedValues[ i - iExtrapolatedRangeLower - 1 ];
+		}
+	}
+}
+
 std::ostream& operator<<( std::ostream& os, const CITASpectrum& oSpectrum )
 {
 	std::string sName = "Unnamed spectrum";

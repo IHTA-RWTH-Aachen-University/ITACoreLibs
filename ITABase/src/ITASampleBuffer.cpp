@@ -550,6 +550,17 @@ void ITASampleBuffer::Normalize()
 	mul_scalar( FindPeak() );
 }
 
+
+float ITASampleBuffer::RootMeanSquare( bool bPower /* = true */ ) const
+{
+	float fRMS = 0.0f;
+
+	for( int i = 0; i < m_iLength; i++ )
+		fRMS += std::powf( m_pfData[ i ], 2 );
+
+	return std::sqrtf( fRMS ) / ( bPower ? ( float ) m_iLength : 1.0f );
+}
+
 float& ITASampleBuffer::operator[]( int iSample )
 {
 	return m_pfData[ iSample ];

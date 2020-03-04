@@ -334,6 +334,14 @@ public:
 	//! Normalize data
 	void Normalize();
 
+	//! Calculate root-mean-square
+	/**
+	  * @param[in] bPower If true, the RMS value is divided by the length of the buffer
+	  *
+	  * @return Root-Mean-Square value
+	  */
+	float RootMeanSquare( bool bPower = true ) const;
+
 	//! Read/Write Indizierungsoperator
 	float& operator[]( int iSample );
 
