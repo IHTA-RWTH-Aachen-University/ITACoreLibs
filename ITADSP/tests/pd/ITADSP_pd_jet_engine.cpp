@@ -18,6 +18,7 @@ int iTotalSamples = 0;
 
 int main( int, char** )
 {
+	ITAStopWatch sw;
 	ITASampleBuffer oOutputBuffer( g_iOutputLengthSamples );
 
 	vector<float > vfRPMs = { 1000.f, 4000.0f, 2000.0f };
@@ -31,7 +32,9 @@ int main( int, char** )
 		oPatch.SetRPM( vfRPMs[ m ] );
 
 		int iProcessSamples = std::min( iTimeSeriesLeg, g_iOutputLengthSamples - m * iTimeSeriesLeg );
+		sw.start();
 		oPatch.Process( oOutputBuffer.GetData() + iTotalSamples, iProcessSamples );
+		sw.stop();
 		iTotalSamples += iProcessSamples;
 	}
 	assert( iTotalSamples == oOutputBuffer.GetLength() );
@@ -39,6 +42,8 @@ int main( int, char** )
 	string sFilePath = "ITADSP_pd_jet_engine_out.wav";
 	writeAudiofile( sFilePath, &oOutputBuffer, g_dSampleRate, ITAQuantization::ITA_FLOAT );
 	cout << "Exported result to " << sFilePath << endl;
+
+	cout << "Real-time ratio: " << iTimeSeriesLeg / g_dSampleRate / sw.mean() << endl;
 
 	return 255;
 }
