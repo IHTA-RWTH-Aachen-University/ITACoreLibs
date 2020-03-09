@@ -38,7 +38,8 @@
 #include <stdio.h>
 
 using namespace std;
-const std::string sBMFilePath = "ITAConvolution_BM_UPConv.ini";
+
+ITASampleBuffer* pbfImpulse;
 
 struct ParameterSet
 {
@@ -53,16 +54,11 @@ struct ParameterSet
 	{
 		dSampleRate = 44.1e3;
 #ifdef DEBUG
-		iNumFrames = 100;
+		iNumFrames = 1000;
 #else
 		iNumFrames = 1e2;
 #endif
 		iScalingApproximation = 64;
-	};
-
-	inline void SetSomeDependentParameters()
-	{
-		iFilterLength = 2 * iBlockLength;
 	};
 
 	inline void WriteToINIFile() const
@@ -82,9 +78,17 @@ void run_benchmark( const ParameterSet&, const std::string& );
 
 int main( int, char** )
 {
+	pbfImpulse = new ITASampleBuffer( int( 1000 * 44.1e3 ), true );
+
+	srand( 100 );
+	int iLength = pbfImpulse->GetLength();
+	for( unsigned int i = 0; i < iLength; i++ )
+		pbfImpulse->GetData()[ i ] = ( float ) rand() / RAND_MAX;
+
+
 	cout << "Starting uniformly partitioned block convolution benchmark" << endl;
 
-	INIFileUseFile( sBMFilePath );
+	INIFileUseFile( "ITAConvolution_BM_UPConv.ini" );
 
 	ParameterSet pm;
 	pm.SetSomeDefaults();
@@ -99,12 +103,31 @@ int main( int, char** )
 			pm.iBlockLength = BL;
 			pm.iFilterLength = BL*BM;
 			pm.sWAVOutFilePath = sBMID + ".wav";
-			pm.SetSomeDependentParameters();
+			cout << "\tStarting " << sBMID << " ";
+			//run_benchmark( pm, sBMID );
+			cout << "\tdone." << endl;
+		}
+	}
+
+
+	INIFileUseFile( "ITAConvolution_BM_UPConv_ScalingBehavior.ini" );
+
+	for( auto BL : { 256 } )
+	{
+		for( auto BM : { 1, 2, 4, 8, 16, 32, 64, 128, 512, 1024, 2048, 4096, 8182 } )
+		{
+			stringstream ss;
+			ss << "ITAConvolution_BM_NUPConv_ScalingBehavior_L" << BL << "_M" << BL*BM;
+			string sBMID = ss.str();
+			pm.iBlockLength = BL;
+			pm.iFilterLength = BL*BM;
+			pm.sWAVOutFilePath = sBMID + ".wav";
 			cout << "\tStarting " << sBMID << " ";
 			run_benchmark( pm, sBMID );
 			cout << "\tdone." << endl;
 		}
 	}
+
 
 	cout << "All done." << endl;
 
@@ -120,8 +143,8 @@ void run_benchmark( const ParameterSet& pm, const std::string& sName )
 	ITADatasource* pIntputStream = &sinesignal;
 
 	ITAUPConvolution* pFIRFilterEnginge = new ITAUPConvolution( pm.iBlockLength, pm.iFilterLength );
-	ITAUPFilter* pFIRFilter = pFIRFilterEnginge->RequestFilter();
-	pFIRFilter->identity();
+	ITAUPFilter* pFIRFilter = pFIRFilterEnginge->RequestFilter();;
+	pFIRFilter->Load( pbfImpulse->GetData(), std::min( pbfImpulse->GetLength(), pm.iFilterLength ) );
 	pFIRFilterEnginge->ExchangeFilter( pFIRFilter );
 	pFIRFilter->Release();
 	
