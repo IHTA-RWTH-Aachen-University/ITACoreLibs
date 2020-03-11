@@ -46,105 +46,97 @@ using namespace std;
 
 const float g_fSampleRate = 44100;
 
-void VDLIIRTest();
-
-void Burg_Time_Test();
-
-//absorption filter
-vector<float> abs_Magnitudes = { 0.02f, 0.02f, 0.02f, 0.0233333f, 0.0266667f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.0333333f, 0.0366667f, 0.04f, 0.0433333f, 0.0466667f, 0.05f, 0.0566667f, 0.0633333f, 0.07f, 0.07f, 0.07f, 0.07f, 0.0733333f, 0.0766667f, 0.08f, 0.08f };
+// Absorption filter
+vector< float > vfAbsorptionSpectrumTO = { 0.02f, 0.02f, 0.02f, 0.0233333f, 0.0266667f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.0333333f, 0.0366667f, 0.04f, 0.0433333f, 0.0466667f, 0.05f, 0.0566667f, 0.0633333f, 0.07f, 0.07f, 0.07f, 0.07f, 0.0733333f, 0.0766667f, 0.08f, 0.08f };
 
 //trumpet directivity
-vector<float> trump_Magnitudes = { 0.860280990600586f, 0.860280632972717f, 0.860280632972717f, 0.860280632972717f, 0.860280632972717f, 0.860280632972717f, 0.860280632972717f, 0.860280692577362f, 0.860280692577362f, 0.863133668899536f, 0.752475023269653f, 0.674751520156860f, 0.499466955661774f, 0.738280415534973f, 0.653443872928619f, 0.507191777229309f, 0.533296763896942f, 0.503476321697235f, 0.376767426729202f, 0.353374809026718f, 0.269741356372833f, 0.207140043377876f, 0.153062343597412f, 0.112099960446358f, 0.127615734934807f, 0.0946486070752144f, 0.0785422623157501f, 0.0600289255380631f, 0.0488252453505993f, 0.0387985333800316f, 0.0315645076334477f };
+vector< float > vfTrumpetDirectivitySpectrumTO = { 0.860280990600586f, 0.860280632972717f, 0.860280632972717f, 0.860280632972717f, 0.860280632972717f, 0.860280632972717f, 0.860280632972717f, 0.860280692577362f, 0.860280692577362f, 0.863133668899536f, 0.752475023269653f, 0.674751520156860f, 0.499466955661774f, 0.738280415534973f, 0.653443872928619f, 0.507191777229309f, 0.533296763896942f, 0.503476321697235f, 0.376767426729202f, 0.353374809026718f, 0.269741356372833f, 0.207140043377876f, 0.153062343597412f, 0.112099960446358f, 0.127615734934807f, 0.0946486070752144f, 0.0785422623157501f, 0.0600289255380631f, 0.0488252453505993f, 0.0387985333800316f, 0.0315645076334477f };
 
 //diffracion filter
-vector<float> diff_Magnitudes = { 0.111934553579764f, 0.106460935614618f, 0.100699704548526f, 0.0947001721104573f, 0.0890866491204974f, 0.0835569704783756f, 0.0775507540050590f, 0.0722382340567499f, 0.0670519961369095f, 0.0621838133597414f, 0.0565935658858452f, 0.0519303873398500f, 0.0473436952392266f, 0.0428843783633814f, 0.0389753239378729f, 0.0351914143864374f, 0.0315689677042525f, 0.0284535398945892f, 0.0255957249048243f, 0.0227266136854582f, 0.0203857703689526f, 0.0182702796747406f, 0.0162996829305633f, 0.0144787461518097f, 0.0129580533457382f, 0.0115033291355433f, 0.0102513560003608f, 0.00917063160436257f, 0.00820336236165088f, 0.00725137721071123f, 0.00648611579946720f };
+vector< float > vfDiffractionSpectrumTO = { 0.111934553579764f, 0.106460935614618f, 0.100699704548526f, 0.0947001721104573f, 0.0890866491204974f, 0.0835569704783756f, 0.0775507540050590f, 0.0722382340567499f, 0.0670519961369095f, 0.0621838133597414f, 0.0565935658858452f, 0.0519303873398500f, 0.0473436952392266f, 0.0428843783633814f, 0.0389753239378729f, 0.0351914143864374f, 0.0315689677042525f, 0.0284535398945892f, 0.0255957249048243f, 0.0227266136854582f, 0.0203857703689526f, 0.0182702796747406f, 0.0162996829305633f, 0.0144787461518097f, 0.0129580533457382f, 0.0115033291355433f, 0.0102513560003608f, 0.00917063160436257f, 0.00820336236165088f, 0.00725137721071123f, 0.00648611579946720f };
 
 
+void DesignFromSpectrum();
+void VDLIIRTest();
+void Burg_Time_Test();
 
 
 int main( int, char** )
 {
-	//VDLIIRTest();
+	DesignFromSpectrum();
+	VDLIIRTest();
 	Burg_Time_Test();
-
-	return 255;
-	//Load an target impulse response from file (oIR)
-	ITABase::CFiniteImpulseResponse oIR;
-	float fSampleRate;
-	//oIR.Load( "ITADSPIIRFilterGeneratorTest_IR_in.wav", fSampleRate );
-	oIR.Load( "ITADSPIIRFilterTest_out.wav", fSampleRate );
-
-	int filter_order = 4;
-
-	//Generate an impulse response (oIR2) from frequency third octave magnitude data
-	ITABase::CFiniteImpulseResponse oIR2( 1024, g_fSampleRate );
-	CITAThirdOctaveFIRFilterGenerator oIRGenerator( oIR2.GetSampleRate(), oIR2.GetLength() );
-
-	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
-
-	oMags.SetMagnitudes( abs_Magnitudes );
-	//oMags.SetIdentity();
-
-	oIRGenerator.GenerateFilter( oMags, oIR2.GetData(), true );
-
-	/*
-	//Generate filter from magnitude response using yule-walker method
-	ITADSP::CIIRCoefficients oYulewalkCoeffs( 4 );
-	ITADSP::IIRFilterGenerator::Yulewalk( oIR, oYulewalkCoeffs );
-	*/
-
-
-	CITAIIRFilterEngine oIIRFilterEngine( filter_order ); //create an IIR filter
-	//ITASampleBuffer pfIn;
-	//pfIn.Load("WelcomeToVA.wav", fSampleRate);
-	ITASampleBuffer pfIn( 1024, true );
-	pfIn.GetData()[ 0 ] = 1.0f; //impulse
-	ITASampleBuffer pfOut( pfIn.GetLength() );
-
-	/*
-	//Generate filter using the Burg method
-	ITADSP::CIIRCoefficients oBurgCoeffs( filter_order, false );
-
-	ITAStopWatch sw;
-	sw.start(); //start timing
-	ITADSP::IIRFilterGenerator::Burg( oIR2, oBurgCoeffs );
-	//cout << timeToString( sw.stop() ) << endl << endl;
-
-
-	oIIRFilterEngine.SetCoefficients(oBurgCoeffs); //set filter coefficients to those calculated with Burg
-
-	oIIRFilterEngine.Process(pfIn.GetData(), pfOut.GetData(), pfIn.GetLength()); //apply the filter to an input signal
-
-	cout << timeToString(sw.stop()) << endl << endl; //stop timing
-	*/
-
-	ITADSP::CFilterCoefficients oYuleCoeffs;
-
-	ITADSP::IIRFilterGenerator::Yulewalk( oIR2, oYuleCoeffs );
-
-
-	//writeAudiofile("WelcomeToVA_filtered_burg_trumpet.wav", &pfOut, fSampleRate);
-
-	//--------------------------------------------------------Output data------------------------------------------------------------------
-	/*
-	//Display output data in console
-	cout << "Gain: " << oBurgCoeffs.vfNumerator[0] << endl << endl << "Denominators:" << endl;
-
-	//writeAudiofile("Generated_IR_out_absorption_minphase.wav", &oIR2, fSampleRate);
-
-	for( int i=0; i<= oBurgCoeffs.uiOrder; i++ )
-	cout << oBurgCoeffs.vfDenominator[i] << endl;
-
-	#ifdef WITH_JSON_SUPPORT //export generated coefficients as json file
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterGeneratorTest_burg_coeffs.json", oBurgCoeffs );
-	#endif
-	*/
-
+	
 	return 255;
 }
 
+void DesignFromSpectrum()
+{
 
+	ITADSP::CFilterCoefficients oBurgCoeffs( 4, false );
 
+	// Generate an impulse response from the given spectra
+	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
+	ITABase::CFiniteImpulseResponse oIRTarget( 1024, g_fSampleRate );
+	CITAThirdOctaveFIRFilterGenerator oIRGenerator( oIRTarget.GetSampleRate(), oIRTarget.GetLength() );
+
+	// Absorption spectrum
+	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
+	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
+	oIRTarget.Store( "ITADSPIIRFilterGeneratorTest_AbsorptionIR.wav" );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+#ifdef WITH_JSON_SUPPORT
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_AbsorptionCoeffs.json", oBurgCoeffs );
+#endif
+
+	// Absorption spectrum + 3 dB 
+	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
+	oMags.Multiply( 2 );
+	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
+	oIRTarget.Store( "ITADSPIIRFilterGeneratorTest_AbsorptionIR_+3dB.wav" );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+#ifdef WITH_JSON_SUPPORT
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_AbsorptionCoeffs_+3dB.json", oBurgCoeffs );
+#endif
+
+	// Absorption spectrum with higher order
+	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
+	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
+	oBurgCoeffs.InitialiseOrder( 10 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+#ifdef WITH_JSON_SUPPORT
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_AbsorptionCoeffs_order10.json", oBurgCoeffs );
+#endif
+
+	// Absorption spectrum with huge order
+	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
+	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
+	oBurgCoeffs.InitialiseOrder( 100 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+#ifdef WITH_JSON_SUPPORT
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_AbsorptionCoeffs_order100.json", oBurgCoeffs );
+#endif
+
+	// Trumpet directivity spectrum
+	oMags.SetMagnitudes( vfTrumpetDirectivitySpectrumTO );
+	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
+	oIRTarget.Store( "ITADSPIIRFilterGeneratorTest_TrumpetDirectivityIR.wav" );
+	oBurgCoeffs.InitialiseOrder( 4 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+#ifdef WITH_JSON_SUPPORT
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_TrumpetDirectivityCoeffs.json", oBurgCoeffs );
+#endif
+
+	// Diffraction spectrum
+	oMags.SetMagnitudes( vfDiffractionSpectrumTO );
+	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
+	oIRTarget.Store( "ITADSPIIRFilterGeneratorTest_DiffractionIR.wav" );
+	oBurgCoeffs.InitialiseOrder( 4 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+#ifdef WITH_JSON_SUPPORT
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_DiffractionCoeffs.json", oBurgCoeffs );
+#endif
+}
 
 void Burg_Time_Test() {
 
@@ -155,7 +147,7 @@ void Burg_Time_Test() {
 	CITAThirdOctaveFIRFilterGenerator oIRGenerator( oIR.GetSampleRate(), oIR.GetLength() );
 
 	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
-	oMags.SetMagnitudes( abs_Magnitudes );
+	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
 
 	oIRGenerator.GenerateFilter( oMags, oIR.GetData(), true );
 
@@ -258,13 +250,13 @@ void VDLIIRTest()
 	int filter_length = 1024;
 
 	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags1; //set magnitude responses
-	oMags1.SetMagnitudes( abs_Magnitudes );
+	oMags1.SetMagnitudes( vfAbsorptionSpectrumTO );
 
 	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags2;
-	oMags2.SetMagnitudes( trump_Magnitudes );
+	oMags2.SetMagnitudes( vfTrumpetDirectivitySpectrumTO );
 
 	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags3;
-	oMags3.SetMagnitudes( diff_Magnitudes );
+	oMags3.SetMagnitudes( vfDiffractionSpectrumTO );
 
 	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags4;
 	oMags4.SetIdentity();

@@ -44,33 +44,34 @@ int main( int, char** )
 	float* pfOut = sbOutput.GetData();
 
 
-	ITADSP::CFilterCoefficients oCoeffs;
-	oCoeffs.uiOrder = 2;
-	oCoeffs.vfNumerator = { 1, 2, 1 };
-	oCoeffs.vfDenominator = { 1, 0.56f, 0.78f };
-	oCoeffs.bIsARMA = true;
+	ITADSP::CFilterCoefficients oCoeffs1;
+	oCoeffs1.uiOrder = 2;
+	oCoeffs1.vfNumerator = { 1, 2, 1 };
+	oCoeffs1.vfDenominator = { 1, 0.56f, 0.78f };
+	oCoeffs1.bIsARMA = true;
 #ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_coeffs.json", oCoeffs );
+	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_coeffs1.json", oCoeffs1 );
 #endif
 
-	CITAIIRFilterEngine oIIRFilterEngine( oCoeffs.uiOrder );
-	oIIRFilterEngine.SetCoefficients( oCoeffs );
+
+	CITAIIRFilterEngine oIIRFilterEngine( oCoeffs1.uiOrder );
+	oIIRFilterEngine.SetCoefficients( oCoeffs1 );
 	oIIRFilterEngine.Process( pfIn, pfOut, iSamples );
-	writeAudiofile( "ITADSPIIRFilterTest_out.wav", &sbOutput, g_dSampleRate );
+	writeAudiofile( "ITADSPIIRFilterTest_coeffs1_out.wav", &sbOutput, g_dSampleRate );
 
 
-	CITAIIRFilterEngine oIIRFilterEngine_Uninitialized( oCoeffs.uiOrder );
+	CITAIIRFilterEngine oIIRFilterEngine_Uninitialized( oCoeffs1.uiOrder );
 	oIIRFilterEngine_Uninitialized.Process( pfIn, pfOut, iSamples );
 	writeAudiofile( "ITADSPIIRFilterTest_out_uninitialized.wav", &sbOutput, g_dSampleRate );
 
 	
-	CITAIIRFilterEngine oIIRFilterEngine_Identity( oCoeffs.uiOrder );
+	CITAIIRFilterEngine oIIRFilterEngine_Identity( oCoeffs1.uiOrder );
 	oIIRFilterEngine_Identity.SetCoefficientsToIdentity();
 	oIIRFilterEngine_Identity.Process( pfIn, pfOut, iSamples );
 	writeAudiofile( "ITADSPIIRFilterTest_out_identity.wav", &sbOutput, g_dSampleRate );
 
 
-	CITAIIRFilterEngine oIIRFilterEngine_Zero( oCoeffs.uiOrder );
+	CITAIIRFilterEngine oIIRFilterEngine_Zero( oCoeffs1.uiOrder );
 	oIIRFilterEngine_Zero.SetCoefficientsToZero();
 	oIIRFilterEngine_Zero.Process( pfIn, pfOut, iSamples );
 	writeAudiofile( "ITADSPIIRFilterTest_out_zero.wav", &sbOutput, g_dSampleRate );
