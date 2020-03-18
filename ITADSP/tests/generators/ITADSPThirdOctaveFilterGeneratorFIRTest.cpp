@@ -41,7 +41,7 @@ void TestThirdOctaveFilterGeneratorFIRIdentity()
 	CITAThirdOctaveFIRFilterGenerator oFilterGenerator( g_dSampleRate, g_iFilterLength );
 	oFilterGenerator.GenerateFilter( oMags, oFilter.GetData() );
 
-	string sFilePath = "ITADSPThirdOctaveFilterGeneratorTest_Identity_FIR.wav";
+	string sFilePath = "ITADSPThirdOctaveFilterGeneratorFIRTest_Identity_FIR.wav";
 	writeAudiofile( sFilePath, &oFilter, g_dSampleRate );
 	cout << "Exported result to " << sFilePath << endl;
 }
@@ -56,7 +56,7 @@ void TestThirdOctaveFilterGeneratorFIRZero()
 	CITAThirdOctaveFIRFilterGenerator oFilterGenerator( g_dSampleRate, g_iFilterLength );
 	oFilterGenerator.GenerateFilter( oMags, oFilter.GetData() );
 
-	string sFilePath = "ITADSPThirdOctaveFilterGeneratorTest_Zero_FIR.wav";
+	string sFilePath = "ITADSPThirdOctaveFilterGeneratorFIRTest_Zero_FIR.wav";
 	writeAudiofile( sFilePath, &oFilter, g_dSampleRate );
 	cout << "Exported result to " << sFilePath << endl;
 }
@@ -75,7 +75,7 @@ void TestThirdOctaveFilterGeneratorFIRSingleBands()
 		oFilterGenerator.GenerateFilter( oMags, oFilter[ i ].GetData() );
 	}
 
-	string sFilePath = "ITADSPThirdOctaveFilterGeneratorTest_SingleBands_FIR.wav";
+	string sFilePath = "ITADSPThirdOctaveFilterGeneratorFIRTest_SingleBands_FIR.wav";
 	writeAudiofile( sFilePath, &oFilter, g_dSampleRate );
 	cout << "Exported result to " << sFilePath << endl;
 }
@@ -121,7 +121,7 @@ void TestThirdOctaveFilterGeneratorFIRDirectivityExample()
 	oMags.SetMagnitudes( vfDirectivityMags );
 	oFilterGenerator.GenerateFilter( oMags, oFilter.GetData() );
 
-	string sFilePath = "ITADSPThirdOctaveFilterGeneratorTest_DirectivityExample_FIR.wav";
+	string sFilePath = "ITADSPThirdOctaveFilterGeneratorFIRTest_DirectivityExample_FIR.wav";
 	writeAudiofile( sFilePath, &oFilter, g_dSampleRate );
 	cout << "Exported result to " << sFilePath << endl;
 }

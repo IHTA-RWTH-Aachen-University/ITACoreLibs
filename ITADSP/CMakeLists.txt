@@ -55,6 +55,7 @@ set( ITADSPSources
 	"src/ITAIIRFilterEngine.cpp"
 	"src/ITAThirdOctaveFilterbank.cpp"
 	"src/ITAThirdOctaveFilterbankIIR.cpp"
+	"src/ITAThirdOctaveFilterbankFIR.cpp"
 	"src/ITAThirdOctaveFIRFilterGenerator.cpp"
 	"src/ITAThirdOctaveFilterbankIIRCoefficients.h"
 	"src/ITAVariableDelayLine.cpp"
