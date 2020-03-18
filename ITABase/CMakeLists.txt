@@ -12,6 +12,7 @@ vista_use_package( samplerate )
 vista_use_package( IPP QUIET )
 vista_use_package( SimpleIni QUIET )
 vista_use_package( SPLINE REQUIRED )
+vista_find_package( libjson OPTIONAL QUIET )
 
 if ( NOT WIN32 )
 	vista_use_package ( Threads REQUIRED )
@@ -54,6 +55,11 @@ endif( )
 if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 	vista_use_package( PCRE QUIET )
 endif( )
+
+if( NOT DEFINED ITA_BASE_WITH_JSON_SUPPORT )
+	set( ITA_BASE_WITH_JSON_SUPPORT ${LIBJSON_FOUND} CACHE BOOL "Build ITA Base with JSON support" )
+endif( )
+
 
 
 # includes
@@ -131,6 +137,14 @@ set( ITABaseSources
 	"src/ITATypes.cpp"
 	"src/ITAWinPCClock.cpp"
 	)
+
+
+if( ITA_BASE_WITH_JSON_SUPPORT )
+	vista_use_package( libjson REQUIRED )
+	add_definitions( -DWITH_JSON_SUPPORT )
+	list( APPEND ITABaseHeader "include/ITABase/UtilsJSON.h" )
+	list( APPEND ITABaseSources "src/ITABase/UtilsJSON.cpp" )
+endif( )
 
 
 # Win32 implementations
