@@ -45,8 +45,9 @@ public:
 
 private:
 	int m_iBlocklength;
-	int m_iFilterLength;
-	float* m_pfFilter;
+	int m_iConvolutionFilterLength;
+	int m_iGeneratorFilterLength;
+	std::vector< float > m_vfFilter;
 	CITAThirdOctaveFIRFilterGenerator* m_pGenerator;
 	ITAUPConvolution* m_pConvolver;
 };

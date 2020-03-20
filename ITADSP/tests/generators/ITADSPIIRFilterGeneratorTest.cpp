@@ -48,7 +48,7 @@ using namespace std;
 using namespace ITABase;
 
 const float g_fSampleRate = 44100;
-const int g_iFIRGenLength = int( 4 * ceil( g_fSampleRate / CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );;
+const int g_iFIRGenLength = int( 4 * ceil( g_fSampleRate / CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
 
 // Absorption filter
 vector< float > vfAbsorptionSpectrumTO = { 0.02f, 0.02f, 0.02f, 0.0233333f, 0.0266667f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.0333333f, 0.0366667f, 0.04f, 0.0433333f, 0.0466667f, 0.05f, 0.0566667f, 0.0633333f, 0.07f, 0.07f, 0.07f, 0.07f, 0.0733333f, 0.0766667f, 0.08f, 0.08f };
@@ -77,7 +77,8 @@ int main( int, char** )
 void DesignFromSpectrum()
 {
 
-	ITADSP::CFilterCoefficients oBurgCoeffs( 4, false );
+	ITADSP::CFilterCoefficients oBurgCoeffsOrder4( 4, false );
+	ITADSP::CFilterCoefficients oBurgCoeffsOrder10( 10, false );
 
 	// Generate an impulse response from the given spectra
 	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
@@ -93,9 +94,11 @@ void DesignFromSpectrum()
 #endif
 	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
 	oIRTarget.Store( "ReflectionIR_min_phase.wav" );
-	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffsOrder4 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffsOrder10 );
 #ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ReflectionIIRCoeffs.json", oBurgCoeffs );
+	ITADSP::ExportIIRCoefficientsToJSON( "ReflectionIIRCoeffsOrder4.json", oBurgCoeffsOrder4 );
+	ITADSP::ExportIIRCoefficientsToJSON( "ReflectionIIRCoeffsOrder4.json", oBurgCoeffsOrder10 );
 #endif
 
 	// Directivity spectrum
@@ -105,10 +108,13 @@ void DesignFromSpectrum()
 #endif
 	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
 	oIRTarget.Store( "DirectivityIR_min_phase.wav" );
-	oBurgCoeffs.InitialiseOrder( 4 );
-	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+	oBurgCoeffsOrder4.InitialiseOrder( 4 );
+	oBurgCoeffsOrder10.InitialiseOrder( 10 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffsOrder4 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffsOrder10 );
 #ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "DirectivityIIRCoeffs.json", oBurgCoeffs );
+	ITADSP::ExportIIRCoefficientsToJSON( "DirectivityIIRCoeffsOrder4.json", oBurgCoeffsOrder4 );
+	ITADSP::ExportIIRCoefficientsToJSON( "DirectivityIIRCoeffsOrder10.json", oBurgCoeffsOrder10 );
 #endif
 
 	// Diffraction spectrum
@@ -118,10 +124,13 @@ void DesignFromSpectrum()
 #endif
 	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
 	oIRTarget.Store( "DiffractionIR_min_phase.wav" );
-	oBurgCoeffs.InitialiseOrder( 4 );
-	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
+	oBurgCoeffsOrder4.InitialiseOrder( 4 );
+	oBurgCoeffsOrder10.InitialiseOrder( 10 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffsOrder4 );
+	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffsOrder10 );
 #ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "DiffractionIIRCoeffs.json", oBurgCoeffs );
+	ITADSP::ExportIIRCoefficientsToJSON( "DiffractionIIRCoeffsOrder4.json", oBurgCoeffsOrder4 );
+	ITADSP::ExportIIRCoefficientsToJSON( "DiffractionIIRCoeffsOrder10.json", oBurgCoeffsOrder10 );
 #endif
 }
 

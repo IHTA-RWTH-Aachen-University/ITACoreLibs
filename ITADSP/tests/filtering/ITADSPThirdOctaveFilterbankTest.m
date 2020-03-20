@@ -6,48 +6,59 @@
 % We use energy/power signal types as the impulse responses will give
 % appropriate results of flat spectrum after filtering (a la insertion loss)
 
-%% FIR spline interpolation linear phase
-fir_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_Zeros.wav' );
-fir_unity = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_Identity.wav' );
-fir_sb = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_SomeBands.wav' );
-fir_hp = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_HighPass.wav' );
-fir_abs = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_Absorb.wav' );
-fir_dir = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_Dir.wav' );
-fir_dif = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_Diffr.wav' );
+addpath( '../generators' )
 
-%% IIR Burg
-iir_burg_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurgOrder10_Zeros.wav' );
-iir_burg_unity = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurgOrder10_Identity.wav' );
-iir_burg_sb = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurgOrder10_SomeBands.wav' );
-iir_burg_hp = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurgOrder10_HighPass.wav' );
-iir_burg_abs = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurgOrder10_Absorb.wav' );
-iir_burg_dir = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurgOrder10_Dir.wav' );
-iir_burg_dif = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBurgOrder10_Diffr.wav' );
+%% FIR spline interpolation linear phase
+fir_zeros = ita_read( 'FIRSplineLinearPhase_Zeros.wav' );
+fir_unity = ita_read( 'FIRSplineLinearPhase_Identity.wav' );
+fir_sb = ita_read( 'FIRSplineLinearPhase_SomeBands.wav' );
+fir_hp = ita_read( 'FIRSplineLinearPhase_HighPass.wav' );
+fir_refl = ita_read( 'FIRSplineLinearPhase_Reflect.wav' );
+fir_dir = ita_read( 'FIRSplineLinearPhase_Dir.wav' );
+fir_dif = ita_read( 'FIRSplineLinearPhase_Diffr.wav' );
+
+%% IIR Burg order 4
+iir_burg4_zeros = ita_read( 'IIRBurgOrder4_Zeros.wav' );
+iir_burg4_unity = ita_read( 'IIRBurgOrder4_Identity.wav' );
+iir_burg4_sb = ita_read( 'IIRBurgOrder4_SomeBands.wav' );
+iir_burg4_hp = ita_read( 'IIRBurgOrder4_HighPass.wav' );
+iir_burg4_refl = ita_read( 'IIRBurgOrder4_Reflect.wav' );
+iir_burg4_dir = ita_read( 'IIRBurgOrder4_Dir.wav' );
+iir_burg4_dif = ita_read( 'IIRBurgOrder4_Diffr.wav' );
+
+%% IIR Burg order 10
+iir_burg10_zeros = ita_read( 'IIRBurgOrder10_Zeros.wav' );
+iir_burg10_unity = ita_read( 'IIRBurgOrder10_Identity.wav' );
+iir_burg10_sb = ita_read( 'IIRBurgOrder10_SomeBands.wav' );
+iir_burg10_hp = ita_read( 'IIRBurgOrder10_HighPass.wav' );
+iir_burg10_refl = ita_read( 'IIRBurgOrder10_Reflect.wav' );
+iir_burg10_dir = ita_read( 'IIRBurgOrder10_Dir.wav' );
+iir_burg10_dif = ita_read( 'IIRBurgOrder10_Diffr.wav' );
 
 %% IIR BiQuads
-iir_bq_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquadOrder10_Zeros.wav' );
-iir_bq_unity = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquadOrder10_Identity.wav' );
-iir_bq_sb = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquadOrder10_SomeBands.wav' );
-iir_bq_hp = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquadOrder10_HighPass.wav' );
-iir_bq_abs = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquadOrder10_Absorb.wav' );
-iir_bq_dir = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquadOrder10_Dir.wav' );
-iir_bq_dif = ita_read( 'ITADSPThirdOctaveFilterbankTest_IIRBiquadOrder10_Diffr.wav' );
+iir_bq_zeros = ita_read( 'IIRBiquadOrder10_Zeros.wav' );
+iir_bq_unity = ita_read( 'IIRBiquadOrder10_Identity.wav' );
+iir_bq_sb = ita_read( 'IIRBiquadOrder10_SomeBands.wav' );
+iir_bq_hp = ita_read( 'IIRBiquadOrder10_HighPass.wav' );
+iir_bq10_refl = ita_read( 'IIRBiquadOrder10_Reflect.wav' );
+iir_bq10_dir = ita_read( 'IIRBiquadOrder10_Dir.wav' );
+iir_bq_dif = ita_read( 'IIRBiquadOrder10_Diffr.wav' );
 
 
 %% JSON import
-json_zeros = load_result_from_json_file( 'ZeroSpectrum.json' );
-json_ident = load_result_from_json_file( 'IdentitySpectrum.json' );
-json_hp = load_result_from_json_file( 'HighPassSpectrum.json' );
-json_sb = load_result_from_json_file( 'SomeBandsSpectrum.json' );
-json_refl = load_result_from_json_file( 'ReflectedSpectrum.json' );
-json_dir = load_result_from_json_file( 'DirectivitySpectrum.json' );
-json_diffr = load_result_from_json_file( 'DiffractionSpectrum.json' );
+json_zeros = ita_result_from_json( 'ZeroSpectrum.json' );
+json_ident = ita_result_from_json( 'IdentitySpectrum.json' );
+json_hp = ita_result_from_json( 'HighPassSpectrum.json' );
+json_sb = ita_result_from_json( 'SomeBandsSpectrum.json' );
+json_refl = ita_result_from_json( 'ReflectedSpectrum.json' );
+json_dir = ita_result_from_json( 'DirectivitySpectrum.json' );
+json_diffr = ita_result_from_json( 'DiffractionSpectrum.json' );
 
 %% Plots
-cn = { 'Original input spectrum', 'FIR Spline-Interpolation Linear-Phase', 'IIR Burg Design Algorithm', 'IIR BiQuad filterbank structure' };
+cn = { 'Target energetic spectrum', 'FIR spline-interpolation linear-phase (128 taps)', 'IIR Burg Design Algorithm (order 4)', 'IIR Burg Design Algorithm (order 10)', 'IIR Biquad filterbank (order 10)' };
 
 if 0
-    cp_zeros = ita_merge( fir_zeros, iir_burg_zeros, iir_bq_zeros );
+    cp_zeros = ita_merge( fir_zeros, iir_burg4_zeros, iir_burg10_zeros, iir_bq_zeros );
     cp_zeros.signalType = 'energy';
     cp_zeros_r = ita_spk2frequencybands( cp_zeros );
     json_zero_r = cp_zeros_r.ch(1);
@@ -59,7 +70,7 @@ if 0
 end
 
 if 0
-    cp_ident = ita_merge( fir_unity, iir_burg_unity, iir_bq_unity );
+    cp_ident = ita_merge( fir_unity, iir_burg4_unity, iir_burg10_unity, iir_bq_unity );
     cp_ident.signalType = 'energy';
     cp_ident_r = ita_spk2frequencybands( cp_ident );
     json_zero_r = cp_ident_r.ch(1);
@@ -71,7 +82,7 @@ if 0
 end
 
 if 0
-    cp_sb = ita_merge( fir_sb, iir_burg_sb, iir_bq_sb );
+    cp_sb = ita_merge( fir_sb, iir_burg4_sb, iir_burg10_sb, iir_bq_sb );
     cp_sb.signalType = 'energy';
     cp_sb_r = ita_spk2frequencybands( cp_sb );
     json_sb_r = cp_sb_r.ch(1);
@@ -83,7 +94,7 @@ if 0
 end
 
 if 0
-    cp_hp = ita_merge( fir_hp, iir_burg_hp, iir_bq_hp );
+    cp_hp = ita_merge( fir_hp, iir_burg4_hp, iir_burg10_hp, iir_bq_hp );
     cp_hp.signalType = 'energy';
     cp_hp_r = ita_spk2frequencybands( cp_hp );
     json_hp_r = cp_hp_r.ch(1);
@@ -96,7 +107,7 @@ end
 
 
 if 1
-    cp_dir = ita_merge( fir_dir, iir_burg_dir, iir_bq_dir );
+    cp_dir = ita_merge( fir_dir, iir_burg4_dir, iir_burg10_dir, iir_bq10_dir );
     cp_dir.signalType = 'energy';
     cp_dir_r = ita_spk2frequencybands( cp_dir );
     json_dir_r = cp_dir_r.ch(1);
@@ -109,22 +120,16 @@ end
 
 
 
-
-%% Helper functions
-
-function ita_result_t = load_result_from_json_file( file_path )
-
-json_t = jsondecode( fileread( file_path ) );
-ita_result_t = itaResult();
-ita_result_t.domain = 'freq';
-
-fn = fields( json_t.spectrum );
-ita_result_t.freqVector = zeros( numel( fn ), 1 );
-ita_result_t.freqData = zeros( numel( fn ), 1 );
-
-for n = 1:numel( fn )
-    ita_result_t.freqVector( n ) = json_t.spectrum.( fn{ n } ).center_frequency;
-    ita_result_t.freqData( n ) = json_t.spectrum.( fn{ n } ).value;
+if 0
+    cp_refl = ita_merge( fir_refl, iir_burg4_refl, iir_burg10_refl, iir_bq10_refl );
+    cp_refl.signalType = 'energy';
+    cp_refl_r = ita_spk2frequencybands( cp_refl );
+    json_refl_r = cp_refl_r.ch(1);
+    json_refl_r.freqData = json_refl.freqData;
+    cp_refl_r = ita_merge( json_refl_r, cp_refl_r );
+    cp_refl_r.channelNames = cn;
+    cp_refl_r.pf
+    title( 'Reflection spectrum' )
 end
 
-end
+

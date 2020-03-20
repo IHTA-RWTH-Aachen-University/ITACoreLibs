@@ -17,6 +17,5 @@ dir_original_t.channelNames = { 'Original third-octave band spectrum' };
 dir_target_gain = rms( dir_original_t.freqData );
 
 dir_rs = ita_merge( dir_original_t, dirs_generated_t );
-%dir_rs.freqData = dir_rs.freqData ./ rms( dir_rs.freqData ) .* dir_target_gain;
 dir_rs.pf
 title 'FIR filtering from a directivity (third octave energetic band spectrum)'

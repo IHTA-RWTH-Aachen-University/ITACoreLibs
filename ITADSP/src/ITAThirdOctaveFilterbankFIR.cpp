@@ -19,19 +19,21 @@
 #include "ITAThirdOctaveFilterbankFIR.h"
 #include <ITAUPConvolution.h>
 
+#include <algorithm>
+
 CITAThirdOctaveFilterbankFIR::CITAThirdOctaveFilterbankFIR( const double dSampleRate, const int iBlockLength )
-	: m_pfFilter( nullptr )
-	, m_pGenerator( nullptr )
+	: m_pGenerator( nullptr )
 	, m_pConvolver( nullptr )
 {
 	m_iBlocklength = iBlockLength;
-	// [fwe] Hier wird die Filterlänge für Directivities festgelegt
-	m_iFilterLength = 128;
-	m_pfFilter = fm_falloc( m_iFilterLength, true );
+	// [fwe] Hier wird die Filterlänge für Directivities festgelegt, jst: dont take too short lengths as the spline interp requires zero DC offset and will cut low freq amplitudes
+	m_iGeneratorFilterLength = int( 4 * ceil( dSampleRate / ITABase::CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
+	m_vfFilter.resize( m_iGeneratorFilterLength );
 
-	m_pGenerator = new CITAThirdOctaveFIRFilterGenerator( dSampleRate, m_iFilterLength );
+	m_pGenerator = new CITAThirdOctaveFIRFilterGenerator( dSampleRate, m_iGeneratorFilterLength );
 
-	m_pConvolver = new ITAUPConvolution( iBlockLength, m_iFilterLength );
+	m_iConvolutionFilterLength = ( std::max )( 128, iBlockLength );
+	m_pConvolver = new ITAUPConvolution( iBlockLength, m_iConvolutionFilterLength );
 	m_pConvolver->SetFilterExchangeFadingFunction( ITABase::FadingFunction::COSINE_SQUARE );
 	m_pConvolver->SetFilterCrossfadeLength( 32 );
 
@@ -40,7 +42,6 @@ CITAThirdOctaveFilterbankFIR::CITAThirdOctaveFilterbankFIR( const double dSample
 
 CITAThirdOctaveFilterbankFIR::~CITAThirdOctaveFilterbankFIR()
 {
-	fm_free( m_pfFilter );
 	delete m_pGenerator;
 	delete m_pConvolver;
 }
@@ -49,19 +50,22 @@ void CITAThirdOctaveFilterbankFIR::SetIdentity( const bool bSmoothChangeover /*=
 {
 	ITAUPFilter* pFilter = m_pConvolver->RequestFilter();
 	int iLatency = m_pGenerator->GetLatency();
-	assert( iLatency < m_iFilterLength );
-	fm_zero( m_pfFilter, m_iFilterLength );
-	m_pfFilter[ iLatency ] = 1;
-	pFilter->Load( m_pfFilter, m_iFilterLength );
+	assert( iLatency < m_iGeneratorFilterLength );
+	fm_zero( &m_vfFilter[ 0 ], m_vfFilter.size() );
+	m_vfFilter[ iLatency ] = 1;
+	pFilter->Load( &m_vfFilter[ 0 ], ( std::min )( m_iGeneratorFilterLength, m_iConvolutionFilterLength ) );
 	m_pConvolver->ExchangeFilter( pFilter, ( bSmoothChangeover ? ITABase::FadingFunction::COSINE_SQUARE : ITABase::FadingFunction::SWITCH ) );
 	pFilter->Release();	// Auto-release
 }
 
 void CITAThirdOctaveFilterbankFIR::SetMagnitudes( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oMags, const bool bSmoothChangeover /*= true*/ )
 {
-	m_pGenerator->GenerateFilter( oMags, m_pfFilter );
+	m_pGenerator->GenerateFilter( oMags, &m_vfFilter[0], false );
 	ITAUPFilter* pFilter = m_pConvolver->RequestFilter();
-	pFilter->Load( m_pfFilter, m_iFilterLength );
+	int iRange = ( std::min )( m_iGeneratorFilterLength, m_iConvolutionFilterLength );
+	int iShift = m_pGenerator->GetLatency() - iRange / 2;
+	assert( iShift > 0 && iShift + iRange < m_iGeneratorFilterLength );
+	pFilter->Load( &m_vfFilter[ iShift ], iRange );
 	m_pConvolver->ExchangeFilter( pFilter, ( bSmoothChangeover ? ITABase::FadingFunction::COSINE_SQUARE : ITABase::FadingFunction::SWITCH ) );
 	pFilter->Release();	// Auto-release
 }
