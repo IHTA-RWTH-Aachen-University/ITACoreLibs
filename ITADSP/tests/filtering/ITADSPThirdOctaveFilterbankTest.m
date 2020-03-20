@@ -3,6 +3,9 @@
 % Loads the results of different filterbank implementations from the test ITADSPThirdOctaveFilterbankTest
 % Requires ITA Toolbox, see http://ita-toolbox.org
 
+% We use energy/power signal types as the impulse responses will give
+% appropriate results of flat spectrum after filtering (a la insertion loss)
+
 %% FIR spline interpolation linear phase
 fir_zeros = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_Zeros.wav' );
 fir_unity = ita_read( 'ITADSPThirdOctaveFilterbankTest_FIRSplineLinearPhase_Identity.wav' );
@@ -92,14 +95,14 @@ if 0
 end
 
 
-if 0
+if 1
     cp_dir = ita_merge( fir_dir, iir_burg_dir, iir_bq_dir );
     cp_dir.signalType = 'energy';
     cp_dir_r = ita_spk2frequencybands( cp_dir );
     json_dir_r = cp_dir_r.ch(1);
     json_dir_r.freqData = json_dir.freqData;
     cp_dir_r = ita_merge( json_dir_r, cp_dir_r );
-    cp_dir_r.channelNames = cn
+    cp_dir_r.channelNames = cn;
     cp_dir_r.pf
     title( 'Directivity spectrum' )
 end

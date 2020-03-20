@@ -1,4 +1,5 @@
 *.ini
+*.json
 HTML
 *.bat
 *.mat
