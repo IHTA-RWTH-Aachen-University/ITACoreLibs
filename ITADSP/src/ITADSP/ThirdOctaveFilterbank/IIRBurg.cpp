@@ -3,6 +3,8 @@
 #include <ITAIIRFilterGenerator.h>
 #include <ITAThirdOctaveFIRFilterGenerator.h>
 
+#include <algorithm>
+
 using namespace ITADSP::ThirdOctaveFilterbank;
 
 CIIRBurg::CIIRBurg( const double dSampleRate, const int iBlockLength, const int iFilterOrder /* = 4 */ )

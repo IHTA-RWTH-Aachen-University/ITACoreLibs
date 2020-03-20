@@ -6,6 +6,7 @@
 #include <ITAStopWatch.h>
 #include <ITASampleBuffer.h>
 #include <ITASampleFrame.h>
+#include <ITABase/UtilsJSON.h>
 
 #include <iostream>
 
@@ -13,8 +14,7 @@ using namespace ITABase;
 using namespace std;
 
 const double g_dSampleRate = 44100;
-//const int g_iFilterLength = int( ceil( g_dSampleRate / CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
-const int g_iFilterLength = int( 10 * ceil( g_dSampleRate / CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
+const int g_iFilterLength = int( 4 * ceil( g_dSampleRate / CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );
 
 void TestThirdOctaveFilterGeneratorFIRIdentity();
 void TestThirdOctaveFilterGeneratorFIRZero();
@@ -82,10 +82,6 @@ void TestThirdOctaveFilterGeneratorFIRSingleBands()
 
 void TestThirdOctaveFilterGeneratorFIRDirectivityExample()
 {
-	ITASampleBuffer oFilter( g_iFilterLength, true );
-
-	CITAThirdOctaveFIRFilterGenerator oFilterGenerator( g_dSampleRate, g_iFilterLength );
-
 	std::vector< float > vfDirectivityMags = { 0.9110f, 0.9110f,
 		0.9110f,
 		0.9103f,
@@ -119,9 +115,19 @@ void TestThirdOctaveFilterGeneratorFIRDirectivityExample()
 
 	CThirdOctaveGainMagnitudeSpectrum oMags;
 	oMags.SetMagnitudes( vfDirectivityMags );
-	oFilterGenerator.GenerateFilter( oMags, oFilter.GetData() );
+	ITABase::Utils::JSON::Export( &oMags, "DirectivityExampleTOSpectrum.json" );
 
-	string sFilePath = "ITADSPThirdOctaveFilterGeneratorFIRTest_DirectivityExample_FIR.wav";
-	writeAudiofile( sFilePath, &oFilter, g_dSampleRate );
+	ITASampleBuffer oFilter1( g_iFilterLength, true );
+	CITAThirdOctaveFIRFilterGenerator oFilterGenerator1( g_dSampleRate, oFilter1.GetLength() );
+	oFilterGenerator1.GenerateFilter( oMags, oFilter1, false );
+	string sFilePath = "DirectivityExample_FIR_linear_phase.wav";
+	writeAudiofile( sFilePath, &oFilter1, g_dSampleRate );
+	cout << "Exported result to " << sFilePath << endl;
+
+	ITASampleBuffer oFilter2( g_iFilterLength, true );
+	CITAThirdOctaveFIRFilterGenerator oFilterGenerator2( g_dSampleRate, oFilter2.GetLength() );
+	oFilterGenerator2.GenerateFilter( oMags, oFilter2, true );
+	sFilePath = "DirectivityExample_FIR_minimum_phase.wav";
+	writeAudiofile( sFilePath, &oFilter2, g_dSampleRate );
 	cout << "Exported result to " << sFilePath << endl;
 }

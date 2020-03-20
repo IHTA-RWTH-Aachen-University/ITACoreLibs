@@ -20,6 +20,7 @@
 #include <ITAStreamFunctionGenerator.h>
 #include <ITAFileDataSource.h>
 #include <ITAStreamInfo.h>
+#include <ITABase/UtilsJSON.h>
 
 #include <math.h>
 #include <vector>
@@ -37,14 +38,17 @@
 #include <ITASampleFrame.h>
 
 #include <ITAThirdOctaveFIRFilterGenerator.h>
+#include <ITAThirdOctaveMagnitudeSpectrum.h>
 
 #include <iostream>
 #include <ccomplex>
 #include <memory>
 
 using namespace std;
+using namespace ITABase;
 
 const float g_fSampleRate = 44100;
+const int g_iFIRGenLength = int( 4 * ceil( g_fSampleRate / CThirdOctaveMagnitudeSpectrum::GetCenterFrequencies()[ 0 ] ) );;
 
 // Absorption filter
 vector< float > vfAbsorptionSpectrumTO = { 0.02f, 0.02f, 0.02f, 0.0233333f, 0.0266667f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f, 0.0333333f, 0.0366667f, 0.04f, 0.0433333f, 0.0466667f, 0.05f, 0.0566667f, 0.0633333f, 0.07f, 0.07f, 0.07f, 0.07f, 0.0733333f, 0.0766667f, 0.08f, 0.08f };
@@ -64,8 +68,8 @@ void Burg_Time_Test();
 int main( int, char** )
 {
 	DesignFromSpectrum();
-	VDLIIRTest();
-	Burg_Time_Test();
+	//VDLIIRTest();
+	//Burg_Time_Test();
 	
 	return 255;
 }
@@ -77,64 +81,47 @@ void DesignFromSpectrum()
 
 	// Generate an impulse response from the given spectra
 	ITABase::CThirdOctaveGainMagnitudeSpectrum oMags;
-	ITABase::CFiniteImpulseResponse oIRTarget( 1024, g_fSampleRate );
+	ITABase::CFiniteImpulseResponse oIRTarget( g_iFIRGenLength, g_fSampleRate );
 	CITAThirdOctaveFIRFilterGenerator oIRGenerator( oIRTarget.GetSampleRate(), oIRTarget.GetLength() );
 
 	// Absorption spectrum
 	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
+	for( int i = 0; i < oMags.GetNumBands(); i++ )
+		oMags.SetValue( i, sqrt( 1.0f - oMags.GetValues()[ i ] ) );
+#ifdef WITH_JSON_SUPPORT
+	ITABase::Utils::JSON::Export( &oMags, "ReflectionTOSpectrum.json" );
+#endif
 	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
-	oIRTarget.Store( "ITADSPIIRFilterGeneratorTest_AbsorptionIR.wav" );
+	oIRTarget.Store( "ReflectionIR_min_phase.wav" );
 	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
 #ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_AbsorptionCoeffs.json", oBurgCoeffs );
+	ITADSP::ExportIIRCoefficientsToJSON( "ReflectionIIRCoeffs.json", oBurgCoeffs );
 #endif
 
-	// Absorption spectrum + 3 dB 
-	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
-	oMags.Multiply( 2 );
-	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
-	oIRTarget.Store( "ITADSPIIRFilterGeneratorTest_AbsorptionIR_+3dB.wav" );
-	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
-#ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_AbsorptionCoeffs_+3dB.json", oBurgCoeffs );
-#endif
-
-	// Absorption spectrum with higher order
-	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
-	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
-	oBurgCoeffs.InitialiseOrder( 10 );
-	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
-#ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_AbsorptionCoeffs_order10.json", oBurgCoeffs );
-#endif
-
-	// Absorption spectrum with huge order
-	oMags.SetMagnitudes( vfAbsorptionSpectrumTO );
-	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
-	oBurgCoeffs.InitialiseOrder( 100 );
-	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
-#ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_AbsorptionCoeffs_order100.json", oBurgCoeffs );
-#endif
-
-	// Trumpet directivity spectrum
+	// Directivity spectrum
 	oMags.SetMagnitudes( vfTrumpetDirectivitySpectrumTO );
+#ifdef WITH_JSON_SUPPORT
+	ITABase::Utils::JSON::Export( &oMags, "DirectivityTOSpectrum.json" );
+#endif
 	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
-	oIRTarget.Store( "ITADSPIIRFilterGeneratorTest_TrumpetDirectivityIR.wav" );
+	oIRTarget.Store( "DirectivityIR_min_phase.wav" );
 	oBurgCoeffs.InitialiseOrder( 4 );
 	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
 #ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_TrumpetDirectivityCoeffs.json", oBurgCoeffs );
+	ITADSP::ExportIIRCoefficientsToJSON( "DirectivityIIRCoeffs.json", oBurgCoeffs );
 #endif
 
 	// Diffraction spectrum
 	oMags.SetMagnitudes( vfDiffractionSpectrumTO );
+#ifdef WITH_JSON_SUPPORT
+	ITABase::Utils::JSON::Export( &oMags, "DiffractionTOSpectrum.json" );
+#endif
 	oIRGenerator.GenerateFilter( oMags, oIRTarget.GetData(), true );
-	oIRTarget.Store( "ITADSPIIRFilterGeneratorTest_DiffractionIR.wav" );
+	oIRTarget.Store( "DiffractionIR_min_phase.wav" );
 	oBurgCoeffs.InitialiseOrder( 4 );
 	ITADSP::IIRFilterGenerator::Burg( oIRTarget, oBurgCoeffs );
 #ifdef WITH_JSON_SUPPORT
-	ITADSP::ExportIIRCoefficientsToJSON( "ITADSPIIRFilterTest_DiffractionCoeffs.json", oBurgCoeffs );
+	ITADSP::ExportIIRCoefficientsToJSON( "DiffractionIIRCoeffs.json", oBurgCoeffs );
 #endif
 }
 
@@ -185,12 +172,6 @@ void Burg_Time_Test() {
 		cout << "After " << i - 1 << " runs, the average time to compute the " << j << " th order Burg coefficients was: " << running_avg / ( i + 1 ) << endl;
 	}
 }
-
-
-
-
-
-
 
 void VDLIIRTest()
 {
