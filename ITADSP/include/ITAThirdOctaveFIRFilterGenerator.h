@@ -23,7 +23,6 @@
 
 #include <ITAFFT.h>
 #include <ITASampleBuffer.h>
-#include <ITAStopWatch.h>
 #include <ITAThirdOctaveMagnitudeSpectrum.h>
 
 #include <string.h>
@@ -56,7 +55,7 @@ public:
 	double GetAverageRuntime() const;
 
 	// Filter erzeugen
-	void GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOMagnitudes, float* pfFilterCoeffs, bool bMinimumPhase = false) const;
+	void GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOMagnitudes, float* pfFilterCoeffs, bool bMinimumPhase = false ) const;
 
 	//! Generate FIR filter from third octave (linear) magnitude spectrum
 	/**
@@ -72,16 +71,12 @@ private:
 	int m_iDFTCoeffs;			// Anzahl symetrischer DFT-Koeffizienten
 	float m_fDeltaF;			// DFT-Frequenzauflösung [Hz]
 	int m_iNumInputFreqs;			// Anzahl Frequenzstützstellen für Interpolation (31 Terzen + 2 Ränder)
-	float* m_pfInputFreqVector;		// Frequenzstützstellen der Eingabedaten (Terzen) @todo jst: std::vector
-	float* m_pfInputFreqData;		// Zwischenspeicher für die Interpolation @todo jst: std::vector
-	mutable float* m_ypp;				// Interpolationsdaten
-	float* m_pfFreqDataInterpolated;
-	float* m_pfBuf2;
-	bool m_bWindow;				// Apply window?
-	float* m_pfWindow;
+	std::vector< float > m_vfInputFreqVector;		// Frequenzstützstellen der Eingabedaten (Terzen) @todo jst: std::vector
+	mutable std::vector< float > m_vfInputFreqData;		// Zwischenspeicher für die Interpolation @todo jst: std::vector
+	mutable float* m_ypp;		//! Cubic spline interplation data
+	mutable std::vector< float > m_vfFreqDataInterpolated;
+	std::vector< float > m_vfImpulseResponse;
 	mutable ITAFFT m_ifft;
-
-	mutable ITAStopWatch m_sw;
 };
 
 #endif // IW_ITA_THIRD_OCTAVE_FILTER_GENERATOR
