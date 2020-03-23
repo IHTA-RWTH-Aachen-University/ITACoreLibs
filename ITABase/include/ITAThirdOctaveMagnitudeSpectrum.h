@@ -22,6 +22,7 @@
 #include <ITABaseDefinitions.h>
 #include <ITAMagnitudeSpectrum.h>
 #include <ITAConstants.h>
+#include <ITAException.h>
 
 namespace ITABase
 {
@@ -63,6 +64,71 @@ namespace ITABase
 	protected:
 		void SetCenterFrequencies( const std::vector< float >& vfCenterFrequencies );
 	};
+
+
+	//! A decibel magnitude spectrum with values that have been transformed into logarithmic scale. Values are mostly between -\infinity and 0, but can also exceed.
+	class CThirdOctaveDecibelMagnitudeSpectrum : public CThirdOctaveMagnitudeSpectrum
+	{
+	public:
+		inline CThirdOctaveDecibelMagnitudeSpectrum()
+			: CThirdOctaveMagnitudeSpectrum()
+		{
+
+		};
+
+		virtual ~CThirdOctaveDecibelMagnitudeSpectrum() {};
+
+		inline void SetValueFromFactor( const int iFrequencyBandIndex, const float fFactorValue )
+		{
+			if( fFactorValue < 0.0f )
+				ITA_EXCEPT_INVALID_PARAMETER( "Cannot convert a negative value into a log-scale value" );
+			SetValue( iFrequencyBandIndex, std::log10( fFactorValue ) );
+		};
+
+		inline void SetValuesFromFactors( const std::vector< float >& vfValues )
+		{
+			if( vfValues.size() != GetNumBands() )
+				ITA_EXCEPT_INVALID_PARAMETER( "Number of bands and given values are not of same length" );
+
+			for( size_t n = 0; n < m_vfValues.size(); n++ )
+				SetValueFromFactor( int( n ), vfValues[ n ] );
+		};
+
+		inline void SetIdentity()
+		{
+			for( size_t n = 0; n < m_vfValues.size(); n++ )
+				m_vfValues[ n ] = 0.0f;
+		};
+
+		inline void SetZero()
+		{
+			for( size_t n = 0; n < m_vfValues.size(); n++ )
+				m_vfValues[ n ] = ITAConstants::MINUS_INFINITY_F;
+		};
+
+		inline bool IsIdentity() const
+		{
+			for( size_t n = 0; n < m_vfValues.size(); n++ )
+			{
+				if( m_vfValues[ n ] != 0.0f )
+					return false;
+			}
+
+			return true;
+		};
+
+		inline bool IsZero() const
+		{
+			for( size_t n = 0; n < m_vfValues.size(); n++ )
+			{
+				if( m_vfValues[ n ] != ITAConstants::MINUS_INFINITY_F )
+					return false;
+			}
+
+			return true;
+		};
+	};
+
 
 	//! Implementation of magnitude spectrum for gain values
 	class CThirdOctaveGainMagnitudeSpectrum : public CThirdOctaveMagnitudeSpectrum
@@ -109,6 +175,15 @@ namespace ITABase
 
 			return true;
 		};
+
+		inline CThirdOctaveDecibelMagnitudeSpectrum GetDecibelSpectrum() const
+		{
+			CThirdOctaveDecibelMagnitudeSpectrum oDecibelMagnitudes;
+			oDecibelMagnitudes.SetName( GetName() );
+			oDecibelMagnitudes.SetValueUnit( GetValueUnit() );
+			oDecibelMagnitudes.SetValuesFromFactors( GetValues() );
+			return oDecibelMagnitudes;
+		};
 	};
 
 
@@ -121,54 +196,6 @@ namespace ITABase
 	  */
 	typedef CThirdOctaveGainMagnitudeSpectrum CThirdOctaveFactorMagnitudeSpectrum;
 
-
-
-	//! A decibel magnitude spectrum with values that have been transformed into logarithmic scale. Values are mostly between -\infinity and 0, but can also exceed.
-	class CThirdOctaveDecibelMagnitudeSpectrum : public CThirdOctaveMagnitudeSpectrum
-	{
-	public:
-		inline CThirdOctaveDecibelMagnitudeSpectrum()
-			: CThirdOctaveMagnitudeSpectrum()
-		{
-
-		};
-
-		virtual ~CThirdOctaveDecibelMagnitudeSpectrum() {};
-
-		inline void SetIdentity()
-		{
-			for( size_t n = 0; n < m_vfValues.size(); n++ )
-				m_vfValues[ n ] = 0.0f;
-		};
-
-		inline void SetZero()
-		{
-			for( size_t n = 0; n < m_vfValues.size(); n++ )
-				m_vfValues[ n ] = ITAConstants::MINUS_INFINITY_F;
-		};
-
-		inline bool IsIdentity() const
-		{
-			for( size_t n = 0; n < m_vfValues.size(); n++ )
-			{
-				if( m_vfValues[ n ] != 0.0f )
-					return false;
-			}
-
-			return true;
-		};
-
-		inline bool IsZero() const
-		{
-			for( size_t n = 0; n < m_vfValues.size(); n++ )
-			{
-				if( m_vfValues[ n ] != ITAConstants::MINUS_INFINITY_F )
-					return false;
-			}
-
-			return true;
-		};
-	};
 
 }
 
