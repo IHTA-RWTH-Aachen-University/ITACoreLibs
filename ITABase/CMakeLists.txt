@@ -68,6 +68,9 @@ include_directories( "include" )
 
 # files
 set( ITABaseHeader
+
+	"include/ITABase/ITAProgress.h"
+
 	"include/ITAAudioSample.h"
 	"include/ITABaseDefinitions.h"
 	"include/ITABlockMath.h"
@@ -136,6 +139,9 @@ set( ITABaseSources
 	"src/ITAStopWatch.cpp"
 	"src/ITATypes.cpp"
 	"src/ITAWinPCClock.cpp"
+		
+	"src/ITABase/ITAProgress.cpp"
+
 	)
 
 
