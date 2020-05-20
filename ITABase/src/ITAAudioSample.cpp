@@ -3,6 +3,7 @@
 
 #include <cassert>
 #include <samplerate.h>
+#include <math.h>
 
 CITAAudioSample::CITAAudioSample( const float fSampleRate )
 	: m_fSampleRate( fSampleRate )
