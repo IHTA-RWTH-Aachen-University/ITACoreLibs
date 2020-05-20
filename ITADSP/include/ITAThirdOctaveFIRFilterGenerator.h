@@ -31,7 +31,7 @@
 /**
  * Diese Klasse erzeugt FIR-Filter (Impulsantworten) aus Terzband-Betragsspektren.
  * Hierzu wird ein linear-phasiges FIR-Filter mittels Spline-Interpolation erzeugt.
- * Die Filter erzeugen eine Latenz der halben Filterlänge.
+ * Die Filter erzeugen eine Latenz der halben Filterlï¿½nge.
  */
 class ITA_DSP_API CITAThirdOctaveFIRFilterGenerator
 {
@@ -42,16 +42,16 @@ public:
 	// Destruktor
 	~CITAThirdOctaveFIRFilterGenerator();
 
-	// Filterlänge zurückgeben [Samples]
+	// Filterlï¿½nge zurï¿½ckgeben [Samples]
 	int GetFilterLength() const;
 
 	//! Returns sampling rate [Samples/s]
 	double GetSampleRate() const;
 
-	// Latenz in den Filtern zurückgeben [Samples]
+	// Latenz in den Filtern zurï¿½ckgeben [Samples]
 	int GetLatency() const;
 
-	// Mittlere Laufzeit der Erzeuger-Methode zurückgeben
+	// Mittlere Laufzeit der Erzeuger-Methode zurï¿½ckgeben
 	double GetAverageRuntime() const;
 
 	// Filter erzeugen
@@ -63,16 +63,16 @@ public:
 	  * @param[out] sbImpulseResponse Generated impulse response (time domain filter coefficients) (must be equal or longer than initial filter length of generator class)
 	  * @param[out] bMinimumPhase Request minimum phase
 	  */
-	void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOGainMagnitudes, ITASampleBuffer& sbImpulseResponse, bool bMinimumPhase /*=false*/ ) const;
+	void GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOGainMagnitudes, ITASampleBuffer& sbImpulseResponse, bool bMinimumPhase /*=false*/ ) const;
 
 private:
 	double m_dSamplerate;		// Abtastrate der Ausgabefilter [Hz]
-	int m_iFilterLength;		// Länge der Ausgabefilter
+	int m_iFilterLength;		// Lï¿½nge der Ausgabefilter
 	int m_iDFTCoeffs;			// Anzahl symetrischer DFT-Koeffizienten
-	float m_fDeltaF;			// DFT-Frequenzauflösung [Hz]
-	int m_iNumInputFreqs;			// Anzahl Frequenzstützstellen für Interpolation (31 Terzen + 2 Ränder)
-	std::vector< float > m_vfInputFreqVector;		// Frequenzstützstellen der Eingabedaten (Terzen) @todo jst: std::vector
-	mutable std::vector< float > m_vfInputFreqData;		// Zwischenspeicher für die Interpolation @todo jst: std::vector
+	float m_fDeltaF;			// DFT-Frequenzauflï¿½sung [Hz]
+	int m_iNumInputFreqs;			// Anzahl Frequenzstï¿½tzstellen fï¿½r Interpolation (31 Terzen + 2 Rï¿½nder)
+	std::vector< float > m_vfInputFreqVector;		// Frequenzstï¿½tzstellen der Eingabedaten (Terzen) @todo jst: std::vector
+	mutable std::vector< float > m_vfInputFreqData;		// Zwischenspeicher fï¿½r die Interpolation @todo jst: std::vector
 	mutable float* m_ypp;		//! Cubic spline interplation data
 	mutable std::vector< float > m_vfFreqDataInterpolated;
 	std::vector< float > m_vfImpulseResponse;
