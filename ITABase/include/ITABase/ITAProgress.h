@@ -43,17 +43,8 @@ namespace ITABase
 		void SetItem( const std::string& sItem );
 		std::string GetItem() const;
 
-		virtual inline void PushProgressUpdate( std::string sSection, std::string sItem, float fProgressPercentage ) const
-		{
-			m_sSection = sSection;
-			PushProgressUpdate( sItem, fProgressPercentage );
-		};
-
-		virtual inline void PushProgressUpdate( std::string sItem, float fProgressPercentage ) const
-		{
-			m_sItem = sItem;
-			//PushProgressUpdate( fProgressPercentage );
-		};
+		virtual inline void PushProgressUpdate( std::string sSection, std::string sItem, float fProgressPercentage ) const;
+		virtual inline void PushProgressUpdate( std::string sItem, float fProgressPercentage ) const;
 
 		//!< Please implement push message, will be called by function
 		/**

@@ -259,6 +259,7 @@ public:
 	 * - Müssen gleiche Anzahl Kanäle und Längen haben!
 	 */
 	void add_frame( const ITASampleFrame* psfSource );
+	void add_frame( const ITASampleFrame* psfSource, int iNumSamples );
 	void sub_frame( const ITASampleFrame* psfSource );
 	void mul_frame( const ITASampleFrame* psfSource );
 	void div_frame( const ITASampleFrame* psfSource );
@@ -270,7 +271,7 @@ public:
 	void div_frame( const ITASampleFrame& sfSource );
 
 	// mit Übergabe der Position - keine identische Länge benötigt
-	void add_frame( const ITASampleFrame* psfSource, int iPos );
+	void add_frame_pos( const ITASampleFrame* psfSource, int iPos );
 
 	// Kombinierte Operatoren
 

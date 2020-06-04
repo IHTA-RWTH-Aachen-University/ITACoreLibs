@@ -6,7 +6,7 @@ ITABase::IProgressHandler::IProgressHandler( std::string sName /*= "unnamed" */ 
 
 }
 
-ITABase::IProgressHandler::~IProgressHandler() 
+ITABase::IProgressHandler::~IProgressHandler()
 {
 
 }
@@ -21,22 +21,34 @@ std::string ITABase::IProgressHandler::GetName() const
 	return m_sName;
 }
 
-void ITABase::IProgressHandler::SetSection( const std::string& sName )
+void ITABase::IProgressHandler::SetSection( const std::string& sSection )
 {
-	m_sName = sName;
+	m_sSection = sSection;
 }
 
 std::string ITABase::IProgressHandler::GetSection() const
 {
-	return m_sName;
+	return m_sSection;
 }
 
-void ITABase::IProgressHandler::SetItem( const std::string& sName )
+void ITABase::IProgressHandler::SetItem( const std::string& sItem )
 {
-	m_sName = sName;
+	m_sItem = sItem;
 }
 
 std::string ITABase::IProgressHandler::GetItem() const
 {
-	return m_sName;
+	return m_sItem;
+}
+
+void ITABase::IProgressHandler::PushProgressUpdate( std::string sSection, std::string sItem, float fProgressPercentage ) const
+{
+	m_sSection = sSection;
+	PushProgressUpdate( sItem, fProgressPercentage );
+}
+
+void ITABase::IProgressHandler::PushProgressUpdate( std::string sItem, float fProgressPercentage ) const
+{
+	m_sItem = sItem;
+	PushProgressUpdate( fProgressPercentage );
 }
