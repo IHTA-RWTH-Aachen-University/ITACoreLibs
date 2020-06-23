@@ -49,7 +49,7 @@ namespace ITABase
 			return 31;
 		};
 
-		inline static std::vector< float > GetCenterFrequencies()
+		inline static const std::vector< float >& GetCenterFrequencies()
 		{
 			return ITAConstants::THIRD_OCTAVE_CENTER_FREQUENCIES_ISO_F;
 		};

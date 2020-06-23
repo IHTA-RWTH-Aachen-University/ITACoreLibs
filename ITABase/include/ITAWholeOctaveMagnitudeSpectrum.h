@@ -16,8 +16,8 @@
  *
  */
 
-#ifndef INCLUDE_WATCHER_ITA_THIRD_OCTAVE_MAGNITUDE_SPECTRUM
-#define INCLUDE_WATCHER_ITA_THIRD_OCTAVE_MAGNITUDE_SPECTRUM
+#ifndef INCLUDE_WATCHER_ITA_WHOLE_OCTAVE_MAGNITUDE_SPECTRUM
+#define INCLUDE_WATCHER_ITA_WHOLE_OCTAVE_MAGNITUDE_SPECTRUM
 
 #include <ITABaseDefinitions.h>
 #include <ITAMagnitudeSpectrum.h>
@@ -36,16 +36,16 @@ namespace ITABase
 	  * @sa
 	  *
 	  */
-	class ITA_BASE_API CThirdOctaveMagnitudeSpectrum : public CMagnitudeSpectrum
+	class ITA_BASE_API CWholeOctaveMagnitudeSpectrum : public CMagnitudeSpectrum
 	{
 	public:
-		inline CThirdOctaveMagnitudeSpectrum()
+		inline CWholeOctaveMagnitudeSpectrum()
 			: CMagnitudeSpectrum( 10 )
 		{
 			m_vfCenterFrequencies = ITAConstants::OCTAVE_CENTER_FREQUENCIES_ISO_F;
 		};
 
-		virtual inline ~CThirdOctaveMagnitudeSpectrum() {};
+		virtual inline ~CWholeOctaveMagnitudeSpectrum() {};
 
 	protected:
 		void SetCenterFrequencies( const std::vector<float>& vfCenterFrequencies );
@@ -53,4 +53,4 @@ namespace ITABase
 
 }
 
-#endif // INCLUDE_WATCHER_ITA_THIRD_OCTAVE_MAGNITUDE_SPECTRUM
+#endif // INCLUDE_WATCHER_ITA_WHOLE_OCTAVE_MAGNITUDE_SPECTRUM
