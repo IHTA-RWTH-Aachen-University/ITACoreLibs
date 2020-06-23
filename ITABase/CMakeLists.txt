@@ -70,6 +70,7 @@ include_directories( "include" )
 set( ITABaseHeader
 
 	"include/ITABase/ITAProgress.h"
+	"include/ITABase/Spline.h"
 
 	"include/ITAAudioSample.h"
 	"include/ITABaseDefinitions.h"
@@ -141,6 +142,7 @@ set( ITABaseSources
 	"src/ITAWinPCClock.cpp"
 		
 	"src/ITABase/ITAProgress.cpp"
+	"src/ITABase/Spline.cpp"
 
 	)
 
