@@ -41,7 +41,7 @@ namespace ITABase
 	public:
 		CPiecewisePolynomial( const std::vector<float>& vdBreakPoints, const std::vector<float>& vdCoeffs, const int iOrder );
 
-		// Returns the polynomial order
+		//! Returns the polynomial order
 		inline int Order() const { return iOrder; };
 		//! Returns the number of intervals (pieces) between break points
 		inline int NumIntervals() const { return vdBreakPoints.size() - 1; };
@@ -64,7 +64,7 @@ namespace ITABase
 		std::vector<float>::const_iterator CoefficientsOfInterval(const int idxInterval) const;
 
 	private:
-		// Order of polynomials
+		//! Order of polynomials
 		int iOrder;
 		//! Vector with break points. Defines the interval for each polynomial.
 		std::vector<float> vdBreakPoints;
