@@ -81,7 +81,7 @@ namespace ITABase
 	//! Uses splines of given polynomial order to create a piecewise polynomial for the given data pairs
 	ITA_BASE_API CPiecewisePolynomial Spline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, const int iPolynomialOrder);
 
-	//! Uses cubic splines to create a piecewise polynomial (order 3) for the given data pairs
+	//! Uses cubic splines to create a piecewise polynomial (order 3) for the given data pairs. vdSupportingPoints need to be sorted in ascending order
 	ITA_BASE_API CPiecewisePolynomial CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints) { return Spline(vdSupportingPoints, vdDataPoints, 3); };
 }
 
