@@ -52,6 +52,8 @@ namespace ITABase
 
 		//! Evaluate the piecewise polynomial at a given x value.
 		float Value(const float xValue) const;
+		//! Finds the index of Interval at a given x value
+		int IntervalIndex(const float xValue) const;
 		//! Return a piecewise polynomial containing the derivations of the polynomials of this one
 		CPiecewisePolynomial Derivation() const;
 
