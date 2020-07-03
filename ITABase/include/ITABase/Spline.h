@@ -39,7 +39,7 @@ namespace ITABase
 	class ITA_BASE_API CPiecewisePolynomial
 	{
 	public:
-		CPiecewisePolynomial( const std::vector<float>& vdBreakPoints, const std::vector<float>& vdCoeffs, const int iOrder );
+		CPiecewisePolynomial(const std::vector<float>& vdBreakPoints, const std::vector<float>& vdCoeffs, const int iOrder);
 
 		//! Returns the polynomial order
 		inline int Order() const { return iOrder; };
@@ -88,8 +88,6 @@ namespace ITABase
 	//! Uses cubic splines to create a piecewise polynomial (order 3) for the given data pairs. vdSupportingPoints need to be sorted in ascending order
 	ITA_BASE_API CPiecewisePolynomial CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints) { return Spline(vdSupportingPoints, vdDataPoints, 3); };
 
-	//! Solves a Tridiagonal Bandmatrix with Thomas algorithm. Expects the 3 diagonals (lower,middel and upper) and the excitation vector.
-	std::vector<float> BandmatrixSolver(const std::vector<float> vdLower,const std::vector<float> vdMiddle,const std::vector<float> vdUpper,const std::vector<float> vdExcitation);
 }
 
 #endif // IW_ITA_BASE_SPLINE

@@ -2,7 +2,7 @@
 
 set( RelativeDir "include/ITABase" )
 set( RelativeSourceGroup "Header Files\\ITABase" )
-set( SubDirs )
+set( SubDirs Math )
 
 set( DirFiles	
 	ITAProgress.h

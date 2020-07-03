@@ -2,7 +2,7 @@
 
 set( RelativeDir "src/ITABase" )
 set( RelativeSourceGroup "Source Files\\ITABase" )
-set( SubDirs )
+set( SubDirs Math )
 
 set( DirFiles	
 	ITAProgress.cpp
