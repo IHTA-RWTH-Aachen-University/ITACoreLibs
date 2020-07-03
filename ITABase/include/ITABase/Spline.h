@@ -52,6 +52,8 @@ namespace ITABase
 
 		//! Evaluate the piecewise polynomial at a given x value.
 		float Value(const float xValue) const;
+		//! Evaluates the piecewise polynomial at all given x values.
+		std::vector<float> Value(const std::vector<float>& vdValues) const;
 		//! Finds the index of Interval at a given x value
 		int IntervalIndex(const float xValue) const;
 		//! Return a piecewise polynomial containing the derivations of the polynomials of this one

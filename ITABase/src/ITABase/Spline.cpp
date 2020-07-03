@@ -40,6 +40,14 @@ float CPiecewisePolynomial::Value(const float xValue) const
 		ITA_EXCEPT_INVALID_PARAMETER("currently only splines of order 3");
 }
 
+std::vector<float> ITABase::CPiecewisePolynomial::Value(const std::vector<float>& vdValues) const
+{
+	std::vector<float> result(vdValues.size());
+	for (int i = 0; i < vdValues.size(); i++)
+		result[i] = Value(vdValues[i]);
+	return result;
+}
+
 int ITABase::CPiecewisePolynomial::IntervalIndex(const float xValue) const
 {
 	if (xValue < vdBreakPoints[0] || xValue > vdBreakPoints[NumIntervals()])
@@ -160,7 +168,7 @@ CPiecewisePolynomial ITABase::Spline(const std::vector<float>& vdSupportingPoint
 	int iCoefficients = (iPoints - 1) * (iPolynomialOrder + 1);
 	std::vector<float> vdCoefficients(iCoefficients);
 	int k = 0;
-	for (int k = 0; k < iPolynomialOrder + 1;k++) {
+	for (int k = 0; k < iPoints - 1;k++) {
 		vdCoefficients[4*k] = vdA[k];
 		vdCoefficients[4*k + 1] = vdB[k];
 		vdCoefficients[4*k + 2] = vdC[k];
