@@ -23,10 +23,11 @@ Coeffs = [-24.4868088000000 0 27.4868088000000 77;...%Copy & Paste from the resu
     -29.6697369000000 89.0092087000000 -34.3394737000000 26];
 myPoly = mkpp(X,Coeffs);
 %% Plot
+xx = [-10:0.1:10];
 plot(X,Y,'o',xx,spline(X,Y,xx));
 hold on
 grid on
 title 'Splines: Matlab vs. ITA'
-plot(xx,ppval(myPoly2,xx));
-plot(xx,spline(X,Y,xx)-ppval(myPoly2,xx));
+plot(xx,ppval(myPoly,xx));
+plot(xx,spline(X,Y,xx)-ppval(myPoly,xx));
 legend('Data','Matlab','ITA','Diff');
