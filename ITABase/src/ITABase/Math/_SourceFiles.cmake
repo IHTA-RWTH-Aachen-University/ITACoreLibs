@@ -6,6 +6,8 @@ set( SubDirs )
 
 set( DirFiles	
 	LinearAlgebra.cpp
+	PiecewisePolynomial.cpp
+	Spline.cpp
 )
 
 

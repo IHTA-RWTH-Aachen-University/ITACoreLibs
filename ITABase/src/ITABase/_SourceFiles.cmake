@@ -6,7 +6,6 @@ set( SubDirs Math )
 
 set( DirFiles	
 	ITAProgress.cpp
-	Spline.cpp
 )
 
 if( ITA_BASE_WITH_JSON_SUPPORT )

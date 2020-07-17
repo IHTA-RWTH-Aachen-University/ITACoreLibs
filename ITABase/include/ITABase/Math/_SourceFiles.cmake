@@ -6,6 +6,8 @@ set( SubDirs )
 
 set( DirFiles
 	LinearAlgebra.h
+	PiecewisePolynomial.h
+	Spline.h
 )
 
 
