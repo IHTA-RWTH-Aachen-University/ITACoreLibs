@@ -7,6 +7,7 @@
 #include <ITABase/Math/LinearAlgebra.h>
 
 using namespace ITABase;
+using namespace ITABase::Math;
 
 CPiecewisePolynomial::CPiecewisePolynomial(const std::vector<float>& vdBreakPoints, const std::vector<float>& vdCoeffs, const int iOrder)
 	: iOrder(iOrder)
@@ -40,7 +41,7 @@ float CPiecewisePolynomial::Value(const float & xValue) const
 	return fResult;
 }
 
-std::vector<float> ITABase::CPiecewisePolynomial::Value(const std::vector<float>& vdXValues) const
+std::vector<float> CPiecewisePolynomial::Value(const std::vector<float>& vdXValues) const
 {
 	std::vector<float> result(vdXValues.size());
 	for (int i = 0; i < vdXValues.size(); i++)
@@ -48,7 +49,7 @@ std::vector<float> ITABase::CPiecewisePolynomial::Value(const std::vector<float>
 	return result;
 }
 
-int ITABase::CPiecewisePolynomial::IntervalIndex(const float xValue) const
+int CPiecewisePolynomial::IntervalIndex(const float xValue) const
 {
 	if (xValue < vdBreakPoints[0] || xValue > vdBreakPoints[NumIntervals()])
 		ITA_EXCEPT_INVALID_PARAMETER("xValue is out of bounds");
@@ -79,7 +80,7 @@ CPiecewisePolynomial CPiecewisePolynomial::Derivation() const
 	return CPiecewisePolynomial(vdBreakPoints, vdNewCoeffs, iNewOrder);
 }
 
-std::vector<float>::const_iterator ITABase::CPiecewisePolynomial::CoefficientsOfInterval(const int idxInterval) const
+std::vector<float>::const_iterator CPiecewisePolynomial::CoefficientsOfInterval(const int idxInterval) const
 {
 	if (idxInterval < 0 || idxInterval >= NumIntervals())
 		ITA_EXCEPT_INVALID_PARAMETER("Index for interval is out of bounds.");

@@ -5,8 +5,9 @@
 #include <ITABase/Math/LinearAlgebra.h>
 
 using namespace ITABase;
+using namespace ITABase::Math;
 
-ITA_BASE_API CPiecewisePolynomial ITABase::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints)
+CPiecewisePolynomial Math::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints)
 {
 	/*setUp the bandmatrix M with the the h values. The vector with the coefficent b is called b.
 		The vector with the linear approximations on the right hand side is called r.
@@ -51,7 +52,7 @@ ITA_BASE_API CPiecewisePolynomial ITABase::CubicSpline(const std::vector<float>&
 		vdR[i] = 3 * ((vdDataPoints[i + 2] - vdDataPoints[i + 1]) / vdH[i + 1] - (vdDataPoints[i + 1] - vdDataPoints[i]) / vdH[i]);
 
 	//solve bandmatrix and get the other coefficients
-	std::vector<float> vdB = Math::BandmatrixSolver(vdLower, vdMiddle, vdUpper, vdR);
+	std::vector<float> vdB = BandmatrixSolver(vdLower, vdMiddle, vdUpper, vdR);
 	vdB.insert(vdB.begin(), 0.0);
 
 	std::vector<float> vdA(iPoints - 1);
@@ -81,7 +82,7 @@ ITA_BASE_API CPiecewisePolynomial ITABase::CubicSpline(const std::vector<float>&
 	return CPiecewisePolynomial(vdSupportingPoints, vdCoefficients, iPolynomialOrder);
 }
 
-ITA_BASE_API std::vector<float> ITABase::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, const std::vector<float>& vdCostumPoints)
+std::vector<float> Math::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, const std::vector<float>& vdCostumPoints)
 {
 	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
 	return myPoly.Value(vdCostumPoints);
