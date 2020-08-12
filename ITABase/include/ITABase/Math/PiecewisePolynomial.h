@@ -49,6 +49,8 @@ namespace ITABase
 		inline int NumCoefficients() const { return Order() + 1; };
 		//! Returns the break points defining the intervals for the polynomials
 		inline const std::vector<float>& BreakPoints() const { return vdBreakPoints; };
+		//! Returns the Coefficients of that Polynom. Sorted according to ascending intervals [a0, b0, c0, d0, a1, b1, c1, d1]
+		inline const std::vector<float>& Coefficients() const { return vdCoefficients; };
 
 		//! Evaluate the piecewise polynomial at a given x value.
 		float Value(const float & xValue) const;
@@ -58,8 +60,6 @@ namespace ITABase
 		int IntervalIndex(const float xValue) const;
 		//! Return a piecewise polynomial containing the derivations of the polynomials of this one
 		CPiecewisePolynomial Derivation() const;
-		//! Debug only?!
-		std::vector<float>::const_iterator getCoefficients() const { return vdCoefficients.begin(); }
 
 	private:
 		//! Returns the iterator to the first coefficient of the interval with given index
