@@ -6,7 +6,6 @@ set( SubDirs Math )
 
 set( DirFiles	
 	ITAProgress.h
-	
 )
 
 if( ITA_BASE_WITH_JSON_SUPPORT )
