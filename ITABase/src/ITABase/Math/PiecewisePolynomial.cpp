@@ -16,7 +16,7 @@ CPiecewisePolynomial::CPiecewisePolynomial(const std::vector<float>& vdBreakPoin
 	if (iOrder < 0)
 		ITA_EXCEPT_INVALID_PARAMETER("Polynom order must be greater or equal zero.");
 
-	const int iMinimumNBreakPoints = std::max(2, iOrder + 1); // At least one interval
+	const int iMinimumNBreakPoints = 2; // At least one interval
 	if ( vdBreakPoints.size() < iMinimumNBreakPoints )
 		ITA_EXCEPT_INVALID_PARAMETER("Number of break points not sufficient for polynom order: Expected " + std::to_string(iMinimumNBreakPoints) + " but got " + std::to_string(vdBreakPoints.size()) + ".");
 
@@ -26,26 +26,25 @@ CPiecewisePolynomial::CPiecewisePolynomial(const std::vector<float>& vdBreakPoin
 
 }
 
-float CPiecewisePolynomial::Value(const float xValue) const
+float CPiecewisePolynomial::Value(const float & xValue) const
 {
-	// Check if x-value is inside boundaries
-	// Find index of interval
+	//a(x-x0)^(n) + b(x-x0)^(n-1) + c(x-x0)^(n-2) +...
 	int iInterval = IntervalIndex(xValue);
-	//TODO: get corresponding coefficients and calculate values
 	std::vector<float>::const_iterator itCoef = CoefficientsOfInterval(iInterval);
-	//f(x) = a1(x−x1)^3 + b1(x−x1)^2 + c1(x−x1) + d1
-	float x0 = vdBreakPoints[iInterval];
-	if (iOrder == 3)
-		return itCoef[0] * pow(xValue - x0, 3) + itCoef[1] * pow(xValue - x0, 2) + itCoef[2] * (xValue - x0) + itCoef[3];
-	else
-		ITA_EXCEPT_INVALID_PARAMETER("currently only splines of order 3");
+	const float x0 = vdBreakPoints[iInterval];
+	float fResult = 0;
+
+	for (int idx = 0; idx <= iOrder;  idx++) {
+		fResult += itCoef[idx] * pow(xValue - x0, iOrder - idx);
+	}
+	return fResult;
 }
 
-std::vector<float> ITABase::CPiecewisePolynomial::Value(const std::vector<float>& vdValues) const
+std::vector<float> ITABase::CPiecewisePolynomial::Value(const std::vector<float>& vdXValues) const
 {
-	std::vector<float> result(vdValues.size());
-	for (int i = 0; i < vdValues.size(); i++)
-		result[i] = Value(vdValues[i]);
+	std::vector<float> result(vdXValues.size());
+	for (int i = 0; i < vdXValues.size(); i++)
+		result[i] = Value(vdXValues[i]);
 	return result;
 }
 

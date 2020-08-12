@@ -26,8 +26,13 @@ namespace ITABase
 {
 	namespace Math
 	{
-		//! Solves a Tridiagonal Bandmatrix with Thomas algorithm. Expects the 3 diagonals (lower,middel and upper) and the excitation vector.
-		ITA_BASE_API std::vector<float> BandmatrixSolver(const std::vector<float> vdLower, const std::vector<float> vdMiddle, const std::vector<float> vdUpper, const std::vector<float> vdExcitation);
+		//! Solves a Tridiagonal n x n Bandmatrix Problem with Thomas algorithm. Expects the 3 diagonals (lower,middle and upper) and the excitation vector.
+		/**
+		* Problems following the structure: e = M * x will be solved with this function.
+		* with M is a Matrix with only the 3 main diagonals nonequal zero, e the known excitation vector and x the vector of unknown variables.
+		* Since the matrix dimension is n x n the excitatio, the middle and the returned vector are n elements big. Therefore the lower and the upper diagonale needs to have a length of n-1.
+		*/
+		ITA_BASE_API std::vector<float> BandmatrixSolver(const std::vector<float>& vdLower, const std::vector<float>& vdMiddle, const std::vector<float>& vdUpper, const std::vector<float>& vdExcitation);
 	}
 }
 
