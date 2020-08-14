@@ -45,7 +45,7 @@ class ITA_BASE_API ITAStopWatch
 {
 public:
 	//! Konstruktor
-	ITAStopWatch();
+	ITAStopWatch( bool bStartImmediately = false );
 
 	//! Konstruktor
 	ITAStopWatch( ITAClock* pClock );
