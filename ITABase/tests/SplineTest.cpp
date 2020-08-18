@@ -20,60 +20,26 @@
 
 
 #include <ITABase/Math/Spline.h>
+#include <ITAException.h>
 #include <ITAStopWatch.h>
 #include <iostream>
 #include <fstream>
 
-//using namespace std;
-bool MyCompare(std::vector<float> a, std::vector<float> b, float epsilon) { 
-	if (a.size() != b.size()) return false;
-	bool temp = true;
-	for (int i = 0; i < a.size(); i++) {
-		if (std::abs(a[i] - b[i]) > epsilon) {
-			std::cout << "Value of index " << i << " differs over the tolerance of +-"<<epsilon << std::endl;
-			temp = false;
-		}
-	}
-	return temp;
-}
+using namespace ITABase::Math;
 
-int main(int iNumInArgs, char* pcInArgs[])
-{
-	/*
-	//beispiel von TM interaktiv, look if it's working in general
-	std::vector<float> vdSupportingPoints{1,7,12,15,19};
-	std::vector<float> vdDataPoints = {8,10,7,8,7};
-	int iPolynomialOrder = 3;
-	IW_ITA_BASE_SPLINE::ITABase::CPiecewisePolynomial myPoly1 = IW_ITA_BASE_SPLINE::ITABase::Spline(vdSupportingPoints,vdDataPoints,iPolynomialOrder);
-	if MyCompare(std::cout << "Quick and dirty test: "<< myPoly1.Value(5)<<" -hier soll grob 10 rauskommen;)";
-
-	float epsilon = 0.1;
-	//Matlab spline. DataPoints sind aus randi
-
-	std::vector<float> vdDataPoints = { 13,14,2,14,10,2,5,9,15,15,3,15,11,4,0,-1,-5,-15,-11,-3,2 };
-	std::vector<float> vdX = { -10,  float(1.5),  float(-7.898),3, float(3.3), float(9.9),-2 };
-	std::vector<float> vdResult = { float(13.0000),  float(17.4325),    float(2.4282),    float(8.0000),    float(9.4143),   float(11.4819),    float(15.0000) };
-	int iPolynomialOrder = 3;
-	/*IW_ITA_BASE_SPLINE::ITABase::CPiecewisePolynomial myPoly1 = IW_ITA_BASE_SPLINE::ITABase::Spline(vdSupportingPoints, vdDataPoints, iPolynomialOrder);
-	std::cout << "MATLAB SPLINE TEST 1" << std::endl;
-	if (MyCompare(vdResult, myPoly1.Value(vdX),epsilon))
-		std::cout << "Test 1 bestanden" << std::endl;
-
-	std::vector<float> vdResult2 = { float(77.0000),    float(7.9485),   float(18.7512),   float(50.0000),   float(70.7647),   float(36.3051),   float(28.0000)
-	*/
-	//Test 2, Speedtest
-	
+bool SpeedTest() {
+	//the following data is random.
 	std::vector<float> vdSupportingPoints{ -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 	std::vector<float> vdDataPoints2{ 77,    80,    19,    49,    45,    65,    71,    76,    28,    68,    66,    17,12,    50,    96,    35,    59,    23,    76,    26,    51 };
 	std::vector<float> vdX = { -10,  float(1.5),  float(-7.898),float(3.3), float(3.3), float(9.9),float(-2.5),float(8.9),float(0.01),float(-4.3) };
-	IW_ITA_BASE_SPLINE::ITABase::CPiecewisePolynomial myPoly= ITABase::CubicSpline(vdSupportingPoints, vdDataPoints2);
+	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints2);
 	std::vector<float> result(10);
 	ITAStopWatch myWatch = ITAStopWatch();
 	std::cout << "Rueckgabe von piecwisePolynomial Objekten" << std::endl;
 
 	for (int k = 0; k < 100; k++) {
 		myWatch.start();
-		myPoly = ITABase::CubicSpline(vdSupportingPoints, vdDataPoints2);
+		myPoly = CubicSpline(vdSupportingPoints, vdDataPoints2);
 		myWatch.stop();
 	}
 	std::cout << myWatch << std::endl;
@@ -82,19 +48,22 @@ int main(int iNumInArgs, char* pcInArgs[])
 
 	for (int k = 0; k < 100; k++) {
 		myWatch.start();
-		result = ITABase::CubicSpline(vdSupportingPoints, vdDataPoints2, vdX);
+		result = CubicSpline(vdSupportingPoints, vdDataPoints2, vdX);
 		myWatch.stop();
 	}
 	std::cout << myWatch << std::endl;
-	
-	/*
-	//Test 3, export Coefficients to .txt to plot them in Matlab
+	return true;
+}
+//!creates one .txt file with the Points a spline function shall be constructed for and one with the cooeficients, this programm has computes. A third contains the coefficenc of the derivate. All can be read by the SplineTest.m into MATLAB.
+void Compare2MATLAB(){
+	//the following data is random.
 	std::vector<float> vdSupportingPoints{ -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 	std::vector<float> vdDataPoints{ 77,    80,    19,    49,    45,    65,    71,    76,    28,    68,    66,    17,12,    50,    96,    35,    59,    23,    76,    26,    51 };
 	std::vector<float> vdX = { -10,  float(1.5),  float(-7.898),float(3.3), float(3.3), float(9.9),float(-2.5),float(8.9),float(0.01),float(-4.3) };
-	IW_ITA_BASE_SPLINE::ITABase::CPiecewisePolynomial myPoly = ITABase::CubicSpline(vdSupportingPoints, vdDataPoints);
+	CPiecewisePolynomial myPoly =CubicSpline(vdSupportingPoints, vdDataPoints);
+	CPiecewisePolynomial myDerivate = myPoly.Derivation();
 
-	std::vector<float>::const_iterator itCoeff = myPoly.getCoefficients();//Access to private property...
+	std::vector<float> vdCoeff = myPoly.Coefficients();
 	std::ofstream myFile;
 	myFile.open("points.txt");
 	for (int k = 0; k < vdDataPoints.size(); k++) {
@@ -104,28 +73,87 @@ int main(int iNumInArgs, char* pcInArgs[])
 
 	myFile.open("coeff.txt");
 	for (int k = 0; k < vdDataPoints.size() - 1; k++) {
-		myFile << itCoeff[4 * k] << ", " << itCoeff[4 * k + 1] << ", " << itCoeff[4 * k + 2] << ", " << itCoeff[4 * k + 3] << std::endl;
+		myFile << vdCoeff[4 * k] << ", " << vdCoeff[4 * k + 1] << ", " << vdCoeff[4 * k + 2] << ", " << vdCoeff[4 * k + 3] << std::endl;
 	}
 	myFile.close();
-	//Test 4 last check up
 
-	//should equal the SupportingPoint
+	vdCoeff = myDerivate.Coefficients();
+	myFile.open("derivate.txt");
+	for (int k = 0; k < vdDataPoints.size() - 1; k++) {
+		myFile << vdCoeff[3 * k] << ", " << vdCoeff[3 * k + 1] << ", " << vdCoeff[3 * k + 2] << std::endl;
+	}
+	myFile.close();
+	return;
+}
+//!Checks the general behavior of the code
+bool GeneralTest(){
+	//the following data is random.
+	std::vector<float> vdSupportingPoints{ -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+	std::vector<float> vdDataPoints{ 77,    80,    19,    49,    45,    65,    71,    76,    28,    68,    66,    17,12,    50,    96,    35,    59,    23,    76,    26,    51 };
+	std::vector<float> vdX = { -10,  float(1.5),  float(-7.898),float(3.3), float(3.3), float(9.9),float(-2.5),float(8.9),float(0.01),float(-4.3) };
+	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
+
 	std::cout << "At supportion Point 0, the calculated value should be 66: " << myPoly.Value(0) << std::endl;
 	//should get specific Value
 	std::cout << "At random Point x=0.5 the spline should interpolate ~40.9: " << myPoly.Value(0.5) << std::endl;
+	
 	//deviation test
 	std::vector<float> vdBreakPoints = { 0, 1 };
-	std::vector<float> vdCoeff = { 1,1,1};
+	std::vector<float> vdCoeff = { 1,1,1 };
 	int iOrder = 2;
-	IW_ITA_BASE_SPLINE::ITABase::CPiecewisePolynomial myPoly2 = ITABase::CPiecewisePolynomial(vdBreakPoints,vdCoeff,iOrder);
+	CPiecewisePolynomial myPoly2 = CPiecewisePolynomial(vdBreakPoints, vdCoeff, iOrder);
 	myPoly2 = myPoly2.Derivation();
-	std::cout << "The deviation of x^2+x+1 should be: " << myPoly2.getCoefficients()[0] << " * x + " << myPoly2.getCoefficients()[1] << std::endl;
+	std::cout << "The deviation of x^2+x+1 should be: " << myPoly2.Coefficients()[0] << " * x + " << myPoly2.Coefficients()[1] << std::endl;
 	std::cout << "so the new polynoial only got " << myPoly2.NumCoefficients() << " coefficients." << std::endl;
-	//should trhow exception
-	myPoly2.Value(2);
+		
+	//exceptions for Piecewise Polynoms
+	std::cout << "Testing the Value function with Argument out of it's range:" << std::endl;
+	try { myPoly2.Value(2); }
+	catch (ITAException& err) {
+		std::cout << err << std::endl;
+	}
 	
-	*/
-	
-	
+	//exceptions for spline
+	std::cout<<"Testing spline with to few Points:" << std::endl;
+	try {
+		std::vector<float> vdSupportingPoints{ -10, -9 };
+		std::vector<float> vdDataPoints{ 77,    80 };
+		myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
+	}
+	catch (ITAException& err) {
+		std::cout << err << std::endl;
+	}
+	std::cout << "Testing non matching dimensions:"<<std::endl;
+	try {
+		std::vector<float> vdSupportingPoints{ -10, -5 ,-1,0,3 };//5points
+		std::vector<float> vdDataPoints{ 77, 80,4,5,-4,-1 };//6 Points
+		myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
+	}
+	catch(ITAException& err){
+		std::cout << err << std::endl;
+	}
+	std::cout << "Testing with non ascending supportingPoints" << std::endl;
+	try {
+		std::vector<float> vdSupportingPoints{ -10, 5 ,-1,0,3};
+		std::vector<float> vdDataPoints{ 77, 80,4,5,-4 };
+		myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
+	}
+	catch (ITAException& err) {
+		std::cout << err << std::endl;
+	}
+	return true;
+}
+//! SplineTest.cpp consists of several Test for Speed, functionality and DataExport to MATLAB, to compare and plot splines
+int main(int iNumInArgs, char* pcInArgs[])
+{
+	std::cout << "Checking starts" << std::endl;
+	std::cout << "Test 1: general Test for functions" << std::endl << std::endl;
+	GeneralTest();
+	std::cout << std::endl << "Test 2: Speedtest" << std::endl << std::endl;
+	SpeedTest();
+
+	std::cout << "The next function will write 3 .txt files that need to be imported to MATLAB with the help of SplineTest.m" << std::endl;
+	Compare2MATLAB();
+
 	return 0;
 }
