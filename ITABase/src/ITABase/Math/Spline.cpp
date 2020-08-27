@@ -82,9 +82,15 @@ CPiecewisePolynomial Math::CubicSpline(const std::vector<float>& vdSupportingPoi
 	return CPiecewisePolynomial(vdSupportingPoints, vdCoefficients, iPolynomialOrder);
 }
 
-std::vector<float> Math::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, const std::vector<float>& vdCostumPoints)
+std::vector<float> Math::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, const std::vector<float>& vdEvalPoints)
 {
 	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
-	return myPoly.Value(vdCostumPoints);
+	return myPoly.Value(vdEvalPoints);
+}
+
+float Math::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, float dEvalPoint)
+{
+	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
+	return myPoly.Value(dEvalPoint);
 }
  
