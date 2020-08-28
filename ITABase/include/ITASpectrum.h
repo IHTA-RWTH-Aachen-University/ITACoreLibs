@@ -95,6 +95,14 @@ public:
 
 	//! Set entire values of the spectrum by extrapolating range
 	void SetValuesExtrapolated( const std::vector< float >& vfProvidedFrequencies, const std::vector< float >& vfProvidedValues, const int iStrategy = ITABase::InterpolationFunctions::NONE );
+
+
+	CITASpectrum& operator*=(const float rhs);
+	CITASpectrum& operator*=(const CITASpectrum& rhs);
+	CITASpectrum& operator+=(const float rhs);
+	CITASpectrum& operator+=(const CITASpectrum& rhs);
+	CITASpectrum& operator-=(const float rhs);
+	CITASpectrum& operator-=(const CITASpectrum& rhs);
 	
 protected:
 	std::vector< float > m_vfValues; //!< Scalar spectrum values of any kind

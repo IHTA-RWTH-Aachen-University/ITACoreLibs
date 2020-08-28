@@ -194,6 +194,39 @@ void CITASpectrum::SetValuesExtrapolated( const std::vector< float >& vfProvided
 	}
 }
 
+
+CITASpectrum& CITASpectrum::operator*=(const float rhs)
+{
+	this->Multiply(rhs);
+	return *this;
+}
+CITASpectrum& CITASpectrum::operator*=(const CITASpectrum& rhs)
+{
+	this->Multiply(rhs);
+	return *this;
+}
+CITASpectrum& CITASpectrum::operator+=(const float rhs)
+{
+	this->Add(rhs);
+	return *this;
+}
+CITASpectrum& CITASpectrum::operator+=(const CITASpectrum& rhs)
+{
+	this->Add(rhs);
+	return *this;
+}
+CITASpectrum& CITASpectrum::operator-=(const float rhs)
+{
+	(*this) += (-rhs);
+	return *this;
+}
+CITASpectrum& CITASpectrum::operator-=(const CITASpectrum& rhs)
+{
+	this->Sub(rhs);
+	return *this;
+}
+
+
 std::ostream& operator<<( std::ostream& os, const CITASpectrum& oSpectrum )
 {
 	std::string sName = "Unnamed spectrum";
