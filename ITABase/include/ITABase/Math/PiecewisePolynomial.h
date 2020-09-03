@@ -54,12 +54,12 @@ namespace ITABase
 			//! Returns the Coefficients of that Polynom. Sorted according to ascending intervals [a0, b0, c0, d0, a1, b1, c1, d1]
 			inline const std::vector<float>& Coefficients() const { return vdCoefficients; };
 
-			//! Evaluate the piecewise polynomial at a given x value.
-			float Value(const float& xValue) const;
-			//! Evaluates the piecewise polynomial at all given x values.
-			std::vector<float> Value(const std::vector<float>& vdXValues) const;
-			//! Finds the index of Interval at a given x value
-			int IntervalIndex(const float xValue) const;
+			//! Evaluate the piecewise polynomial at a given x value. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
+			float Value(const float& xValue, bool bExtrapolate = false) const;
+			//! Evaluates the piecewise polynomial at all given x values. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
+			std::vector<float> Value(const std::vector<float>& vdXValues, bool bExtrapolate = false) const;
+			//! Finds the index of Interval at a given x value. If extrapolation is desired, it will return -1 for xValue outsite the breakpoints
+			int IntervalIndex(const float xValue, bool bExtrapolate = false) const;
 			//! Return a piecewise polynomial containing the derivations of the polynomials of this one
 			CPiecewisePolynomial Derivation() const;
 

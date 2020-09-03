@@ -27,41 +27,52 @@ CPiecewisePolynomial::CPiecewisePolynomial(const std::vector<float>& vdBreakPoin
 
 }
 
-float CPiecewisePolynomial::Value(const float & xValue) const
+float CPiecewisePolynomial::Value(const float & xValue, bool bExtrapolate) const
 {
 	//a(x-x0)^(n) + b(x-x0)^(n-1) + c(x-x0)^(n-2) +...
-	int iInterval = IntervalIndex(xValue);
+	int iInterval = IntervalIndex(xValue, bExtrapolate);
+	
+
+	if (iInterval == -1) {//out of bounds
+		CPiecewisePolynomial ppDerivative = this->Derivation();
+		if (xValue < vdBreakPoints[0]) iInterval = 0;
+		else iInterval = NumIntervals();
+		
+		float fX0 = vdBreakPoints[iInterval];
+		return ppDerivative.Value(fX0) * ( xValue - fX0) + this->Value(fX0); //y=m(x-x0)+d
+	}
+	//inside bounds
 	std::vector<float>::const_iterator itCoef = CoefficientsOfInterval(iInterval);
 	const float x0 = vdBreakPoints[iInterval];
 	float fResult = 0;
-
-	for (int idx = 0; idx <= iOrder;  idx++) {
+	for (int idx = 0; idx <= iOrder;  idx++) { //adding up the parts of the polynomial
 		fResult += itCoef[idx] * pow(xValue - x0, iOrder - idx);
 	}
 	return fResult;
 }
 
-std::vector<float> CPiecewisePolynomial::Value(const std::vector<float>& vdXValues) const
+std::vector<float> CPiecewisePolynomial::Value(const std::vector<float>& vdXValues, bool bExtrapolate) const
 {
 	std::vector<float> result(vdXValues.size());
 	for (int i = 0; i < vdXValues.size(); i++)
-		result[i] = Value(vdXValues[i]);
+		result[i] = Value(vdXValues[i], bExtrapolate);
 	return result;
 }
 
-int CPiecewisePolynomial::IntervalIndex(const float xValue) const
+int CPiecewisePolynomial::IntervalIndex(const float xValue, bool bExtrapolate) const
 {
 	if (xValue < vdBreakPoints[0] || xValue > vdBreakPoints[NumIntervals()])
-		ITA_EXCEPT_INVALID_PARAMETER("xValue is out of bounds");
+		if (bExtrapolate) return -1;
+		else ITA_EXCEPT_INVALID_PARAMETER("xValue is out of bounds");
 	for (int i = 1; i < vdBreakPoints.size(); i++) {
 		if (vdBreakPoints[i] > xValue)
 			return i - 1;
 	}
+	return NumIntervals()-1; //last possibility is xValue == last BreakPoint --> xValue in last interval
 }
 
 CPiecewisePolynomial CPiecewisePolynomial::Derivation() const
 {
-	//TODO: Check if this works correctly
 	const int iNewOrder = std::max(0, iOrder - 1);						// Minimum order is zero
 	const int iNewNumCoefficients = std::max(1, NumCoefficients() - 1);	// At least one coefficient
 

@@ -97,22 +97,26 @@ bool GeneralTest(){
 	//should get specific Value
 	std::cout << "At random Point x=0.5 the spline should interpolate ~40.9: " << myPoly.Value(0.5) << std::endl;
 	
-	//deviation test
+	
 	std::vector<float> vdBreakPoints = { 0, 1 };
 	std::vector<float> vdCoeff = { 1,1,1 };
 	int iOrder = 2;
 	CPiecewisePolynomial myPoly2 = CPiecewisePolynomial(vdBreakPoints, vdCoeff, iOrder);
-	myPoly2 = myPoly2.Derivation();
-	std::cout << "The deviation of x^2+x+1 should be: " << myPoly2.Coefficients()[0] << " * x + " << myPoly2.Coefficients()[1] << std::endl;
-	std::cout << "so the new polynoial only got " << myPoly2.NumCoefficients() << " coefficients." << std::endl;
+	
+	//deviation test
+	CPiecewisePolynomial myPoly3 = myPoly2.Derivation();
+	std::cout << "The deviation of x^2+x+1 should be: " << myPoly3.Coefficients()[0] << " * x + " << myPoly3.Coefficients()[1] << std::endl;
+	std::cout << "so the new polynoial only got " << myPoly3.NumCoefficients() << " coefficients." << std::endl;
 		
 	//exceptions for Piecewise Polynoms
-	std::cout << "Testing the Value function with Argument out of it's range:" << std::endl;
-	try { myPoly2.Value(2); }
+	std::cout << "Testing the Value function with Argument out of it's range, without extrapolation:" << std::endl;
+	try { myPoly2.Value(-2); }
 	catch (ITAException& err) {
 		std::cout << err << std::endl;
 	}
-	
+	std::cout << "Testing the Value function with Arguments out of it's range, with extrapolation:" << std::endl;
+	std::cout << "At -2, the calculated value should be -1: " << myPoly2.Value(-2,true) << std::endl;
+	std::cout << "At 2, the calculated value should be 6: " << myPoly2.Value(2, true) << std::endl;
 	//exceptions for spline
 	std::cout<<"Testing spline with to few Points:" << std::endl;
 	try {
