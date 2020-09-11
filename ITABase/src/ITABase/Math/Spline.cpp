@@ -6,8 +6,29 @@
 
 using namespace ITABase;
 using namespace ITABase::Math;
+//basic Constructors
 
-CPiecewisePolynomial Math::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints)
+CPiecewisePolynomial CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints)
+{
+	//Typecasting upwards to doubles
+	auto doubles_SupportingPoints = std::vector<double>(vdSupportingPoints.begin(), vdSupportingPoints.end());
+	auto doubles_DataPoints = std::vector<double>(vdDataPoints.begin(), vdDataPoints.end());
+	return CubicSpline(doubles_SupportingPoints, doubles_DataPoints);//Constructor working with doubles
+}
+CPiecewisePolynomial CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<double>& vdDataPoints)
+{
+	//Typecasting upwards to doubles
+	auto doubles_SupportingPoints = std::vector<double>(vdSupportingPoints.begin(), vdSupportingPoints.end());
+	return CubicSpline(doubles_SupportingPoints, vdDataPoints);//Constructor working with doubles
+}
+CPiecewisePolynomial CubicSpline(const std::vector<double>& vdSupportingPoints, const std::vector<float>& vdDataPoints)
+{
+	//Typecasting upwards to doubles
+	auto doubles_DataPoints = std::vector<double>(vdDataPoints.begin(), vdDataPoints.end());
+	return CubicSpline(vdSupportingPoints, doubles_DataPoints);//Constructor working with doubles
+}
+
+CPiecewisePolynomial ITABase::Math::CubicSpline(const std::vector<double>& vdSupportingPoints, const std::vector<double>& vdDataPoints)
 {
 	/*setUp the bandmatrix M with the the h values. The vector with the coefficent b is called b.
 		The vector with the linear approximations on the right hand side is called r.
@@ -25,7 +46,7 @@ CPiecewisePolynomial Math::CubicSpline(const std::vector<float>& vdSupportingPoi
 	//Calculate h_i, formular 1.27b
 	const int iPolynomialOrder = 3;
 	const int iPoints = vdSupportingPoints.size();
-	std::vector<float> vdH(iPoints - 1);
+	std::vector<double> vdH(iPoints - 1);
 
 	for (int i = 0; i < iPoints - 1; i++) {
 		vdH[i] = vdSupportingPoints[i + 1] - vdSupportingPoints[i];
@@ -35,7 +56,7 @@ CPiecewisePolynomial Math::CubicSpline(const std::vector<float>& vdSupportingPoi
 	}
 
 	//SetUp the band matrix with lower, middle and upper diagonals. momentary only natural splines
-	std::vector<float> vdLower(iPoints - 3), vdMiddle(iPoints - 2), vdUpper(iPoints - 3);
+	std::vector<double> vdLower(iPoints - 3), vdMiddle(iPoints - 2), vdUpper(iPoints - 3);
 	for (int i = 0; i < iPoints - 3; i++) {
 		vdLower[i] = vdH[i + 1];
 	}
@@ -47,17 +68,17 @@ CPiecewisePolynomial Math::CubicSpline(const std::vector<float>& vdSupportingPoi
 
 	//excitation vector
 	//TODO only for natural splines with S0=S_iPoints = 0
-	std::vector<float> vdR(iPoints - 2);
+	std::vector<double> vdR(iPoints - 2);
 	for (int i = 0; i < iPoints - 2; i++)
 		vdR[i] = 3 * ((vdDataPoints[i + 2] - vdDataPoints[i + 1]) / vdH[i + 1] - (vdDataPoints[i + 1] - vdDataPoints[i]) / vdH[i]);
 
 	//solve bandmatrix and get the other coefficients
-	std::vector<float> vdB = BandmatrixSolver(vdLower, vdMiddle, vdUpper, vdR);
+	std::vector<double> vdB = BandmatrixSolver(vdLower, vdMiddle, vdUpper, vdR);
 	vdB.insert(vdB.begin(), 0.0);
 
-	std::vector<float> vdA(iPoints - 1);
-	std::vector<float> vdC(iPoints - 1);
-	std::vector<float> vdD(iPoints - 1);
+	std::vector<double> vdA(iPoints - 1);
+	std::vector<double> vdC(iPoints - 1);
+	std::vector<double> vdD(iPoints - 1);
 
 	vdB.push_back(0.0);//for ease of loop
 	for (int i = 0; i < iPoints - 1; i++) {
@@ -70,7 +91,7 @@ CPiecewisePolynomial Math::CubicSpline(const std::vector<float>& vdSupportingPoi
 
 	//sort for Constructor CPiecewisePolynomial
 	int iCoefficients = (iPoints - 1) * (iPolynomialOrder + 1);
-	std::vector<float> vdCoefficients(iCoefficients);
+	std::vector<double> vdCoefficients(iCoefficients);
 	int k = 0;
 	for (int k = 0; k < iPoints - 1; k++) {
 		vdCoefficients[4 * k] = vdA[k];
@@ -81,16 +102,25 @@ CPiecewisePolynomial Math::CubicSpline(const std::vector<float>& vdSupportingPoi
 
 	return CPiecewisePolynomial(vdSupportingPoints, vdCoefficients, iPolynomialOrder);
 }
+//Constructors with vectors
 
-std::vector<float> Math::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, const std::vector<float>& vdEvalPoints)
+std::vector<double> CubicSpline(const std::vector<double>& vdSupportingPoints, const std::vector<double>& vdDataPoints, const std::vector<double>& vdEvalPoints)
+{
+
+	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
+	return myPoly.Value(vdEvalPoints);
+}
+/*
+std::vector<double> CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, const std::vector<float>& vdEvalPoints)
 {
 	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
 	return myPoly.Value(vdEvalPoints);
 }
 
-float Math::CubicSpline(const std::vector<float>& vdSupportingPoints, const std::vector<float>& vdDataPoints, float dEvalPoint)
+//Constructor for impatient users ;)
+float Math::CubicSpline(const std::vector<double>& vdSupportingPoints, const std::vector<double>& vdDataPoints, double dEvalPoint)
 {
 	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
 	return myPoly.Value(dEvalPoint);
 }
- 
+*/

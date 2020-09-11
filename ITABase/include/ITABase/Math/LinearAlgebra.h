@@ -32,7 +32,7 @@ namespace ITABase
 		* with M is a Matrix with only the 3 main diagonals nonequal zero, e the known excitation vector and x the vector of unknown variables.
 		* Since the matrix dimension is n x n the excitatio, the middle and the returned vector are n elements big. Therefore the lower and the upper diagonale needs to have a length of n-1.
 		*/
-		ITA_BASE_API std::vector<float> BandmatrixSolver(const std::vector<float>& vdLower, const std::vector<float>& vdMiddle, const std::vector<float>& vdUpper, const std::vector<float>& vdExcitation);
+		ITA_BASE_API std::vector<double> BandmatrixSolver(const std::vector<double>& vdLower, const std::vector<double>& vdMiddle, const std::vector<double>& vdUpper, const std::vector<double>& vdExcitation);
 	}
 }
 

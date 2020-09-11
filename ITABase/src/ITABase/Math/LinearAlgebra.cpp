@@ -5,7 +5,7 @@
 
 using namespace ITABase;
 
- std::vector<float> Math::BandmatrixSolver(const std::vector<float>& vdLower, const std::vector<float>& vdMiddle, const std::vector<float>& vdUpper, const std::vector<float>& vdExcitation)
+ std::vector<double> Math::BandmatrixSolver(const std::vector<double>& vdLower, const std::vector<double>& vdMiddle, const std::vector<double>& vdUpper, const std::vector<double>& vdExcitation)
 {
 	//solving bandmatrix with Thomas Algorithm. Implementation according to "numerical recipees in C", William H. Press -2nd edition 1992, ISBN 0-521-43108-5, page 51
 
@@ -16,9 +16,9 @@ using namespace ITABase;
 
 	const int iNum = vdMiddle.size();
 
-	std::vector<float> vdGamma(iNum);
-	float fBeta = vdMiddle[0];
-	std::vector<float> vdSolution(iNum); //
+	std::vector<double> vdGamma(iNum);
+	double fBeta = vdMiddle[0];
+	std::vector<double> vdSolution(iNum); //
 
 	vdSolution[0] = vdExcitation[0] / vdMiddle[0];
 	for (int idx = 1; idx < iNum; idx++) {

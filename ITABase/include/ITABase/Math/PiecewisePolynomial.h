@@ -41,7 +41,7 @@ namespace ITABase
 		class ITA_BASE_API CPiecewisePolynomial
 		{
 		public:
-			CPiecewisePolynomial(const std::vector<float>& vdBreakPoints, const std::vector<float>& vdCoeffs, const int iOrder);
+			CPiecewisePolynomial(const std::vector<double>& vdBreakPoints, const std::vector<double>& vdCoeffs, const int iOrder);
 
 			//! Returns the polynomial order
 			inline int Order() const { return iOrder; };
@@ -50,16 +50,26 @@ namespace ITABase
 			//! Returns the number of coefficients for a single polynomial
 			inline int NumCoefficients() const { return Order() + 1; };
 			//! Returns the break points defining the intervals for the polynomials
-			inline const std::vector<float>& BreakPoints() const { return vdBreakPoints; };
+			inline const std::vector<double>& BreakPoints() const { return vdBreakPoints; };
 			//! Returns the Coefficients of that Polynom. Sorted according to ascending intervals [a0, b0, c0, d0, a1, b1, c1, d1]
-			inline const std::vector<float>& Coefficients() const { return vdCoefficients; };
+			inline const std::vector<double>& Coefficients() const { return vdCoefficients; };
 
 			//! Evaluate the piecewise polynomial at a given x value. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
-			float Value(const float& xValue, bool bExtrapolate = false) const;
+			double Value(const double& xValue, bool bExtrapolate = false) const;
+			//! Evaluate the piecewise polynomial at a given x value. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
+			double Value(const float& xValue, bool bExtrapolate = false) const;
+			
 			//! Evaluates the piecewise polynomial at all given x values. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
-			std::vector<float> Value(const std::vector<float>& vdXValues, bool bExtrapolate = false) const;
+			std::vector<double> Value(const std::vector<double>& vdXValues, bool bExtrapolate = false) const;
+			//! Evaluates the piecewise polynomial at all given x values. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
+			std::vector<double> Value(const std::vector<float>& vdXValues, bool bExtrapolate = false) const;
+
+			
+			//! Finds the index of Interval at a given x value. If extrapolation is desired, it will return -1 for xValue outsite the breakpoints
+			int IntervalIndex(const double xValue, bool bExtrapolate = false) const;
 			//! Finds the index of Interval at a given x value. If extrapolation is desired, it will return -1 for xValue outsite the breakpoints
 			int IntervalIndex(const float xValue, bool bExtrapolate = false) const;
+
 			//! Return a piecewise polynomial containing the derivations of the polynomials of this one
 			CPiecewisePolynomial Derivation() const;
 
@@ -69,13 +79,13 @@ namespace ITABase
 			  * The iterator ending this set of coefficients is then:
 			  * std::vector<float>::const_iterator itEnd = itStart + NumCoefficients();
 			  */
-			std::vector<float>::const_iterator CoefficientsOfInterval(const int idxInterval) const;
+			std::vector<double>::const_iterator CoefficientsOfInterval(const int idxInterval) const;
 
 		private:
 			//! Order of polynomials
 			int iOrder;
 			//! Vector with break points. Defines the interval for each polynomial.
-			std::vector<float> vdBreakPoints;
+			std::vector<double> vdBreakPoints;
 			//! Vector with all coefficients. Represents a 2D matrix: First dimension = number of intervals (pieces), second dimension = number of coefficients (order+1).
 			/**
 			  * The Coefficients are arranged in groups for each interval (piece) starting the coefficient of highest order. Example:
@@ -83,7 +93,7 @@ namespace ITABase
 			  * The coefficients for interval 1 represent the following polynomial:
 			  * f(x) = a1(x−x1)^3 + b1(x−x1)^2 + c1(x−x1) + d1
 			  */
-			std::vector<float> vdCoefficients;
+			std::vector<double> vdCoefficients;
 		};
 	}
 }

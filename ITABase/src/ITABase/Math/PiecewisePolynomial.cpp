@@ -9,7 +9,7 @@
 using namespace ITABase;
 using namespace ITABase::Math;
 
-CPiecewisePolynomial::CPiecewisePolynomial(const std::vector<float>& vdBreakPoints, const std::vector<float>& vdCoeffs, const int iOrder)
+CPiecewisePolynomial::CPiecewisePolynomial(const std::vector<double>& vdBreakPoints, const std::vector<double>& vdCoeffs, const int iOrder)
 	: iOrder(iOrder)
 	, vdBreakPoints(vdBreakPoints)
 	, vdCoefficients(vdCoeffs)
@@ -26,8 +26,7 @@ CPiecewisePolynomial::CPiecewisePolynomial(const std::vector<float>& vdBreakPoin
 		ITA_EXCEPT_INVALID_PARAMETER("Invalid number of coefficients: Expected " + std::to_string(nCoeffs) + " but got " + std::to_string(vdCoeffs.size()) + ".");
 
 }
-
-float CPiecewisePolynomial::Value(const float & xValue, bool bExtrapolate) const
+double CPiecewisePolynomial::Value(const double & xValue, bool bExtrapolate) const
 {
 	//a(x-x0)^(n) + b(x-x0)^(n-1) + c(x-x0)^(n-2) +...
 	int iInterval = IntervalIndex(xValue, bExtrapolate);
@@ -38,28 +37,35 @@ float CPiecewisePolynomial::Value(const float & xValue, bool bExtrapolate) const
 		if (xValue < vdBreakPoints[0]) iInterval = 0;
 		else iInterval = NumIntervals();
 		
-		float fX0 = vdBreakPoints[iInterval];
+		double fX0 = vdBreakPoints[iInterval];
 		return ppDerivative.Value(fX0) * ( xValue - fX0) + this->Value(fX0); //y=m(x-x0)+d
 	}
 	//inside bounds
-	std::vector<float>::const_iterator itCoef = CoefficientsOfInterval(iInterval);
-	const float x0 = vdBreakPoints[iInterval];
-	float fResult = 0;
+	std::vector<double>::const_iterator itCoef = CoefficientsOfInterval(iInterval);
+	const double x0 = vdBreakPoints[iInterval];
+	double fResult = 0;
 	for (int idx = 0; idx <= iOrder;  idx++) { //adding up the parts of the polynomial
 		fResult += itCoef[idx] * pow(xValue - x0, iOrder - idx);
 	}
 	return fResult;
 }
-
-std::vector<float> CPiecewisePolynomial::Value(const std::vector<float>& vdXValues, bool bExtrapolate) const
+double CPiecewisePolynomial::Value(const float& xValue, bool bExtrapolate) const
 {
-	std::vector<float> result(vdXValues.size());
+	return Value(float(xValue), bExtrapolate);
+}
+std::vector<double> CPiecewisePolynomial::Value(const std::vector<double>& vdXValues, bool bExtrapolate) const
+{
+	std::vector<double> result(vdXValues.size());
 	for (int i = 0; i < vdXValues.size(); i++)
 		result[i] = Value(vdXValues[i], bExtrapolate);
 	return result;
 }
-
-int CPiecewisePolynomial::IntervalIndex(const float xValue, bool bExtrapolate) const
+std::vector<double>  CPiecewisePolynomial::Value(const std::vector<float>& vdXValues, bool bExtrapolate) const
+{
+	auto doubles_xValues = std::vector<double>(vdXValues.begin(), vdXValues.end());
+	return Value(doubles_xValues, bExtrapolate);
+}
+int CPiecewisePolynomial::IntervalIndex(const double xValue, bool bExtrapolate) const
 {
 	if (xValue < vdBreakPoints[0] || xValue > vdBreakPoints[NumIntervals()])
 		if (bExtrapolate) return -1;
@@ -71,12 +77,17 @@ int CPiecewisePolynomial::IntervalIndex(const float xValue, bool bExtrapolate) c
 	return NumIntervals()-1; //last possibility is xValue == last BreakPoint --> xValue in last interval
 }
 
+int CPiecewisePolynomial::IntervalIndex(const float xValue, bool bExtrapolate) const
+{
+	return IntervalIndex(double(xValue), bExtrapolate);
+}
+
 CPiecewisePolynomial CPiecewisePolynomial::Derivation() const
 {
 	const int iNewOrder = std::max(0, iOrder - 1);						// Minimum order is zero
 	const int iNewNumCoefficients = std::max(1, NumCoefficients() - 1);	// At least one coefficient
 
-	std::vector<float> vdNewCoeffs( NumIntervals() * iNewNumCoefficients, 0.0);
+	std::vector<double> vdNewCoeffs( NumIntervals() * iNewNumCoefficients, 0.0);
 	for (int idxPiece = 0; idxPiece < NumIntervals(); idxPiece++)
 	{
 		for (int idxCoeff = 0; idxCoeff < iOrder; idxCoeff++)
@@ -91,7 +102,7 @@ CPiecewisePolynomial CPiecewisePolynomial::Derivation() const
 	return CPiecewisePolynomial(vdBreakPoints, vdNewCoeffs, iNewOrder);
 }
 
-std::vector<float>::const_iterator CPiecewisePolynomial::CoefficientsOfInterval(const int idxInterval) const
+std::vector<double>::const_iterator CPiecewisePolynomial::CoefficientsOfInterval(const int idxInterval) const
 {
 	if (idxInterval < 0 || idxInterval >= NumIntervals())
 		ITA_EXCEPT_INVALID_PARAMETER("Index for interval is out of bounds.");
