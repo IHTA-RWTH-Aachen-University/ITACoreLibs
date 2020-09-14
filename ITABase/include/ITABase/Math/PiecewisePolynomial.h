@@ -37,12 +37,14 @@ namespace ITABase
 		  * Coefficients [a0, b0, c0, d0, a1, b1, c1, d1] belong to interval 0 [x0, x1] and interval 1 [x1, x2] respectively.
 		  * The coefficients for interval 1 represent the following polynomial of order 3:
 		  * f(x) = a1(x−x1)^3 + b1(x−x1)^2 + c1(x−x1) + d1
+		  *
+		  * All data is internally computed as values of type double. Nevertheless there are overloaded functions for input of type float. These are converted internally.  
 		  */
 		class ITA_BASE_API CPiecewisePolynomial
 		{
 		public:
 			CPiecewisePolynomial(const std::vector<double>& vdBreakPoints, const std::vector<double>& vdCoeffs, const int iOrder);
-
+			CPiecewisePolynomial(const std::vector<float>& vdBreakPnts, const std::vector<float>& vdCoeffs, const int iOrder);
 			//! Returns the polynomial order
 			inline int Order() const { return iOrder; };
 			//! Returns the number of intervals (pieces) between break points
