@@ -43,8 +43,10 @@ namespace ITABase
 		class ITA_BASE_API CPiecewisePolynomial
 		{
 		public:
+			//! Main constructor using double vectors of break points and coefficients for the intervals between breakpoints to define a piecewise polynomial
 			CPiecewisePolynomial(const std::vector<double>& vdBreakPoints, const std::vector<double>& vdCoeffs, const int iOrder);
-			CPiecewisePolynomial(const std::vector<float>& vdBreakPnts, const std::vector<float>& vdCoeffs, const int iOrder);
+			//! Constructor using float vectors, which are internally converted to double vectors
+			CPiecewisePolynomial(const std::vector<float>& vdBreakPoints, const std::vector<float>& vdCoeffs, const int iOrder);
 			//! Returns the polynomial order
 			inline int Order() const { return iOrder; };
 			//! Returns the number of intervals (pieces) between break points
@@ -58,13 +60,11 @@ namespace ITABase
 
 			//! Evaluate the piecewise polynomial at a given x value. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
 			double Value(const double& xValue, bool bExtrapolate = false) const;
-			//! Evaluate the piecewise polynomial at a given x value. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
-			double Value(const float& xValue, bool bExtrapolate = false) const;
 			
 			//! Evaluates the piecewise polynomial at all given x values. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
 			std::vector<double> Value(const std::vector<double>& vdXValues, bool bExtrapolate = false) const;
 			//! Evaluates the piecewise polynomial at all given x values. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
-			std::vector<double> Value(const std::vector<float>& vdXValues, bool bExtrapolate = false) const;
+			std::vector<double> Value(const std::vector<float>& vfXValues, bool bExtrapolate = false) const;
 
 			
 			//! Finds the index of Interval at a given x value. If extrapolation is desired, it will return -1 for xValue outsite the breakpoints
