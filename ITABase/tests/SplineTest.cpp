@@ -127,9 +127,9 @@ bool GeneralTest(){
 
 	std::cout << "-------Starting with FLOAT values-------" << std::endl << std::endl;
 
-	std::cout << "At supportion Point 0, the calculated value should be 66: " << myPoly.Value(float(0)) << std::endl;
+	std::cout << "At supportion Point 0, the calculated value should be 66: " << myPoly.Evaluate(float(0)) << std::endl;
 	//should get specific Value
-	std::cout << "At random Point x=0.5 the spline should interpolate ~40.9: " << myPoly.Value(float(0.5)) << std::endl;
+	std::cout << "At random Point x=0.5 the spline should interpolate ~40.9: " << myPoly.Evaluate(float(0.5)) << std::endl;
 	
 	
 	std::vector<float> vfBreakPoints = { 0, 1 };
@@ -149,7 +149,7 @@ bool GeneralTest(){
 	//exceptions for Piecewise Polynoms
 	std::cout << "Testing the Value function with Argument out of it's range, without extrapolation:" << std::endl;
 	bool ok = false;
-	try { myPoly2.Value(float(-2)); }
+	try { myPoly2.Evaluate(float(-2)); }
 	catch (ITAException& err) {
 		ok = true;
 		std::cout << err;
@@ -159,8 +159,8 @@ bool GeneralTest(){
 	std::cout << std::endl << std::endl;
 
 	std::cout << "Testing the Value function with Arguments out of it's range, with extrapolation:" << std::endl;
-	std::cout << "At -2, the calculated value should be -1: " << myPoly2.Value(float(-2),true) << std::endl;
-	std::cout << "At 2, the calculated value should be 6: " << myPoly2.Value(float(2), true) << std::endl;
+	std::cout << "At -2, the calculated value should be -1: " << myPoly2.Evaluate(float(-2),true) << std::endl;
+	std::cout << "At 2, the calculated value should be 6: " << myPoly2.Evaluate(float(2), true) << std::endl;
 	std::cout << std::endl;
 
 	//exceptions for spline
@@ -222,9 +222,9 @@ bool GeneralTest(){
 
 	std::cout<<std::endl << "-------continuing with DOUBLE values-------" << std::endl << std::endl;
 
-	std::cout << "At supportion Point 0, the calculated value should be 66: " << myPoly_double.Value(0.0) << std::endl;
+	std::cout << "At supportion Point 0, the calculated value should be 66: " << myPoly_double.Evaluate(0.0) << std::endl;
 	//should get specific Value
-	std::cout << "At random Point x=0.5 the spline should interpolate ~40.9: " << myPoly_double.Value(0.5) << std::endl;
+	std::cout << "At random Point x=0.5 the spline should interpolate ~40.9: " << myPoly_double.Evaluate(0.5) << std::endl;
 
 
 	std::vector<double> vdBreakPoints_double = { 0, 1 };
@@ -239,13 +239,13 @@ bool GeneralTest(){
 
 	//exceptions for Piecewise Polynoms
 	std::cout << "Testing the Value function with Argument out of it's range, without extrapolation:" << std::endl;
-	try { myPoly2_double.Value(-2.0); }
+	try { myPoly2_double.Evaluate(-2.0); }
 	catch (ITAException& err) {
 		std::cout << err << std::endl;
 	}
 	std::cout << "Testing the Value function with Arguments out of it's range, with extrapolation:" << std::endl;
-	std::cout << "At -2, the calculated value should be -1: " << myPoly2_double.Value(-2.0, true) << std::endl;
-	std::cout << "At 2, the calculated value should be 6: " << myPoly2_double.Value(2.0, true) << std::endl;
+	std::cout << "At -2, the calculated value should be -1: " << myPoly2_double.Evaluate(-2.0, true) << std::endl;
+	std::cout << "At 2, the calculated value should be 6: " << myPoly2_double.Evaluate(2.0, true) << std::endl;
 	//exceptions for spline
 	std::cout << "Testing spline with to few Points:" << std::endl;
 	try {

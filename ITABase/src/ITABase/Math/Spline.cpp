@@ -108,24 +108,24 @@ CPiecewisePolynomial ITABase::Math::CubicSpline(const std::vector<double>& vdSup
 std::vector<double> ITABase::Math::CubicSpline(const std::vector<double>& vdSupportingPoints, const std::vector<double>& vdDataPoints, const std::vector<double>& vdEvalPoints)
 {
 	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
-	return myPoly.Value( vdEvalPoints );
+	return myPoly.Evaluate( vdEvalPoints );
 }
 
 std::vector<double> ITABase::Math::CubicSpline(const std::vector<float>& vfSupportingPoints, const std::vector<float>& vfDataPoints, const std::vector<float>& vfEvalPoints)
 {
 	CPiecewisePolynomial myPoly = CubicSpline(vfSupportingPoints, vfDataPoints);
-	return myPoly.Value( vfEvalPoints );
+	return myPoly.Evaluate( vfEvalPoints );
 }
 
 double ITABase::Math::CubicSpline(const std::vector<double>& vdSupportingPoints, const std::vector<double>& vdDataPoints, double dEvalPoint)
 {
 	CPiecewisePolynomial myPoly = CubicSpline(vdSupportingPoints, vdDataPoints);
-	return myPoly.Value( dEvalPoint );
+	return myPoly.Evaluate( dEvalPoint );
 }
 float ITABase::Math::CubicSpline(const std::vector<float>& vfSupportingPoints, const std::vector<float>& vfDataPoints, float fEvalPoint)
 {
 	CPiecewisePolynomial myPoly = CubicSpline(vfSupportingPoints, vfDataPoints);
-	return float( myPoly.Value(fEvalPoint) );
+	return float( myPoly.Evaluate(fEvalPoint) );
 }
 
 

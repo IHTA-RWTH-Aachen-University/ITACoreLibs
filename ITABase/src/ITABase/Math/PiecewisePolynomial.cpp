@@ -32,7 +32,7 @@ CPiecewisePolynomial::CPiecewisePolynomial(const std::vector<float>& vfBreakPoin
 }
 
 
-double CPiecewisePolynomial::Value(const double & xValue, bool bExtrapolate) const
+double CPiecewisePolynomial::Evaluate(const double & xValue, bool bExtrapolate) const
 {
 	//a(x-x0)^(n) + b(x-x0)^(n-1) + c(x-x0)^(n-2) +...
 	int iInterval = IntervalIndex(xValue, bExtrapolate);
@@ -44,7 +44,7 @@ double CPiecewisePolynomial::Value(const double & xValue, bool bExtrapolate) con
 		else iInterval = NumIntervals();
 		
 		double fX0 = vdBreakPoints[iInterval];
-		return ppDerivative.Value(fX0) * ( xValue - fX0) + this->Value(fX0); //y=m(x-x0)+d
+		return ppDerivative.Evaluate(fX0) * ( xValue - fX0) + this->Evaluate(fX0); //y=m(x-x0)+d
 	}
 
 	//inside bounds
@@ -56,18 +56,18 @@ double CPiecewisePolynomial::Value(const double & xValue, bool bExtrapolate) con
 	}
 	return fResult;
 }
-std::vector<double> CPiecewisePolynomial::Value(const std::vector<double>& vdXValues, bool bExtrapolate) const
+std::vector<double> CPiecewisePolynomial::Evaluate(const std::vector<double>& vdXValues, bool bExtrapolate) const
 {
 	std::vector<double> result(vdXValues.size());
 	for (int i = 0; i < vdXValues.size(); i++)
-		result[i] = Value(vdXValues[i], bExtrapolate);
+		result[i] = Evaluate(vdXValues[i], bExtrapolate);
 	return result;
 }
-std::vector<double> CPiecewisePolynomial::Value(const std::vector<float>& vfXValues, bool bExtrapolate) const
+std::vector<double> CPiecewisePolynomial::Evaluate(const std::vector<float>& vfXValues, bool bExtrapolate) const
 {
 	std::vector<double> result(vfXValues.size());
 	for (int i = 0; i < vfXValues.size(); i++)
-		result[i] = Value(vfXValues[i], bExtrapolate);
+		result[i] = Evaluate(vfXValues[i], bExtrapolate);
 	return result;
 }
 

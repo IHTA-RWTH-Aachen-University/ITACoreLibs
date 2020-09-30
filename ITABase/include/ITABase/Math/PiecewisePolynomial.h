@@ -58,13 +58,13 @@ namespace ITABase
 			//! Returns the Coefficients of that Polynom. Sorted according to ascending intervals [a0, b0, c0, d0, a1, b1, c1, d1]
 			inline const std::vector<double>& Coefficients() const { return vdCoefficients; };
 
-			//! Evaluate the piecewise polynomial at a given x value. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
-			double Value(const double& xValue, bool bExtrapolate = false) const;
+			//! Evaluates the piecewise polynomial at a given x value. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
+			double Evaluate(const double& xValue, bool bExtrapolate = false) const;
 			
 			//! Evaluates the piecewise polynomial at all given x values. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
-			std::vector<double> Value(const std::vector<double>& vdXValues, bool bExtrapolate = false) const;
+			std::vector<double> Evaluate(const std::vector<double>& vdXValues, bool bExtrapolate = false) const;
 			//! Evaluates the piecewise polynomial at all given x values. If desired, xValues from outsite the breakpoints can be extrapolated linearly.
-			std::vector<double> Value(const std::vector<float>& vfXValues, bool bExtrapolate = false) const;
+			std::vector<double> Evaluate(const std::vector<float>& vfXValues, bool bExtrapolate = false) const;
 
 			
 			//! Finds the index of Interval at a given x value. If extrapolation is desired, it will return -1 for xValue outsite the breakpoints
