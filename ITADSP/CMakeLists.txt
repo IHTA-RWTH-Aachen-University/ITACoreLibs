@@ -39,6 +39,7 @@ set( ITADSPHeader
 	"include/ITAIIRFilterGenerator.h"
 	"include/ITAIIRFilterEngine.h"
 	"include/ITAIIRUtils.h"
+	"include/ITAIIRCoefficients.h"
 	"include/ITAThirdOctaveFilterbank.h"
 	"include/ITAThirdOctaveFilterbankFIR.h"
 	"include/ITAThirdOctaveFilterbankIIR.h"
