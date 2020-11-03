@@ -192,12 +192,16 @@ void CITAIIRFilterEngine::Process( const float* pfInputData, float* pfOutputData
 			for( int j = 0; j < m_oCoeffs.vfDenominator.size() - 1; j++ ) { //assumes that element 0 of the numerator coefficients is a1, rather than a0 (a0 normalised to 1)
 				m_vfAccumulator[ m_uiCursor ] -= m_oCoeffs.vfDenominator[ j + 1 ] * m_vfAccumulator[ ( m_uiCursor + j + 1 ) % m_vfAccumulator.size() ]; //add to the current accumulator v(n) = v(n) - a(j)*v(j)
 			}
+			
+			// Overrides whatever might have been there already
+			pfOutputData[ i ] = m_oCoeffs.vfNumerator[ 0 ] * m_vfAccumulator[ m_uiCursor ];
 
-			pfOutputData[ i ] = m_oCoeffs.vfNumerator[ 0 ] * m_vfAccumulator[ m_uiCursor ]; //overrides whatever might have been there already
-			for( int j = 1; j < m_oCoeffs.vfNumerator.size(); j++ ) {
-				pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ ( m_uiCursor + j ) % m_vfAccumulator.size() ]; //add output sample y(n) += b(j)*v(j)
+			for( int j = 1; j < m_oCoeffs.vfNumerator.size(); j++ ) // Add residual samples from network
+			{
+				pfOutputData[ i ] += m_oCoeffs.vfNumerator[ j ] * m_vfAccumulator[ ( m_uiCursor + j ) % m_vfAccumulator.size() ]; // add output sample y(n) += b(j)*v(j)
 			}
-			pfOutputData[ i ] *= fSampleGain;
+			
+			pfOutputData[ i ] *= fSampleGain; // Apply gain on output
 
 			m_uiCursor = ( unsigned int ) ( m_vfAccumulator.size() + m_uiCursor - 1 ) % m_vfAccumulator.size(); //move the read cursor one space back
 		}

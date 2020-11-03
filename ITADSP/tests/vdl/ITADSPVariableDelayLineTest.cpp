@@ -32,7 +32,9 @@ int main( int, char** )
 {
 	try
 	{
-		StressTest();
+		//StressTest();
+
+		TestVDLProcessing();
 
 		//TestSpecialResampling( 1778, 1630 );
 	}
@@ -42,7 +44,6 @@ int main( int, char** )
 		return 0;
 	}
 
-	//TestVDLProcessing();
 
 
 	//test1_crossfade();

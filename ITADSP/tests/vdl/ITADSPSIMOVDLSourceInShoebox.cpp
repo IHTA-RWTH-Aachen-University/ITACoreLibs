@@ -65,7 +65,7 @@ int main( int, char** )
 	assert( 1.7f < fShoeboxHeight );
 
 	ITAStreamFunctionGenerator sinesignal( 1, dSampleRate, iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.5f, true );
-	ITAFileDatasource filesignal( "cl-mod-bb-piece-32.wav", iBlockLength, true );
+	ITAFileDatasource filesignal( "sine.wav", iBlockLength, true );
 	ITADatasource* pIntputStream = &filesignal;
 
 	assert( fShoeboxLength > fShoeboxWidth );
