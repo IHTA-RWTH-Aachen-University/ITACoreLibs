@@ -50,7 +50,7 @@ namespace ITABase
 			//! Returns the polynomial order
 			inline int Order() const { return iOrder; };
 			//! Returns the number of intervals (pieces) between break points
-			inline int NumIntervals() const { return vdBreakPoints.size() - 1; };
+			inline int NumIntervals() const { return int( vdBreakPoints.size() - 1 ); };
 			//! Returns the number of coefficients for a single polynomial
 			inline int NumCoefficients() const { return Order() + 1; };
 			//! Returns the break points defining the intervals for the polynomials
