@@ -3,6 +3,7 @@
 #include <ITAStreamingSourceRealization.h>
 
 #include <assert.h>
+#include <limits>
 
 static const long STREAM_POS_INIT( std::numeric_limits< long >::max() );
 
