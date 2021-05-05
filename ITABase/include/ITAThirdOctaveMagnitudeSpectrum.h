@@ -29,7 +29,8 @@ namespace ITABase
 
 	//! Third octave magnitude spectrum
 	/**
-	  * Class for third octave magnitude spectra with predefined center frequencies.
+	  * ABSTRACT class for third octave magnitude spectra with predefined center frequencies.
+	  * Full implementation in derived classes CThirdOctaveGainMagnitudeSpectrum and CThirdOctaveDecibelMagnitudeSpectrum.
 	  *
 	  * Will raise CITAException on errors.
 	  *
