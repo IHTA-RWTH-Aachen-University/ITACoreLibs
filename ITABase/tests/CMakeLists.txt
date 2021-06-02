@@ -94,4 +94,24 @@ vista_create_default_info_file( SplineTest )
 set_property( TARGET SplineTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 
 
+add_executable( NumericUtilsTest NumericUtilsTest.cpp )
+target_link_libraries( NumericUtilsTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( NumericUtilsTest )
+vista_install( NumericUtilsTest )
+vista_create_default_info_file( NumericUtilsTest )
+
+set_property( TARGET NumericUtilsTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+
+
+add_executable( TriangulationTest TriangulationTest.cpp )
+target_link_libraries( TriangulationTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( TriangulationTest )
+vista_install( TriangulationTest )
+vista_create_default_info_file( TriangulationTest )
+
+set_property( TARGET TriangulationTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+
+
 add_subdirectory( "VistaTests" )

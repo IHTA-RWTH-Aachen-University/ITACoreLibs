@@ -13,6 +13,7 @@ vista_use_package( IPP QUIET )
 vista_use_package( SimpleIni QUIET )
 vista_use_package( SPLINE REQUIRED )
 vista_find_package( libjson OPTIONAL QUIET )
+vista_use_package( Eigen REQUIRED )
 
 if ( NOT WIN32 )
 	vista_use_package ( Threads REQUIRED )

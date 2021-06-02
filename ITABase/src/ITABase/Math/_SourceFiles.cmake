@@ -8,6 +8,7 @@ set( DirFiles
 	LinearAlgebra.cpp
 	PiecewisePolynomial.cpp
 	Spline.cpp
+	Triangulation.cpp
 )
 
 

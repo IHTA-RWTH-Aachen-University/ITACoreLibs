@@ -8,6 +8,7 @@ set( DirFiles
 	LinearAlgebra.h
 	PiecewisePolynomial.h
 	Spline.h
+	Triangulation.h
 )
 
 
