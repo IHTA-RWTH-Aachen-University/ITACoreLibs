@@ -220,3 +220,16 @@ std::string ITAStopWatch::ToString() const
 
 	return ss.str();
 }
+
+ITABase::CStatistics ITAStopWatch::GetStatistics(std::string sName) const
+{
+	ITABase::CStatistics oStats(sName);
+	oStats.sUnits = "s";
+	oStats.dMin = minimum();
+	oStats.dMax = maximum();
+	oStats.dMean = mean();
+	oStats.dStdDev = std_deviation();
+	oStats.uiNumSamples = cycles();
+
+	return oStats;
+}

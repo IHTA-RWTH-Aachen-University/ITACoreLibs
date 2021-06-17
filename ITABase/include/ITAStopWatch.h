@@ -23,6 +23,7 @@
 #include <ITABaseDefinitions.h>
 #include <ITAClock.h>
 #include <ITACriticalSection.h>
+#include <ITABase/ITAStatistics.h>
 
 #include <algorithm>
 
@@ -157,6 +158,9 @@ public:
 
 	//! Einen formattierten String ausgeben, der den status der Stopwatch formuliert
 	std::string ToString() const;
+
+	//! Returns statistics as class
+	ITABase::CStatistics GetStatistics(std::string sName) const;
 
 private:
 	bool m_bStarted;

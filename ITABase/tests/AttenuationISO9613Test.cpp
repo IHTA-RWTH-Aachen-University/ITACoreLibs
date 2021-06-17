@@ -27,7 +27,7 @@ int main(int nArgsIn, char** pccArgs)
 	const double dTargetAttenuationA = 5.89e-1;
 	double dActualAttenuationA = ITABase::ISO9613::AtmosphericAbsorptionLevel(dFrequencyA, dDistance, dTemperatureA, dHumidityA, dStaticPressure);
 
-	const double dTemperatureB =-5.0;
+	const double dTemperatureB = -5.0;
 	const double dFrequencyB = 1000.0;
 	const double dHumidityB = 50.0;
 	const double dTargetAttenuationB = 9.68;
@@ -58,7 +58,7 @@ int main(int nArgsIn, char** pccArgs)
 	double dActualAttenuationF = ITABase::ISO9613::AtmosphericAbsorptionLevel(dFrequencyF, dDistance, dTemperatureF, dHumidityF, dStaticPressure);
 
 
-	//Compare the here calculated values with the values taken from ISO 9613-1 Table 1.
+	// Compare the here calculated values with the values taken from ISO 9613-1 Table 1.
 	cout << "Temperature: " << dTemperatureA << " °C\t Relative humidity: " << dHumidityA << " %\t Frequency: " << dFrequencyA << " Hz\t Target attenuation: " << dTargetAttenuationA << " dB\t Calculated attenuation: " << dActualAttenuationA << " dB" << endl;
 	cout << "Temperature: " << dTemperatureB << " °C\t Relative humidity: " << dHumidityB << " %\t Frequency: " << dFrequencyB << " Hz\t Target attenuation: " << dTargetAttenuationB << " dB\t Calculated attenuation: " << dActualAttenuationB << " dB" << endl;
 	cout << "Temperature: " << dTemperatureC << " °C\t Relative humidity: " << dHumidityC << " %\t Frequency: " << dFrequencyC << " Hz\t Target attenuation: " << dTargetAttenuationC << " dB\t Calculated attenuation: " << dActualAttenuationC << " dB" << endl;
