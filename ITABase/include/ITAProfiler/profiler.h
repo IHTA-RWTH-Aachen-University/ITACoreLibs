@@ -9,7 +9,7 @@
 // API includes
 #include <ITABaseDefinitions.h>
 
-#include <ITA/SimulationScheduler/Profiler/profiler_types.h>
+#include <ITAProfiler/profiler_types.h>
 
 namespace ITA
 {
