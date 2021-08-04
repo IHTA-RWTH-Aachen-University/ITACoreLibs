@@ -7,7 +7,7 @@
 #include <vector>
 
 // API includes
-#include <ITA/SimulationScheduler/definitions.h>
+#include <ITABaseDefinitions.h>
 
 #include <ITA/SimulationScheduler/Profiler/profiler_types.h>
 
@@ -81,7 +81,7 @@ namespace ITA
 			/// It does not have to be ended manually, as the destruction of the object will register as the end of the section.
 			/// However, the section can still be ended manually by calling ::EndSection().
 			///
-			class ITA_SIMULATION_SCHEDULER_API CSection
+			class ITA_BASE_API CSection
 			{
 				friend CProfiler;
 				friend ProfileSection;
@@ -129,17 +129,17 @@ namespace ITA
 			/// \param sFunctionName name of the function that started the section.
 			/// \param sFile name of the file in which the section was started.
 			///
-			void ITA_SIMULATION_SCHEDULER_API StartSection ( CSection& oSection, const std::string& sName, const std::string& sFunctionName, const std::string& sFile );
+			void ITA_BASE_API StartSection ( CSection& oSection, const std::string& sName, const std::string& sFunctionName, const std::string& sFile );
 
 			///
 			/// \brief End the last opened section in this thread.
 			///
-			void ITA_SIMULATION_SCHEDULER_API EndSection ( );
+			void ITA_BASE_API EndSection ( );
 
 			///
 			/// \brief End all currently open sections.
 			///
-			void ITA_SIMULATION_SCHEDULER_API EndAllSections ( );
+			void ITA_BASE_API EndAllSections ( );
 
 			///
 			/// \brief Add a EventCount to the profiler.
@@ -147,7 +147,7 @@ namespace ITA
 			/// \param sFunctionName name of the function that issued the event.
 			/// \param sFile name of the file in which the event was issued.
 			///
-			void ITA_SIMULATION_SCHEDULER_API AddEventCount ( const std::string& sName, const std::string& sFunctionName, const std::string& sFile );
+			void ITA_BASE_API AddEventCount ( const std::string& sName, const std::string& sFunctionName, const std::string& sFile );
 
 			///
 			/// \brief Add a value to the profiler.
@@ -158,7 +158,7 @@ namespace ITA
 			/// \param sFunctionName name of the function that issued the event.
 			/// \param sFile name of the file in which the event was issued.
 			///
-			void ITA_SIMULATION_SCHEDULER_API StoreValue ( const std::string& sName, const ValueData& oValueData, const std::string& sFunctionName, const std::string& sFile );
+			void ITA_BASE_API StoreValue ( const std::string& sName, const ValueData& oValueData, const std::string& sFunctionName, const std::string& sFile );
 
 			///
 			/// \brief Add a value to the profiler.
@@ -170,7 +170,7 @@ namespace ITA
 			/// \param sFile name of the file in which the event was issued.
 			///
 			template <class T>
-			void ITA_SIMULATION_SCHEDULER_API AddValue ( const std::string& sName, const T& value, const std::string& sFunctionName, const std::string& sFile )
+			void ITA_BASE_API AddValue ( const std::string& sName, const T& value, const std::string& sFunctionName, const std::string& sFile )
 			{
 				ValueData valueData;
 				valueData.SetValue ( value );
@@ -183,12 +183,12 @@ namespace ITA
 			///
 			/// Only the first invocation of this has an effect.
 			///
-			void ITA_SIMULATION_SCHEDULER_API NameThread ( const std::string& sName );
+			void ITA_BASE_API NameThread ( const std::string& sName );
 
 			///
 			/// \brief Parse the profiler data as a json file.
 			///
-			std::stringstream ITA_SIMULATION_SCHEDULER_API ProfilerToJson ( );
+			std::stringstream ITA_BASE_API ProfilerToJson ( );
 		} // namespace Profiler
 	#else
 
@@ -207,7 +207,7 @@ namespace ITA
 		/// \param sProfilerFileName name for the json file.
 		/// \note The file extension has to be defined by the user.
 		/// 
-		void ITA_SIMULATION_SCHEDULER_API StoreProfilerData ( const std::string& sProfilerFileName );
+		void ITA_BASE_API StoreProfilerData ( const std::string& sProfilerFileName );
 		
 	} // namespace SimulationScheduler
 } // namespace ITA
