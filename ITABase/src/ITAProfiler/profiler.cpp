@@ -1,11 +1,10 @@
-#include <ITA/SimulationScheduler/profiler/profiler.h>
+#include <ITAProfiler/profiler.h>
 
 // simulation scheduler includes
-#include "../src/ITA/SimulationScheduler/Profiler/profiler_key.h"
-#include "../src/ITA/SimulationScheduler/Profiler/profiler_data.h"
-#include "../src/ITA/SimulationScheduler/Profiler/profiler_thread_storage.h"
-#include <ITA/SimulationScheduler/Utils/utils.h>
-#include <ITA/SimulationScheduler/Profiler/profiler_types.h>
+#include "profiler_key.h"
+#include "profiler_data.h"
+#include "profiler_thread_storage.h"
+#include <ITAProfiler/profiler_types.h>
 
 // std includes
 #include <ostream>
@@ -15,10 +14,12 @@
 #include <sstream>
 #include <algorithm>
 #include <mutex>
+#include <fstream>
 
 // ITA includes
 #include <ITAClock.h>
 #include <ITAStopWatch.h>
+#include <ITAException.h>
 
 // misc includes
 #include <libjson.h>
