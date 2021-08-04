@@ -7,8 +7,8 @@
 #include <stack>
 
 // simulation scheduler includes
-#include "../src/ITA/SimulationScheduler/Profiler/profiler_key.h"
-#include "../src/ITA/SimulationScheduler/Profiler/profiler_data.h"
+#include "profiler_key.h"
+#include "profiler_data.h"
 
 #ifdef WITH_PROFILER
 

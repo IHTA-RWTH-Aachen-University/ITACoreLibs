@@ -6,8 +6,8 @@
 #include <vector>
 
 // simulation scheduler includes
-#include "ITA/SimulationScheduler/profiler/profiler.h"
-#include "ITA/SimulationScheduler/profiler/profiler_types.h"
+#include "ITAProfiler/profiler.h"
+#include "ITAProfiler/profiler_types.h"
 
 #ifdef WITH_PROFILER
 
