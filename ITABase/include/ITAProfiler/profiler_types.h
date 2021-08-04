@@ -4,7 +4,7 @@
 // std includes
 
 // API includes
-#include <ITA/SimulationScheduler/definitions.h>
+#include <ITABaseDefinitions.h>
 
 #include "ITAClock.h"
 
@@ -65,7 +65,7 @@ namespace ITA
 			///
 			/// \brief Data type to store the information about a value.
 			///
-			class ITA_SIMULATION_SCHEDULER_API ValueData
+			class ITA_BASE_API ValueData
 			{
 			public:
 				ValueData ( ) = default;
