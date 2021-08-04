@@ -34,6 +34,21 @@ namespace ITA
 		
 		namespace Profiler
 		{
+			template<class T>
+			std::string ConvertToString ( const std::vector<T>& data, int iPrecision = 8, const std::string& sSeperator = ", " )
+			{
+				std::stringstream ss;
+
+				ss.precision ( iPrecision );
+				ss << std::scientific;
+
+				ss << data.front ( );
+
+				std::for_each ( data.begin ( ) + 1, data.end ( ), [&] ( const T& val ) { ss << sSeperator << val; } );
+
+				return ss.str ( );
+			}
+
 			class ProfilerInstance;
 
 		#if _MSC_VER >= 1900 && FALSE
@@ -346,7 +361,7 @@ namespace ITA
 
 					const int precision = 1 + std::ceil(std::log10(ITAClock::getDefaultClock()->getFrequency()));
 
-					jnRoot.push_back ( JSONNode ( "Time Stamps", Utils::DataTypeUtils::ConvertToString ( vdTimeStamps, precision, "," ) ) );
+					jnRoot.push_back ( JSONNode ( "Time Stamps", ConvertToString ( vdTimeStamps, precision, "," ) ) );
 
 					return jnRoot;
 				}
@@ -431,8 +446,8 @@ namespace ITA
 
 					const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
 
-					jnRoot.push_back ( JSONNode ( "Start Times", Utils::DataTypeUtils::ConvertToString ( vdStartTime, precision, "," ) ) );
-					jnRoot.push_back ( JSONNode ( "End Times", Utils::DataTypeUtils::ConvertToString ( vdEndTime, precision, "," ) ) );
+					jnRoot.push_back ( JSONNode ( "Start Times", ConvertToString ( vdStartTime, precision, "," ) ) );
+					jnRoot.push_back ( JSONNode ( "End Times", ConvertToString ( vdEndTime, precision, "," ) ) );
 
 					return jnRoot;
 				}
@@ -553,8 +568,8 @@ namespace ITA
 
 					const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
 
-					JSONNode jnTimeStampArray ( "Time Stamps", Utils::DataTypeUtils::ConvertToString ( vdTimeStamps, precision, "," ) );
-					JSONNode jnDataArray ( "Data", Utils::DataTypeUtils::ConvertToString ( vTData, 8, "," ) );
+					JSONNode jnTimeStampArray ( "Time Stamps", ConvertToString ( vdTimeStamps, precision, "," ) );
+					JSONNode jnDataArray ( "Data", ConvertToString ( vTData, 8, "," ) );
 
 					return std::make_pair ( jnTimeStampArray, jnDataArray );
 				}
