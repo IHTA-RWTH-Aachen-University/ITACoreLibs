@@ -2,7 +2,10 @@
 
 set( RelativeDir "src" )
 set( RelativeSourceGroup "Source Files" )
-set( SubDirs ITABase)
+set( SubDirs 
+	ITABase
+	ITAProfiler
+)
 
 set( DirFiles	
 	ITABlockMath.cpp

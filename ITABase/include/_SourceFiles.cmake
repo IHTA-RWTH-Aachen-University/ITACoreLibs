@@ -2,7 +2,10 @@
 
 set( RelativeDir "include" )
 set( RelativeSourceGroup "Header Files" )
-set( SubDirs ITABase)
+set( SubDirs 
+	ITABase
+	ITAProfiler
+)
 
 set( DirFiles	
 	ITAAudioSample.h
