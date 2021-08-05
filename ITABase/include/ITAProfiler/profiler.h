@@ -165,7 +165,7 @@ namespace ITAProfiler
 	/// \param sFile name of the file in which the event was issued.
 	///
 	template<class T>
-	void ITA_BASE_API AddValue ( const std::string& sName, const T& value, const std::string& sFunctionName, const std::string& sFile )
+	void AddValue ( const std::string& sName, const T& value, const std::string& sFunctionName, const std::string& sFile )
 	{
 		ValueData valueData;
 		valueData.SetValue ( value );
