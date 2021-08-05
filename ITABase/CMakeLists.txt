@@ -19,48 +19,28 @@ if ( NOT WIN32 )
 	list ( APPEND VISTA_USE_PACKAGE_LIBRARIES pthread )
 endif ()
 
+option( ITA_BASE_WITH_FASTMATH_IPP "Build with IPP implementation of fast math ops (requires license for redistribution)" OFF )
 
-if( NOT DEFINED ITA_BASE_WITH_FASTMATH_IPP )
-	set( ITA_BASE_WITH_FASTMATH_IPP OFF CACHE BOOL "Build with IPP implementation of fast math ops (requires license for redistribution)" )
-endif( )
+option( ITA_BASE_WITH_FASTMATH_ASSEMBLER "Build with assembler implementation of fast math ops" OFF )
 
-if( NOT DEFINED ITA_BASE_WITH_FASTMATH_ASSEMBLER )
-	set( ITA_BASE_WITH_FASTMATH_ASSEMBLER OFF CACHE BOOL "Build with assembler implementation of fast math ops" )
-endif( )
+option( ITA_BASE_WITH_SNDFILE "Build with libsndfile to read/write audio samples for ITASampleFrame" ON )
 
-if( NOT DEFINED ITA_BASE_WITH_SNDFILE )
-	set( ITA_BASE_WITH_SNDFILE ON CACHE BOOL "Build with libsndfile to read/write audio samples for ITASampleFrame" )
-endif( )
+option( ITA_BASE_WITH_SAMPLERATE "Build with libsamplerate to auto-convert between samplerates" ON )
 
-if( NOT DEFINED ITA_BASE_WITH_SAMPLERATE )
-	set( ITA_BASE_WITH_SAMPLERATE ON CACHE BOOL "Build with libsamplerate to auto-convert between samplerates" )
-endif( )
+option( ITA_BASE_WITH_OLD_ATOMICS "Build with old atomic code for non-C++11 compatible compilers" OFF )
 
-if( NOT DEFINED ITA_BASE_WITH_OLD_ATOMICS )
-	set( ITA_BASE_WITH_OLD_ATOMICS OFF CACHE BOOL "Build with old atomic code for non-C++11 compatible compilers" )
-endif( )
+option( ITA_BASE_WITH_REGULAR_EXPRESSIONS "Build with old regular expressions code for string manipulation" OFF )
 
-if( NOT DEFINED ITA_BASE_WITH_REGULAR_EXPRESSIONS )
-	set( ITA_BASE_WITH_REGULAR_EXPRESSIONS OFF CACHE BOOL "Build with old regular expressions code for string manipulation" )
-endif( )
+option( ITA_BASE_WITH_CONFIG_OLD_IMPL "Build with old INI file configuration implementation (uses legacy regular expressions)" OFF )
 
-if( NOT DEFINED ITA_BASE_WITH_CONFIG_OLD_IMPL )
-	set( ITA_BASE_WITH_CONFIG_OLD_IMPL OFF CACHE BOOL "Build with old INI file configuration implementation (uses legacy regular expressions)" )
-endif( )
+option( ITA_BASE_WITH_OLD_RAVEN_OPS "Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility, adds GPL-licensed libs!)" OFF )
 
-if( NOT DEFINED ITA_BASE_WITH_OLD_RAVEN_OPS )
-	set( ITA_BASE_WITH_OLD_RAVEN_OPS OFF CACHE BOOL "Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility, adds GPL-licensed libs!)" )
-endif( )
 
 if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 	vista_use_package( PCRE QUIET )
 endif( )
 
-if( NOT DEFINED ITA_BASE_WITH_JSON_SUPPORT )
-	set( ITA_BASE_WITH_JSON_SUPPORT ${LIBJSON_FOUND} CACHE BOOL "Build ITA Base with JSON support" )
-endif( )
-
-
+option( ITA_BASE_WITH_JSON_SUPPORT ${LIBJSON_FOUND} "Build ITA Base with JSON support")
 
 # includes
 include_directories( "include" )
