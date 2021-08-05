@@ -632,14 +632,4 @@ namespace ITAProfiler
 
 } // namespace ITAProfiler
 
-void StoreProfilerData ( const std::string& sProfilerFileName )
-{
-#ifdef WITH_PROFILER
-	PROFILER_EVENT_COUNT ( "STOP" );
 
-	std::ofstream myProfile;
-	myProfile.open ( sProfilerFileName );
-	myProfile << ITAProfiler::ProfilerToJson ( ).str ( );
-	myProfile.close ( );
-#endif
-}

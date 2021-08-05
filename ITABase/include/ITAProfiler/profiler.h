@@ -184,13 +184,7 @@ namespace ITAProfiler
 	/// \brief Parse the profiler data as a json file.
 	///
 	std::stringstream ITA_BASE_API ProfilerToJson ( );
-} // namespace ITAProfiler
 
-///
-/// \brief Store the profiler data as a json file.
-/// \param sProfilerFileName name for the json file.
-/// \note The file extension has to be defined by the user.
-///
-void ITA_BASE_API StoreProfilerData ( const std::string& sProfilerFileName );
+} // namespace ITAProfiler
 
 #endif // INCLUDE_WATCHER_ITA_SIMULATION_SCHEDULER_PROFILER_PROFILER
