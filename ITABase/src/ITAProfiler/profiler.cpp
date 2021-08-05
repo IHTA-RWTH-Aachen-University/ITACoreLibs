@@ -28,7 +28,6 @@
 
 namespace ITAProfiler
 {
-#ifdef WITH_PROFILER
 	template<class T>
 	std::string ConvertToString ( const std::vector<T>& data, int iPrecision = 8, const std::string& sSeperator = ", " )
 	{
@@ -631,7 +630,6 @@ namespace ITAProfiler
 
 	std::stringstream ProfilerToJson ( ) { return CProfiler::GetInstance ( ).ProfilerToJSON ( ); }
 
-#endif
 } // namespace ITAProfiler
 
 void StoreProfilerData ( const std::string& sProfilerFileName )

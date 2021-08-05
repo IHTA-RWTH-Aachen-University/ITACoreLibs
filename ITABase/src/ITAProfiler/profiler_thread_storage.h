@@ -10,8 +10,6 @@
 #include "profiler_data.h"
 #include "profiler_key.h"
 
-#ifdef WITH_PROFILER
-
 namespace ITAProfiler
 {
 	struct SProfilerThreadStorage
@@ -37,7 +35,5 @@ namespace ITAProfiler
 		std::unordered_map<std::thread::id, std::stack<std::pair<ProfilerKey, std::reference_wrapper<CSection>>>> m_msOpenSections;
 	};
 } // namespace ITAProfiler
-
-#endif
 
 #endif // INCLUDE_WATCHER_ITA_SIMULATION_SCHEDULER_PROFILER_PROFILER_THREAD_STORAGE

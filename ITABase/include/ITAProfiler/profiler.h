@@ -10,7 +10,6 @@
 #include <ITABaseDefinitions.h>
 #include <ITAProfiler/profiler_types.h>
 
-#ifdef WITH_PROFILER
 ///
 /// \brief Helper functions for the profiler.
 /// \{
@@ -186,17 +185,6 @@ namespace ITAProfiler
 	///
 	std::stringstream ITA_BASE_API ProfilerToJson ( );
 } // namespace ITAProfiler
-#else
-
-#define PROFILER_EVENT_COUNT( ... )
-#define PROFILER_VALUE( ... )
-#define PROFILER_SECTION( ... )
-#define PROFILER_FUNCTION( )
-#define PROFILER_END_SECTION( )
-#define PROFILER_NAME_THREAD( ... )
-#define PROFILER_NAME_THREAD_MAIN( )
-
-#endif
 
 ///
 /// \brief Store the profiler data as a json file.

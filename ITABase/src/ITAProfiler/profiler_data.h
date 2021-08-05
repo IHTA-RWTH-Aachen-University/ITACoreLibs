@@ -9,8 +9,6 @@
 #include "ITAProfiler/profiler.h"
 #include "ITAProfiler/profiler_types.h"
 
-#ifdef WITH_PROFILER
-
 namespace ITAProfiler
 {
 	const int NUMBER_RESERVED_OBJECTS = 1000000;
@@ -108,7 +106,5 @@ namespace ITAProfiler
 		std::vector<ValueData> voValueData;
 	};
 } // namespace ITAProfiler
-
-#endif
 
 #endif // INCLUDE_WATCHER_ITA_SIMULATION_SCHEDULER_PROFILER_PROFILER_DATA
