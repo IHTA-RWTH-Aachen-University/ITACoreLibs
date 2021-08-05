@@ -14,11 +14,11 @@
 /// \brief Helper functions for the profiler.
 /// \{
 ///
-#define PROFILER_STRINGIFY( a )            #a
-#define PROFILER_STRINGIFICATION( a )      PROFILER_STRINGIFY ( a )
-#define PROFILER_TOKEN_JOIN( x, y )        x##y
-#define PROFILER_TOKEN_CONCATENATE( x, y ) PROFILER_TOKEN_JOIN ( x, y )
-#define PROFILER_UNIQUE_SECTION( x )       PROFILER_TOKEN_CONCATENATE ( unique_profiler_mark_name_, x )
+#define ITA_PROFILER_STRINGIFY( a )            #a
+#define ITA_PROFILER_STRINGIFICATION( a )      ITA_PROFILER_STRINGIFY ( a )
+#define ITA_PROFILER_TOKEN_JOIN( x, y )        x##y
+#define ITA_PROFILER_TOKEN_CONCATENATE( x, y ) ITA_PROFILER_TOKEN_JOIN ( x, y )
+#define ITA_PROFILER_UNIQUE_SECTION( x )       ITA_PROFILER_TOKEN_CONCATENATE ( unique_profiler_mark_name_, x )
 ///
 /// \}
 ///
@@ -26,43 +26,43 @@
 ///
 /// \brief Issue an event with the name \p NAME.
 ///
-#define PROFILER_EVENT_COUNT( NAME ) ITAProfiler::AddEventCount ( NAME, __FUNCTION__, __FILE__ );
+#define ITA_PROFILER_EVENT_COUNT( NAME ) ITAProfiler::AddEventCount ( NAME, __FUNCTION__, __FILE__ );
 
 ///
 /// \brief Add the value \p VALUE to the profiler under the name \p NAME.
 ///
-#define PROFILER_VALUE( NAME, VALUE ) ITAProfiler::AddValue ( NAME, VALUE, __FUNCTION__, __FILE__ );
+#define ITA_PROFILER_VALUE( NAME, VALUE ) ITAProfiler::AddValue ( NAME, VALUE, __FUNCTION__, __FILE__ );
 
 ///
 /// \brief Start a section with the name \p NAME.
 ///
-#define PROFILER_SECTION( NAME )                             \
-	ITAProfiler::CSection PROFILER_UNIQUE_SECTION ( __LINE__ ); \
-	ITAProfiler::StartSection ( PROFILER_UNIQUE_SECTION ( __LINE__ ), NAME, __FUNCTION__, __FILE__ );
+#define ITA_PROFILER_SECTION( NAME )                                \
+	ITAProfiler::CSection ITA_PROFILER_UNIQUE_SECTION ( __LINE__ ); \
+	ITAProfiler::StartSection ( ITA_PROFILER_UNIQUE_SECTION ( __LINE__ ), NAME, __FUNCTION__, __FILE__ );
 
 ///
 /// \brief Start a section with the name "Full".
 ///
-#define PROFILER_FUNCTION( ) PROFILER_SECTION ( "Full" );
+#define ITA_PROFILER_FUNCTION( ) ITA_PROFILER_SECTION ( "Full" );
 
 ///
 /// \brief End the last opened section in this thread.
 ///
-#define PROFILER_END_SECTION( ) ITAProfiler::EndSection ( );
+#define ITA_PROFILER_END_SECTION( ) ITAProfiler::EndSection ( );
 
 ///
 /// \brief Name the current thread.
 ///
 /// Only the first invocation of this has an effect.
 ///
-#define PROFILER_NAME_THREAD( NAME ) ITAProfiler::NameThread ( NAME );
+#define ITA_PROFILER_NAME_THREAD( NAME ) ITAProfiler::NameThread ( NAME );
 
 ///
 /// \brief Name the current thread "Main".
 ///
 /// Only the first invocation of this has an effect.
 ///
-#define PROFILER_NAME_THREAD_MAIN( ) ITAProfiler::NameThread ( "Main" );
+#define ITA_PROFILER_NAME_THREAD_MAIN( ) ITAProfiler::NameThread ( "Main" );
 
 namespace ITAProfiler
 {
