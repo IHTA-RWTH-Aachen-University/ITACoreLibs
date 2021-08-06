@@ -1,17 +1,9 @@
 target_sources(${PROJECT_NAME}
     PRIVATE
-    ITAASCIITable.h
-    ITAAtomicOps.h
-    ITAAtomicPrimitives.h
-    ITAAudiofileCommon.h
-    ITAAudiofileReader.h
-    ITAAudiofileWriter.h
-    ITAAudioSample.h
     ITABaseDefinitions.h
     ITABlockMath.h
     ITABufferedAudioFileWriter.h
     ITAClock.h
-    ITAConfigUtils.h
     ITAConstants.h
     ITACriticalSection.h
     ITADataLog.h
@@ -25,16 +17,12 @@ target_sources(${PROJECT_NAME}
     ITAFunctors.h
     ITAHDFTSpectra.h
     ITAHDFTSpectrum.h
-    ITAHPT.h
     ITAInterpolation.h
     ITAISO9613.h
     ITALog.h
     ITAMagnitudeSpectrum.h
     ITAMultichannelFiniteImpulseResponse.h
-    ITAMutex.h
     ITANumericUtils.h
-    ITAOps.h
-    ITAPosixRealtimeClock.h
     ITASampleBuffer.h
     ITASampleFrame.h
     ITASampleTypeConversion.h
@@ -43,13 +31,66 @@ target_sources(${PROJECT_NAME}
     ITAStopWatch.h
     ITAStringUtils.h
     ITAThirdOctaveMagnitudeSpectrum.h
-    ITATimer.h
     ITATimeSeriesAnalyzer.h
     ITATypes.h
     ITAUncopyable.h
     ITAWholeOctaveMagnitudeSpectrum.h
     ITAWinPCClock.h
 )
+
+if( WIN32 )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAHPT.h
+        ITAMutex.h
+        ITATimer.h
+    )
+endif()
+
+if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAAudiofileCommon.h
+        ITAAudiofileReader.h
+        ITAAudiofileWriter.h
+    )
+endif()
+
+if( VSAMPLERATE_FOUND AND ITA_BASE_WITH_SAMPLERATE )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE 
+        ITAAudioSample.h
+    )
+endif( )
+
+if( ITA_BASE_WITH_OLD_ATOMICS )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE 
+        ITAAtomicOps.h
+        ITAAtomicPrimitives.h
+    )
+endif()
+
+if( ITA_BASE_WITH_OLD_RAVEN_OPS )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAOps.h
+    )
+endif()
+
+if( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAASCIITable.h
+    )
+endif()
+
+if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAConfigUtils.h
+    )
+endif()
 
 target_include_directories( ITABase PUBLIC ${CMAKE_CURRENT_LIST_DIR} )
 

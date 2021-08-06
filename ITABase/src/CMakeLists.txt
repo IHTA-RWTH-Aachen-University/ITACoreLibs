@@ -1,59 +1,131 @@
 target_sources(${PROJECT_NAME}
     PRIVATE
-    ITAASCIITable.cpp
-    ITABufferedAudioFileWriter.cpp
-    ITAException.cpp
-    ITAHDFTSpectrum.cpp
-    ITANumericUtils.cpp
-    ITAStopWatch.cpp
-    ITAAtomicOpsGCCBuiltinsImpl.cpp
-    ITAClock.cpp
-    ITAFade.cpp
-    ITAHPT.cpp
-    ITAOps.cpp
-    ITAStringUtils.cpp
-    ITAAtomicOpsWin32Impl.cpp
-    ITAConfigUtils.cpp
-    ITAFastMathImpl.cpp
-    ITAInterpolation.cpp
-    ITAPosixRealtimeClock.cpp
-    ITAStringUtilsPCRE.cpp
-    ITAAudiofileCommon.cpp
-    ITAConfigUtilsSimpleIniImpl.cpp
-    ITAFastMathImplAssembler.cpp
-    ITAISO9613.cpp
-    ITASampleBuffer.cpp
-    ITATimer.cpp
-    ITAAudiofileReader.cpp
-    ITAConfigUtilsWin32Impl.cpp
-    ITAFastMathImplIPP.cpp
-    ITALog.cpp
-    ITASampleFrame.cpp
-    ITATypes.cpp
-    ITAAudiofileWriter.cpp
-    ITACriticalSection.cpp
-    ITAFileSystemUtils.cpp
-    ITAMagnitudeSpectrum.cpp
-    ITASampleTypeConversion.cpp
-    ITAWinPCClock.cpp
-    ITAAudioSample.cpp
-    ITADebug.cpp
-    ITAFiniteImpulseResponse.cpp
-    ITAMultichannelFiniteImpulseResponse.cpp
-    ITASimpleConvolution.cpp
-    libsndfileAudiofileReader.cpp
     ITABlockMath.cpp
-    ITAEndianness.cpp
-    ITAHDFTSpectra.cpp
-    ITAMutex.cpp
-    ITASpectrum.cpp
-    libsndfileAudiofileWriter.cpp
+    ITABufferedAudioFileWriter.cpp
+    ITAClock.cpp
+    ITACriticalSection.cpp
     ITACriticalSectionImpl.h
     ITACriticalSectionPosixImpl.h
     ITACriticalSectionWin32Impl.h
-    libsndfileAudiofileReader.h
-    libsndfileAudiofileWriter.h
+    ITADebug.cpp
+    ITAEndianness.cpp
+    ITAException.cpp
+    ITAFade.cpp
+    ITAFileSystemUtils.cpp
+    ITAFiniteImpulseResponse.cpp
+    ITAHDFTSpectra.cpp
+    ITAHDFTSpectrum.cpp
+    ITAInterpolation.cpp
+    ITAISO9613.cpp
+    ITALog.cpp
+    ITAMagnitudeSpectrum.cpp
+    ITAMultichannelFiniteImpulseResponse.cpp
+    ITANumericUtils.cpp
+    ITASampleBuffer.cpp
+    ITASampleFrame.cpp
+    ITASampleTypeConversion.cpp
+    ITASimpleConvolution.cpp
+    ITASpectrum.cpp
+    ITAStopWatch.cpp
+    ITATypes.cpp
+    ITAWinPCClock.cpp
 )
+
+
+if( WIN32 ) # Win32 implementations
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAHPT.cpp
+        ITAMutex.cpp
+        ITATimer.cpp
+    )
+else( )
+    add_subdirectory( simpleini )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAPosixRealtimeClock.cpp
+        ITAConfigUtilsSimpleIniImpl.cpp
+    )
+endif( )
+
+if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAAudiofileCommon.cpp
+        ITAAudiofileReader.cpp
+        ITAAudiofileWriter.cpp
+        libsndfileAudiofileReader.cpp
+        libsndfileAudiofileWriter.cpp
+        libsndfileAudiofileReader.h
+        libsndfileAudiofileWriter.h
+    )
+endif()
+
+if( VSAMPLERATE_FOUND AND ITA_BASE_WITH_SAMPLERATE )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAAudioSample.cpp
+    )
+endif( )
+
+if( VIPP_FOUND AND ITA_BASE_WITH_FASTMATH_IPP )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAFastMathImplIPP.cpp
+    )
+elseif( ITA_BASE_WITH_FASTMATH_ASSEMBLER ) # not recommended
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAFastMathImplAssembler.cpp
+    )
+else( )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE  
+        ITAFastMathImpl.cpp
+    )
+endif( )
+
+if( ITA_BASE_WITH_OLD_ATOMICS )
+    if( WIN32 )
+        target_sources( ${PROJECT_NAME}
+            PRIVATE
+            ITAAtomicOpsWin32Impl.cpp
+        )
+    else( )
+        target_sources( ${PROJECT_NAME}
+            PRIVATE
+            ITAAtomicOpsGCCBuiltinsImpl.cpp
+        )
+    endif( )
+endif()
+
+if( ITA_BASE_WITH_OLD_RAVEN_OPS )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAOps.cpp
+        )
+endif()
+
+if( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAStringUtilsPCRE.cpp
+        ITAASCIITable.cpp
+    )
+else( )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAStringUtils.cpp
+    )
+endif( )
+
+if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
+    target_sources( ${PROJECT_NAME}
+        PRIVATE
+        ITAConfigUtils.cpp
+        ITAConfigUtilsWin32Impl.cpp
+    )
+endif()
 
 add_subdirectory( ITABase )
 add_subdirectory( ITAProfiler )
