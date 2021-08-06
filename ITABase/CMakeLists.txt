@@ -104,9 +104,8 @@ if( ITA_VISTA_BUILD_STATIC )
 	endif( )
 endif( )
 
-if( NOT WIN32 )
-	add_definitions( -std=gnu++11 )
-endif( )
+set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 11)
+set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD_REQUIRED ON)
 
 
 # linker
