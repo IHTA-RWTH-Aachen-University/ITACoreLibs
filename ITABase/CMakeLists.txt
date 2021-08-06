@@ -86,9 +86,15 @@ endif( )
 
 # preprocessor
 if( BUILD_SHARED_LIBS )
-	add_definitions( -DITA_BASE_EXPORT )
+    target_compile_definitions( ${PROJECT_NAME} 
+        PRIVATE 
+        ITA_BASE_EXPORT
+    )
 else( )
-	add_definitions( -DITA_BASE_STATIC )
+    target_compile_definitions( ${PROJECT_NAME} 
+        PRIVATE
+        ITA_BASE_STATIC
+    )
 endif( )
 
 if( ITA_VISTA_BUILD_STATIC )
