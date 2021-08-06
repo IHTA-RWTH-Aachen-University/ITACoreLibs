@@ -46,6 +46,10 @@ else( )
         ITAPosixRealtimeClock.cpp
         ITAConfigUtilsSimpleIniImpl.cpp
     )
+    target_compile_definitions( ${PROJECT_NAME} 
+        PRIVATE
+        USE_SIMPLEINI
+    )
 endif( )
 
 if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE )
@@ -58,6 +62,10 @@ if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE )
         libsndfileAudiofileWriter.cpp
         libsndfileAudiofileReader.h
         libsndfileAudiofileWriter.h
+    )
+    target_compile_definitions( ${PROJECT_NAME} 
+        PRIVATE
+        ITABASE_WITH_SNDFILE
     )
 endif()
 
@@ -111,6 +119,10 @@ if( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS )
         PRIVATE
         ITAStringUtilsPCRE.cpp
         ITAASCIITable.cpp
+    )
+    target_compile_definitions( ${PROJECT_NAME} 
+        PRIVATE
+        PCRE_STATIC
     )
 else( )
     target_sources( ${PROJECT_NAME}

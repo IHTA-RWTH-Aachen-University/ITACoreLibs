@@ -65,28 +65,6 @@ if( ITA_BASE_WITH_JSON_SUPPORT )
 endif( )
 
 
-# Win32 implementations
-if( WIN32 ) # see _SourceFiles.cmake in subfolders
-else( )
-	add_definitions( -DUSE_SIMPLEINI )
-endif( )
-
-if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  ) #see _SourceFiles.cmake in subfolders
-	add_definitions( -DITABASE_WITH_SNDFILE )
-endif( )
-
-if( VSAMPLERATE_FOUND AND ITA_BASE_WITH_SAMPLERATE )
-	# see _SourceFiles.cmake in subfolders
-endif( )
-
-if( VIPP_FOUND AND ITA_BASE_WITH_FASTMATH_IPP )
-	# see _SourceFiles.cmake in subfolders
-elseif( ITA_BASE_WITH_FASTMATH_ASSEMBLER )
-	# not recommended; see _SourceFiles.cmake in subfolders
-endif( )
-
-if( ITA_BASE_WITH_OLD_ATOMICS ) # see _SourceFiles.cmake in subfolders
-endif( )
 
 if( ITA_BASE_WITH_OLD_RAVEN_OPS )
 	if( NOT ITA_BASE_WITH_CONFIG_OLD_IMPL )
@@ -96,10 +74,6 @@ if( ITA_BASE_WITH_OLD_RAVEN_OPS )
 		message( FATAL_ERROR "ITABase old RAVEN ops requires SPLINE, which was not found. Please provide." )
 	endif( )
 	# see _SourceFiles.cmake in subfolders
-endif( )
-
-if( VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS ) # see _SourceFiles.cmake in subfolders
-	add_definitions( -DPCRE_STATIC )
 endif( )
 
 if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
