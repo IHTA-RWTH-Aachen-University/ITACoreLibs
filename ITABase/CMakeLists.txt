@@ -51,20 +51,10 @@ endif( )
 
 option( ITA_BASE_WITH_JSON_SUPPORT ${LIBJSON_FOUND} "Build ITA Base with JSON support")
 
-# includes
-include_directories( "include" )
-
-# sources
-include( "include/_SourceFiles.cmake" )
-include( "src/_SourceFiles.cmake" )
-
-
 if( ITA_BASE_WITH_JSON_SUPPORT )
 	vista_use_package( libjson REQUIRED )
 	add_definitions( -DWITH_JSON_SUPPORT )
 endif( )
-
-
 
 if( ITA_BASE_WITH_OLD_RAVEN_OPS )
 	if( NOT ITA_BASE_WITH_CONFIG_OLD_IMPL )
@@ -73,16 +63,13 @@ if( ITA_BASE_WITH_OLD_RAVEN_OPS )
 	if( NOT VSPLINE_FOUND )
 		message( FATAL_ERROR "ITABase old RAVEN ops requires SPLINE, which was not found. Please provide." )
 	endif( )
-	# see _SourceFiles.cmake in subfolders
 endif( )
 
 if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 	if( NOT ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 		message( FATAL_ERROR "ITABase old config implementation requires regular expressions. Please activate." )
 	endif( )
-	# see _SourceFiles.cmake in subfolders
 endif( )
-
 
 # preprocessor
 if( BUILD_SHARED_LIBS )
@@ -107,10 +94,8 @@ endif( )
 set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 11)
 set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD_REQUIRED ON)
 
-
 # linker
 target_link_libraries( ITABase ${VISTA_USE_PACKAGE_LIBRARIES} )
-
 
 # configure
 vista_configure_lib( ITABase )
@@ -118,9 +103,6 @@ vista_install( ITABase )
 set( ITABASE_INCLUDE_OUTDIR "${CMAKE_CURRENT_SOURCE_DIR}/include" )
 vista_create_cmake_configs( ITABase )
 vista_create_default_info_file( ITABase )
-
-set_property( TARGET ITABase PROPERTY FOLDER "ITACoreLibs" )
-
 
 # tests
 if( ITA_CORE_LIBS_WITH_TESTS )
