@@ -35,6 +35,15 @@ option( ITA_BASE_WITH_CONFIG_OLD_IMPL "Build with old INI file configuration imp
 
 option( ITA_BASE_WITH_OLD_RAVEN_OPS "Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility, adds GPL-licensed libs!)" OFF )
 
+# Use source file handling as described in:
+# https://crascit.com/2016/01/31/enhanced-source-file-handling-with-target_sources/
+
+add_library( ${PROJECT_NAME} "" )
+
+add_subdirectory( "include" )
+add_subdirectory( "src" )
+
+# ##############################################################################
 
 if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 	vista_use_package( PCRE QUIET )
@@ -121,7 +130,6 @@ endif( )
 
 
 # linker
-add_library( ITABase ${ProjectSources} )
 target_link_libraries( ITABase ${VISTA_USE_PACKAGE_LIBRARIES} )
 
 
