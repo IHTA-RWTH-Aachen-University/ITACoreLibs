@@ -11,7 +11,11 @@ if( ITA_BASE_WITH_JSON_SUPPORT )
     )
 endif()
 
-target_include_directories(ITABase PUBLIC ${CMAKE_CURRENT_LIST_DIR})
+file(RELATIVE_PATH INCLUDE_PATH ${PROJECT_SOURCE_DIR} ${CMAKE_CURRENT_LIST_DIR})
+target_include_directories( ${PROJECT_NAME} 
+    PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}>
+    $<INSTALL_INTERFACE:INCLUDE_PATH>)
 
 add_subdirectory( Math )
 
