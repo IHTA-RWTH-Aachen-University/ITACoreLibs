@@ -37,8 +37,6 @@ target_link_libraries( ${PROJECT_NAME}
     vista::vista_tools
 )
 
-# ##############################################################################
-
 if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
     CPMAddPackage(
         NAME pcre
@@ -80,18 +78,10 @@ if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 	endif( )
 endif( )
 
-# preprocessor
-if( BUILD_SHARED_LIBS )
-    target_compile_definitions( ${PROJECT_NAME} 
-        PRIVATE 
-        ITA_BASE_EXPORT
-    )
-else( )
-    target_compile_definitions( ${PROJECT_NAME} 
-        PRIVATE
-        ITA_BASE_STATIC
-    )
-endif( )
+target_compile_definitions( ${PROJECT_NAME} 
+    PRIVATE 
+    $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_BASE_EXPORT,ITA_BASE_STATIC>
+)
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_11)
 
