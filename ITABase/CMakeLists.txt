@@ -8,22 +8,8 @@ include(GNUInstallDirs)
 include(CMakeDependentOption)
 include(CMakePackageConfigHelpers)
 
-list(APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}")
-include(VistaCommon)
 
-# dependencies
-vista_use_package( VistaCoreLibs REQUIRED COMPONENTS VistaBase VistaInterProcComm VistaTools FIND_DEPENDENCIES )
-vista_use_package( sndfile )
-vista_use_package( samplerate )
-vista_use_package( IPP QUIET )
-vista_use_package( SimpleIni QUIET )
-vista_use_package( SPLINE REQUIRED )
-vista_find_package( libjson OPTIONAL QUIET )
 
-if ( NOT WIN32 )
-	vista_use_package ( Threads REQUIRED )
-	list ( APPEND VISTA_USE_PACKAGE_LIBRARIES pthread )
-endif ()
 
 option( ITA_BASE_WITH_FASTMATH_IPP "Build with IPP implementation of fast math ops (requires license for redistribution)" OFF )
 
@@ -53,13 +39,12 @@ add_subdirectory( "src" )
 # ##############################################################################
 
 if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
-	vista_use_package( PCRE QUIET )
+
 endif( )
 
 option( ITA_BASE_WITH_JSON_SUPPORT ${LIBJSON_FOUND} "Build ITA Base with JSON support")
 
 if( ITA_BASE_WITH_JSON_SUPPORT )
-	vista_use_package( libjson REQUIRED )
 	add_definitions( -DWITH_JSON_SUPPORT )
 endif( )
 
@@ -91,18 +76,9 @@ else( )
     )
 endif( )
 
-if( ITA_VISTA_BUILD_STATIC )
-	add_definitions( -DVISTABASE_STATIC -DVISTAMATH_STATIC -DVISTAASPECTS_STATIC -DVISTATOOLS_STATIC -DVISTAINTERPROCCOMM_STATIC )
-	if( WIN32 )
-		list( APPEND VISTA_USE_PACKAGE_LIBRARIES Ws2_32 )
-	endif( )
-endif( )
-
 set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 11)
 set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD_REQUIRED ON)
 
-# linker
-target_link_libraries( ITABase ${VISTA_USE_PACKAGE_LIBRARIES} )
 
 # install & export
 cmake_dependent_option(ITABASE_INSTALL
