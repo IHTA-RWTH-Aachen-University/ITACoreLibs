@@ -47,7 +47,7 @@ if( WIN32 )
     )
 endif()
 
-if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  )
+if( sndfile_ADDED AND ITA_BASE_WITH_SNDFILE  )
     target_sources( ${PROJECT_NAME}
         PRIVATE
         ITAAudiofileCommon.h
@@ -56,7 +56,7 @@ if( VSNDFILE_FOUND AND ITA_BASE_WITH_SNDFILE  )
     )
 endif()
 
-if( VSAMPLERATE_FOUND AND ITA_BASE_WITH_SAMPLERATE )
+if( samplerate_ADDED AND ITA_BASE_WITH_SAMPLERATE )
     target_sources( ${PROJECT_NAME}
         PRIVATE 
         ITAAudioSample.h
