@@ -309,6 +309,15 @@ add_library( ${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME} )
 add_subdirectory( "include" )
 add_subdirectory( "src" )
 
+target_link_libraries( ${PROJECT_NAME}
+    PRIVATE
+    SndFile::sndfile
+    SampleRate::samplerate
+    Spline::spline
+    vista::vista_base
+    vista::vista_tools
+)
+
 # ##############################################################################
 
 if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
