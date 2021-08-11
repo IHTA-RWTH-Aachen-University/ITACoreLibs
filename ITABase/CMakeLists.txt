@@ -24,6 +24,21 @@ endif(NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
 
 include(${CPM_DOWNLOAD_LOCATION})
 
+CPMAddPackage( 
+    NAME sndfile
+    GITHUB_REPOSITORY libsndfile/libsndfile
+    GIT_TAG 1.0.31
+    OPTIONS "BUILD_PROGRAMS OFF" "BUILD_EXAMPLES OFF" "BUILD_SHARED_LIBS ON" "BUILD_TESTING OFF"
+)
+
+if( sndfile_ADDED )
+    set_property( TARGET sndfile PROPERTY FOLDER "external_libs" )
+    set_property( TARGET GENFILES PROPERTY FOLDER "external_libs" )
+    export( EXPORT SndFileTargets 
+        FILE "${sndfile_BINARY_DIR}/cmake/SndFileTargets.cmake"
+        NAMESPACE SndFile::)
+endif()
+
 option( ITA_BASE_WITH_FASTMATH_IPP "Build with IPP implementation of fast math ops (requires license for redistribution)" OFF )
 option( ITA_BASE_WITH_FASTMATH_ASSEMBLER "Build with assembler implementation of fast math ops" OFF )
 option( ITA_BASE_WITH_SNDFILE "Build with libsndfile to read/write audio samples for ITASampleFrame" ON )
