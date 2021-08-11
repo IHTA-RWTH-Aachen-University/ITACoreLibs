@@ -25,19 +25,12 @@ endif(NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
 include(${CPM_DOWNLOAD_LOCATION})
 
 option( ITA_BASE_WITH_FASTMATH_IPP "Build with IPP implementation of fast math ops (requires license for redistribution)" OFF )
-
 option( ITA_BASE_WITH_FASTMATH_ASSEMBLER "Build with assembler implementation of fast math ops" OFF )
-
 option( ITA_BASE_WITH_SNDFILE "Build with libsndfile to read/write audio samples for ITASampleFrame" ON )
-
 option( ITA_BASE_WITH_SAMPLERATE "Build with libsamplerate to auto-convert between samplerates" ON )
-
 option( ITA_BASE_WITH_OLD_ATOMICS "Build with old atomic code for non-C++11 compatible compilers" OFF )
-
 option( ITA_BASE_WITH_REGULAR_EXPRESSIONS "Build with old regular expressions code for string manipulation" OFF )
-
 option( ITA_BASE_WITH_CONFIG_OLD_IMPL "Build with old INI file configuration implementation (uses legacy regular expressions)" OFF )
-
 option( ITA_BASE_WITH_OLD_RAVEN_OPS "Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility, adds GPL-licensed libs!)" OFF )
 
 # Use source file handling as described in:
