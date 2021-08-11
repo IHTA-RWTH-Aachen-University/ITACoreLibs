@@ -45,6 +45,7 @@ option( ITA_BASE_WITH_OLD_RAVEN_OPS "Build with old ITAOps helper functions impl
 # https://crascit.com/2016/01/31/enhanced-source-file-handling-with-target_sources/
 
 add_library( ${PROJECT_NAME} "" )
+add_library( ${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME} )
 
 add_subdirectory( "include" )
 add_subdirectory( "src" )
