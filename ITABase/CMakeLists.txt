@@ -70,6 +70,227 @@ if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h AND EXI
     set_property( TARGET spline PROPERTY FOLDER "external_libs" )
 endif()
 
+CPMAddPackage( 
+    NAME vista
+    URL "https://sourceforge.net/projects/vistavrtoolkit/files/ViSTA-1.16/Vista-1.16.0-src.zip"
+    DOWNLOAD_ONLY YES
+)
+
+if( vista_ADDED )
+
+    #############################################################################################################################
+    ### vista_base
+    #############################################################################################################################
+
+    file(GLOB_RECURSE vista_base_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaBase/**.cpp ${vista_SOURCE_DIR}/VistaCoreLibs/VistaBase/**.h)
+    
+    add_library(vista_base ${vista_base_sources} )
+    add_library(vista::vista_base ALIAS vista_base)
+
+    target_include_directories( vista_base 
+        PUBLIC 
+        $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+        $<INSTALL_INTERFACE:INCLUDE_PATH>)
+        
+    set_property( TARGET vista_base PROPERTY FOLDER "vista_libs" )
+
+    if( BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC )
+        target_compile_definitions( vista_base 
+            PUBLIC 
+            VISTABASE_EXPORTS
+        )
+    else( )
+        target_compile_definitions( vista_base 
+            PRIVATE
+            VISTABASE_STATIC
+        )
+    endif( )
+
+    #############################################################################################################################
+    ### vista_aspects
+    #############################################################################################################################
+
+    file(GLOB_RECURSE vista_aspects_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaAspects/**.cpp ${vista_SOURCE_DIR}/VistaCoreLibs/VistaAspects/**.h)
+    
+    add_library(vista_aspects ${vista_aspects_sources} )
+    add_library(vista::vista_aspects ALIAS vista_aspects)
+
+    target_include_directories( vista_aspects 
+        PUBLIC 
+        $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+        $<INSTALL_INTERFACE:INCLUDE_PATH>)
+
+    target_link_libraries( vista_aspects 
+        PUBLIC
+        vista::vista_base
+    )
+
+    if( UNIX AND NOT APPLE )
+        target_link_libraries( vista_aspects 
+            PUBLIC
+            rt
+        )
+    endif()
+        
+    set_property( TARGET vista_aspects PROPERTY FOLDER "vista_libs" )
+
+    if( BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC )
+        target_compile_definitions( vista_aspects 
+            PUBLIC 
+            VISTAASPECTS_EXPORTS
+        )
+    else( )
+        target_compile_definitions( vista_aspects 
+            PRIVATE
+            VISTAASPECTS_STATIC
+        )
+    endif( )
+
+    #############################################################################################################################
+    ### vista_inter_proc_comm
+    #############################################################################################################################
+
+    file(GLOB_RECURSE vista_inter_proc_comm_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaInterProcComm/**.cpp ${vista_SOURCE_DIR}/VistaCoreLibs/VistaInterProcComm/**.h)
+    
+    add_library(vista_inter_proc_comm ${vista_inter_proc_comm_sources} )
+    add_library(vista::vista_inter_proc_comm ALIAS vista_inter_proc_comm)
+
+    target_include_directories( vista_inter_proc_comm 
+        PUBLIC 
+        $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+        $<INSTALL_INTERFACE:INCLUDE_PATH>)
+
+    target_link_libraries( vista_inter_proc_comm 
+        PUBLIC
+        vista::vista_base
+        vista::vista_aspects
+    )
+
+    if( WIN32 )
+        target_compile_definitions( vista_inter_proc_comm 
+            PUBLIC 
+            _USE_WIN32_MUTEX
+        )
+        target_link_libraries( vista_inter_proc_comm 
+            PUBLIC
+            winmm
+            ws2_32
+        )
+    elseif( UNIX )
+        target_link_libraries( vista_inter_proc_comm 
+            PUBLIC
+            pthread
+        )
+    endif()
+
+    option( VISTACORELIBS_IPC_USE_EXCEPTIONS "Specifies wether or nor the IPC throws exceptions when errors occur" ON )
+
+    if( VISTACORELIBS_IPC_USE_EXCEPTIONS )
+	    target_compile_definitions( vista_inter_proc_comm 
+            PUBLIC 
+            VISTA_IPC_USE_EXCEPTIONS
+        )
+    endif( VISTACORELIBS_IPC_USE_EXCEPTIONS )
+
+    set_property( TARGET vista_inter_proc_comm PROPERTY FOLDER "vista_libs" )
+
+    if( BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC )
+        target_compile_definitions( vista_inter_proc_comm 
+            PUBLIC 
+            VISTAINTERPROCCOMM_EXPORTS
+        )
+    else( )
+        target_compile_definitions( vista_inter_proc_comm 
+            PRIVATE
+            VISTAINTERPROCCOMM_STATIC
+        )
+    endif( )
+    
+    #############################################################################################################################
+    ### vista_math
+    #############################################################################################################################
+
+    file(GLOB_RECURSE vista_math_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaMath/**.cpp ${vista_SOURCE_DIR}/VistaCoreLibs/VistaMath/**.h)
+    
+    add_library(vista_math ${vista_math_sources} )
+    add_library(vista::vista_math ALIAS vista_math)
+
+    target_include_directories( vista_math 
+        PUBLIC 
+        $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+        $<INSTALL_INTERFACE:INCLUDE_PATH>)
+
+    target_link_libraries( vista_math 
+        PUBLIC
+        vista::vista_base
+    )
+        
+    set_property( TARGET vista_math PROPERTY FOLDER "vista_libs" )
+
+    if( BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC )
+        target_compile_definitions( vista_math 
+            PUBLIC 
+            VISTAMATH_EXPORTS
+        )
+    else( )
+        target_compile_definitions( vista_math 
+            PRIVATE
+            VISTAMATH_STATIC
+        )
+    endif( )
+
+    #############################################################################################################################
+    ### vista_tools
+    #############################################################################################################################
+
+    file(GLOB vista_tools_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaTools/**.cpp ${vista_SOURCE_DIR}/VistaCoreLibs/VistaTools/**.h)
+    
+    add_library(vista_tools ${vista_tools_sources} )
+    add_library(vista::vista_tools ALIAS vista_tools)
+
+    target_include_directories( vista_tools 
+        PUBLIC 
+        $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+        $<INSTALL_INTERFACE:INCLUDE_PATH>)
+        
+    target_link_libraries( vista_tools 
+        PUBLIC
+        vista::vista_base
+        vista::vista_aspects
+        vista::vista_inter_proc_comm
+        vista::vista_math
+    )
+
+    if( WIN32 )
+        target_link_libraries( vista_tools 
+            PUBLIC
+            PowrProf
+            dbghelp
+            Psapi
+        )
+    else()
+        target_link_libraries( vista_tools 
+            PUBLIC
+            dl
+        )
+    endif()
+
+    set_property( TARGET vista_tools PROPERTY FOLDER "vista_libs" )
+
+    if( BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC )
+        target_compile_definitions( vista_tools 
+            PUBLIC 
+            VISTATOOLS_EXPORTS
+        )
+    else( )
+        target_compile_definitions( vista_tools 
+            PRIVATE
+            VISTATOOLS_STATIC
+        )
+    endif( )
+
+endif()
+
 option( ITA_BASE_WITH_FASTMATH_IPP "Build with IPP implementation of fast math ops (requires license for redistribution)" OFF )
 option( ITA_BASE_WITH_FASTMATH_ASSEMBLER "Build with assembler implementation of fast math ops" OFF )
 option( ITA_BASE_WITH_SNDFILE "Build with libsndfile to read/write audio samples for ITASampleFrame" ON )
