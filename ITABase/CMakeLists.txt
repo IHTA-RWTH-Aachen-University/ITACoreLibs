@@ -39,6 +39,20 @@ if( sndfile_ADDED )
         NAMESPACE SndFile::)
 endif()
 
+CPMAddPackage( 
+    NAME samplerate
+    GITHUB_REPOSITORY libsndfile/libsamplerate
+    GIT_TAG 0.2.1
+    OPTIONS "LIBSAMPLERATE_EXAMPLES OFF" "BUILD_TESTING OFF" "LIBSAMPLERATE_INSTALL ON" "BUILD_SHARED_LIBS ON"
+)
+
+if ( samplerate_ADDED )
+    set_property( TARGET samplerate PROPERTY FOLDER "external_libs" )
+    export( EXPORT SampleRateTargets 
+        FILE "${samplerate_BINARY_DIR}/cmake/SampleRateTargets.cmake"
+        NAMESPACE SampleRate::)
+endif()
+
 option( ITA_BASE_WITH_FASTMATH_IPP "Build with IPP implementation of fast math ops (requires license for redistribution)" OFF )
 option( ITA_BASE_WITH_FASTMATH_ASSEMBLER "Build with assembler implementation of fast math ops" OFF )
 option( ITA_BASE_WITH_SNDFILE "Build with libsndfile to read/write audio samples for ITASampleFrame" ON )
