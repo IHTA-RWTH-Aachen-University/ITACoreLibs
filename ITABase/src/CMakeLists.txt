@@ -140,4 +140,7 @@ if( ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI )
 endif()
 
 add_subdirectory( ITABase )
-add_subdirectory( ITAProfiler )
+
+if ( ITA_BASE_WITH_JSON_SUPPORT )
+    add_subdirectory( ITAProfiler )
+endif()

@@ -340,7 +340,7 @@ if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
 
 endif( )
 
-option( ITA_BASE_WITH_JSON_SUPPORT ${LIBJSON_FOUND} "Build ITA Base with JSON support")
+option( ITA_BASE_WITH_JSON_SUPPORT OFF "Build ITA Base with JSON support")
 
 if( ITA_BASE_WITH_JSON_SUPPORT )
 	add_definitions( -DWITH_JSON_SUPPORT )

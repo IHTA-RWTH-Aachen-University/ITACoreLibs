@@ -99,4 +99,7 @@ target_include_directories( ${PROJECT_NAME}
     $<INSTALL_INTERFACE:INCLUDE_PATH>)
 
 add_subdirectory( ITABase )
-add_subdirectory( ITAProfiler )
+
+if ( ITA_BASE_WITH_JSON_SUPPORT )
+    add_subdirectory( ITAProfiler )
+endif()
