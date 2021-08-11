@@ -53,6 +53,23 @@ if ( samplerate_ADDED )
         NAMESPACE SampleRate::)
 endif()
 
+file(DOWNLOAD https://people.sc.fsu.edu/~jburkardt/c_src/spline/spline.h ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h)
+file(DOWNLOAD https://people.sc.fsu.edu/~jburkardt/c_src/spline/spline.c ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c)
+
+if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h AND EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c)
+    add_library(spline STATIC ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c )
+    add_library(Spline::spline ALIAS spline)
+
+    set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c PROPERTIES LANGUAGE CXX)
+
+    target_include_directories( spline 
+        SYSTEM PUBLIC 
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include>
+        $<INSTALL_INTERFACE:INCLUDE_PATH>)
+
+    set_property( TARGET spline PROPERTY FOLDER "external_libs" )
+endif()
+
 option( ITA_BASE_WITH_FASTMATH_IPP "Build with IPP implementation of fast math ops (requires license for redistribution)" OFF )
 option( ITA_BASE_WITH_FASTMATH_ASSEMBLER "Build with assembler implementation of fast math ops" OFF )
 option( ITA_BASE_WITH_SNDFILE "Build with libsndfile to read/write audio samples for ITASampleFrame" ON )
