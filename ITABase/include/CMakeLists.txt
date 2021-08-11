@@ -40,7 +40,8 @@ if( WIN32 )
     )
 endif()
 
-if( sndfile_ADDED AND ITA_BASE_WITH_SNDFILE  )
+find_package(sndfile)
+if( sndfile_FOUND AND ITA_BASE_WITH_SNDFILE  )
     target_sources( ${PROJECT_NAME}
         PRIVATE
         ITAAudiofileReader.h
@@ -55,7 +56,8 @@ if( sndfile_ADDED AND ITA_BASE_WITH_SNDFILE  )
         ITAMultichannelFiniteImpulseResponse.h
     )
 
-    if( samplerate_ADDED AND ITA_BASE_WITH_SAMPLERATE )
+    find_package(samplerate)
+    if( samplerate_FOUND AND ITA_BASE_WITH_SAMPLERATE )
         target_sources( ${PROJECT_NAME}
             PRIVATE 
             ITAAudioSample.h
