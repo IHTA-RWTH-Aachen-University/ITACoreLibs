@@ -1,7 +1,7 @@
 target_sources(${PROJECT_NAME}
     PRIVATE
+    ITAAudiofileCommon.cpp
     ITABlockMath.cpp
-    ITABufferedAudioFileWriter.cpp
     ITAClock.cpp
     ITACriticalSection.cpp
     ITACriticalSectionImpl.h
@@ -12,17 +12,10 @@ target_sources(${PROJECT_NAME}
     ITAException.cpp
     ITAFade.cpp
     ITAFileSystemUtils.cpp
-    ITAFiniteImpulseResponse.cpp
-    ITAHDFTSpectra.cpp
-    ITAHDFTSpectrum.cpp
-    ITAInterpolation.cpp
     ITAISO9613.cpp
     ITALog.cpp
     ITAMagnitudeSpectrum.cpp
-    ITAMultichannelFiniteImpulseResponse.cpp
     ITANumericUtils.cpp
-    ITASampleBuffer.cpp
-    ITASampleFrame.cpp
     ITASampleTypeConversion.cpp
     ITASimpleConvolution.cpp
     ITASpectrum.cpp
@@ -55,9 +48,16 @@ endif( )
 if( sndfile_ADDED AND ITA_BASE_WITH_SNDFILE )
     target_sources( ${PROJECT_NAME}
         PRIVATE
-        ITAAudiofileCommon.cpp
         ITAAudiofileReader.cpp
         ITAAudiofileWriter.cpp
+        ITABufferedAudioFileWriter.cpp
+        ITAHDFTSpectra.cpp
+        ITAHDFTSpectrum.cpp
+        ITASampleBuffer.cpp
+        ITASampleFrame.cpp
+        ITAFiniteImpulseResponse.cpp
+        ITAInterpolation.cpp
+        ITAMultichannelFiniteImpulseResponse.cpp
         libsndfileAudiofileReader.cpp
         libsndfileAudiofileWriter.cpp
         libsndfileAudiofileReader.h
@@ -67,14 +67,14 @@ if( sndfile_ADDED AND ITA_BASE_WITH_SNDFILE )
         PRIVATE
         ITABASE_WITH_SNDFILE
     )
-endif()
 
-if( samplerate_ADDED AND ITA_BASE_WITH_SAMPLERATE )
-    target_sources( ${PROJECT_NAME}
-        PRIVATE
-        ITAAudioSample.cpp
-    )
-endif( )
+    if( samplerate_ADDED AND ITA_BASE_WITH_SAMPLERATE )
+        target_sources( ${PROJECT_NAME}
+            PRIVATE
+            ITAAudioSample.cpp
+        )
+    endif( )
+endif()
 
 if( VIPP_FOUND AND ITA_BASE_WITH_FASTMATH_IPP )
     target_sources( ${PROJECT_NAME}

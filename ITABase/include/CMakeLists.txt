@@ -1,8 +1,8 @@
 target_sources(${PROJECT_NAME}
     PRIVATE
+    ITAAudiofileCommon.h
     ITABaseDefinitions.h
     ITABlockMath.h
-    ITABufferedAudioFileWriter.h
     ITAClock.h
     ITAConstants.h
     ITACriticalSection.h
@@ -13,18 +13,11 @@ target_sources(${PROJECT_NAME}
     ITAFade.h
     ITAFastMath.h
     ITAFileSystemUtils.h
-    ITAFiniteImpulseResponse.h
     ITAFunctors.h
-    ITAHDFTSpectra.h
-    ITAHDFTSpectrum.h
-    ITAInterpolation.h
     ITAISO9613.h
     ITALog.h
     ITAMagnitudeSpectrum.h
-    ITAMultichannelFiniteImpulseResponse.h
     ITANumericUtils.h
-    ITASampleBuffer.h
-    ITASampleFrame.h
     ITASampleTypeConversion.h
     ITASimpleConvolution.h
     ITASpectrum.h
@@ -50,18 +43,25 @@ endif()
 if( sndfile_ADDED AND ITA_BASE_WITH_SNDFILE  )
     target_sources( ${PROJECT_NAME}
         PRIVATE
-        ITAAudiofileCommon.h
         ITAAudiofileReader.h
         ITAAudiofileWriter.h
+        ITABufferedAudioFileWriter.h
+        ITAHDFTSpectra.h
+        ITAHDFTSpectrum.h
+        ITASampleBuffer.h
+        ITASampleFrame.h
+        ITAFiniteImpulseResponse.h
+        ITAInterpolation.h
+        ITAMultichannelFiniteImpulseResponse.h
     )
-endif()
 
-if( samplerate_ADDED AND ITA_BASE_WITH_SAMPLERATE )
-    target_sources( ${PROJECT_NAME}
-        PRIVATE 
-        ITAAudioSample.h
-    )
-endif( )
+    if( samplerate_ADDED AND ITA_BASE_WITH_SAMPLERATE )
+        target_sources( ${PROJECT_NAME}
+            PRIVATE 
+            ITAAudioSample.h
+        )
+    endif( )
+endif()
 
 if( ITA_BASE_WITH_OLD_ATOMICS )
     target_sources( ${PROJECT_NAME}
