@@ -45,8 +45,7 @@ else( )
     )
 endif( )
 
-find_package(sndfile)
-if( sndfile_FOUND AND ITA_BASE_WITH_SNDFILE )
+if( TARGET SndFile::sndfile AND ITA_BASE_WITH_SNDFILE )
     target_sources( ${PROJECT_NAME}
         PRIVATE
         ITAAudiofileReader.cpp
@@ -69,8 +68,7 @@ if( sndfile_FOUND AND ITA_BASE_WITH_SNDFILE )
         ITABASE_WITH_SNDFILE
     )
 
-    find_package(samplerate)
-    if( samplerate_FOUND AND ITA_BASE_WITH_SAMPLERATE )
+    if( TARGET SampleRate::samplerate AND ITA_BASE_WITH_SAMPLERATE )
         target_sources( ${PROJECT_NAME}
             PRIVATE
             ITAAudioSample.cpp
