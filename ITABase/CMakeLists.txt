@@ -321,6 +321,22 @@ target_link_libraries( ${PROJECT_NAME}
 # ##############################################################################
 
 if( ITA_BASE_WITH_REGULAR_EXPRESSIONS )
+    CPMAddPackage(
+        NAME pcre
+        URL https://sourceforge.net/projects/pcre/files/pcre/8.45/pcre-8.45.tar.bz2
+        OPTIONS "PCRE_BUILD_PCREGREP OFF" "PCRE_BUILD_TESTS OFF" "PCRE_SHOW_REPORT OFF"
+    )
+
+    if( pcre_ADDED )
+        set_property( TARGET pcre PROPERTY FOLDER "external_libs" )
+        set_property( TARGET pcrecpp PROPERTY FOLDER "external_libs" )
+        set_property( TARGET pcreposix PROPERTY FOLDER "external_libs" )
+    endif()
+
+    target_link_libraries( ${PROJECT_NAME}
+        PRIVATE
+        pcrecpp
+    )
 
 endif( )
 
