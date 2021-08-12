@@ -13,6 +13,12 @@ endif (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
 include (${CPM_DOWNLOAD_LOCATION})
 
 CPMAddPackage (
+	NAME PackageProject.cmake
+	VERSION 1.8.0
+	GITHUB_REPOSITORY TheLartians/PackageProject.cmake
+)
+
+CPMAddPackage (
 	NAME Format.cmake
 	VERSION 1.7.2
 	GITHUB_REPOSITORY TheLartians/Format.cmake
@@ -84,6 +90,16 @@ if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h
 	)
 
 	set_property (TARGET spline PROPERTY FOLDER "external_libs")
+
+	packageProject (
+		NAME spline
+		VERSION 1.0
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE Spline
+		DISABLE_VERSION_SUFFIX YES
+	)
 endif ()
 
 CPMAddPackage (
@@ -117,6 +133,16 @@ if (vista_ADDED)
 		target_compile_definitions (vista_base PRIVATE VISTABASE_STATIC)
 	endif ()
 
+	packageProject (
+		NAME vista_base
+		VERSION 1.16.0
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE vista
+		DISABLE_VERSION_SUFFIX YES
+	)
+
 	# ##################################################################################################################
 	# vista_aspects
 	# ##################################################################################################################
@@ -145,6 +171,16 @@ if (vista_ADDED)
 	else ()
 		target_compile_definitions (vista_aspects PRIVATE VISTAASPECTS_STATIC)
 	endif ()
+
+	packageProject (
+		NAME vista_aspects
+		VERSION 1.16.0
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE vista
+		DISABLE_VERSION_SUFFIX YES
+	)
 
 	# ##################################################################################################################
 	# vista_inter_proc_comm
@@ -185,6 +221,16 @@ if (vista_ADDED)
 		target_compile_definitions (vista_inter_proc_comm PRIVATE VISTAINTERPROCCOMM_STATIC)
 	endif ()
 
+	packageProject (
+		NAME vista_inter_proc_comm
+		VERSION 1.16.0
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE vista
+		DISABLE_VERSION_SUFFIX YES
+	)
+
 	# ##################################################################################################################
 	# vista_math
 	# ##################################################################################################################
@@ -209,6 +255,16 @@ if (vista_ADDED)
 	else ()
 		target_compile_definitions (vista_math PRIVATE VISTAMATH_STATIC)
 	endif ()
+
+	packageProject (
+		NAME vista_math
+		VERSION 1.16.0
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE vista
+		DISABLE_VERSION_SUFFIX YES
+	)
 
 	# ##################################################################################################################
 	# vista_tools
@@ -242,5 +298,15 @@ if (vista_ADDED)
 	else ()
 		target_compile_definitions (vista_tools PRIVATE VISTATOOLS_STATIC)
 	endif ()
+
+	packageProject (
+		NAME vista_tools
+		VERSION 1.16.0
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE vista
+		DISABLE_VERSION_SUFFIX YES
+	)
 
 endif ()
