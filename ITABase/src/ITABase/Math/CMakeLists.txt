@@ -1,6 +1,1 @@
-target_sources(${PROJECT_NAME}
-    PRIVATE
-    LinearAlgebra.cpp
-    PiecewisePolynomial.cpp
-    Spline.cpp
-)
+target_sources (${PROJECT_NAME} PRIVATE LinearAlgebra.cpp PiecewisePolynomial.cpp Spline.cpp)
