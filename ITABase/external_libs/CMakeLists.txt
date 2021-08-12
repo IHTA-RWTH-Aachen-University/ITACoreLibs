@@ -13,6 +13,21 @@ endif (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
 include (${CPM_DOWNLOAD_LOCATION})
 
 CPMAddPackage (
+	NAME Format.cmake
+	VERSION 1.7.2
+	GITHUB_REPOSITORY TheLartians/Format.cmake
+	OPTIONS "FORMAT_SKIP_CMAKE NO"
+)
+
+if (Format.cmake_ADDED)
+	set_target_properties (format check-format fix-format PROPERTIES FOLDER "format_tools")
+	set_target_properties (
+		clang-format cmake-format check-clang-format check-cmake-format fix-clang-format fix-cmake-format
+		PROPERTIES FOLDER "format_tools/helpers"
+	)
+endif ()
+
+CPMAddPackage (
 	NAME sndfile
 	GITHUB_REPOSITORY libsndfile/libsndfile
 	GIT_TAG 1.0.31
