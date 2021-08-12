@@ -43,11 +43,6 @@ CPMAddPackage (
 if (sndfile_ADDED)
 	set_property (TARGET sndfile PROPERTY FOLDER "external_libs")
 	set_property (TARGET GENFILES PROPERTY FOLDER "external_libs")
-	export (
-		EXPORT SndFileTargets
-		FILE "${sndfile_BINARY_DIR}/cmake/SndFileTargets.cmake"
-		NAMESPACE SndFile::
-	)
 endif ()
 
 CPMAddPackage (
@@ -59,11 +54,6 @@ CPMAddPackage (
 
 if (samplerate_ADDED)
 	set_property (TARGET samplerate PROPERTY FOLDER "external_libs")
-	export (
-		EXPORT SampleRateTargets
-		FILE "${samplerate_BINARY_DIR}/cmake/SampleRateTargets.cmake"
-		NAMESPACE SampleRate::
-	)
 endif ()
 
 file (DOWNLOAD https://people.sc.fsu.edu/~jburkardt/c_src/spline/spline.h
