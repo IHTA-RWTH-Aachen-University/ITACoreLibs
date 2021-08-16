@@ -18,6 +18,25 @@ CPMAddPackage (
 	GITHUB_REPOSITORY TheLartians/PackageProject.cmake
 )
 
+if (PackageProject.cmake_ADDED)
+	find_package (Git)
+	execute_process (
+		COMMAND ${GIT_EXECUTABLE} apply --check "${CMAKE_CURRENT_LIST_DIR}/patches/change_install_dir.patch"
+		RESULT_VARIABLE patch_ok
+		WORKING_DIRECTORY ${PackageProject.cmake_SOURCE_DIR}
+	)
+
+	if (${patch_ok} STREQUAL "0")
+		execute_process (
+			COMMAND ${GIT_EXECUTABLE} apply --whitespace=fix
+					"${CMAKE_CURRENT_LIST_DIR}/patches/change_install_dir.patch"
+			RESULT_VARIABLE patch_ok
+			WORKING_DIRECTORY ${PackageProject.cmake_SOURCE_DIR}
+		)
+	endif ()
+
+endif ()
+
 CPMAddPackage (
 	NAME Format.cmake
 	VERSION 1.7.2
