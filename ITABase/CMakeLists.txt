@@ -43,40 +43,7 @@ target_link_libraries (
 )
 
 if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	CPMAddPackage (
-		NAME pcre
-		URL https://sourceforge.net/projects/pcre/files/pcre/8.45/pcre-8.45.tar.bz2
-		OPTIONS "PCRE_BUILD_PCREGREP OFF" "PCRE_BUILD_TESTS OFF" "PCRE_SHOW_REPORT OFF"
-	)
-
-	if (pcre_ADDED)
-		set_property (TARGET pcre PROPERTY FOLDER "external_libs")
-		set_property (TARGET pcrecpp PROPERTY FOLDER "external_libs")
-		set_property (TARGET pcreposix PROPERTY FOLDER "external_libs")
-	endif ()
-
 	target_link_libraries (${PROJECT_NAME} PRIVATE pcrecpp)
-
-	packageProject (
-		NAME pcre
-		VERSION 8.45
-		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${pcre_SOURCE_DIR}
-		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-		NAMESPACE pcre
-		DISABLE_VERSION_SUFFIX YES
-	)
-
-	packageProject (
-		NAME pcrecpp
-		VERSION 8.45
-		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${pcre_SOURCE_DIR}
-		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-		NAMESPACE pcre
-		DISABLE_VERSION_SUFFIX YES
-	)
-
 endif ()
 
 option (ITA_BASE_WITH_JSON_SUPPORT OFF "Build ITA Base with JSON support")

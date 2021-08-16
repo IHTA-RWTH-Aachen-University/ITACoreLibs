@@ -77,7 +77,7 @@ if (ITA_BASE_WITH_OLD_RAVEN_OPS)
 	target_sources (${PROJECT_NAME} PRIVATE ITAOps.cpp)
 endif ()
 
-if (VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS)
+if (TARGET pcre::pcrecpp AND ITA_BASE_WITH_REGULAR_EXPRESSIONS)
 	target_sources (${PROJECT_NAME} PRIVATE ITAStringUtilsPCRE.cpp ITAASCIITable.cpp)
 	target_compile_definitions (${PROJECT_NAME} PRIVATE PCRE_STATIC)
 else ()
