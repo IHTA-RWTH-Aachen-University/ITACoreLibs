@@ -70,7 +70,7 @@ if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)
 	endif ()
 endif ()
 
-target_compile_definitions (${PROJECT_NAME} PRIVATE $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_BASE_EXPORT,ITA_BASE_STATIC>)
+target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_BASE_EXPORT,ITA_BASE_STATIC>)
 
 target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
 

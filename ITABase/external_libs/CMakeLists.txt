@@ -120,7 +120,7 @@ if (vista_ADDED)
 	if (BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC)
 		target_compile_definitions (vista_base PUBLIC VISTABASE_EXPORTS)
 	else ()
-		target_compile_definitions (vista_base PRIVATE VISTABASE_STATIC)
+		target_compile_definitions (vista_base PUBLIC VISTABASE_STATIC)
 	endif ()
 
 	packageProject (
@@ -159,7 +159,7 @@ if (vista_ADDED)
 	if (BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC)
 		target_compile_definitions (vista_aspects PUBLIC VISTAASPECTS_EXPORTS)
 	else ()
-		target_compile_definitions (vista_aspects PRIVATE VISTAASPECTS_STATIC)
+		target_compile_definitions (vista_aspects PUBLIC VISTAASPECTS_STATIC)
 	endif ()
 
 	packageProject (
@@ -208,7 +208,7 @@ if (vista_ADDED)
 	if (BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC)
 		target_compile_definitions (vista_inter_proc_comm PUBLIC VISTAINTERPROCCOMM_EXPORTS)
 	else ()
-		target_compile_definitions (vista_inter_proc_comm PRIVATE VISTAINTERPROCCOMM_STATIC)
+		target_compile_definitions (vista_inter_proc_comm PUBLIC VISTAINTERPROCCOMM_STATIC)
 	endif ()
 
 	packageProject (
@@ -243,7 +243,7 @@ if (vista_ADDED)
 	if (BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC)
 		target_compile_definitions (vista_math PUBLIC VISTAMATH_EXPORTS)
 	else ()
-		target_compile_definitions (vista_math PRIVATE VISTAMATH_STATIC)
+		target_compile_definitions (vista_math PUBLIC VISTAMATH_STATIC)
 	endif ()
 
 	packageProject (
@@ -286,7 +286,7 @@ if (vista_ADDED)
 	if (BUILD_SHARED_LIBS AND NOT ITA_VISTA_BUILD_STATIC)
 		target_compile_definitions (vista_tools PUBLIC VISTATOOLS_EXPORTS)
 	else ()
-		target_compile_definitions (vista_tools PRIVATE VISTATOOLS_STATIC)
+		target_compile_definitions (vista_tools PUBLIC VISTATOOLS_STATIC)
 	endif ()
 
 	packageProject (
