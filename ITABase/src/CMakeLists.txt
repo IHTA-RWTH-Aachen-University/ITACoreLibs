@@ -3,6 +3,7 @@ target_sources (
 	PRIVATE ITAAudiofileCommon.cpp
 			ITABlockMath.cpp
 			ITAClock.cpp
+			ITAConfigUtils.cpp
 			ITACriticalSection.cpp
 			ITACriticalSectionImpl.h
 			ITACriticalSectionPosixImpl.h
@@ -28,7 +29,7 @@ if (WIN32) # Win32 implementations
 	target_sources (${PROJECT_NAME} PRIVATE ITAHPT.cpp ITAMutex.cpp ITATimer.cpp)
 else ()
 	add_subdirectory (simpleini)
-	target_sources (${PROJECT_NAME} PRIVATE ITAPosixRealtimeClock.cpp ITAConfigUtilsSimpleIniImpl.cpp)
+	target_sources (${PROJECT_NAME} PRIVATE ITAPosixRealtimeClock.cpp)
 	target_compile_definitions (${PROJECT_NAME} PRIVATE USE_SIMPLEINI)
 endif ()
 
@@ -86,6 +87,10 @@ endif ()
 
 if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)
 	target_sources (${PROJECT_NAME} PRIVATE ITAConfigUtils.cpp ITAConfigUtilsWin32Impl.cpp)
+else ()
+	add_subdirectory (simpleini)
+	target_sources (${PROJECT_NAME} PRIVATE ITAConfigUtilsSimpleIniImpl.cpp)
+	target_compile_definitions (${PROJECT_NAME} PRIVATE USE_SIMPLEINI)
 endif ()
 
 add_subdirectory (ITABase)

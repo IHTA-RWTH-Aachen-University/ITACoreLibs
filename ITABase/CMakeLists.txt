@@ -27,6 +27,7 @@ option (ITA_BASE_WITH_REGULAR_EXPRESSIONS "Build with old regular expressions co
 option (ITA_BASE_WITH_CONFIG_OLD_IMPL
 		"Build with old INI file configuration implementation (uses legacy regular expressions)" OFF
 )
+option (ITA_BASE_WITH_CONFIG_SIMPLE_INI "Build with new INI file configuration implementation (uses simpleINI lib)" ON)
 option (
 	ITA_BASE_WITH_OLD_RAVEN_OPS
 	"Build with old ITAOps helper functions implementation (legacy code for RAVEN compatibility, adds GPL-licensed libs!)"
