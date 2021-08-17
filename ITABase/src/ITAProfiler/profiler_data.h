@@ -4,6 +4,7 @@
 // std includes
 #include <cassert>
 #include <vector>
+#include <algorithm>
 
 // simulation scheduler includes
 #include "ITAProfiler/profiler.h"
