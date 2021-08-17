@@ -1,30 +1,21 @@
-cmake_minimum_required( VERSION 2.8 )
+cmake_minimum_required( VERSION 3.14 FATAL_ERROR )
 
 project( VistaTests )
-list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-include( VistaCommon )
-
-vista_use_package( VistaCoreLibs REQUIRED COMPONENTS VistaInterProcComm FIND_DEPENDENCIES )
-
-if( WIN32 AND ITA_VISTA_BUILD_STATIC )
-	list( APPEND VISTA_USE_PACKAGE_LIBRARIES Ws2_32 Winmm )
-endif( )
 
 add_executable( VistaTickerTest VistaTickerTest.cpp )
-target_link_libraries( VistaTickerTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+target_link_libraries( VistaTickerTest PUBLIC vista::vista_inter_proc_comm )
 
-vista_configure_app( VistaTickerTest )
-vista_install( VistaTickerTest )
-vista_create_default_info_file( VistaTickerTest )
+set_property( TARGET VistaTickerTest PROPERTY FOLDER "Tests/Vista" )
 
-set_property( TARGET VistaTickerTest PROPERTY FOLDER "ITACoreLibs/Tests/Vista" )
+install(TARGETS VistaTickerTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
+####################
 
 add_executable( VistaNetIPTest VistaNetIPTest.cpp )
-target_link_libraries( VistaNetIPTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+target_link_libraries( VistaNetIPTest PUBLIC vista::vista_inter_proc_comm )
 
-vista_configure_app( VistaNetIPTest )
-vista_install( VistaNetIPTest )
-vista_create_default_info_file( VistaNetIPTest )
+set_property( TARGET VistaNetIPTest PROPERTY FOLDER "Tests/Vista" )
 
-set_property( TARGET VistaNetIPTest PROPERTY FOLDER "ITACoreLibs/Tests/Vista" )
+install(TARGETS VistaNetIPTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+####################
