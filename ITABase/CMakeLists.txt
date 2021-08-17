@@ -47,7 +47,8 @@ add_subdirectory ("include")
 add_subdirectory ("src")
 
 target_link_libraries (
-	${PROJECT_NAME} PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline 
+	${PROJECT_NAME}
+	PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline
 	PUBLIC vista::vista_base vista::vista_tools
 )
 
