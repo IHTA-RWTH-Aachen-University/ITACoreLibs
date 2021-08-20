@@ -84,6 +84,10 @@ target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LI
 
 target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
 
+if( NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR )
+	set_property( TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs" )
+endif()
+
 # install & export
 cmake_dependent_option (
 	ITABASE_INSTALL "Enable generation of ITABase install targets" ON "CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR"
