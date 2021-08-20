@@ -86,6 +86,14 @@ file (DOWNLOAD https://people.sc.fsu.edu/~jburkardt/c_src/spline/spline.c
 if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h
 	AND EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c
 )
+	file(READ ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h spline_code)
+	string(REPLACE double float spline_code "${spline_code}")
+	file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h "${spline_code}")
+
+	file(READ ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c spline_code)
+	string(REPLACE double float spline_code "${spline_code}")
+	file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c "${spline_code}")
+
 	add_library (
 		spline STATIC ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h
 					  ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c

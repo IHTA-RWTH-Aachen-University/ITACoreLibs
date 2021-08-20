@@ -404,11 +404,11 @@ void Interpolation(
 		//		Übersprechen an den Grenzen zu vermeiden.
 		float *ypp = NULL;
 		// determine needed matrix for spline interpolation and store it in ypp
-		ypp = spline_cubic_set( ySize, &yDomainScale[ 0 ], &y[ 0 ], 0, y[ 0 ], 0, y[ ySize - 1 ] );
+		ypp = spline_cubic_set ( ySize, const_cast<float*> ( &yDomainScale[0] ), const_cast<float*> ( &y[0] ), 0, y[0], 0, y[ySize - 1] );
 
 		// interpolate all required nodes
-		for( unsigned int i = 0; i < xSize; i++ )
-			x[ i ] = spline_cubic_val( ySize, &yDomainScale[ 0 ], xDomainScale[ i ], &y[ 0 ], ypp );
+		for ( unsigned int i = 0; i < xSize; i++ )
+			x[i] = spline_cubic_val ( ySize, const_cast<float*> ( &yDomainScale[0] ), const_cast<float*> ( &y[0] ), ypp, xDomainScale[i], nullptr, nullptr );
 
 		delete[] ypp;
 	}
