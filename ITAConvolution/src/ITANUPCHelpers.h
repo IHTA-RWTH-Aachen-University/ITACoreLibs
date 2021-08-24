@@ -2,6 +2,7 @@
 #define __HELPERS_H__
 
 #include <vector>
+#include <string>
 
 /*
 // Ein float-Array aus einer Audiodatei laden
