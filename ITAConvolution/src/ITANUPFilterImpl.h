@@ -9,7 +9,7 @@
 
 #include <algorithm>
 #include <cassert>
-#include <tbb/atomic.h>
+#include <atomic>
 
 class NUPartition;
 
@@ -114,7 +114,7 @@ public:
 private:
 	ITANUPConvolutionImpl* m_pParent;
 	const NUPartition* m_pScheme;
-	tbb::atomic<int> m_iRefCount;
+	std::atomic<int> m_iRefCount;
 	std::vector<CUFilter*> m_vpSegments;
 	ITACriticalSection m_csReentrance;
 
