@@ -94,7 +94,7 @@ void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const ITABase::CThirdOct
 
 	// Initialize cubic spline interpolation
 	m_ypp = spline_cubic_set( m_iNumInputFreqs,
-		&m_vfInputFreqVector[0],
+		const_cast<float*>(&m_vfInputFreqVector[0]),
 		&m_vfInputFreqData[0],
 		1, // Left boundary condition => 1st derivative m=0
 		0,
@@ -112,10 +112,10 @@ void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const ITABase::CThirdOct
 		for( int i = 1; i < m_iDFTCoeffs; i++ )
 		{
 			float x = spline_cubic_val( m_iNumInputFreqs,
-				&m_vfInputFreqVector[0],
-				i*m_fDeltaF,
+				const_cast<float*>(&m_vfInputFreqVector[0]),
 				&m_vfInputFreqData[0],
 				m_ypp,
+				i*m_fDeltaF,
 				&fDummy,
 				&fDummy );
 
@@ -129,10 +129,10 @@ void CITAThirdOctaveFIRFilterGenerator::GenerateFilter( const ITABase::CThirdOct
 		for( int i = 1; i < m_iDFTCoeffs; i++ )
 		{
 			float x = spline_cubic_val( m_iNumInputFreqs,
-				&m_vfInputFreqVector[0],
-				i*m_fDeltaF,
+				const_cast<float*>(&m_vfInputFreqVector[0]),
 				&m_vfInputFreqData[0],
 				m_ypp,
+				i*m_fDeltaF,
 				&fDummy,
 				&fDummy );
 
