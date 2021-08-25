@@ -1,59 +1,47 @@
-cmake_minimum_required( VERSION 2.8 )
+cmake_minimum_required (VERSION 3.14 FATAL_ERROR)
 
-project( ITADSPVDLTest )
-list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-include( VistaCommon )
+project (ITADSPVDLTest)
 
+# ######################################################################################################################
 
-vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
-vista_use_package( ITADSP REQUIRED FIND_DEPENDENCIES )
-vista_use_package( ITADataSources REQUIRED FIND_DEPENDENCIES )
+add_executable (ITADSPVariableDelayLineTest ITADSPVariableDelayLineTest.cpp)
+target_link_libraries (
+	ITADSPVariableDelayLineTest PUBLIC ITADSP::ITADSP ITABase::ITABase ITADataSources::ITADataSources
+)
 
+set_property (TARGET ITADSPVariableDelayLineTest PROPERTY FOLDER "Tests/ITADSP/vdl")
 
-if( ITA_CORE_LIBS_BUILD_STATIC )
-	add_definitions( -DITA_BASE_STATIC -DITA_DSP_STATIC -DITA_DATA_SOURCES_STATIC -DITA_CONVOLUTION_STATIC )
-endif( )
+install (TARGETS ITADSPVariableDelayLineTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-if( ITA_VISTA_BUILD_STATIC )
-	add_definitions( -DVISTATOOLS_STATIC -DVISTABASE_STATIC -DVISTAMATH_STATIC -DVISTAASPECTS_STATIC -DVISTAINTERPROCCOMM_STATIC )
-endif( )
+# ######################################################################################################################
 
+add_executable (ITADSPSIMOVDLTest ITADSPSIMOVDLTest.cpp)
+target_link_libraries (ITADSPSIMOVDLTest PUBLIC ITADSP::ITADSP ITABase::ITABase ITADataSources::ITADataSources)
 
-add_executable( ITADSPVariableDelayLineTest ITADSPVariableDelayLineTest.cpp )
-target_link_libraries( ITADSPVariableDelayLineTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+set_property (TARGET ITADSPSIMOVDLTest PROPERTY FOLDER "Tests/ITADSP/vdl")
 
-vista_configure_app( ITADSPVariableDelayLineTest )
-vista_install( ITADSPVariableDelayLineTest )
-vista_create_default_info_file( ITADSPVariableDelayLineTest )
+install (TARGETS ITADSPSIMOVDLTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-set_property( TARGET ITADSPVariableDelayLineTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/vdl" )
+# ######################################################################################################################
 
+add_executable (ITADSPSIMOVDLSourceInShoebox ITADSPSIMOVDLSourceInShoebox.cpp)
+target_link_libraries (
+	ITADSPSIMOVDLSourceInShoebox PUBLIC ITADSP::ITADSP ITABase::ITABase ITADataSources::ITADataSources
+)
 
-add_executable( ITADSPSIMOVDLTest ITADSPSIMOVDLTest.cpp )
-target_link_libraries( ITADSPSIMOVDLTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+set_property (TARGET ITADSPSIMOVDLSourceInShoebox PROPERTY FOLDER "Tests/ITADSP/vdl")
 
-vista_configure_app( ITADSPSIMOVDLTest )
-vista_install( ITADSPSIMOVDLTest )
-vista_create_default_info_file( ITADSPSIMOVDLTest )
+install (TARGETS ITADSPSIMOVDLSourceInShoebox RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-set_property( TARGET ITADSPSIMOVDLTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/vdl" )
+# ######################################################################################################################
 
+add_executable (ITASIMOVariableDelayLineBaseTest ITASIMOVariableDelayLineBaseTest.cpp)
+target_link_libraries (
+	ITASIMOVariableDelayLineBaseTest PUBLIC ITADSP::ITADSP ITABase::ITABase ITADataSources::ITADataSources
+)
 
-add_executable( ITADSPSIMOVDLSourceInShoebox ITADSPSIMOVDLSourceInShoebox.cpp )
-target_link_libraries( ITADSPSIMOVDLSourceInShoebox ${VISTA_USE_PACKAGE_LIBRARIES} )
+set_property (TARGET ITASIMOVariableDelayLineBaseTest PROPERTY FOLDER "Tests/ITADSP/vdl")
 
-vista_configure_app( ITADSPSIMOVDLSourceInShoebox )
-vista_install( ITADSPSIMOVDLSourceInShoebox )
-vista_create_default_info_file( ITADSPSIMOVDLSourceInShoebox )
+install (TARGETS ITASIMOVariableDelayLineBaseTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-set_property( TARGET ITADSPSIMOVDLSourceInShoebox PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/vdl" )
-
-
-add_executable( ITASIMOVariableDelayLineBaseTest ITASIMOVariableDelayLineBaseTest.cpp )
-target_link_libraries( ITASIMOVariableDelayLineBaseTest ${VISTA_USE_PACKAGE_LIBRARIES} )
-
-vista_configure_app( ITASIMOVariableDelayLineBaseTest )
-vista_install( ITASIMOVariableDelayLineBaseTest )
-vista_create_default_info_file( ITASIMOVariableDelayLineBaseTest )
-
-set_property( TARGET ITASIMOVariableDelayLineBaseTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/vdl" )
+# ######################################################################################################################
