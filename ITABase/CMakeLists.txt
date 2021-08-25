@@ -61,7 +61,11 @@ endif ()
 option (ITA_BASE_WITH_JSON_SUPPORT OFF "Build ITA Base with JSON support")
 
 if (ITA_BASE_WITH_JSON_SUPPORT)
-	add_definitions (-DWITH_JSON_SUPPORT)
+	target_compile_definitions ( ${PROJECT_NAME} PUBLIC WITH_JSON_SUPPORT)
+	target_link_libraries (
+		${PROJECT_NAME}
+		PRIVATE nlohmann_json::nlohmann_json
+	)
 endif ()
 
 if (ITA_BASE_WITH_OLD_RAVEN_OPS)

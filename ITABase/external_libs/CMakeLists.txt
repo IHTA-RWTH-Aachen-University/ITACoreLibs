@@ -370,3 +370,10 @@ if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
 	)
 
 endif ()
+
+CPMAddPackage (
+	NAME nlohmann_json
+	GITHUB_REPOSITORY nlohmann/json
+	VERSION 3.10.1
+	OPTIONS "JSON_BuildTests OFF"
+)
