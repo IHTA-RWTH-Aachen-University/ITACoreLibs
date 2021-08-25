@@ -85,4 +85,17 @@ set_property (TARGET SplineTest PROPERTY FOLDER "Tests/ITABase")
 
 install (TARGETS SplineTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
+# ######################################################################################################################
+
+if (ITA_BASE_WITH_JSON_SUPPORT)
+	add_executable (ITABaseUtilsJSONTest ITABaseUtilsJSONTest.cpp)
+	target_link_libraries (ITABaseUtilsJSONTest PUBLIC ITABase::ITABase)
+
+	set_property (TARGET ITABaseUtilsJSONTest PROPERTY FOLDER "Tests/ITABase")
+
+	install (TARGETS ITABaseUtilsJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif ()
+
+# ######################################################################################################################
+
 add_subdirectory (VistaTests)
