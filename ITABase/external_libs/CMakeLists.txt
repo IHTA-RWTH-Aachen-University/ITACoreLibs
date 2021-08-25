@@ -375,5 +375,5 @@ CPMAddPackage (
 	NAME nlohmann_json
 	GITHUB_REPOSITORY nlohmann/json
 	VERSION 3.10.1
-	OPTIONS "JSON_BuildTests OFF"
+	OPTIONS "JSON_BuildTests OFF" "JSON_Install ON"
 )
