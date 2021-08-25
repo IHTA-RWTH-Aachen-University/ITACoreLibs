@@ -34,6 +34,7 @@
 #include <iostream>
 #include <math.h>
 #include <algorithm>
+#include <cassert>
 #include <vector>
 #include "VistaTools\VistaRandomNumberGenerator.h"
 
