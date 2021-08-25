@@ -81,7 +81,7 @@ private:
 	int m_nBandsInternal;	  //!< Anzahl der internen Bänder
 	int m_nBiquadsPerBand;	  //!< Anzahl von Biqads pro Band
 	std::vector< CITABiquad > m_vBiquads; //!< Biquads, Zugriff: [Band][BiquadNummer]
-	tbb::strict_ppl::concurrent_queue< GainUpdate > m_qGains; //!< Liste von neuen Verstärkungsfaktoren
+	tbb::concurrent_queue< GainUpdate > m_qGains; //!< Liste von neuen Verstärkungsfaktoren
 	ITABase::CThirdOctaveGainMagnitudeSpectrum m_oGainsInternal; //!< Interne Verstärkungsfaktoren
 	float* m_pfTempFilterBuf; //!< Zwischenpuffer für Filter
 	float* m_pfTempOutputBuf; //!< Zwischenpuffer für Ausgabe
