@@ -1,79 +1,76 @@
-cmake_minimum_required( VERSION 2.8 )
+cmake_minimum_required (VERSION 3.14 FATAL_ERROR)
 
-project( ITASampler )
+project (
+	ITASampler
+	VERSION 2021.0
+	LANGUAGES CXX C
+)
 
-list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-include( VistaCommon )
+set (CMAKE_DEBUG_POSTFIX "-d")
 
-# dependencies
-vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
-vista_use_package( ITADataSources REQUIRED FIND_DEPENDENCIES )
+if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
+	set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin)
+	set (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib)
+	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib)
+endif ()
 
+option (ITA_SAMPLER_WITH_TESTS "Build the tests for the library" OFF)
 
-# includes
-include_directories( "include" )
+add_library (
+	${PROJECT_NAME}
+	include/ITASampleClock.h
+	include/ITASamplerDefinition.h
+	include/ITASoundSample.h
+	include/ITASoundSamplePool.h
+	include/ITASoundSampler.h
+	src/ITASoundSampler.cpp
+	src/ITASoundSampleImpl.cpp
+	src/ITASoundSampleImpl.h
+	src/ITASoundSamplePool.cpp
+	src/ITASoundSamplePoolImpl.cpp
+	src/ITASoundSamplePoolImpl.h
+	src/ITASoundSamplerImpl.h
+	src/ITASoundSamplerImpl.cpp
+	src/ITASoundSamplerImpl.h
+	src/ITASoundSamplerImpl.cpp
+	src/ITASoundSamplerPlayback.h
+	src/ITASoundSamplerSlot.h
+	src/ITASoundSamplerSlotbuffer.h
+	src/ITASoundSamplerSlotbuffer.cpp
+	src/PlaybackIDGenerator.cpp
+	src/PlaybackIDGenerator.h
+)
+add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
+target_include_directories (
+	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:INCLUDE_PATH>
+)
 
-# sources
-set( ITASamplerHeader
-	"include/ITASampleClock.h"
-	"include/ITASamplerDefinition.h"
-	"include/ITASoundSample.h"
-	"include/ITASoundSamplePool.h"
-	"include/ITASoundSampler.h"
-	)
-set( ITASamplerSources
-	"src/ITASoundSampler.cpp"
-	"src/ITASoundSampleImpl.cpp"
-	"src/ITASoundSampleImpl.h"
-	"src/ITASoundSamplePool.cpp"
-	"src/ITASoundSamplePoolImpl.cpp"
-	"src/ITASoundSamplePoolImpl.h"
-	"src/ITASoundSamplerImpl.h"
-	"src/ITASoundSamplerImpl.cpp"
-	"src/ITASoundSamplerImpl.h"
-	"src/ITASoundSamplerImpl.cpp"
-	"src/ITASoundSamplerPlayback.h"
-	"src/ITASoundSamplerSlot.h"
-	"src/ITASoundSamplerSlotbuffer.h"
-	"src/ITASoundSamplerSlotbuffer.cpp"
-	"src/PlaybackIDGenerator.cpp"
-	"src/PlaybackIDGenerator.h"
-	)
+target_link_libraries (${PROJECT_NAME} PRIVATE ITABase::ITABase ITADataSources::ITADataSources)
 
+target_compile_definitions (
+	${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_SAMPLER_EXPORT,ITA_SAMPLER_STATIC>
+)
 
-# compiler settings
-if( ITA_VISTA_BUILD_STATIC )
-	add_definitions( -DVISTABASE_STATIC -DVISTAMATH_STATIC -DVISTAASPECTS_STATIC -DVISTATOOLS_STATIC -DVISTAINTERPROCCOMM_STATIC )
-endif( )
+target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
 
-if( BUILD_SHARED_LIBS )
-	add_definitions( -DITA_SAMPLER_EXPORT )
-else( )
-	add_definitions( -DITA_SAMPLER_STATIC -DITA_CTC_STATIC -DITA_CONVOLUTION_STATIC -DITA_FFT_STATIC -DITA_BASE_STATIC -DITA_DATA_SOURCES_STATIC )
-endif( )
+if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
+endif ()
 
-if( NOT WIN32 )
-	add_definitions( -std=gnu++11 )
-endif( )
+packageProject (
+	NAME ${PROJECT_NAME}
+	VERSION ${PROJECT_VERSION}
+	BINARY_DIR ${PROJECT_BINARY_DIR}
+	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
+	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+	DEPENDENCIES "ITABase;ITADataSources"
+	COMPATIBILITY ExactVersion
+	NAMESPACE ${PROJECT_NAME}
+	DISABLE_VERSION_SUFFIX YES
+)
 
-# linker
-add_library( ITASampler ${ITASamplerHeader} ${ITASamplerSources} )
-target_link_libraries( ITASampler ${VISTA_USE_PACKAGE_LIBRARIES} )
-
-
-# config
-vista_configure_lib( ITASampler )
-vista_install( ITASampler )
-set( ITASAMPLER_INCLUDE_OUTDIR "${CMAKE_CURRENT_SOURCE_DIR}/include" )
-vista_create_cmake_configs( ITASampler )
-vista_create_default_info_file( ITASampler )
-
-set_property( TARGET ITASampler PROPERTY FOLDER "ITACoreLibs" )
-
-	
 # tests
-if( ITA_CORE_LIBS_WITH_TESTS )
-	set( ITASAMPLER_COMMON_BUILD TRUE )
-	add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/tests" )
-endif( )
+if (ITA_SAMPLER_WITH_TESTS)
+	add_subdirectory (tests)
+endif ()
