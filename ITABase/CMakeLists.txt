@@ -14,10 +14,6 @@ if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
 	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib)
 endif ()
 
-include (GNUInstallDirs)
-include (CMakeDependentOption)
-include (CMakePackageConfigHelpers)
-
 option (ITA_BASE_WITH_FASTMATH_IPP
 		"Build with IPP implementation of fast math ops (requires license for redistribution)" OFF
 )
@@ -93,12 +89,6 @@ target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
 if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
 endif ()
-
-# install & export
-cmake_dependent_option (
-	ITABASE_INSTALL "Enable generation of ITABase install targets" ON "CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR"
-	OFF
-)
 
 packageProject (
 	NAME ${PROJECT_NAME}
