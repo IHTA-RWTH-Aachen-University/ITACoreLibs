@@ -57,23 +57,49 @@ CPMAddPackage (
 	NAME sndfile
 	GITHUB_REPOSITORY libsndfile/libsndfile
 	GIT_TAG 1.0.31
-	OPTIONS "BUILD_PROGRAMS OFF" "BUILD_EXAMPLES OFF" "BUILD_SHARED_LIBS ON" "BUILD_TESTING OFF"
+	OPTIONS "BUILD_PROGRAMS OFF" "BUILD_EXAMPLES OFF" "BUILD_SHARED_LIBS ON" "BUILD_TESTING OFF" "INSTALL_MANPAGES OFF"
+			"ENABLE_PACKAGE_CONFIG OFF"
+	EXCLUDE_FROM_ALL TRUE
 )
 
 if (sndfile_ADDED)
 	set_property (TARGET sndfile PROPERTY FOLDER "external_libs")
 	set_property (TARGET GENFILES PROPERTY FOLDER "external_libs")
+
+	set_target_properties (
+		sndfile PROPERTIES PUBLIC_HEADER
+						   "${sndfile_BINARY_DIR}/include/sndfile.h;${sndfile_SOURCE_DIR}/include/sndfile.hh"
+	)
+
+	packageProject (
+		NAME sndfile
+		VERSION 1.0.31
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE Sndfile
+		DISABLE_VERSION_SUFFIX YES
+	)
 endif ()
 
 CPMAddPackage (
 	NAME samplerate
 	GITHUB_REPOSITORY libsndfile/libsamplerate
 	GIT_TAG 0.2.1
-	OPTIONS "LIBSAMPLERATE_EXAMPLES OFF" "BUILD_TESTING OFF" "LIBSAMPLERATE_INSTALL ON" "BUILD_SHARED_LIBS ON"
+	OPTIONS "LIBSAMPLERATE_EXAMPLES OFF" "BUILD_TESTING OFF" "LIBSAMPLERATE_INSTALL OFF" "BUILD_SHARED_LIBS ON"
+	EXCLUDE_FROM_ALL TRUE
 )
 
 if (samplerate_ADDED)
 	set_property (TARGET samplerate PROPERTY FOLDER "external_libs")
+
+	packageProject (
+		NAME samplerate
+		VERSION 0.2.1
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE SampleRate
+		DISABLE_VERSION_SUFFIX YES
+	)
 endif ()
 
 file (DOWNLOAD https://people.sc.fsu.edu/~jburkardt/c_src/spline/spline.h
@@ -132,12 +158,14 @@ if (vista_ADDED)
 	# vista_base
 	# ##################################################################################################################
 
-	file (GLOB_RECURSE vista_base_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaBase/**.cpp
-		  ${vista_SOURCE_DIR}/VistaCoreLibs/VistaBase/**.h
-	)
+	file (GLOB_RECURSE vista_base_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaBase/**.cpp)
 
-	add_library (vista_base ${vista_base_sources})
+	file (GLOB_RECURSE vista_base_headers ${vista_SOURCE_DIR}/VistaCoreLibs/VistaBase/**.h)
+
+	add_library (vista_base ${vista_base_sources} ${vista_base_headers})
 	add_library (vista::vista_base ALIAS vista_base)
+
+	set_target_properties (vista_base PROPERTIES PUBLIC_HEADER "${vista_base_headers}")
 
 	target_include_directories (
 		vista_base PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs> $<INSTALL_INTERFACE:INCLUDE_PATH>
@@ -155,8 +183,7 @@ if (vista_ADDED)
 		NAME vista_base
 		VERSION 1.16.0
 		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
-		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/VistaBase
 		NAMESPACE vista
 		DISABLE_VERSION_SUFFIX YES
 	)
@@ -165,12 +192,14 @@ if (vista_ADDED)
 	# vista_aspects
 	# ##################################################################################################################
 
-	file (GLOB_RECURSE vista_aspects_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaAspects/**.cpp
-		  ${vista_SOURCE_DIR}/VistaCoreLibs/VistaAspects/**.h
-	)
+	file (GLOB_RECURSE vista_aspects_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaAspects/**.cpp)
 
-	add_library (vista_aspects ${vista_aspects_sources})
+	file (GLOB_RECURSE vista_aspects_headers ${vista_SOURCE_DIR}/VistaCoreLibs/VistaAspects/**.h)
+
+	add_library (vista_aspects ${vista_aspects_sources} ${vista_aspects_headers})
 	add_library (vista::vista_aspects ALIAS vista_aspects)
+
+	set_target_properties (vista_aspects PROPERTIES PUBLIC_HEADER "${vista_aspects_headers}")
 
 	target_include_directories (
 		vista_aspects PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs> $<INSTALL_INTERFACE:INCLUDE_PATH>
@@ -194,8 +223,7 @@ if (vista_ADDED)
 		NAME vista_aspects
 		VERSION 1.16.0
 		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
-		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/VistaAspects
 		NAMESPACE vista
 		DISABLE_VERSION_SUFFIX YES
 	)
@@ -204,12 +232,14 @@ if (vista_ADDED)
 	# vista_inter_proc_comm
 	# ##################################################################################################################
 
-	file (GLOB_RECURSE vista_inter_proc_comm_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaInterProcComm/**.cpp
-		  ${vista_SOURCE_DIR}/VistaCoreLibs/VistaInterProcComm/**.h
-	)
+	file (GLOB_RECURSE vista_inter_proc_comm_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaInterProcComm/**.cpp)
 
-	add_library (vista_inter_proc_comm ${vista_inter_proc_comm_sources})
+	file (GLOB_RECURSE vista_inter_proc_comm_headers ${vista_SOURCE_DIR}/VistaCoreLibs/VistaInterProcComm/**.h)
+
+	add_library (vista_inter_proc_comm ${vista_inter_proc_comm_sources} ${vista_inter_proc_comm_headers})
 	add_library (vista::vista_inter_proc_comm ALIAS vista_inter_proc_comm)
+
+	set_target_properties (vista_inter_proc_comm PROPERTIES PUBLIC_HEADER "${vista_inter_proc_comm_headers}")
 
 	target_include_directories (
 		vista_inter_proc_comm PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
@@ -243,8 +273,7 @@ if (vista_ADDED)
 		NAME vista_inter_proc_comm
 		VERSION 1.16.0
 		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
-		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/VistaInterProcComm
 		NAMESPACE vista
 		DISABLE_VERSION_SUFFIX YES
 	)
@@ -253,12 +282,14 @@ if (vista_ADDED)
 	# vista_math
 	# ##################################################################################################################
 
-	file (GLOB_RECURSE vista_math_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaMath/**.cpp
-		  ${vista_SOURCE_DIR}/VistaCoreLibs/VistaMath/**.h
-	)
+	file (GLOB_RECURSE vista_math_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaMath/**.cpp)
 
-	add_library (vista_math ${vista_math_sources})
+	file (GLOB_RECURSE vista_math_headers ${vista_SOURCE_DIR}/VistaCoreLibs/VistaMath/**.h)
+
+	add_library (vista_math ${vista_math_sources} ${vista_math_headers})
 	add_library (vista::vista_math ALIAS vista_math)
+
+	set_target_properties (vista_math PROPERTIES PUBLIC_HEADER "${vista_math_headers}")
 
 	target_include_directories (
 		vista_math PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs> $<INSTALL_INTERFACE:INCLUDE_PATH>
@@ -278,8 +309,7 @@ if (vista_ADDED)
 		NAME vista_math
 		VERSION 1.16.0
 		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
-		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/VistaMath
 		NAMESPACE vista
 		DISABLE_VERSION_SUFFIX YES
 	)
@@ -288,12 +318,14 @@ if (vista_ADDED)
 	# vista_tools
 	# ##################################################################################################################
 
-	file (GLOB vista_tools_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaTools/**.cpp
-		  ${vista_SOURCE_DIR}/VistaCoreLibs/VistaTools/**.h
-	)
+	file (GLOB vista_tools_sources ${vista_SOURCE_DIR}/VistaCoreLibs/VistaTools/**.cpp)
 
-	add_library (vista_tools ${vista_tools_sources})
+	file (GLOB vista_tools_headers ${vista_SOURCE_DIR}/VistaCoreLibs/VistaTools/**.h)
+
+	add_library (vista_tools ${vista_tools_sources} ${vista_tools_headers})
 	add_library (vista::vista_tools ALIAS vista_tools)
+
+	set_target_properties (vista_tools PROPERTIES PUBLIC_HEADER "${vista_tools_headers}")
 
 	target_include_directories (
 		vista_tools PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs> $<INSTALL_INTERFACE:INCLUDE_PATH>
@@ -321,8 +353,7 @@ if (vista_ADDED)
 		NAME vista_tools
 		VERSION 1.16.0
 		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${vista_SOURCE_DIR}/VistaCoreLibs
-		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/VistaTools
 		NAMESPACE vista
 		DISABLE_VERSION_SUFFIX YES
 	)
@@ -334,6 +365,8 @@ if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
 		NAME pcre
 		URL https://sourceforge.net/projects/pcre/files/pcre/8.45/pcre-8.45.tar.bz2
 		OPTIONS "PCRE_BUILD_PCREGREP OFF" "PCRE_BUILD_TESTS OFF" "PCRE_SHOW_REPORT OFF" "BUILD_SHARED_LIBS OFF"
+				"CMAKE_SKIP_INSTALL_RULES TRUE"
+		EXCLUDE_FROM_ALL TRUE
 	)
 
 	if (pcre_ADDED)
@@ -349,11 +382,19 @@ if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
 		# target_link_libraries(pcrecpp PRIVATE pcre) target_include_directories(pcrecpp PUBLIC ${pcre_SOURCE_DIR})
 	endif ()
 
+	set_target_properties (pcre PROPERTIES PUBLIC_HEADER ${pcre_BINARY_DIR}/pcre.h)
+
+	set_target_properties (
+		pcrecpp
+		PROPERTIES
+			PUBLIC_HEADER
+			"${pcre_SOURCE_DIR}/pcrecpp.h;${pcre_SOURCE_DIR}/pcre_scanner.h;${pcre_BINARY_DIR}/pcrecpparg.h;${pcre_BINARY_DIR}/pcre_stringpiece.h;${pcre_BINARY_DIR}/pcre.h"
+	)
+
 	packageProject (
 		NAME pcre
 		VERSION 8.45
 		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${pcre_SOURCE_DIR}
 		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 		NAMESPACE pcre
 		DISABLE_VERSION_SUFFIX YES
@@ -363,7 +404,6 @@ if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
 		NAME pcrecpp
 		VERSION 8.45
 		BINARY_DIR ${PROJECT_BINARY_DIR}
-		INCLUDE_DIR ${pcre_SOURCE_DIR}
 		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 		NAMESPACE pcre
 		DISABLE_VERSION_SUFFIX YES
