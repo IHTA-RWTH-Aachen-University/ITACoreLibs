@@ -94,6 +94,15 @@ if (ITA_BASE_WITH_JSON_SUPPORT)
 	set_property (TARGET ITABaseUtilsJSONTest PROPERTY FOLDER "Tests/ITABase")
 
 	install (TARGETS ITABaseUtilsJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+	
+# ######################################################################################################################
+	
+	add_executable (ITABaseProfilerJSONTest ITABaseProfilerJSONTest.cpp)
+	target_link_libraries (ITABaseProfilerJSONTest PUBLIC ITABase::ITABase)
+
+	set_property (TARGET ITABaseProfilerJSONTest PROPERTY FOLDER "Tests/ITABase")
+
+	install (TARGETS ITABaseProfilerJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif ()
 
 # ######################################################################################################################
