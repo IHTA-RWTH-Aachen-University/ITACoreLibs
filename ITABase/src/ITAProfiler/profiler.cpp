@@ -24,7 +24,9 @@
 
 // misc includes
 #include <VistaBase/VistaTimeUtils.h>
-#include <libjson.h>
+#include <nlohmann/json.hpp>
+
+using namespace nlohmann;
 
 namespace ITAProfiler
 {
@@ -217,22 +219,15 @@ namespace ITAProfiler
 		///
 		std::stringstream ProfilerToJSON ( )
 		{
-			JSONNode jnRoot;
-			jnRoot.set_name ( "Profiler" );
+			json jnRoot;
 
-			jnRoot.push_back ( JSONNode ( "Time Unit", "us - 1e-6" ) );
+			jnRoot["Time Unit"] = "us - 1e-6";
+			jnRoot["CPU Frequency"] = ITAClock::getDefaultClock ( )->getFrequency ( );
 
-			jnRoot.push_back ( JSONNode ( "CPU Frequency", ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
-
-			JSONNode jnSection;
-			jnSection.set_name ( "Profile Sections" );
-
-			JSONNode jnEventCount;
-			jnEventCount.set_name ( "Profile EventCounts" );
-
-			JSONNode jnValue;
-			jnValue.set_name ( "Profile Values" );
-
+			json jnSection;
+			json jnEventCount;
+			json jnValue;
+			
 			// Disable profiling while we write to file.
 			m_bEnabled = false;
 
@@ -273,22 +268,20 @@ namespace ITAProfiler
 				swThread.stop ( );
 			}
 
-			jnRoot.push_back ( JSONNode ( "Section SW", swSection.ToString ( ) ) );
-			jnRoot.push_back ( JSONNode ( "Event SW", swEvent.ToString ( ) ) );
-			jnRoot.push_back ( JSONNode ( "Value SW", swValue.ToString ( ) ) );
-			jnRoot.push_back ( JSONNode ( "Thread SW", swThread.ToString ( ) + ", sum=" + std::to_string ( swThread.sum ( ) ) ) );
+			jnRoot["Section SW"] = swSection.ToString ( );
+			jnRoot["Event SW"] = swEvent.ToString ( );
+			jnRoot["Value SW"] = swValue.ToString ( );
+			jnRoot["Thread SW"] = swThread.ToString ( ) + ", sum=" + std::to_string ( swThread.sum ( ) );
 
-			jnRoot.push_back ( jnSection );
-
-			jnRoot.push_back ( jnEventCount );
-
-			jnRoot.push_back ( jnValue );
+			jnRoot["Profile Sections"] = jnSection;
+			jnRoot["Profile EventCounts"] = jnEventCount;
+			jnRoot["Profile Values"] = jnValue;
 
 			// Reenable profiling
 			m_bEnabled = true;
 
 			std::stringstream ss;
-			ss << jnRoot.write ( );
+			ss << jnRoot;
 			return ss;
 		}
 
@@ -298,7 +291,7 @@ namespace ITAProfiler
 		/// \param mThreadNames map, containing the names of the threads.
 		/// \return a JSON Node with the data of the given eventCount pair.
 		///
-		JSONNode ProfileEventCountToJSON ( const std::pair<ProfilerKey, ProfileEventCount>& eventCountPair,
+		json ProfileEventCountToJSON ( const std::pair<ProfilerKey, ProfileEventCount>& eventCountPair,
 		                                   const std::unordered_map<std::thread::id, std::string>& mThreadNames )
 		{
 			std::string sThreadName;
@@ -307,23 +300,17 @@ namespace ITAProfiler
 
 			if ( threadNameIterator != mThreadNames.end ( ) )
 				sThreadName = threadNameIterator->second;
-
-			JSONNode jnRoot;
-			if ( !sThreadName.empty ( ) )
-				jnRoot.set_name ( "[" + eventCountPair.first.sFunction + "][" + eventCountPair.first.sName + "][" + sThreadName + "]" );
-			else
-				jnRoot.set_name ( "[" + eventCountPair.first.sFunction + "][" + eventCountPair.first.sName + "][" +
-				                  std::to_string ( std::hash<std::thread::id>()(eventCountPair.first.iThreadId) ) + "]" );
-
-			jnRoot.push_back ( JSONNode ( "Name", eventCountPair.first.sName ) );
-			jnRoot.push_back ( JSONNode ( "File Name", eventCountPair.first.sFile ) );
-			jnRoot.push_back ( JSONNode ( "Function Name", eventCountPair.first.sFunction ) );
-			jnRoot.push_back ( JSONNode ( "Thread Id", std::hash<std::thread::id>()(eventCountPair.first.iThreadId) ) );
+			
+			json jnRoot;
+			jnRoot["Name"] = eventCountPair.first.sName;
+			jnRoot["File Name"] = eventCountPair.first.sFile;
+			jnRoot["Function Name"] = eventCountPair.first.sFunction;
+			jnRoot["Thread Id"] = std::hash<std::thread::id> ( ) ( eventCountPair.first.iThreadId );
 
 			if ( !sThreadName.empty ( ) )
-				jnRoot.push_back ( JSONNode ( "Thread Name", sThreadName ) );
+				jnRoot["Thread Name"] = sThreadName;
 
-			jnRoot.push_back ( JSONNode ( "Count", eventCountPair.second.vTimeStamps.size ( ) ) );
+			jnRoot["Count"] = eventCountPair.second.vTimeStamps.size ( );
 
 			std::vector<double> vdTimeStamps ( eventCountPair.second.vTimeStamps.size ( ) );
 
@@ -332,23 +319,10 @@ namespace ITAProfiler
 			                 vdTimeStamps.begin ( ),
 			                 [&] ( const double& time ) -> double { return time - m_dStartTime; } );
 
-			/*JSONNode jnTimeStampArray ( JSON_ARRAY );
-			jnTimeStampArray.set_name ( "TimeStamps" );
-			jnTimeStampArray.reserve ( vdTimeStamps.size ( ) );
-			JSONNode jnData ( JSON_NUMBER );
-
-			for ( const auto& timeStamp : vdTimeStamps )
-			{
-			    jnData = timeStamp;
-			    jnTimeStampArray.push_back ( jnData );
-			}
-
-			jnRoot.push_back ( jnTimeStampArray );*/
-
 			const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
 
-			jnRoot.push_back ( JSONNode ( "Time Stamps", ConvertToString ( vdTimeStamps, precision, "," ) ) );
-
+			jnRoot["Time Stamps"] = ConvertToString ( vdTimeStamps, precision, "," );
+			
 			return jnRoot;
 		}
 
@@ -360,7 +334,7 @@ namespace ITAProfiler
 		/// \param mThreadNames map, containing the names of the threads.
 		/// \return a JSON Node with the data of the given section pair.
 		///
-		JSONNode ProfileSectionToJSON ( const std::pair<ProfilerKey, ProfileSection>& sectionPair, const std::unordered_map<std::thread::id, std::string>& mThreadNames )
+		json ProfileSectionToJSON ( const std::pair<ProfilerKey, ProfileSection>& sectionPair, const std::unordered_map<std::thread::id, std::string>& mThreadNames )
 		{
 			std::string sThreadName;
 
@@ -369,22 +343,16 @@ namespace ITAProfiler
 			if ( threadNameIterator != mThreadNames.end ( ) )
 				sThreadName = threadNameIterator->second;
 
-			JSONNode jnRoot;
-			if ( !sThreadName.empty ( ) )
-				jnRoot.set_name ( "[" + sectionPair.first.sFunction + "][" + sectionPair.first.sName + "][" + sThreadName + "]" );
-			else
-				jnRoot.set_name ( "[" + sectionPair.first.sFunction + "][" + sectionPair.first.sName + "][" + std::to_string ( std::hash<std::thread::id>()(sectionPair.first.iThreadId) ) +
-				                  "]" );
-
-			jnRoot.push_back ( JSONNode ( "Name", sectionPair.first.sName ) );
-			jnRoot.push_back ( JSONNode ( "File Name", sectionPair.first.sFile ) );
-			jnRoot.push_back ( JSONNode ( "Function Name", sectionPair.first.sFunction ) );
-			jnRoot.push_back ( JSONNode ( "Thread Id", std::hash<std::thread::id>()(sectionPair.first.iThreadId ) ) );
+			json jnRoot;
+			jnRoot["Name"] = sectionPair.first.sName;
+			jnRoot["File Name"] = sectionPair.first.sFile;
+			jnRoot["Function Name"] = sectionPair.first.sFunction;
+			jnRoot["Thread Id"] = std::hash<std::thread::id> ( ) ( sectionPair.first.iThreadId );
 
 			if ( !sThreadName.empty ( ) )
-				jnRoot.push_back ( JSONNode ( "Thread Name", sThreadName ) );
+				jnRoot["Thread Name"] = sThreadName;
 
-			jnRoot.push_back ( JSONNode ( "Count", sectionPair.second.vpStartEndTimes.size ( ) ) );
+			jnRoot["Count"] = sectionPair.second.vpStartEndTimes.size ( );
 
 			std::vector<double> vdStartTime ( sectionPair.second.vpStartEndTimes.size ( ) );
 			std::vector<double> vdEndTime ( sectionPair.second.vpStartEndTimes.size ( ) );
@@ -399,36 +367,11 @@ namespace ITAProfiler
 			                 vdEndTime.begin ( ),
 			                 [&] ( const std::pair<double, double>& interval ) -> double { return interval.second - m_dStartTime; } );
 
-			/*JSONNode jnStartTimeArray ( JSON_ARRAY );
-			jnStartTimeArray.set_name ( "Start Times" );
-			jnStartTimeArray.reserve ( vdStartTime.size ( ) );
-			JSONNode jnData( JSON_NUMBER );
-
-			for ( const auto& timeStamp : vdStartTime )
-			{
-			    jnData = timeStamp;
-			    jnStartTimeArray.push_back ( jnData );
-			}
-
-			jnRoot.push_back ( jnStartTimeArray );
-
-			JSONNode jnEndTimeArray ( JSON_ARRAY );
-			jnEndTimeArray.set_name ( "End Times" );
-			jnEndTimeArray.reserve ( vdStartTime.size ( ) );
-
-			for ( const auto& timeStamp : vdEndTime )
-			{
-			    jnData = timeStamp;
-			    jnEndTimeArray.push_back ( jnData );
-			}
-
-			jnRoot.push_back ( jnEndTimeArray );*/
-
 			const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
 
-			jnRoot.push_back ( JSONNode ( "Start Times", ConvertToString ( vdStartTime, precision, "," ) ) );
-			jnRoot.push_back ( JSONNode ( "End Times", ConvertToString ( vdEndTime, precision, "," ) ) );
-
+			jnRoot["Start Times"] = ConvertToString ( vdStartTime, precision, "," );
+			jnRoot["End Times"] = ConvertToString ( vdEndTime, precision, "," );
+			
 			return jnRoot;
 		}
 
@@ -438,7 +381,7 @@ namespace ITAProfiler
 		/// \param mThreadNames map, containing the names of the threads.
 		/// \return a JSON Node with the data of the given ProfileValue pair.
 		///
-		JSONNode ProfileValuesToJSON ( const std::pair<ProfilerKey, ProfileValue>& valuePair, const std::unordered_map<std::thread::id, std::string>& mThreadNames )
+		json ProfileValuesToJSON ( const std::pair<ProfilerKey, ProfileValue>& valuePair, const std::unordered_map<std::thread::id, std::string>& mThreadNames )
 		{
 			std::string sThreadName;
 
@@ -446,25 +389,19 @@ namespace ITAProfiler
 
 			if ( threadNameIterator != mThreadNames.end ( ) )
 				sThreadName = threadNameIterator->second;
-
-			JSONNode jnRoot;
-			if ( !sThreadName.empty ( ) )
-				jnRoot.set_name ( "[" + valuePair.first.sFunction + "][" + valuePair.first.sName + "][" + sThreadName + "]" );
-			else
-				jnRoot.set_name ( "[" + valuePair.first.sFunction + "][" + valuePair.first.sName + "][" +
-				                  std::to_string ( std::hash<std::thread::id> ( ) ( valuePair.first.iThreadId ) ) + "]" );
-
-			jnRoot.push_back ( JSONNode ( "Name", valuePair.first.sName ) );
-			jnRoot.push_back ( JSONNode ( "File Name", valuePair.first.sFile ) );
-			jnRoot.push_back ( JSONNode ( "Function Name", valuePair.first.sFunction ) );
-			jnRoot.push_back ( JSONNode ( "Thread Id", std::hash<std::thread::id>()(valuePair.first.iThreadId ) ) );
+			
+			json jnRoot;
+			jnRoot["Name"] = "Name", valuePair.first.sName;
+			jnRoot["File Name"] = valuePair.first.sFile;
+			jnRoot["Function Name"] = valuePair.first.sFunction;
+			jnRoot["Thread Id"] = std::hash<std::thread::id> ( ) ( valuePair.first.iThreadId );
 
 			if ( !sThreadName.empty ( ) )
-				jnRoot.push_back ( JSONNode ( "Thread Name", sThreadName ) );
+				jnRoot["Thread Name"] = sThreadName;
 
-			jnRoot.push_back ( JSONNode ( "Count", valuePair.second.Size ( ) ) );
-
-			std::tuple<JSONNode, JSONNode> valueNodes;
+			jnRoot["Count"] = valuePair.second.Size ( );
+			
+			json valueNodes;
 
 			// store the tim stamps
 			switch ( valuePair.second.GetDataType ( ) )
@@ -494,9 +431,8 @@ namespace ITAProfiler
 					ITA_EXCEPT_INVALID_PARAMETER ( "Unkown data type" );
 			}
 
-			jnRoot.push_back ( std::get<0> ( valueNodes ) );
-			jnRoot.push_back ( std::get<1> ( valueNodes ) );
-
+			jnRoot.insert ( valueNodes.begin (  ), valueNodes.end() );
+			
 			return jnRoot;
 		}
 
@@ -507,26 +443,10 @@ namespace ITAProfiler
 		/// \return returns a tuple with the JSONNode for the time stamp and data.
 		///
 		template<class T>
-		std::tuple<JSONNode, JSONNode> ValueDataToJSON ( const ProfileValue& oProfileValue )
+		json ValueDataToJSON ( const ProfileValue& oProfileValue )
 		{
 			std::vector<std::pair<T, double>> dataVector = oProfileValue.GetData<T> ( m_dStartTime );
-
-			/*JSONNode jnTimeStampArray ( JSON_ARRAY );
-			jnTimeStampArray.set_name ( "TimeStamps" );
-			jnTimeStampArray.reserve ( dataVector.size ( ) );
-			JSONNode jnDataArray ( JSON_ARRAY );
-			jnDataArray.set_name ( "Data" );
-			jnDataArray.reserve ( dataVector.size ( ) );
-			JSONNode jnData ( JSON_NUMBER );
-
-			for ( const auto& data : dataVector )
-			{
-			    jnData = data.first;
-			    jnDataArray.push_back ( jnData );
-			    jnData = data.second;
-			    jnTimeStampArray.push_back ( jnData );
-			}*/
-
+			
 			std::vector<T> vTData ( dataVector.size ( ) );
 			std::vector<double> vdTimeStamps ( dataVector.size ( ) );
 
@@ -535,11 +455,11 @@ namespace ITAProfiler
 			std::transform ( dataVector.begin ( ), dataVector.end ( ), vdTimeStamps.begin ( ), [] ( const std::pair<T, double>& p ) -> double { return p.second; } );
 
 			const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
-
-			JSONNode jnTimeStampArray ( "Time Stamps", ConvertToString ( vdTimeStamps, precision, "," ) );
-			JSONNode jnDataArray ( "Data", ConvertToString ( vTData, 8, "," ) );
-
-			return std::make_pair ( jnTimeStampArray, jnDataArray );
+			
+			json jnRoot;
+			jnRoot["Time Stamps"] = ConvertToString ( vdTimeStamps, precision, "," );
+			jnRoot["Data"] = ConvertToString ( vTData, 8, "," );
+			return jnRoot;
 		}
 
 	private:
