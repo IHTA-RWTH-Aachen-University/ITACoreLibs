@@ -1,6 +1,7 @@
+#include <list>
 #ifdef ITA_CONVOLUTION_NUPCONV_WITH_PERFORMANCE_LOGGER
 
-#include "PerformanceProfile.h"
+#include "ITANUPCPerformanceProfile.h"
 
 #include <cmath>
 

@@ -195,7 +195,7 @@ private:
 	std::atomic< float > m_fCurrentGain;				// Aktuelle Verstärkung
 	std::atomic< float > m_fNewGain;					// Gewünschte Verstärkung
 	std::atomic< ITAUPFilter* > m_pCurrentFilter;	// Aktives Filter
-	tbb::strict_ppl::concurrent_queue<FilterUpdate> m_qExchangeFilters;	// Queue: Nächste Filter zum Austausch
+	tbb::concurrent_queue<FilterUpdate> m_qExchangeFilters;	// Queue: Nächste Filter zum Austausch
 
 	float *m_pfTimeInputBuffer;					// Eingangspuffer (Zeitbereich)
 	float *m_pfTimeOutputBuffer1;				// Ausgangspuffer (Zeitbereich)

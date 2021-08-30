@@ -14,7 +14,7 @@
 
 #include "../src/ITANUPCPerformanceProfile.cpp"
 
-#include "../profiler/ITANUPCFilterComponentBenchmark.cpp"
+#include "../benchmarks/NUPCFilterComponentBenchmark.h"
 
 #ifdef USE_FFTW3
 #include <fftw3.h>
