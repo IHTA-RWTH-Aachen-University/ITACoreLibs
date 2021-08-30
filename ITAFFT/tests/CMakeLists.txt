@@ -1,20 +1,10 @@
-cmake_minimum_required( VERSION 2.8 )
+cmake_minimum_required (VERSION 3.14 FATAL_ERROR)
 
-project( ITAFFTTest )
-list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-include( VistaCommon )
+project (ITAFFTTest)
 
-vista_use_package( ITAFFT REQUIRED FIND_DEPENDENCIES )
+add_executable (ITAFFTTest test.cpp)
+target_link_libraries (ITAFFTTest PUBLIC ITAFFT::ITAFFT)
 
-if( ITA_CORE_LIBS_BUILD_STATIC )
-	add_definitions( -DITA_BASE_STATIC -DITA_FFT_STATIC )
-endif( )
+set_property (TARGET ITAFFTTest PROPERTY FOLDER "Tests/ITAFFT")
 
-add_executable( ITAFFTTest test.cpp )
-target_link_libraries( ITAFFTTest ${VISTA_USE_PACKAGE_LIBRARIES} )
-
-vista_configure_app( ITAFFTTest )
-vista_install( ITAFFTTest )
-vista_create_default_info_file( ITAFFTTest )
-
-set_property( TARGET ITAFFTTest PROPERTY FOLDER "ITACoreLibs/Tests/ITAFFT" )
+install (TARGETS ITAFFTTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

@@ -1,124 +1,122 @@
-cmake_minimum_required( VERSION 2.8 )
+cmake_minimum_required (VERSION 3.14 FATAL_ERROR)
 
-project( ITAFFT )
+project (
+	ITAFFT
+	VERSION 2020.0
+	LANGUAGES CXX C
+)
 
-list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-include( VistaCommon )
+set (CMAKE_DEBUG_POSTFIX "-d")
 
-# dependencies
-vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
-vista_use_package( fftw )
-vista_find_package( MKL QUIET )
-#vista_find_package( FFTS )
-
-if ( NOT WIN32 )
-	vista_use_package( Threads REQUIRED )
-	list ( APPEND VISTA_USE_PACKAGE_LIBRARIES pthread )
+if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
+	set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin)
+	set (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib)
+	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib)
 endif ()
 
-if( NOT DEFINED ITA_FFT_WITH_FFTW3 )
-	set( ITA_FFT_WITH_FFTW3 ON CACHE BOOL "Build with FFTW3 for fast fourier transforms (will force the ITA libraries to select the GNU GPL license)" )
-endif( )
+if (CMAKE_GENERATOR MATCHES "Visual Studio")
+	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
+endif ()
 
-if( NOT DEFINED ITA_FFT_WITH_INTEL_MKL10 )
-	set( ITA_FFT_WITH_INTEL_MKL10 OFF CACHE BOOL "Build with Intel MKL for fast fourier transforms" )
-endif( )
+option (ITA_FFT_WITH_FFTW3
+		"Build with FFTW3 for fast fourier transforms (will force the ITA libraries to select the GNU GPL license)" ON
+)
+option (ITA_FFT_WITH_INTEL_MKL10 "Build with Intel MKL for fast fourier transforms" OFF)
+option (ITA_FFT_WITH_INTEL_TBB "Build with Intel TBB for fast fourier transforms" OFF)
+option (ITA_FFT_WITH_FFTS "Build with FFTS for fast fourier transforms" OFF)
+option (ITA_FFT_WITH_TESTS "Build the tests for the library" OFF)
 
-if( NOT DEFINED ITA_FFT_WITH_INTEL_TBB )
-	set( ITA_FFT_WITH_INTEL_TBB OFF CACHE BOOL "Build with Intel TBB for fast fourier transforms" )
-endif( )
+if (NOT ITA_FFT_WITH_FFTW3
+	AND NOT ITA_FFT_WITH_INTEL_MKL10
+	AND NOT ITA_FFT_WITH_INTEL_TBB
+	AND NOT ITA_FFT_WITH_FFTS
+)
+	message (FATAL_ERROR "No FFT implementation chosen for ITAFFT library")
+endif ()
 
-if( NOT DEFINED ITA_FFT_WITH_FFTS )
-	set( ITA_FFT_WITH_FFTS OFF CACHE BOOL "Build with FFTS for fast fourier transforms" )
-endif( )
+add_subdirectory (external_libs)
 
-
-# includes
-include_directories( "include" )
-
-
-# sources
-set( ITAFFTHeader
+add_library (
+	${PROJECT_NAME}
 	include/ITAFFT.h
 	include/ITAFFTDefinitions.h
 	include/ITAFFTUtils.h
-	)
-set( ITAFFTSources
 	src/ITAFFT.cpp
 	src/ITAFFTBackend.h
 	src/ITAFFTFactory.h
 	src/ITAFFTRealization.h
 	src/ITAFFTUtils.cpp
-	)	
+)
+add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
-set( ITA_SELECTIVE_LICENSE_DEPENDENCY_GPL OFF )
-if( ITA_FFT_WITH_FFTW3 )
-	set( ITAFFTSources "${ITAFFTSources}" src/FFTW3Backend.h src/FFTW3Backend.cpp )
-	add_definitions( -DITAFFT_WITH_FFTW3 )	
-endif( )
+target_include_directories (
+	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:INCLUDE_PATH/ITAFFT>
+)
 
-if( ITA_FFT_WITH_INTEL_MKL10 )
-	set( ITAFFTSources "${ITAFFTSources}" src/MKL10Backend.h src/MKL10Backend.cpp )
-	add_definitions( -DITAFFT_WITH_MKL10 )
-endif( )
-	
+target_link_libraries (${PROJECT_NAME} PUBLIC ITABase::ITABase)
 
-# compiler settings
-if( ITA_VISTA_BUILD_STATIC )
-	add_definitions( -DVISTABASE_STATIC -DVISTAMATH_STATIC -DVISTAASPECTS_STATIC -DVISTATOOLS_STATIC -DVISTAINTERPROCCOMM_STATIC )
-endif( )
-if( BUILD_SHARED_LIBS )
-	add_definitions( -DITA_FFT_EXPORT )
-else( )
-	add_definitions( -DITA_BASE_STATIC -DITA_FFT_STATIC )
-endif( )
+if (ITA_FFT_WITH_FFTW3)
+	target_sources (${PROJECT_NAME} PRIVATE src/FFTW3Backend.h src/FFTW3Backend.cpp)
 
-if( NOT WIN32 )
-	add_definitions( -std=gnu++11 )
-endif( )
+	target_compile_definitions (${PROJECT_NAME} PRIVATE ITAFFT_WITH_FFTW3)
 
+	target_link_libraries (${PROJECT_NAME} PRIVATE fftw3f)
+endif ()
 
-# linker
-add_library( ITAFFT ${ITAFFTHeader} ${ITAFFTSources} )
-target_link_libraries( ITAFFT ${VISTA_USE_PACKAGE_LIBRARIES} )
+if (ITA_FFT_WITH_INTEL_MKL10)
+	target_sources (${PROJECT_NAME} PRIVATE src/MKL10Backend.h src/MKL10Backend.cpp)
 
+	target_compile_definitions (${PROJECT_NAME} PRIVATE ITAFFT_WITH_MKL10)
+endif ()
+
+target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_FFT_EXPORT,ITA_FFT_STATIC>)
+
+target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
+
+if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+	set_property (TARGET ITAFFT PROPERTY FOLDER "ITACoreLibs")
+endif ()
 
 # selective license
+if (ITA_FFT_WITH_FFTW3)
 
-if( ITA_FFT_WITH_FFTW3 )
-	
-	if( CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR )	
-	
+	if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 		# Take care of license here
-		message( "FFTW3 requires copying under the terms of the GNU General Public License. This license includes a copyleft and may require your source code to be published under the same terms. Please respect the license agreements. Will include the GNU GPL COPYING file into distribution." )
-			
-		set( SELECTED_LICENSE "GNU General Public License" )
-		set( GPL_DEPENDENCIES "FFTW3" )
-		configure_file( COPYING.proto ${CMAKE_CURRENT_SOURCE_DIR}/COPYING @ONLY )
-		install( FILES COPYING DESTINATION . )
+		message (
+			"FFTW3 requires copying under the terms of the GNU General Public License. This license includes a copyleft and may require your source code to be published under the same terms. Please respect the license agreements. Will include the GNU GPL COPYING file into distribution."
+		)
 
-	else( )
-	
+		set (SELECTED_LICENSE "GNU General Public License")
+		set (GPL_DEPENDENCIES "FFTW3")
+		configure_file (COPYING.proto ${CMAKE_CURRENT_BINARY_DIR}/COPYING @ONLY)
+		install (FILES ${CMAKE_CURRENT_BINARY_DIR}/COPYING DESTINATION .)
+	else ()
 		# Pass it on to parent
-		set( ITA_SELECTIVE_LICENSE_DEPENDENCY_GPL ON PARENT_SCOPE )
-		
-	endif( )
-	
-endif( )
+		set (
+			ITA_SELECTIVE_LICENSE_DEPENDENCY_GPL
+			ON
+			PARENT_SCOPE
+		)
+	endif ()
+else ()
+	set (ITA_SELECTIVE_LICENSE_DEPENDENCY_GPL OFF)
+endif ()
 
+# install & export
 
-# config
-vista_configure_lib( ITAFFT )
-vista_install( ITAFFT )
-set( ITAFFT_INCLUDE_OUTDIR "${CMAKE_CURRENT_SOURCE_DIR}/include" )
-vista_create_cmake_configs( ITAFFT )
-vista_create_default_info_file( ITAFFT )
-
-set_property( TARGET ITAFFT PROPERTY FOLDER "ITACoreLibs" )
-
+packageProject (
+	NAME ${PROJECT_NAME}
+	VERSION ${PROJECT_VERSION}
+	BINARY_DIR ${PROJECT_BINARY_DIR}
+	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
+	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ITAFFT
+	DEPENDENCIES "ITABase;fftw3f"
+	COMPATIBILITY ExactVersion
+	NAMESPACE ${PROJECT_NAME}
+	DISABLE_VERSION_SUFFIX YES
+)
 
 # tests
-if( ITA_CORE_LIBS_WITH_TESTS )
-	set( ITAFFT_COMMON_BUILD TRUE )
-	add_subdirectory( "${CMAKE_CURRENT_SOURCE_DIR}/tests" )
-endif( )
+if (ITA_FFT_WITH_TESTS)
+	add_subdirectory (tests)
+endif ()
