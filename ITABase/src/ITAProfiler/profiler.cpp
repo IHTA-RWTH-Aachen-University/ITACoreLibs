@@ -257,30 +257,21 @@ namespace ITAProfiler
 					swSection.start ( );
 					//TODO: I think the node will become a json array if using push_back on an empty node.
 					//It would probably be better to create the name of the node in this function and use jnSection[name] = jsonNode (without a root name)
-					if ( jnSection = NULL )
-						jnSection = ProfileSectionToJSON ( sectionPair, m_mThreadNames );
-					else
-						jnSection.push_back ( ProfileSectionToJSON ( sectionPair, m_mThreadNames ) );
+					jnSection.push_back ( ProfileSectionToJSON ( sectionPair, m_mThreadNames ) );
 					swSection.stop ( );
 				}
 
 				for ( const auto& eventCountPair : threadStorage.second.m_mEventCount )
 				{
 					swEvent.start ( );
-					if ( jnEventCount.empty() )
-						jnEventCount = ProfileEventCountToJSON ( eventCountPair, m_mThreadNames );
-					else
-						jnEventCount.push_back ( ProfileEventCountToJSON ( eventCountPair, m_mThreadNames ) );
+					jnEventCount.push_back ( ProfileEventCountToJSON ( eventCountPair, m_mThreadNames ) );
 					swEvent.stop ( );
 				}
 
 				for ( const auto& valuePair : threadStorage.second.m_mValues )
 				{
 					swValue.start ( );
-					if ( jnValue.empty ( ) )
-						jnValue = ProfileValuesToJSON ( valuePair, m_mThreadNames );
-					else
-						jnValue.push_back ( ProfileValuesToJSON ( valuePair, m_mThreadNames ) );
+					jnValue.push_back ( ProfileValuesToJSON ( valuePair, m_mThreadNames ) );
 					swValue.stop ( );
 				}
 				swThread.stop ( );
@@ -364,9 +355,8 @@ namespace ITAProfiler
 			const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
 
 			jnRoot["Time Stamps"] = ConvertToString ( vdTimeStamps, precision, "," );
-
-			jnRootWithName[sRootName] = jnRoot;
-			return jnRootWithName;
+			
+			return jnRoot;
 		}
 
 		///
@@ -447,9 +437,8 @@ namespace ITAProfiler
 
 			jnRoot["Start Times"] = ConvertToString ( vdStartTime, precision, "," );
 			jnRoot["End Times"] = ConvertToString ( vdEndTime, precision, "," );
-
-			jnRootWithName[sRootName] = jnRoot;
-			return jnRootWithName;
+			
+			return jnRoot;
 		}
 
 		///
@@ -521,10 +510,9 @@ namespace ITAProfiler
 			// TODO: Check whether change from Tuple to Node with two subnodes worked
 			//jnRoot.push_back ( std::get<0> ( valueNodes ) );
 			//jnRoot.push_back ( std::get<1> ( valueNodes ) );
-			jnRoot.push_back ( valueNodes );
-
-			jnRootWithName[sRootName] = jnRoot;
-			return jnRootWithName;
+			jnRoot.insert ( valueNodes.begin (  ), valueNodes.end() );
+			
+			return jnRoot;
 		}
 
 		///
