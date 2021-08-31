@@ -12,16 +12,10 @@ endif (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
 
 include (${CPM_DOWNLOAD_LOCATION})
 
-if (NOT CPM_openDAFF_SOURCE)
-	message (
-		WARNING
-			"The download of the openDAFF source can fail. To be safe, download it manually and set the variable 'CPM_openDAFF_SOURCE' to the source folder."
-	)
-endif ()
-
 CPMAddPackage (
 	NAME openDAFF
-	URL https://sourceforge.net/code-snapshots/git/o/op/opendaff/git.git/opendaff-git-cda7126ccdc55a544701b3daa06ee70b15975ce9.zip
+	GIT_REPOSITORY https://git.code.sf.net/p/opendaff/git
+	GIT_TAG master
 	OPTIONS "OPENDAFF_BUILD_DAFFLIBS_SHARED ${BUILD_SHARED_LIBS}"
 	EXCLUDE_FROM_ALL TRUE
 )
