@@ -148,7 +148,8 @@ endif ()
 
 CPMAddPackage (
 	NAME vista
-	URL "https://sourceforge.net/projects/vistavrtoolkit/files/ViSTA-1.16/Vista-1.16.0-src.zip"
+	GIT_REPOSITORY https://git.rwth-aachen.de/ita/ViSTA
+	GIT_TAG feature/ita
 	DOWNLOAD_ONLY YES
 )
 
