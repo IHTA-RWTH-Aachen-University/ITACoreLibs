@@ -23,15 +23,19 @@ option (ITA_DSP_WITH_INTEL_MKL_SUPPORT "Build ITA DSP with Intel MKL support" OF
 option (ITA_DSP_WITH_BENCHMARKS "Build the benchmarks of the library" OFF)
 option (ITA_DSP_WITH_TESTS "Build the tests for the library" OFF)
 
-if (ITA_DSP_WITH_JSON_SUPPORT)
-	message (FATAL_ERROR "JSON support is currently beeing reworked and thus not supported at the moment")
-endif ()
 
 if (ITA_DSP_WITH_INTEL_MKL_SUPPORT)
 	message (WARNING "MKL support may be obsolete. However, this is not determined yet.")
 endif ()
 
 add_subdirectory (external_libs)
+
+# Check if ITABase has JSON support, as the preprocessor define propergates through to ITADSP we have to check if its set, so ITADSP also links angisnt nlohmann::json
+get_target_property(JSON_CHECK ITABase::ITABase COMPILE_DEFINITIONS)
+if ("WITH_JSON_SUPPORT" IN_LIST JSON_CHECK AND NOT ITA_DSP_WITH_JSON_SUPPORT)
+	message(WARNING "ITABase is being build wiht JSON support, enabling it for ITADSP as well.\nConsider enabling 'ITA_DSP_WITH_JSON_SUPPORT' to surppess this warning")
+	set (ITA_DSP_WITH_JSON_SUPPORT ON CACHE BOOL "Build ITA DSP with JSON support" FORCE)
+endif()
 
 add_library (
 	${PROJECT_NAME}
