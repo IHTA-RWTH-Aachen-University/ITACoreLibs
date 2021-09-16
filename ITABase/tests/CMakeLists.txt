@@ -20,7 +20,11 @@ set_property (TARGET ConfigUtilsTest PROPERTY FOLDER "Tests/ITABase")
 
 install (TARGETS ConfigUtilsTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-configure_file (${CMAKE_CURRENT_LIST_DIR}/ConfigUtilsTest.ini ${CMAKE_BINARY_DIR}/bin/ConfigUtilsTest.ini COPYONLY)
+file (
+	GENERATE
+	OUTPUT ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ConfigUtilsTest.ini
+	INPUT ${CMAKE_CURRENT_LIST_DIR}/ConfigUtilsTest.ini
+)
 install (FILES ${CMAKE_CURRENT_LIST_DIR}/ConfigUtilsTest.ini TYPE BIN)
 
 # ######################################################################################################################
