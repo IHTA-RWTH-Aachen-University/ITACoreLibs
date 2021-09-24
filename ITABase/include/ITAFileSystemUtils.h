@@ -42,6 +42,15 @@ ITA_BASE_API bool doesFileExist(const std::string& sPath);
 //! Prüfen ob ein Pfad existiert und auf ein Verzeichnis zeigt
 ITA_BASE_API bool doesDirectoryExist(const std::string& sPath);
 
+namespace ITA
+{
+	namespace FileSystemUtils
+	{
+		ITA_BASE_API std::string GetAbsolutePath(const std::string& sFilePath_RelativeToExecutionFolder);
+		ITA_BASE_API std::string GetBasePath(const std::string& sFilePath);
+	}
+}
+
 //! Prüfen ob ein Pfad auf eine Datei zeigt
 ITA_BASE_API bool isFile(const std::string& sPath);
 
