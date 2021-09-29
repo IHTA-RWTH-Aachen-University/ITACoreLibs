@@ -58,7 +58,7 @@ if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
 	target_link_libraries (${PROJECT_NAME} PRIVATE pcrecpp)
 endif ()
 
-option (ITA_BASE_WITH_JSON_SUPPORT OFF "Build ITA Base with JSON support")
+option (ITA_BASE_WITH_JSON_SUPPORT ON "Build ITA Base with JSON support")
 
 if (ITA_BASE_WITH_JSON_SUPPORT)
 	target_compile_definitions (${PROJECT_NAME} PUBLIC WITH_JSON_SUPPORT)
