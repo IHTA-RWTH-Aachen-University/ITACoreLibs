@@ -47,7 +47,6 @@ bool CITASampleLinearInterpolation::Interpolate( const ITASampleBuffer* pInput, 
 		{
 			// Calculate the position in the input buffer
 			float x_input = ( i + 1 ) * r + iInputStartOffset - 1;
-			assert( x_input >= 0.0f );
 
 			// Die Position des letzten Samples muss übereinstimmen mit dem letzten 
 			// Eingabesample, dann wurde die Zeit erfolgreich eingeholt bzw.

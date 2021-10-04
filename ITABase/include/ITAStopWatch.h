@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2021
+ *		RWTH Aachen University, Germany, 2015-2020
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -45,7 +45,7 @@ class ITA_BASE_API ITAStopWatch
 {
 public:
 	//! Konstruktor
-	ITAStopWatch( bool bStartImmediately = false );
+	ITAStopWatch();
 
 	//! Konstruktor
 	ITAStopWatch( ITAClock* pClock );

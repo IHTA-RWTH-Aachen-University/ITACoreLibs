@@ -10,7 +10,7 @@
 bool ITAStopWatch::m_bInstanceCreated = false;
 double ITAStopWatch::m_dStartStopLatency = 0;
 
-ITAStopWatch::ITAStopWatch( bool bStartImmediately /* = false */ )
+ITAStopWatch::ITAStopWatch()
 	: m_pClock( ITAClock::getDefaultClock() )
 {
 	// Falls dies die erste Stopwatch ist die erzeugt wird: Latenz messen
@@ -38,9 +38,6 @@ ITAStopWatch::ITAStopWatch( bool bStartImmediately /* = false */ )
 	}
 
 	reset();
-
-	if( bStartImmediately )
-		start();
 }
 
 ITAStopWatch::ITAStopWatch( ITAClock* pClock )

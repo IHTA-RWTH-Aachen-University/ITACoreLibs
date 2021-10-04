@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2021
+ *		RWTH Aachen University, Germany, 2015-2020
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -16,8 +16,8 @@
  *
  */
 
-#ifndef INCLUDE_WATCHER_ITA_WHOLE_OCTAVE_MAGNITUDE_SPECTRUM
-#define INCLUDE_WATCHER_ITA_WHOLE_OCTAVE_MAGNITUDE_SPECTRUM
+#ifndef INCLUDE_WATCHER_ITA_THIRD_OCTAVE_MAGNITUDE_SPECTRUM
+#define INCLUDE_WATCHER_ITA_THIRD_OCTAVE_MAGNITUDE_SPECTRUM
 
 #include <ITABaseDefinitions.h>
 #include <ITAMagnitudeSpectrum.h>
@@ -36,16 +36,16 @@ namespace ITABase
 	  * @sa
 	  *
 	  */
-	class ITA_BASE_API CWholeOctaveMagnitudeSpectrum : public CMagnitudeSpectrum
+	class ITA_BASE_API CThirdOctaveMagnitudeSpectrum : public CMagnitudeSpectrum
 	{
 	public:
-		inline CWholeOctaveMagnitudeSpectrum()
+		inline CThirdOctaveMagnitudeSpectrum()
 			: CMagnitudeSpectrum( 10 )
 		{
 			m_vfCenterFrequencies = ITAConstants::OCTAVE_CENTER_FREQUENCIES_ISO_F;
 		};
 
-		virtual inline ~CWholeOctaveMagnitudeSpectrum() {};
+		virtual inline ~CThirdOctaveMagnitudeSpectrum() {};
 
 	protected:
 		void SetCenterFrequencies( const std::vector<float>& vfCenterFrequencies );
@@ -53,4 +53,4 @@ namespace ITABase
 
 }
 
-#endif // INCLUDE_WATCHER_ITA_WHOLE_OCTAVE_MAGNITUDE_SPECTRUM
+#endif // INCLUDE_WATCHER_ITA_THIRD_OCTAVE_MAGNITUDE_SPECTRUM
