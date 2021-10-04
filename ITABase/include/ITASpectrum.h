@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2020
+ *		RWTH Aachen University, Germany, 2015-2021
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -95,6 +95,14 @@ public:
 
 	//! Set entire values of the spectrum by extrapolating range
 	void SetValuesExtrapolated( const std::vector< float >& vfProvidedFrequencies, const std::vector< float >& vfProvidedValues, const int iStrategy = ITABase::InterpolationFunctions::NONE );
+
+
+	CITASpectrum& operator*=(const float rhs);
+	CITASpectrum& operator*=(const CITASpectrum& rhs);
+	CITASpectrum& operator+=(const float rhs);
+	CITASpectrum& operator+=(const CITASpectrum& rhs);
+	CITASpectrum& operator-=(const float rhs);
+	CITASpectrum& operator-=(const CITASpectrum& rhs);
 	
 protected:
 	std::vector< float > m_vfValues; //!< Scalar spectrum values of any kind

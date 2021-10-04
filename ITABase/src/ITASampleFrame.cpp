@@ -13,7 +13,7 @@ ITASampleFrame::ITASampleFrame()
 {
 }
 
-ITASampleFrame::ITASampleFrame( const int iChannels, const int iLength, const bool bZeroinit /* = true */)
+ITASampleFrame::ITASampleFrame( const int iChannels, const int iLength, const bool bZeroinit /* = true */ )
 	: m_iChannels( 0 )
 	, m_iLength( 0 )
 {
@@ -330,15 +330,29 @@ void ITASampleFrame::div_buf( const ITASampleBuffer& sbSource )
 
 void ITASampleFrame::add_frame( const ITASampleFrame* psfSource )
 {
-	if( !psfSource ) ITA_EXCEPT1( INVALID_PARAMETER, "Nullpointer passed" );
-	if( psfSource->m_iChannels != m_iChannels )  ITA_EXCEPT1( INVALID_PARAMETER, "Number of channels do not match" );
-	if( psfSource->m_iLength != m_iLength )  ITA_EXCEPT1( INVALID_PARAMETER, "Lengths do not match" );
-
-	for( int i = 0; i < m_iChannels; ++i )
-		m_vChannels[ i ].add_buf( &( psfSource->m_vChannels[ i ] ) );
+	assert( psfSource->GetLength() == GetLength() );
+	add_frame( psfSource, GetLength() );
 }
 
-void ITASampleFrame::add_frame( const ITASampleFrame* psfSource, int iPos )
+void ITASampleFrame::add_frame( const ITASampleFrame* psfSource, int iNumSamples )
+{
+	if( !psfSource )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Nullpointer passed" );
+
+	if( psfSource->m_iChannels != m_iChannels )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Number of channels do not match" );
+
+	if( psfSource->m_iLength < iNumSamples )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Lengths of given sample frame too short" );
+
+	if( m_iLength < iNumSamples )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Too man samples to be added to this sample frame" );
+
+	for( int i = 0; i < m_iChannels; ++i )
+		m_vChannels[ i ].add_buf( &( psfSource->m_vChannels[ i ] ), iNumSamples );
+}
+
+void ITASampleFrame::add_frame_pos( const ITASampleFrame* psfSource, int iPos )
 {
 	if( !psfSource ) ITA_EXCEPT1( INVALID_PARAMETER, "Nullpointer passed" );
 	if( psfSource->m_iChannels != m_iChannels )  ITA_EXCEPT1( INVALID_PARAMETER, "Number of channels do not match" );
@@ -347,8 +361,6 @@ void ITASampleFrame::add_frame( const ITASampleFrame* psfSource, int iPos )
 	for( int i = 0; i < m_iChannels; ++i )
 		m_vChannels[ i ].add_buf_pos( &( psfSource->m_vChannels[ i ] ), iPos );
 }
-
-
 
 void ITASampleFrame::sub_frame( const ITASampleFrame* psfSource )
 {
@@ -571,7 +583,7 @@ float ITASampleFrame::Normalize()
 	findPeak( &c, &s );
 	float fP = m_vChannels[ c ][ s ];
 	for( int i = 0; i < m_iChannels; i++ )
-		m_vChannels[ i ].div_scalar( fP );
+		m_vChannels[ i ].div_scalar( std::abs(fP) );
 
 	return fP;
 }

@@ -84,4 +84,14 @@ vista_create_default_info_file( ITABaseSpectrumTests )
 set_property( TARGET ITABaseSpectrumTests PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
 
 
+add_executable( SplineTest SplineTest.cpp )
+target_link_libraries( SplineTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+
+vista_configure_app( SplineTest )
+vista_install( SplineTest )
+vista_create_default_info_file( SplineTest )
+
+set_property( TARGET SplineTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+
+
 add_subdirectory( "VistaTests" )
