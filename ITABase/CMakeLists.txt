@@ -14,10 +14,12 @@ if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
 	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
 endif ()
 
+# Organize targest in folders in Visual Studio
 if (CMAKE_GENERATOR MATCHES "Visual Studio")
 	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
 endif ()
 
+#---Options---
 option (ITA_BASE_WITH_FASTMATH_IPP
 		"Build with IPP implementation of fast math ops (requires license for redistribution)" OFF
 )
@@ -36,18 +38,21 @@ option (
 	OFF
 )
 option (ITA_BASE_WITH_TESTS "Build the tests for the library" OFF)
+#---END: Options---
 
+#External libs
 add_subdirectory (external_libs)
 
 # Use source file handling as described in:
 # https://crascit.com/2016/01/31/enhanced-source-file-handling-with-target_sources/
 
+#Library
 add_library (${PROJECT_NAME} "")
 add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
-
 add_subdirectory ("include")
 add_subdirectory ("src")
 
+#Linking
 target_link_libraries (
 	${PROJECT_NAME}
 	PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline
@@ -65,6 +70,7 @@ if (ITA_BASE_WITH_JSON_SUPPORT)
 	target_link_libraries (${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
 endif ()
 
+#Check for targets
 if (ITA_BASE_WITH_OLD_RAVEN_OPS)
 	if (NOT ITA_BASE_WITH_CONFIG_OLD_IMPL)
 		message (
@@ -83,14 +89,17 @@ if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)
 	endif ()
 endif ()
 
+#Definitions for Shared/Static
 target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_BASE_EXPORT,ITA_BASE_STATIC>)
-
+#Required compiler features
 target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
 
+#If build out of VA project, add parent folder "ITACoreLibs"
 if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
 endif ()
 
+#Install & export
 packageProject (
 	NAME ${PROJECT_NAME}
 	VERSION ${PROJECT_VERSION}
@@ -104,7 +113,7 @@ packageProject (
 	DISABLE_VERSION_SUFFIX YES
 )
 
-# tests
+#Tests
 if (ITA_BASE_WITH_TESTS)
 	set (ITABASE_COMMON_BUILD TRUE)
 	add_subdirectory (tests)
