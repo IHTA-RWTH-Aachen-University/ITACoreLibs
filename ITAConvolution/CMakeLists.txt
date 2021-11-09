@@ -134,7 +134,7 @@ target_compile_definitions (
 #Required compiler features
 target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
 
-#If build out of VA project, add parent folder "ITACoreLibs"
+#If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
 if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
 endif ()
