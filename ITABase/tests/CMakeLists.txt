@@ -9,6 +9,7 @@ add_executable (ITAStringUtilsTest ITAStringUtilsTest.cpp)
 target_link_libraries (ITAStringUtilsTest PUBLIC ITABase::ITABase)
 
 set_property (TARGET ITAStringUtilsTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 install (TARGETS ITAStringUtilsTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -18,6 +19,7 @@ add_executable (ConfigUtilsTest ConfigUtilsTest.cpp)
 target_link_libraries (ConfigUtilsTest PUBLIC ITABase::ITABase)
 
 set_property (TARGET ConfigUtilsTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 install (TARGETS ConfigUtilsTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -34,6 +36,7 @@ add_executable (AttenuationISO9613Test AttenuationISO9613Test.cpp)
 target_link_libraries (AttenuationISO9613Test PUBLIC ITABase::ITABase)
 
 set_property (TARGET AttenuationISO9613Test PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 install (TARGETS AttenuationISO9613Test RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -43,6 +46,7 @@ add_executable (ITABaseSampleBufferTest ITABaseSampleBufferTest.cpp)
 target_link_libraries (ITABaseSampleBufferTest PUBLIC ITABase::ITABase)
 
 set_property (TARGET ITABaseSampleBufferTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 install (TARGETS ITABaseSampleBufferTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -54,6 +58,7 @@ if (ITA_BASE_WITH_SNDFILE)
 	target_link_libraries (ITABaseSampleFrameTest PUBLIC ITABase::ITABase)
 
 	set_property (TARGET ITABaseSampleFrameTest PROPERTY FOLDER "Tests/ITABase")
+	set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 	install (TARGETS ITABaseSampleFrameTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -67,6 +72,7 @@ if (ITA_BASE_WITH_SAMPLERATE)
 	target_link_libraries (ITABaseAudioSampleTest PUBLIC ITABase::ITABase)
 
 	set_property (TARGET ITABaseAudioSampleTest PROPERTY FOLDER "Tests/ITABase")
+	set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 	install (TARGETS ITABaseAudioSampleTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -78,6 +84,7 @@ add_executable (ITABaseSpectrumTests ITABaseSpectrumTests.cpp)
 target_link_libraries (ITABaseSpectrumTests PUBLIC ITABase::ITABase)
 
 set_property (TARGET ITABaseSpectrumTests PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 install (TARGETS ITABaseSpectrumTests RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -87,6 +94,7 @@ add_executable (SplineTest SplineTest.cpp)
 target_link_libraries (SplineTest PUBLIC ITABase::ITABase)
 
 set_property (TARGET SplineTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 install (TARGETS SplineTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -97,6 +105,7 @@ if (ITA_BASE_WITH_JSON_SUPPORT)
 	target_link_libraries (ITABaseUtilsJSONTest PUBLIC ITABase::ITABase)
 
 	set_property (TARGET ITABaseUtilsJSONTest PROPERTY FOLDER "Tests/ITABase")
+	set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 	install (TARGETS ITABaseUtilsJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 	
@@ -106,6 +115,7 @@ if (ITA_BASE_WITH_JSON_SUPPORT)
 	target_link_libraries (ITABaseProfilerJSONTest PUBLIC ITABase::ITABase)
 
 	set_property (TARGET ITABaseProfilerJSONTest PROPERTY FOLDER "Tests/ITABase")
+	set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 	install (TARGETS ITABaseProfilerJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif ()
