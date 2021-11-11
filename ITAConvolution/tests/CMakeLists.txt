@@ -8,6 +8,7 @@ add_executable (ITADirectConvolutionTest ITADirectConvolutionTest.cpp)
 target_link_libraries (ITADirectConvolutionTest ITAConvolution::ITAConvolution)
 
 set_property (TARGET ITADirectConvolutionTest PROPERTY FOLDER "Tests/ITAConvolution")
+set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 install (TARGETS ITADirectConvolutionTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -17,6 +18,7 @@ add_executable (ITAUniformPartitionedConvolutionTest ITAUniformPartitionedConvol
 target_link_libraries (ITAUniformPartitionedConvolutionTest ITAConvolution::ITAConvolution)
 
 set_property (TARGET ITAUniformPartitionedConvolutionTest PROPERTY FOLDER "Tests/ITAConvolution")
+set_property (TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 install (TARGETS ITAUniformPartitionedConvolutionTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
