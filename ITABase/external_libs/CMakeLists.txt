@@ -12,6 +12,12 @@ endif (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
 
 include (${CPM_DOWNLOAD_LOCATION})
 
+CPMAddPackage(
+	NAME GroupSourcesByFolder.cmake
+	GITHUB_REPOSITORY TheLartians/GroupSourcesByFolder.cmake
+	VERSION 1.0
+)
+
 CPMAddPackage (
 	NAME PackageProject.cmake
 	VERSION 1.8.0
