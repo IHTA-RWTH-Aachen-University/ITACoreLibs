@@ -16,6 +16,7 @@ CPMAddPackage(
 	NAME GroupSourcesByFolder.cmake
 	GITHUB_REPOSITORY TheLartians/GroupSourcesByFolder.cmake
 	VERSION 1.0
+	DOWNLOAD_ONLY YES # Delay the inclusion of this to after the patch
 )
 
 if (GroupSourcesByFolder.cmake_ADDED)
@@ -36,12 +37,15 @@ if (GroupSourcesByFolder.cmake_ADDED)
 		)
 	endif ()
 
+	# The file is now pathced, add it
+	add_subdirectory(${GroupSourcesByFolder.cmake_SOURCE_DIR} ${GroupSourcesByFolder.cmake_BINARY_DIR})
 endif ()
 
 CPMAddPackage (
 	NAME PackageProject.cmake
 	VERSION 1.8.0
 	GITHUB_REPOSITORY TheLartians/PackageProject.cmake
+	DOWNLOAD_ONLY YES # Delay the inclusion of this to after the patch
 )
 
 if (PackageProject.cmake_ADDED)
@@ -62,6 +66,8 @@ if (PackageProject.cmake_ADDED)
 		)
 	endif ()
 
+	# The file is now pathced, add it
+	add_subdirectory(${PackageProject.cmake_SOURCE_DIR} ${PackageProject.cmake_BINARY_DIR})
 endif ()
 
 CPMAddPackage (
