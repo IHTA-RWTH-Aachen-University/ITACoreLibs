@@ -18,6 +18,26 @@ CPMAddPackage(
 	VERSION 1.0
 )
 
+if (GroupSourcesByFolder.cmake_ADDED)
+	find_package (Git)
+	execute_process (
+		COMMAND ${GIT_EXECUTABLE} apply --check "${CMAKE_CURRENT_LIST_DIR}/patches/source_group_rel_path.patch"
+		RESULT_VARIABLE patch_ok
+		WORKING_DIRECTORY ${GroupSourcesByFolder.cmake_SOURCE_DIR}
+		ERROR_QUIET
+	)
+
+	if (${patch_ok} STREQUAL "0")
+		execute_process (
+			COMMAND ${GIT_EXECUTABLE} apply --whitespace=fix
+					"${CMAKE_CURRENT_LIST_DIR}/patches/source_group_rel_path.patch"
+			RESULT_VARIABLE patch_ok
+			WORKING_DIRECTORY ${GroupSourcesByFolder.cmake_SOURCE_DIR}
+		)
+	endif ()
+
+endif ()
+
 CPMAddPackage (
 	NAME PackageProject.cmake
 	VERSION 1.8.0
