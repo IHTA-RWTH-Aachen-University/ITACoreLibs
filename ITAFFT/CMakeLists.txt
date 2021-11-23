@@ -113,6 +113,9 @@ else ()
 	set (ITA_SELECTIVE_LICENSE_DEPENDENCY_GPL OFF)
 endif ()
 
+# Organize sources in folders
+GroupSourcesByFolder(${PROJECT_NAME})
+
 #Install & export
 packageProject (
 	NAME ${PROJECT_NAME}
