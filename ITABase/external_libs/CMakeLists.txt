@@ -13,18 +13,18 @@ endif (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
 include (${CPM_DOWNLOAD_LOCATION})
 
 CPMAddPackage(
-	NAME GroupSourcesByFolder.cmake
+	NAME GrpSrcByDir
 	GITHUB_REPOSITORY TheLartians/GroupSourcesByFolder.cmake
 	VERSION 1.0
 	DOWNLOAD_ONLY YES # Delay the inclusion of this to after the patch
 )
 
-if (GroupSourcesByFolder.cmake_ADDED)
+if (GrpSrcByDir_ADDED)
 	find_package (Git)
 	execute_process (
 		COMMAND ${GIT_EXECUTABLE} apply --check "${CMAKE_CURRENT_LIST_DIR}/patches/source_group_rel_path.patch"
 		RESULT_VARIABLE patch_ok
-		WORKING_DIRECTORY ${GroupSourcesByFolder.cmake_SOURCE_DIR}
+		WORKING_DIRECTORY ${GrpSrcByDir_SOURCE_DIR}
 		ERROR_QUIET
 	)
 
@@ -33,27 +33,27 @@ if (GroupSourcesByFolder.cmake_ADDED)
 			COMMAND ${GIT_EXECUTABLE} apply --whitespace=fix
 					"${CMAKE_CURRENT_LIST_DIR}/patches/source_group_rel_path.patch"
 			RESULT_VARIABLE patch_ok
-			WORKING_DIRECTORY ${GroupSourcesByFolder.cmake_SOURCE_DIR}
+			WORKING_DIRECTORY ${GrpSrcByDir_SOURCE_DIR}
 		)
 	endif ()
 
 	# The file is now pathced, add it
-	add_subdirectory(${GroupSourcesByFolder.cmake_SOURCE_DIR} ${GroupSourcesByFolder.cmake_BINARY_DIR})
+	add_subdirectory(${GrpSrcByDir_SOURCE_DIR} ${GrpSrcByDir_BINARY_DIR})
 endif ()
 
 CPMAddPackage (
-	NAME PackageProject.cmake
+	NAME PkgProj
 	VERSION 1.8.0
 	GITHUB_REPOSITORY TheLartians/PackageProject.cmake
 	DOWNLOAD_ONLY YES # Delay the inclusion of this to after the patch
 )
 
-if (PackageProject.cmake_ADDED)
+if (PkgProj_ADDED)
 	find_package (Git)
 	execute_process (
 		COMMAND ${GIT_EXECUTABLE} apply --check "${CMAKE_CURRENT_LIST_DIR}/patches/change_install_dir.patch"
 		RESULT_VARIABLE patch_ok
-		WORKING_DIRECTORY ${PackageProject.cmake_SOURCE_DIR}
+		WORKING_DIRECTORY ${PkgProj_SOURCE_DIR}
 		ERROR_QUIET
 	)
 
@@ -62,12 +62,12 @@ if (PackageProject.cmake_ADDED)
 			COMMAND ${GIT_EXECUTABLE} apply --whitespace=fix
 					"${CMAKE_CURRENT_LIST_DIR}/patches/change_install_dir.patch"
 			RESULT_VARIABLE patch_ok
-			WORKING_DIRECTORY ${PackageProject.cmake_SOURCE_DIR}
+			WORKING_DIRECTORY ${PkgProj_SOURCE_DIR}
 		)
 	endif ()
 
 	# The file is now pathced, add it
-	add_subdirectory(${PackageProject.cmake_SOURCE_DIR} ${PackageProject.cmake_BINARY_DIR})
+	add_subdirectory(${PkgProj_SOURCE_DIR} ${PkgProj_BINARY_DIR})
 endif ()
 
 CPMAddPackage (
