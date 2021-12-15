@@ -407,8 +407,9 @@ void Interpolation(
 		ypp = spline_cubic_set ( ySize, const_cast<float*> ( &yDomainScale[0] ), const_cast<float*> ( &y[0] ), 0, y[0], 0, y[ySize - 1] );
 
 		// interpolate all required nodes
+		float fDummy;
 		for ( unsigned int i = 0; i < xSize; i++ )
-			x[i] = spline_cubic_val ( ySize, const_cast<float*> ( &yDomainScale[0] ), const_cast<float*> ( &y[0] ), ypp, xDomainScale[i], nullptr, nullptr );
+			x[i] = spline_cubic_val ( ySize, const_cast<float*> ( &yDomainScale[0] ), const_cast<float*> ( &y[0] ), ypp, xDomainScale[i], &fDummy, &fDummy );
 
 		delete[] ypp;
 	}
