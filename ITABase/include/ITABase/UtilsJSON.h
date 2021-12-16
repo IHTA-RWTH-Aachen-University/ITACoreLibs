@@ -21,6 +21,7 @@
 
 #include <ITABaseDefinitions.h>
 #include <ITASpectrum.h>
+#include <ITABase/ITAStatistics.h>
 
 #include <string>
 
@@ -35,7 +36,9 @@ namespace ITABase
 			  * @param[in] oSpectrum Spectrum
 			  * @param[in] sTargetFilePath Target file path
 			  */
-			ITA_BASE_API void Export( const CITASpectrum* pSpectrum, const std::string& sTargetFilePath );
+			ITA_BASE_API void Export(const CITASpectrum* pSpectrum, const std::string& sTargetFilePath);
+			ITA_BASE_API void Export(const CStatistics& oStats, const std::string& sTargetFilePath);
+			ITA_BASE_API void Export(const std::vector<CStatistics>& voStats, const std::string& sTargetFilePath);
 		}
 	}
 }
