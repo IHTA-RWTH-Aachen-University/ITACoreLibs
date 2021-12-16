@@ -1,14 +1,11 @@
 #include "ITADirectConvolutionImpl.h"
 
+#include <ITABaseDefinitions.h>
+#include <ITANumericUtils.h>
 #include <ITAUPConvolution.h>
 #include <ITAUPFilter.h>
 
-#include <ITABaseDefinitions.h>
-#include <ITANumericUtils.h>
-
-ITADirectConvolutionImpl::ITADirectConvolutionImpl( const int src1length, const int src2length, const int )
-	: m_pConvolver( NULL )
-	, m_pFilter( NULL )
+ITADirectConvolutionImpl::ITADirectConvolutionImpl( const int src1length, const int src2length, const int ) : m_pConvolver( NULL ), m_pFilter( NULL )
 {
 	int iSignallength;
 	int iFilterlength;
@@ -18,25 +15,25 @@ ITADirectConvolutionImpl::ITADirectConvolutionImpl( const int src1length, const 
 	{
 		iSignallength = src2length;
 		iFilterlength = src1length;
-		m_iFilter = 1;
+		m_iFilter     = 1;
 	}
 	else
 	{
 		iSignallength = src1length;
 		iFilterlength = src2length;
-		m_iFilter = 2;
+		m_iFilter     = 2;
 	}
 
 	// Blocklänge = Nächste Zweierpotenz größer der Filterlänge
-	m_iBlockLength = ( int ) nextPow2( ( unsigned int ) iFilterlength );
-	m_pConvolver = new ITAUPConvolution( m_iBlockLength, iFilterlength );
+	m_iBlockLength = (int)nextPow2( (unsigned int)iFilterlength );
+	m_pConvolver   = new ITAUPConvolution( m_iBlockLength, iFilterlength );
 	m_pConvolver->SetFilterExchangeFadingFunction( ITABase::FadingFunction::SWITCH );
 
 	// Filter holen
-	m_pFilter = m_pConvolver->RequestFilter();
+	m_pFilter = m_pConvolver->RequestFilter( );
 }
 
-ITADirectConvolutionImpl::~ITADirectConvolutionImpl()
+ITADirectConvolutionImpl::~ITADirectConvolutionImpl( )
 {
 	delete m_pConvolver;
 }
@@ -53,13 +50,13 @@ void ITADirectConvolutionImpl::Convolve( const float* src1, const int src1length
 	if( m_iFilter == 1 )
 	{
 		m_pFilter->Load( src1, src1length );
-		pfInput = src2;
+		pfInput      = src2;
 		iInputLength = src2length;
 	}
 	else
 	{
 		m_pFilter->Load( src2, src2length );
-		pfInput = src1;
+		pfInput      = src1;
 		iInputLength = src1length;
 	}
 	m_pConvolver->ExchangeFilter( m_pFilter );

@@ -1,8 +1,9 @@
 #include "ITANUPCTaskQueue.h"
 
-#include <ITANUPConvolution.h>
-#include "ITANUPartitioningScheme.h"
 #include "ITANUPCStage.h"
+#include "ITANUPartitioningScheme.h"
+
+#include <ITANUPConvolution.h>
 
 /*
 void TaskPriorityQueue::clear() {
@@ -26,62 +27,77 @@ return c.end();
 }
 */
 
-void TaskPriorityQueue::clear() {
-	c.clear();
+void TaskPriorityQueue::clear( )
+{
+	c.clear( );
 }
 
-bool TaskPriorityQueue::empty() const {
-	return c.empty();
+bool TaskPriorityQueue::empty( ) const
+{
+	return c.empty( );
 }
 
-size_t TaskPriorityQueue::size() const {
-	return c.size();
+size_t TaskPriorityQueue::size( ) const
+{
+	return c.size( );
 }
 
-void TaskPriorityQueue::push( const Task& T ) {
+void TaskPriorityQueue::push( const Task& T )
+{
 	std::vector<Task>::iterator it;
-	for( it = c.begin(); it != c.end(); ++it )
-		if( TaskOrderDeadlineAsc()( T, *it ) ) break;
+	for( it = c.begin( ); it != c.end( ); ++it )
+		if( TaskOrderDeadlineAsc( )( T, *it ) )
+			break;
 	c.insert( it, T );
 }
 
-void TaskPriorityQueue::pop() {
-	c.erase( c.begin() );
+void TaskPriorityQueue::pop( )
+{
+	c.erase( c.begin( ) );
 }
 
-Task& TaskPriorityQueue::top() {
-	return c.front();
+Task& TaskPriorityQueue::top( )
+{
+	return c.front( );
 }
 
-std::vector<Task>::const_iterator TaskPriorityQueue::begin() const {
-	return c.begin();
+std::vector<Task>::const_iterator TaskPriorityQueue::begin( ) const
+{
+	return c.begin( );
 }
 
-std::vector<Task>::const_iterator TaskPriorityQueue::end() const {
-	return c.end();
+std::vector<Task>::const_iterator TaskPriorityQueue::end( ) const
+{
+	return c.end( );
 }
 
 // --------------------------------------------------------------------
 
-TaskQueue::TaskQueue() : uiSize( 0 ) {}
+TaskQueue::TaskQueue( ) : uiSize( 0 ) {}
 
-void TaskQueue::setup( unsigned int uiNumStages ) {
+void TaskQueue::setup( unsigned int uiNumStages )
+{
 	vtqQueues.resize( uiNumStages );
 }
 
-void TaskQueue::clear() {
+void TaskQueue::clear( )
+{
 	ITACriticalSectionLock oLock( csTaskQueues );
 
-	for( std::vector<TaskPriorityQueue>::iterator it = vtqQueues.begin(); it != vtqQueues.end(); ++it )
-		it->clear();
+	for( std::vector<TaskPriorityQueue>::iterator it = vtqQueues.begin( ); it != vtqQueues.end( ); ++it )
+		it->clear( );
 	uiSize = 0;
 }
 
-unsigned int TaskQueue::size() const { return uiSize; }
+unsigned int TaskQueue::size( ) const
+{
+	return uiSize;
+}
 
-void TaskQueue::put( Task& T ) {
+void TaskQueue::put( Task& T )
+{
 	ITACriticalSectionLock oLock( csTaskQueues );
-	vtqQueues[ T.pStage->m_pPartition->iLevel ].push( T );
+	vtqQueues[T.pStage->m_pPartition->iLevel].push( T );
 	uiSize++;
 }
 
@@ -94,28 +110,32 @@ return T;
 }
 */
 
-bool TaskQueue::getByDeadlineBeforeLevel( Task& T, int iMinLevel, int iMaxLevel ) {
+bool TaskQueue::getByDeadlineBeforeLevel( Task& T, int iMinLevel, int iMaxLevel )
+{
 	ITACriticalSectionLock oLock( csTaskQueues );
 
 	// Unter allen Front-Elementen in allen Priority-Queues das mit der geringsten Deadline suchen
 	bool first = true;
 	std::vector<TaskPriorityQueue>::iterator i;
 	ITANUPC::CYCLE d = 0;
-	for( std::vector<TaskPriorityQueue>::iterator j = vtqQueues.begin(); j != vtqQueues.end(); ++j ) {
-		if( !j->empty() ) {
-			Task& x = j->top();
-			int l = x.pStage->m_pPartition->iLevel;
+	for( std::vector<TaskPriorityQueue>::iterator j = vtqQueues.begin( ); j != vtqQueues.end( ); ++j )
+	{
+		if( !j->empty( ) )
+		{
+			Task& x = j->top( );
+			int l   = x.pStage->m_pPartition->iLevel;
 			// Ein Task kann nur dann gerechnet werden, wenn seine Stufe frei (ungesperrt) ist
 			// oder seine Stufe diesen Task in Unterbrechnung hat:
 			int ct = 0; // ID=0 => Kein Task
-			if( x.pStage->GetCurrentTask() ) ct = x.pStage->GetCurrentTask()->ID;
+			if( x.pStage->GetCurrentTask( ) )
+				ct = x.pStage->GetCurrentTask( )->ID;
 			bool w = ( ( ct == 0 ) || ( ct == x.ID ) );
 			if( ( l >= iMinLevel ) && ( l <= iMaxLevel ) && w )
 			{
 				if( first )
 				{
-					i = j;
-					d = x.tDeadline;
+					i     = j;
+					d     = x.tDeadline;
 					first = false;
 				}
 				else
@@ -130,20 +150,23 @@ bool TaskQueue::getByDeadlineBeforeLevel( Task& T, int iMinLevel, int iMaxLevel 
 		}
 	}
 
-	if( first ) {
+	if( first )
+	{
 		// Keinen Task gefunden
 		return false;
 	}
-	else {
+	else
+	{
 		// Task gefunden. Jetzt entnehmen
-		T = i->top();
-		i->pop();
+		T = i->top( );
+		i->pop( );
 		uiSize--;
 		return true;
 	}
 }
 
-std::string TaskQueue::toString() {
+std::string TaskQueue::toString( )
+{
 	ITACriticalSectionLock oLock( csTaskQueues );
 
 	/*
@@ -153,14 +176,17 @@ std::string TaskQueue::toString() {
 	return sResult;
 	*/
 
-	if( uiSize == 0 ) return "Empty task queue";
+	if( uiSize == 0 )
+		return "Empty task queue";
 
 	std::string s;
-	for( std::vector<TaskPriorityQueue>::iterator it = vtqQueues.begin(); it != vtqQueues.end(); ++it ) {
-		if( !it->empty() ) {
-			s += IntToString( it->top().pStage->iPartLength ) + "-Tasks:\n\n";
-			for( TaskPriorityQueue::const_iterator cit = it->begin(); cit != it->end(); ++cit )
-				s += ( *cit ).toShortString() + "\n";
+	for( std::vector<TaskPriorityQueue>::iterator it = vtqQueues.begin( ); it != vtqQueues.end( ); ++it )
+	{
+		if( !it->empty( ) )
+		{
+			s += IntToString( it->top( ).pStage->iPartLength ) + "-Tasks:\n\n";
+			for( TaskPriorityQueue::const_iterator cit = it->begin( ); cit != it->end( ); ++cit )
+				s += ( *cit ).toShortString( ) + "\n";
 			s += "\n";
 		}
 	}

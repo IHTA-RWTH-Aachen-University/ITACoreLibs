@@ -7,7 +7,6 @@
 #include <ITACriticalSection.h>
 #include <ITAFFT.h>
 #include <ITAStopWatch.h>
-
 #include <vector>
 
 // Forwards
@@ -19,15 +18,15 @@ class CUFilter
 public:
 	// Konstruktor
 	CUFilter( const CUPartition* pPartition, UFilterPool* pParentPool );
-	~CUFilter();
+	~CUFilter( );
 
-	bool IsInUse() const;
-	void Release();
+	bool IsInUse( ) const;
+	void Release( );
 
 	void Load( const float* pfLeftData, int iLeftDataLength, const float* pfRightData, int iRightDataLength );
 
-	void Zero();
-	void Identity();
+	void Zero( );
+	void Identity( );
 
 	friend class ITANUPConvolutionImpl;
 
@@ -37,19 +36,20 @@ private:
 	class State
 	{
 	public:
-		State();
+		State( );
 
-		bool isInUse() const;
-		void addPrep();
-		void removePrep();
-		void xchangePrep2Use();
-		void removeUse();
+		bool isInUse( ) const;
+		void addPrep( );
+		void removePrep( );
+		void xchangePrep2Use( );
+		void removeUse( );
 
 		// Damit auf älteren Windows-System, welche keine DCAS-Operationen bereistellen,
 		// dieser zwei-elementige Zustand atomar verändert werden kann,
 		// muss eine Datenstruktur von 32-Bit realisiert werden.
 		// 16-Bit für die Zähler ist immer noch ausreichend
-		typedef struct {
+		typedef struct
+		{
 			int16_t iPrepRefCount;
 			int16_t iUseRefCount;
 		} StateStruct;
@@ -60,15 +60,15 @@ private:
 		void modifyState( int16_t iPrepDelta, int16_t iUseDelta );
 	};
 
-	const CUPartition* m_pPartition;			// Index des zugehörigen Segments in Partitionierung
-	UFilterPool* m_pParentPool;				// Übergeordneter Pool
-	State m_oState;							// Aktueller Zustand
-	int m_iDataBufSize;						// Anzahl der floats im internen Datenpuffer
-	float* m_pfDataBuf;						// Interner Datenpuffer
-	std::vector<float*> vpfPartSpecBuf;		// Datenpuffer für die Teilspektren (niemals Null)
-	std::vector<float*> vpfPartSpecData;	// Zeiger auf Teilspektren (können auch Null sein)
+	const CUPartition* m_pPartition;     // Index des zugehörigen Segments in Partitionierung
+	UFilterPool* m_pParentPool;          // Übergeordneter Pool
+	State m_oState;                      // Aktueller Zustand
+	int m_iDataBufSize;                  // Anzahl der floats im internen Datenpuffer
+	float* m_pfDataBuf;                  // Interner Datenpuffer
+	std::vector<float*> vpfPartSpecBuf;  // Datenpuffer für die Teilspektren (niemals Null)
+	std::vector<float*> vpfPartSpecData; // Zeiger auf Teilspektren (können auch Null sein)
 	ITAFFT m_fft;
-	ITACriticalSection m_csReentrance;		// Reentrance-Lock für die Load-Methode
+	ITACriticalSection m_csReentrance; // Reentrance-Lock für die Load-Methode
 
 	// PROFILING:
 	ITAStopWatch sw;

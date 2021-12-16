@@ -20,11 +20,9 @@
 #define INCLUDE_WATCHER_ITA_UP_FILTER
 
 #include <ITAConvolutionDefinitions.h>
-
 #include <ITACriticalSection.h>
 #include <ITATypes.h>
 #include <ITAUncopyable.h>
-
 #include <atomic>
 #include <vector>
 
@@ -58,16 +56,16 @@ public:
 	/**
 	 * Hinweis: Das Objekt kann nur freigegeben werden, wenn es nicht mehr benutzt wird!
 	 */
-	virtual ~ITAUPFilter();
+	virtual ~ITAUPFilter( );
 
 	//! Gibt zurück ob der Filter aktuell in Benutzung ist
-	bool IsInUse() const;
+	bool IsInUse( ) const;
 
 	//! übergeordneten Filterpool zurückgeben (falls nicht vorhanden NULL)
-	ITAUPFilterPool* getParentFilterPool() const;
+	ITAUPFilterPool* getParentFilterPool( ) const;
 
 	//! Filter übergeordneten Filterpool freigeben (falls Teil eines Filterpools)
-	void Release();
+	void Release( );
 
 	//! Filterdaten laden
 	/**
@@ -79,10 +77,10 @@ public:
 	void Load( const float* pfFilterData, const int iFilterLength );
 
 	//! Nullen setzen
-	void Zeros();
+	void Zeros( );
 
 	//! Einheitsimpuls (Dirac) setzen
-	void identity();
+	void identity( );
 
 	// Interne Zustandklasse, welche Referenzzähler enthält.
 	// Es werden immer zwei Zähler benötigt: Prep und Use.
@@ -91,11 +89,11 @@ public:
 	public:
 		State( ITAUPFilter* pParent );
 
-		bool IsInUse() const;
-		void AddPrep();
-		void RemovePrep();
-		void ExchangePrep2Use();
-		void RemoveUse();
+		bool IsInUse( ) const;
+		void AddPrep( );
+		void RemovePrep( );
+		void ExchangePrep2Use( );
+		void RemoveUse( );
 
 		// Damit auf älteren Windows-System, welche keine DCAS-Operationen bereistellen,
 		// dieser zwei-elementige Zustand atomar verändert werden kann,
@@ -103,8 +101,8 @@ public:
 		// 16-Bit für die Zähler ist immer noch ausreichend
 		typedef struct
 		{
-			std::atomic< int16_t > iPrepRefCount;
-			std::atomic< int16_t > iUseRefCount;
+			std::atomic<int16_t> iPrepRefCount;
+			std::atomic<int16_t> iUseRefCount;
 		} StateStruct;
 
 		ITAUPFilter* m_pParent;
@@ -113,14 +111,14 @@ public:
 		void ModifyState( const int16_t iPrepDelta, const int16_t iUseDelta );
 	};
 
-	ITAUPFilterPool* m_pParent;				// Übergeordneter Filterpool
-	int m_iBlocklength;						// Blocklänge (Zeitbereich)
-	int m_iNumFilterParts;					// Anzahl Filterteile
-	int m_iNumEffectiveFilterParts;			// Anzahl effektiver Filterteile mit Filterkoeff. != 0
-	std::vector<float*> m_vpfFreqData;		// Filterdaten im Frequenzbereich (DFT-Spektren der Teile)
+	ITAUPFilterPool* m_pParent;        // Übergeordneter Filterpool
+	int m_iBlocklength;                // Blocklänge (Zeitbereich)
+	int m_iNumFilterParts;             // Anzahl Filterteile
+	int m_iNumEffectiveFilterParts;    // Anzahl effektiver Filterteile mit Filterkoeff. != 0
+	std::vector<float*> m_vpfFreqData; // Filterdaten im Frequenzbereich (DFT-Spektren der Teile)
 	ITAFFT* m_pFFT;
-	ITACriticalSection m_csReentrance;		// Reentrance-Lock für die Load-Methode
-	State m_oState;							// Zustand
+	ITACriticalSection m_csReentrance; // Reentrance-Lock für die Load-Methode
+	State m_oState;                    // Zustand
 
 	friend class ITAUPConvolution;
 	friend class ITAUPFilterPool;

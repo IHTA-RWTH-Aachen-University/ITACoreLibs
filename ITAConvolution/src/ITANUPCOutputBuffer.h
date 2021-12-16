@@ -25,10 +25,10 @@ public:
 	COutputBuffer( unsigned int uiChannels, unsigned int uiBlocklength, unsigned int uiSize );
 
 	// Destruktor
-	~COutputBuffer();
+	~COutputBuffer( );
 
 	// Puffer zurücksetzen
-	void Reset();
+	void Reset( );
 
 	//(Ausgabe)Daten lesen
 	// Info: Hier wird immer genau eine Blocklänge kopiert!
@@ -53,7 +53,7 @@ public:
 	void PutAtCursor( const float* pfSource, unsigned int uiChannel, unsigned int uiLength );
 
 	// (Lese)Cursor weitersetzen
-	void IncrementCursor();
+	void IncrementCursor( );
 
 private:
 	unsigned int uiChannels;
@@ -63,7 +63,7 @@ private:
 	ITACriticalSection csData;
 
 	// Aufräumen (Speicher freigeben)
-	void tidyup();
+	void tidyup( );
 };
 
 #endif

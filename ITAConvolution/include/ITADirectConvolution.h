@@ -20,7 +20,6 @@
 #define INCLUDE_WATCHER_ITA_CONVOLUTION
 
 #include <ITAConvolutionDefinitions.h>
-
 #include <ITASampleBuffer.h>
 #include <ITASampleFrame.h>
 #include <ITAUncopyable.h>
@@ -40,24 +39,24 @@ class ITADirectConvolutionImpl;
 class ITA_CONVOLUTION_API ITADirectConvolution : public ITAUncopyable
 {
 public:
-	// TODO: Flags static const int 
+	// TODO: Flags static const int
 	static const int DEFAULT_FLAGS = 0;
 
 	//! Standardkonstruktor
-	ITADirectConvolution();
+	ITADirectConvolution( );
 
 	//! Initialisierungskonstruktor (Arrays)
 	ITADirectConvolution( const int src1length, const int src2length, const int flags = DEFAULT_FLAGS );
 
 	//! Destruktor
-	virtual ~ITADirectConvolution();
+	virtual ~ITADirectConvolution( );
 
 	//! Planungsmethode (Arrays)
 	void Plan( const int src1length, const int src2length, const int flags = DEFAULT_FLAGS );
 
 
 	//! Gibt zurück ob die Faltung schon geplant ist
-	bool IsPlanned() const;
+	bool IsPlanned( ) const;
 
 	//! Faltungsmethode (Arrays)
 	virtual void Convolve( const float* src1, const int src1length, const float* src2, const int src2length, float* dest, const int destlength );

@@ -18,37 +18,36 @@ public:
 	UFilterPool( const CUPartition* pPartition, int iInitialSize );
 
 	// Destruktor
-	virtual ~UFilterPool();
+	virtual ~UFilterPool( );
 
 	// Anzahl freier Filter zurückgeben
-	int GetNumFreeFilters() const;
+	int GetNumFreeFilters( ) const;
 
 	// Anzahl freier Filter zurückgeben
-	int GetNumUsedFilters() const;
+	int GetNumUsedFilters( ) const;
 
 	// Anzahl freier Filter zurückgeben
-	int GetNumTotalFilters() const;
+	int GetNumTotalFilters( ) const;
 
 	// Neue freie Filter erzeugen
 	void Grow( int iDelta );
 
 	// Freies Filter anfordern
-	CUFilter* RequestFilter();
+	CUFilter* RequestFilter( );
 
 	// Filter wieder zur anderweitigen Benutzung freischalten
 	void ReleaseFilter( CUFilter* pFilter );
 
 private:
 	const CUPartition* m_pPartition;
-	std::list<CUFilter*> m_lpFreeFilters;		// Unbenutzte (freie) Filter im Pool
-	std::list<CUFilter*> m_lpUsedFilters;		// Benutzte Filter im Pool
-	std::list<CUFilter*> m_lpAutoFilters;		// Filter welche nicht mehr seitens den Benutzers
+	std::list<CUFilter*> m_lpFreeFilters; // Unbenutzte (freie) Filter im Pool
+	std::list<CUFilter*> m_lpUsedFilters; // Benutzte Filter im Pool
+	std::list<CUFilter*> m_lpAutoFilters; // Filter welche nicht mehr seitens den Benutzers
 	// gebraucht werden, aber noch in einem Falter benutzt werden
-	ITACriticalSection m_csFilters;				// Exklusiver Zugriff auf die Listen
+	ITACriticalSection m_csFilters; // Exklusiver Zugriff auf die Listen
 
 	// Creator für neue Filter
-	CUFilter* CreateFilter();
-
+	CUFilter* CreateFilter( );
 };
 
 #endif // __UFilterPOOL_H__

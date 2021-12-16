@@ -19,10 +19,10 @@ public:
 	CInputBuffer1( unsigned int uiBlocklength, unsigned int uiSize );
 
 	// Destruktor
-	~CInputBuffer1();
+	~CInputBuffer1( );
 
 	// Puffer zurücksetzen
-	void reset();
+	void reset( );
 
 	/* Daten lesen
 
@@ -46,7 +46,7 @@ public:
 	void mix( const float* pfSource, float fGain = 1.0 );
 
 	// (Schreib)Cursor weitersetzen
-	void incrementCursor();
+	void incrementCursor( );
 
 	/* Gibt die Leseposition im Puffer zurück, ab der - inklusive des
 	   aktuellen Block - die gewünschte Länge Samples gelesen werden können.
@@ -54,11 +54,11 @@ public:
 	unsigned int getOffset( unsigned int uiLength );
 
 private:
-	unsigned int uiCursor;				// Schreibcursor/Basiscursor
+	unsigned int uiCursor; // Schreibcursor/Basiscursor
 	unsigned int m_uiBlocklength;
 	unsigned int m_uiSize;
 	float* m_pfData;
-	std::vector< bool > m_vbSilence;
+	std::vector<bool> m_vbSilence;
 };
 
 #endif // __INPUTBUFFER1_H__
