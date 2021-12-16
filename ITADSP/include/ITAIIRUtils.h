@@ -21,7 +21,6 @@
 
 #include <ITADSPDefinitions.h>
 #include <ITAIIRCoefficients.h>
-
 #include <string>
 
 namespace ITADSP

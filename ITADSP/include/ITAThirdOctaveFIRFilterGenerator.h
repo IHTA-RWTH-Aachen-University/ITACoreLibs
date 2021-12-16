@@ -20,11 +20,9 @@
 #define IW_ITA_THIRD_OCTAVE_FILTER_GENERATOR
 
 #include <ITADSPDefinitions.h>
-
 #include <ITAFFT.h>
 #include <ITASampleBuffer.h>
 #include <ITAThirdOctaveMagnitudeSpectrum.h>
-
 #include <string.h>
 #include <vector>
 
@@ -40,42 +38,42 @@ public:
 	CITAThirdOctaveFIRFilterGenerator( const double dSampleRate, const int iFilterLength );
 
 	// Destruktor
-	~CITAThirdOctaveFIRFilterGenerator();
+	~CITAThirdOctaveFIRFilterGenerator( );
 
 	// Filterl�nge zur�ckgeben [Samples]
-	int GetFilterLength() const;
+	int GetFilterLength( ) const;
 
 	//! Returns sampling rate [Samples/s]
-	double GetSampleRate() const;
+	double GetSampleRate( ) const;
 
 	// Latenz in den Filtern zur�ckgeben [Samples]
-	int GetLatency() const;
+	int GetLatency( ) const;
 
 	// Mittlere Laufzeit der Erzeuger-Methode zur�ckgeben
-	double GetAverageRuntime() const;
+	double GetAverageRuntime( ) const;
 
 	// Filter erzeugen
 	void GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOMagnitudes, float* pfFilterCoeffs, bool bMinimumPhase = false ) const;
 
 	//! Generate FIR filter from third octave (linear) magnitude spectrum
 	/**
-	  * @param[in] oTOGainMagnitudes Target energetic spectrum
-	  * @param[out] sbImpulseResponse Generated impulse response (time domain filter coefficients) (must be equal or longer than initial filter length of generator class)
-	  * @param[out] bMinimumPhase Request minimum phase
-	  */
+	 * @param[in] oTOGainMagnitudes Target energetic spectrum
+	 * @param[out] sbImpulseResponse Generated impulse response (time domain filter coefficients) (must be equal or longer than initial filter length of generator class)
+	 * @param[out] bMinimumPhase Request minimum phase
+	 */
 	void GenerateFilter( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oTOGainMagnitudes, ITASampleBuffer& sbImpulseResponse, bool bMinimumPhase /*=false*/ ) const;
 
 private:
-	double m_dSamplerate;		// Abtastrate der Ausgabefilter [Hz]
-	int m_iFilterLength;		// L�nge der Ausgabefilter
-	int m_iDFTCoeffs;			// Anzahl symetrischer DFT-Koeffizienten
-	float m_fDeltaF;			// DFT-Frequenzaufl�sung [Hz]
-	int m_iNumInputFreqs;			// Anzahl Frequenzst�tzstellen f�r Interpolation (31 Terzen + 2 R�nder)
-	std::vector< float > m_vfInputFreqVector;		// Frequenzst�tzstellen der Eingabedaten (Terzen) @todo jst: std::vector
-	mutable std::vector< float > m_vfInputFreqData;		// Zwischenspeicher f�r die Interpolation @todo jst: std::vector
-	mutable float* m_ypp;		//! Cubic spline interplation data
-	mutable std::vector< float > m_vfFreqDataInterpolated;
-	std::vector< float > m_vfImpulseResponse;
+	double m_dSamplerate;                         // Abtastrate der Ausgabefilter [Hz]
+	int m_iFilterLength;                          // L�nge der Ausgabefilter
+	int m_iDFTCoeffs;                             // Anzahl symetrischer DFT-Koeffizienten
+	float m_fDeltaF;                              // DFT-Frequenzaufl�sung [Hz]
+	int m_iNumInputFreqs;                         // Anzahl Frequenzst�tzstellen f�r Interpolation (31 Terzen + 2 R�nder)
+	std::vector<float> m_vfInputFreqVector;       // Frequenzst�tzstellen der Eingabedaten (Terzen) @todo jst: std::vector
+	mutable std::vector<float> m_vfInputFreqData; // Zwischenspeicher f�r die Interpolation @todo jst: std::vector
+	mutable float* m_ypp;                         //! Cubic spline interplation data
+	mutable std::vector<float> m_vfFreqDataInterpolated;
+	std::vector<float> m_vfImpulseResponse;
 	mutable ITAFFT m_ifft;
 };
 

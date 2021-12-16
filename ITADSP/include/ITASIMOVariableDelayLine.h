@@ -19,14 +19,11 @@
 #ifndef IW_ITA_SIMO_VARIABLE_DELAY_LINE
 #define IW_ITA_SIMO_VARIABLE_DELAY_LINE
 
-#include <ITADSPDefinitions.h>
-
-#include <ITASIMOVariableDelayLineBase.h>
-
 #include <ITACriticalSection.h>
+#include <ITADSPDefinitions.h>
 #include <ITADataLog.h>
+#include <ITASIMOVariableDelayLineBase.h>
 #include <ITAStopWatch.h>
-
 #include <atomic>
 #include <map>
 
@@ -75,7 +72,6 @@ class IITASampleInterpolationRoutine;
 class ITA_DSP_API CITASIMOVariableDelayLine : public CITASIMOVariableDelayLineBase
 {
 public:
-
 	//! Konstruktor der variablen Verzögerungsleitung
 	/**
 	 * \param dSamplerate				Abtastrate [Hz]
@@ -86,117 +82,117 @@ public:
 	CITASIMOVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const int iAlgorithm );
 
 	//! Destruktor der variablen Verzögerungsleitung
-	~CITASIMOVariableDelayLine();
+	~CITASIMOVariableDelayLine( );
 
 	//! Verfahren zur Änderung der Verzögerung zurückgeben
 	/**
-	  * Gibt das momentan benutzte Verfahren zur Umsetzung der Verzögerungsänderung zurück
-	  *
-	  * \return Eine Nummer aus der Auflistung #SwitchingAlgorithm
-	  *
-	  */
-	int GetAlgorithm() const;
+	 * Gibt das momentan benutzte Verfahren zur Umsetzung der Verzögerungsänderung zurück
+	 *
+	 * \return Eine Nummer aus der Auflistung #SwitchingAlgorithm
+	 *
+	 */
+	int GetAlgorithm( ) const;
 
 	//! Verfahren zur Änderung der Verzögerung setzen
 	/**
-	  * Setzt das momentan zu benutzende Verfahren zur Umsetzung der Verzögerungsänderung
-	  *
-	  * \param iAlgorithm Eine Nummer aus der Auflistung #SwitchingAlgorithm
-	  *
-	  */
+	 * Setzt das momentan zu benutzende Verfahren zur Umsetzung der Verzögerungsänderung
+	 *
+	 * \param iAlgorithm Eine Nummer aus der Auflistung #SwitchingAlgorithm
+	 *
+	 */
 	void SetAlgorithm( const int iAlgorithm );
 
 	//! Minimal mögliche Verzögerung in Samples zurückgeben
-	int GetMinimumDelaySamples() const;
+	int GetMinimumDelaySamples( ) const;
 
 	//! Minimal mögliche Verzögerung in Sekunden zurückgeben
-	float GetMinimumDelayTime() const;
+	float GetMinimumDelayTime( ) const;
 
-	//! Maximal Verzögerung zurückgeben [Sekunden] 
+	//! Maximal Verzögerung zurückgeben [Sekunden]
 	/**
-	  * Maximale mögliche Verzögerung auf dem momentan
-	  * reservierten Pufferspeicher in Sekunden zurückgeben
-	  *
-	  * Siehe auch: CITAVariableDelayLine::ReserveMaximumDelaySamples(), CITAVariableDelayLine::SetDelaySamples()
-	  */
-	float GetReservedMaximumDelayTime() const;
+	 * Maximale mögliche Verzögerung auf dem momentan
+	 * reservierten Pufferspeicher in Sekunden zurückgeben
+	 *
+	 * Siehe auch: CITAVariableDelayLine::ReserveMaximumDelaySamples(), CITAVariableDelayLine::SetDelaySamples()
+	 */
+	float GetReservedMaximumDelayTime( ) const;
 
 	//! Pufferspeicher reservieren für die angegebene maximale Verzögerung [Sekunden]
 	/**
-	  * Wie ReserveMaximumDelaySamples(), nur für Zeit in Sekunden
-	  */
+	 * Wie ReserveMaximumDelaySamples(), nur für Zeit in Sekunden
+	 */
 	void ReserveMaximumDelayTime( const float fMaxDelaySecs );
 
 	//! Overall current latency of a cursor in seconds
 	/**
-	  * \return Delay and fractional delay in seconds
-	  *
-	  * \note Raises ITAException if cursor not valid
-	  */
+	 * \return Delay and fractional delay in seconds
+	 *
+	 * \note Raises ITAException if cursor not valid
+	 */
 	float GetCurrentDelayTime( const int iCursorID ) const;
 
 	//! Overall new latency of a cursor in seconds
 	/**
-	  * Gibt die neu eingestellte (und möglicherweise noch nicht übernommene) Gesamtverzögerung der VDL als Zusammensetzung der Ganzzahl und des Sub-Sample zurück
-	  *
-	  * \note Raises ITAException if cursor not valid
-	  */
+	 * Gibt die neu eingestellte (und möglicherweise noch nicht übernommene) Gesamtverzögerung der VDL als Zusammensetzung der Ganzzahl und des Sub-Sample zurück
+	 *
+	 * \note Raises ITAException if cursor not valid
+	 */
 	float GetNewDelayTime( const int iCursorID ) const;
 
 	//! Verzögerung setzen [Sekunden]
 	/**
-	  * Wie SetDelaySamples(), aber für Zeit in Sekunden.
-	  */
+	 * Wie SetDelaySamples(), aber für Zeit in Sekunden.
+	 */
 	void SetDelayTime( const int iID, const float fDelaySecs );
 
 	//! Pushes a block of samples at front of delay line
 	/**
-	  * Writes a block of samples to the input of the VDL.
-	  * Does not increment block, has to be done manually (i.e. after read)
-	  *
-	  * @note block-oriented VDL usage is usually a three-step process: write-read-increment.
-	  *
-	  * @param[in] psbInput Buffer source for incoming samples
-	  */
+	 * Writes a block of samples to the input of the VDL.
+	 * Does not increment block, has to be done manually (i.e. after read)
+	 *
+	 * @note block-oriented VDL usage is usually a three-step process: write-read-increment.
+	 *
+	 * @param[in] psbInput Buffer source for incoming samples
+	 */
 	void WriteBlock( const ITASampleBuffer* psbInput );
 
 	//! Reads a block of samples for a read cursor and switches to new delay
 	/**
-	  * @note Incremet block processing after all cursors have benn processed / read.
-	  *
-	  * @param[in] iID Cursor identifier
-	  * @param[out] psbOutput Buffer target for processed samples (must be initialized)
-	  */
+	 * @note Incremet block processing after all cursors have benn processed / read.
+	 *
+	 * @param[in] iID Cursor identifier
+	 * @param[out] psbOutput Buffer target for processed samples (must be initialized)
+	 */
 	void ReadBlock( const int iID, ITASampleBuffer* psbOutput );
 
 	//! Increments processing to next block
 	/**
-	  * @note Make sure that all cursors have been processed, i.e. have read a block from
-	  *       the delay line. Otherwise, dropouts occur.
-	  */
-	void Increment();
+	 * @note Make sure that all cursors have been processed, i.e. have read a block from
+	 *       the delay line. Otherwise, dropouts occur.
+	 */
+	void Increment( );
 
 	//! Reads a block of samples at all cursors (switches to new delay)
 	/**
-	  * The order of the channels in the sample frame will be linear over the
-	  * internal cursor list, see GetCursorIDs()
-	  *
-	  * @param[in] psfOutput Initialized sample frame
-	  *
-	  */
+	 * The order of the channels in the sample frame will be linear over the
+	 * internal cursor list, see GetCursorIDs()
+	 *
+	 * @param[in] psfOutput Initialized sample frame
+	 *
+	 */
 	void ReadBlockAndIncrement( ITASampleFrame* psfOutput );
 
 private:
-	double m_dSampleRate;				//!< Audio-Abtastrate
-	int m_iBlockLength;					//!< Audio-Blockgröße
+	double m_dSampleRate; //!< Audio-Abtastrate
+	int m_iBlockLength;   //!< Audio-Blockgröße
 
-	int m_iMaxDelay;					//!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
-	int m_iSwitchingAlgorithm;			//!< Eingestellter Algorithmus zum Umschalten der Verzögerung
+	int m_iMaxDelay;           //!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
+	int m_iSwitchingAlgorithm; //!< Eingestellter Algorithmus zum Umschalten der Verzögerung
 
-	int m_iFadeLength;					//!< Überblendlänge für das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklänge oder 32 Samples)
-	
+	int m_iFadeLength; //!< Überblendlänge für das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklänge oder 32 Samples)
+
 	bool m_bBenchmark;
-	ITAStopWatch m_swProcess;			//!< StopWatch zur Überwachung der Berechnungsschleife
+	ITAStopWatch m_swProcess; //!< StopWatch zur Überwachung der Berechnungsschleife
 
 	IITASampleInterpolationRoutine* m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
 };

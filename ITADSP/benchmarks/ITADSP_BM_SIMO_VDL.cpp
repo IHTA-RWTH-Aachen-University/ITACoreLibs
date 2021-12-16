@@ -18,24 +18,20 @@
  *
  */
 
-#include <ITASIMOVariableDelayLine.h>
-
-#include <ITAStringUtils.h>
 #include <ITAAudiofileWriter.h>
+#include <ITAConfigUtils.h>
+#include <ITAFileDataSource.h>
+#include <ITASIMOVariableDelayLine.h>
 #include <ITASampleBuffer.h>
 #include <ITASampleFrame.h>
 #include <ITAStopWatch.h>
-#include <ITAConfigUtils.h>
-
 #include <ITAStreamFunctionGenerator.h>
-#include <ITAFileDataSource.h>
 #include <ITAStreamInfo.h>
-
-
+#include <ITAStringUtils.h>
 #include <iostream>
 #include <math.h>
-#include <vector>
 #include <stdio.h>
+#include <vector>
 
 using namespace std;
 const std::string sBMFilePath = "ITADSP_BM_SIMO_VDL.ini";
@@ -52,7 +48,7 @@ struct ParameterSet
 	int iNumFrames;
 	float fDelayIncrementSample;
 
-	inline void SetSomeDefaults()
+	inline void SetSomeDefaults( )
 	{
 		iNumCursors = 256;
 #ifdef DEBUG
@@ -62,11 +58,11 @@ struct ParameterSet
 #endif
 	};
 
-	inline void SetSomeDependentParameters()
+	inline void SetSomeDependentParameters( )
 	{
-		dSampleRate = 44.1e3;
+		dSampleRate              = 44.1e3;
 		fMaxReservedDelaySamples = 100 * iBlockLength;
-		fInitialDelaySamples = 10 * 2 * iBlockLength - 1;
+		fInitialDelaySamples     = 10 * 2 * iBlockLength - 1;
 	};
 
 	inline void WriteToINIFile( const std::string& sSection ) const
@@ -94,13 +90,13 @@ int main( int, char** )
 	INIFileUseFile( sBMFilePath );
 
 	ParameterSet pm;
-	pm.SetSomeDefaults();
+	pm.SetSomeDefaults( );
 
-	for( auto BL : { 32, 64, 128, 256 } )
+	for( auto BL: { 32, 64, 128, 256 } )
 	{
-		for( auto SI : { 1, 2, 4, 8, 16, 32, 64, 128 } )
+		for( auto SI: { 1, 2, 4, 8, 16, 32, 64, 128 } )
 		{
-			for( auto IT : { ITABase::InterpolationFunctions::CUBIC_SPLINE, ITABase::InterpolationFunctions::LINEAR } )
+			for( auto IT: { ITABase::InterpolationFunctions::CUBIC_SPLINE, ITABase::InterpolationFunctions::LINEAR } )
 			{
 				if( BL < SI * 2 )
 					continue;
@@ -110,25 +106,25 @@ int main( int, char** )
 				// Streach
 				stringstream ss;
 				ss << "ITADSP_BM_SIMO_VDL_L" << BL << "_stretch_" << SI << "_" << sInterp;
-				string sBMID = ss.str();
-				pm.iBlockLength = BL;
+				string sBMID             = ss.str( );
+				pm.iBlockLength          = BL;
 				pm.fDelayIncrementSample = SI;
-				pm.iInterpolationType = IT;
-				pm.sWAVOutFilePath = sBMID + ".wav";
-				pm.SetSomeDependentParameters();
+				pm.iInterpolationType    = IT;
+				pm.sWAVOutFilePath       = sBMID + ".wav";
+				pm.SetSomeDependentParameters( );
 				cout << "\tStarting " << sBMID << " ";
 				run_benchmark( pm, sBMID );
 				cout << "\tdone." << endl;
 
 				// Squeeze
-				ss = stringstream();
+				ss = stringstream( );
 				ss << "ITADSP_BM_SIMO_VDL_L" << BL << "_squeeze_" << SI << "_" << sInterp;
-				sBMID = ss.str();
-				pm.iBlockLength = BL;
+				sBMID                    = ss.str( );
+				pm.iBlockLength          = BL;
 				pm.fDelayIncrementSample = ( -1.0f ) * SI;
-				pm.iInterpolationType = IT;
-				pm.sWAVOutFilePath = sBMID + ".wav";
-				pm.SetSomeDependentParameters();
+				pm.iInterpolationType    = IT;
+				pm.sWAVOutFilePath       = sBMID + ".wav";
+				pm.SetSomeDependentParameters( );
 				cout << "\tStarting " << sBMID << " ";
 				run_benchmark( pm, sBMID );
 				cout << "\tdone." << endl;
@@ -147,29 +143,29 @@ void run_benchmark( const ParameterSet& pm, const std::string& sName )
 	pm.WriteToINIFile( sName );
 
 	ITAStreamFunctionGenerator sinesignal( 1, pm.dSampleRate, pm.iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.9f, true );
-	ITADatasource* pIntputStream = &sinesignal;
+	ITADatasource* pIntputStream        = &sinesignal;
 	CITASIMOVariableDelayLine* pSIMOVDL = new CITASIMOVariableDelayLine( pm.dSampleRate, pm.iBlockLength, pm.fMaxReservedDelaySamples, pm.iInterpolationType );
 
-	std::vector< int > viCursors;
+	std::vector<int> viCursors;
 	for( int i = 0; i < pm.iNumCursors; i++ )
 	{
-		viCursors.push_back( pSIMOVDL->AddCursor() );
-		pSIMOVDL->SetDelaySamples( viCursors[ i ], float( pm.iBlockLength * ( 50 + i ) ) );
+		viCursors.push_back( pSIMOVDL->AddCursor( ) );
+		pSIMOVDL->SetDelaySamples( viCursors[i], float( pm.iBlockLength * ( 50 + i ) ) );
 	}
 
 	ITAAudiofileProperties props_out;
-	props_out.iChannels = 1;
-	props_out.dSampleRate = pm.dSampleRate;
-	props_out.eQuantization = ITAQuantization::ITA_FLOAT;
-	props_out.eDomain = ITADomain::ITA_TIME_DOMAIN;
-	props_out.iLength = pm.iNumFrames * ( unsigned int ) ( pm.iBlockLength );
-	props_out.iChannels = 1;
+	props_out.iChannels            = 1;
+	props_out.dSampleRate          = pm.dSampleRate;
+	props_out.eQuantization        = ITAQuantization::ITA_FLOAT;
+	props_out.eDomain              = ITADomain::ITA_TIME_DOMAIN;
+	props_out.iLength              = pm.iNumFrames * (unsigned int)( pm.iBlockLength );
+	props_out.iChannels            = 1;
 	ITAAudiofileWriter* writer_out = ITAAudiofileWriter::create( pm.sWAVOutFilePath, props_out );
 
 	ITAStreamInfo oState;
 
 	ITASampleBuffer* psbInput = new ITASampleBuffer( pm.iBlockLength, true );
-	ITASampleFrame* psfOutput = new ITASampleFrame( pSIMOVDL->GetNumCursors(), pm.iBlockLength, true );
+	ITASampleFrame* psfOutput = new ITASampleFrame( pSIMOVDL->GetNumCursors( ), pm.iBlockLength, true );
 	ITASampleFrame sfTemp( 1, pm.iBlockLength, true );
 
 	ITAStopWatch swBenchmark;
@@ -182,28 +178,28 @@ void run_benchmark( const ParameterSet& pm, const std::string& sName )
 
 		pSIMOVDL->WriteBlock( psbInput );
 
-		for( size_t i = 0; i < viCursors.size(); i++ )
+		for( size_t i = 0; i < viCursors.size( ); i++ )
 		{
-			const float fCurrentDelay = pSIMOVDL->GetCurrentDelaySamples( viCursors[ i ] );
-			pSIMOVDL->SetDelaySamples( viCursors[ i ], fCurrentDelay + pm.fDelayIncrementSample ); // Keep Doppler ratio constant
+			const float fCurrentDelay = pSIMOVDL->GetCurrentDelaySamples( viCursors[i] );
+			pSIMOVDL->SetDelaySamples( viCursors[i], fCurrentDelay + pm.fDelayIncrementSample ); // Keep Doppler ratio constant
 		}
 
-		swBenchmark.start();
+		swBenchmark.start( );
 		pSIMOVDL->ReadBlockAndIncrement( psfOutput );
-		swBenchmark.stop();
-		INIFileWriteDouble( "ComputationMean", swBenchmark.mean() );
-		INIFileWriteDouble( "ComputationStdDev", swBenchmark.std_deviation() );
-		INIFileWriteDouble( "ComputationMinimum", swBenchmark.minimum() );
-		INIFileWriteDouble( "ComputationMaximum", swBenchmark.maximum() );
+		swBenchmark.stop( );
+		INIFileWriteDouble( "ComputationMean", swBenchmark.mean( ) );
+		INIFileWriteDouble( "ComputationStdDev", swBenchmark.std_deviation( ) );
+		INIFileWriteDouble( "ComputationMinimum", swBenchmark.minimum( ) );
+		INIFileWriteDouble( "ComputationMaximum", swBenchmark.maximum( ) );
 
-		sfTemp.zero();
-		for( int i = 0; i < psfOutput->GetNumChannels(); i++ )
-			sfTemp[ 0 ].add_buf( ( *psfOutput )[ i ] );
+		sfTemp.zero( );
+		for( int i = 0; i < psfOutput->GetNumChannels( ); i++ )
+			sfTemp[0].add_buf( ( *psfOutput )[i] );
 
-		writer_out->write( &sfTemp, sfTemp.GetLength() );
+		writer_out->write( &sfTemp, sfTemp.GetLength( ) );
 		n++;
 
-		pIntputStream->IncrementBlockPointer();
+		pIntputStream->IncrementBlockPointer( );
 
 		if( n % ( pm.iNumFrames / 10 ) == 0 )
 			cout << ".";
