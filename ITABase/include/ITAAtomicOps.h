@@ -32,7 +32,7 @@
 ITA_BASE_API int atomic_read_int( volatile const int* src );
 ITA_BASE_API long atomic_read_long( volatile const long* src );
 ITA_BASE_API float atomic_read_float( volatile const float* src );
-//extern inline double atomic_read_double(volatile double* dest);
+// extern inline double atomic_read_double(volatile double* dest);
 ITA_BASE_API void* atomic_read_ptr( volatile const void** src );
 
 //! Atomare Schreiboperationen
@@ -46,7 +46,7 @@ ITA_BASE_API void* atomic_read_ptr( volatile const void** src );
 ITA_BASE_API void atomic_write_int( volatile int* dest, int value );
 ITA_BASE_API void atomic_write_long( volatile long* dest, long value );
 ITA_BASE_API void atomic_write_float( volatile float* dest, float value );
-//void atomic_write_double(volatile double* dest, double value);
+// void atomic_write_double(volatile double* dest, double value);
 ITA_BASE_API void atomic_write_ptr( volatile void** dest, void* value );
 
 //! Atomares Inkrement und Dekrement (Rückgabe: Wert nach Operation)
@@ -61,11 +61,11 @@ ITA_BASE_API int atomic_dec_int( volatile int* dest );
  * Alle geben 'true' zur�ck falls der Wert ausgetauscht wurde.
  * \todo Doku
  */
-//bool atomic_CAS_Ptr(void** dest, void* expected_value, void* new_value);
+// bool atomic_CAS_Ptr(void** dest, void* expected_value, void* new_value);
 ITA_BASE_API bool atomic_cas_int( volatile int* dest, int expected_value, int new_value );
 ITA_BASE_API bool atomic_cas_long( volatile long* dest, long expected_value, long new_value );
-//bool atomic_cas_float(volatile float* dest, float expected_value, float new_value);
-//bool atomic_cas_double(volatile double* dest, double expected_value, double new_value);
+// bool atomic_cas_float(volatile float* dest, float expected_value, float new_value);
+// bool atomic_cas_double(volatile double* dest, double expected_value, double new_value);
 ITA_BASE_API bool atomic_cas_ptr( volatile void** dest, void* expected_value, void* new_value );
 
 // --= Ungetypte Operationen =--

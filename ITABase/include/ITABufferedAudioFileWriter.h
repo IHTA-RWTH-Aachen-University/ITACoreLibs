@@ -19,8 +19,8 @@
 #ifndef INCLUDE_WATCHER_ITA_BUFFERED_AUDIO_FILE_WRITER
 #define INCLUDE_WATCHER_ITA_BUFFERED_AUDIO_FILE_WRITER
 
-#include <ITABaseDefinitions.h>
 #include <ITAAudiofileWriter.h>
+#include <ITABaseDefinitions.h>
 
 //! Audio file writer that first buffers samples and exports on demand or destruction
 /**
@@ -43,16 +43,16 @@ public:
 
 	//! Returns current file path or empty string
 	/**
-	  * @return Current file path or empty string
-	  *
-	  */
-	virtual std::string GetFilePath() const = 0;
+	 * @return Current file path or empty string
+	 *
+	 */
+	virtual std::string GetFilePath( ) const = 0;
 
 	//! Sets the export file path (without any checks)
 	/**
-	  * @param[in] sFilePath File path (make sure base folder exists)
-	  *
-	  */
+	 * @param[in] sFilePath File path (make sure base folder exists)
+	 *
+	 */
 	virtual void SetFilePath( const std::string& sFilePath ) = 0;
 };
 

@@ -20,11 +20,10 @@
 #define INCLUDE_WATCHER_ITA_STOP_WATCH
 
 // ITABase
+#include <ITABase/ITAStatistics.h>
 #include <ITABaseDefinitions.h>
 #include <ITAClock.h>
 #include <ITACriticalSection.h>
-#include <ITABase/ITAStatistics.h>
-
 #include <algorithm>
 
 //! Eine Klasse zum Messen von Zeitintervallen
@@ -58,16 +57,16 @@ public:
 	 *
 	 * \note Laufende Zeitnahmen werden abgebrochen
 	 */
-	void reset();
+	void reset( );
 
 	//! Feststellen ob die Zeitnahme bereits gestartet wurde
-	bool started() const;
+	bool started( ) const;
 
 	//! Zeitnahme beginnen
 	/**
 	 * \note Wurde bereits die Zeitnahme gestartet, wird eine Ausnahme ausgelöst
 	 */
-	void start();
+	void start( );
 
 	//! Zeitnahme stoppen
 	/**
@@ -78,10 +77,10 @@ public:
 	 *
 	 * \note Ist keine Zeitnahme gestartet, wird eine Ausnahme ausgelöst
 	 */
-	double stop();
+	double stop( );
 
 	//! Anzahl der gemessenen Zeitintervalle (Messzyklen) zurückgeben
-	unsigned int cycles() const;
+	unsigned int cycles( ) const;
 
 	//! Setzt Anzahl der berücksichtigten Zeitintervalle (Messzyklen)
 	// Deprecated: void setMaxCycles(unsigned int uiMaxCycles);
@@ -91,31 +90,28 @@ public:
 	 * \return Kürzeste gemessene Zeit [in Sekunden]
 	 * \note Wurden noch keine Messungen durchgeführt, ist der Rückgabewert 0
 	 */
-	double minimum() const;
+	double minimum( ) const;
 
 	//! Längste gemessene Zeit zurückgeben
 	/**
 	 * \return Längste gemessene Zeit [in Sekunden]
 	 * \note Wurden noch keine Messungen durchgeführt, ist der Rückgabewert 0
 	 */
-	double maximum() const;
+	double maximum( ) const;
 
 	//! Summierte Laufzeiten seit dem letzten Reset aller gemessenen Zeiten zurückgeben
 	/**
 	 * \return Summe aller gemessenen Zeiten [in Sekunden]
 	 * \note Wurden noch keine Messungen durchgeführt, ist der Rückgabewert 0
 	 */
-	inline double sum()
-	{
-		return m_dSum;
-	}
+	inline double sum( ) { return m_dSum; }
 
 	//! Arithmetischer Mittelwert (mean) aller gemessenen Zeiten zurückgeben
 	/**
 	 * \return Arithmetischer Mittelwert (mean) aller gemessenen Zeiten [in Sekunden]
 	 * \note Wurden noch keine Messungen durchgeführt, ist der Rückgabewert 0
 	 */
-	double mean() const;
+	double mean( ) const;
 
 	//! Varianz (Moment 2. Ordnung) aller gemessenen Zeiten zurückgeben
 	/**
@@ -127,7 +123,7 @@ public:
 	 * \return Varianz aller gemessenen Zeiten [in Sekunden]
 	 * \note Wurden noch keine Messungen durchgeführt, ist der Rückgabewert 0
 	 */
-	double variance() const;
+	double variance( ) const;
 
 	//! Standardabweichung aller gemessenen Zeiten zurückgeben
 	/**
@@ -137,7 +133,7 @@ public:
 	 * \return Standardabweichung aller gemessenen Zeiten [in Sekunden]
 	 * \note Wurden noch keine Messungen durchgeführt, ist der Rückgabewert 0
 	 */
-	double std_deviation() const;
+	double std_deviation( ) const;
 
 	//! Selbsttest durchführen
 	/**
@@ -154,13 +150,13 @@ public:
 	 *
 	 * \return Durchschnittsdauer in Sekunden
 	 */
-	static double selftest();
+	static double selftest( );
 
 	//! Einen formattierten String ausgeben, der den status der Stopwatch formuliert
-	std::string ToString() const;
+	std::string ToString( ) const;
 
 	//! Returns statistics as class
-	ITABase::CStatistics GetStatistics(std::string sName) const;
+	ITABase::CStatistics GetStatistics( std::string sName ) const;
 
 private:
 	bool m_bStarted;
@@ -169,15 +165,15 @@ private:
 	unsigned int m_uiCycles;
 
 	ITAClock* m_pClock;
-	static bool m_bInstanceCreated;	// Bereits eine Instanz dieser Klasse erzeugt?
-	static double m_dStartStopLatency;	// Latenz zwischen Start/Stop (Messfehler)
+	static bool m_bInstanceCreated;    // Bereits eine Instanz dieser Klasse erzeugt?
+	static double m_dStartStopLatency; // Latenz zwischen Start/Stop (Messfehler)
 	ITACriticalSection m_csReadWrite;
 };
 
 //! Outstream operator
 inline std::ostream& operator<<( std::ostream& os, ITAStopWatch& sw )
 {
-	os << sw.ToString();
+	os << sw.ToString( );
 	return os;
 };
 

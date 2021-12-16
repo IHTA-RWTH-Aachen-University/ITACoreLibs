@@ -25,24 +25,23 @@
 
 namespace ITABase
 {
-
 	//! Multichannel finite impulse response class / FIR filters
 	/**
-	  * ITASampleFrame with a sampling rate = multichannel finite impulse response.
-	  */
+	 * ITASampleFrame with a sampling rate = multichannel finite impulse response.
+	 */
 	class ITA_BASE_API CMultichannelFiniteImpulseResponse : public ITASampleFrame
 	{
 	public:
 		//! Create empty FIR filters
 		/**
-		  * Requires initialization to be used, otherwise methods will throw ITAException.
-		  */
-		CMultichannelFiniteImpulseResponse();
+		 * Requires initialization to be used, otherwise methods will throw ITAException.
+		 */
+		CMultichannelFiniteImpulseResponse( );
 
 		//! Create FIR filter of certain size with given sampling frequency
 		/**
-		  * \param iLength	Length (size) of buffer in samples
-		  */
+		 * \param iLength	Length (size) of buffer in samples
+		 */
 		explicit CMultichannelFiniteImpulseResponse( const int iNumChannels, const int iLength, const double dSampleRate, const bool bZeroInit = true );
 
 		//! Copy constructor as pointer
@@ -53,18 +52,18 @@ namespace ITABase
 
 		//! Copy constructor as reference
 		/**
-		* \param pbSource Reference to source buffer
-		*/
+		 * \param pbSource Reference to source buffer
+		 */
 		CMultichannelFiniteImpulseResponse( const CMultichannelFiniteImpulseResponse& sbSource );
 
-		virtual inline ~CMultichannelFiniteImpulseResponse() {};
+		virtual inline ~CMultichannelFiniteImpulseResponse( ) { };
 
 		//! Load from file constructor (audiofile)
 		/**
-		* Loads FIR data from an audio file.
-		*
-		* @note Will throw ITAException on error.
-		*/
+		 * Loads FIR data from an audio file.
+		 *
+		 * @note Will throw ITAException on error.
+		 */
 		CMultichannelFiniteImpulseResponse( const std::string& sFilePath );
 
 		//! Loads FIR from file (will re-init length, if necessary)
@@ -73,10 +72,10 @@ namespace ITABase
 		void StoreToFile( const std::string& sFilePath ) const;
 
 		//! Sampling frequency of FIR filter (double of Nyquist frequency)
-		double GetSampleRate() const;
+		double GetSampleRate( ) const;
 
 		//! Nyquist frequency of FIR filter (half of sample rate)
-		double GetNyquistFrequency() const;
+		double GetNyquistFrequency( ) const;
 
 		//! Initialize
 		/**
@@ -98,6 +97,6 @@ namespace ITABase
 
 		double m_dSampleRate; //!< Sampling rate
 	};
-}
+} // namespace ITABase
 
 #endif // INCLUDE_WATCHER_ITA_MULTICHANNEL_FINITE_IMPULSE_RESPONSE

@@ -20,24 +20,23 @@
 #define INCLUDE_WATCHER_ITA_STRING_UTILS
 
 #include <ITABaseDefinitions.h>
-#include <ITATypes.h>
 #include <ITAException.h>
-
+#include <ITATypes.h>
+#include <sstream>
 #include <string>
 #include <vector>
-#include <sstream>
 
 // Konvertierungsklasse
 class ITA_BASE_API ITAConversion
 {
 public:
-	static const int STRICT_MODE = ( 1 << 0 );		// Konvertierungen mittels Regex prüfen (sauber!)
-	static const int THROW_EXCEPTIONS = ( 1 << 1 );	// ITAExceptios werfen wenn eine Konvertierung fehlschlägt
+	static const int STRICT_MODE      = ( 1 << 0 ); // Konvertierungen mittels Regex prüfen (sauber!)
+	static const int THROW_EXCEPTIONS = ( 1 << 1 ); // ITAExceptios werfen wenn eine Konvertierung fehlschlägt
 
 	static const int DEFAULT_OPTIONS = STRICT_MODE | THROW_EXCEPTIONS;
 
-	inline ITAConversion() : m_iOpts( DEFAULT_OPTIONS ) {};
-	inline ITAConversion( int iOpts ) : m_iOpts( iOpts ) {};
+	inline ITAConversion( ) : m_iOpts( DEFAULT_OPTIONS ) { };
+	inline ITAConversion( int iOpts ) : m_iOpts( iOpts ) { };
 
 	bool StringToBool( const std::string& s, bool& b );
 	bool StringToInt( const std::string& s, int& i );
@@ -51,8 +50,8 @@ public:
 	bool StringToUIntVec( const std::string& s, std::vector<unsigned int>& v, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
 	bool StringToFloatVec( const std::string& s, std::vector<float>& v, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
 	bool StringToDoubleVec( const std::string& s, std::vector<double>& v, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
-	bool StringToStringVec( const std::string& s, std::vector< std::string >& v, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
-	void StringToDoubleVecNoRegex( const std::string& s, std::vector< double >& v );
+	bool StringToStringVec( const std::string& s, std::vector<std::string>& v, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
+	void StringToDoubleVecNoRegex( const std::string& s, std::vector<double>& v );
 
 private:
 	int m_iOpts;
@@ -96,17 +95,17 @@ ITA_BASE_API std::string BitmaskToString( int iMask, int iNumBits = 32 );
 ITA_BASE_API std::string DecibelToString( double dDecibelValue, std::string sMinusInfinity = "-inf", std::string sUnit = "dB" );
 
 //! std::vector<Enum_Type> nach std::string konvertieren
-template <typename TEnum>
+template<typename TEnum>
 inline std::string EnumVecToString( std::vector<TEnum> veValues, std::string sSeparator = ", " )
 {
 	std::stringstream s;
-	if( !veValues.empty() )
+	if( !veValues.empty( ) )
 	{
-		s << static_cast< int >( veValues.front() );
-		for( unsigned int i = 1; i < veValues.size(); i++ )
-			s << sSeparator << static_cast< int >( veValues[ i ] );
+		s << static_cast<int>( veValues.front( ) );
+		for( unsigned int i = 1; i < veValues.size( ); i++ )
+			s << sSeparator << static_cast<int>( veValues[i] );
 	}
-	return s.str();
+	return s.str( );
 };
 
 //! std::vector<int> nach std::string konvertieren
@@ -158,10 +157,10 @@ ITA_BASE_API int StringToInt( const std::string& s );
 ITA_BASE_API unsigned int StringToUInt( const std::string& s );
 
 //! std::string nach int64_t parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
-//ITA_BASE_API int64_t StringToInt64(const std::string& s);
+// ITA_BASE_API int64_t StringToInt64(const std::string& s);
 
 //! std::string nach uint64_t parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
-//uint64_t StringToUInt64(const std::string& s);
+// uint64_t StringToUInt64(const std::string& s);
 
 //! std::string nach float parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
 ITA_BASE_API float StringToFloat( const std::string& s );
@@ -184,7 +183,7 @@ ITA_BASE_API std::vector<float> StringToFloatVec( const std::string& s, std::str
 ITA_BASE_API std::vector<double> StringToDoubleVec( const std::string& s );
 
 //! std::string nach String-Liste parsen (Parse-Fehler werden in ITAExceptions umgesetzt)
-ITA_BASE_API std::vector< std::string > StringToStringVec( const std::string& s, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
+ITA_BASE_API std::vector<std::string> StringToStringVec( const std::string& s, std::string sSeparatorRegex = "\\s*,\\s*", bool bMatchCase = true );
 
 /* +-------------------------------------+
    |                                     |
@@ -196,13 +195,13 @@ ITA_BASE_API std::vector< std::string > StringToStringVec( const std::string& s,
 ITA_BASE_API std::string nTimes( std::string s, unsigned int n );
 
 //! Zeichenkette in Teile zerlegen die durch das angebenene Zeichen getrennt sind
-ITA_BASE_API std::vector< std::string > splitString( const std::string& s, char cSeparator );
+ITA_BASE_API std::vector<std::string> splitString( const std::string& s, char cSeparator );
 
 //! Zeichenkette in Teile zerlegen die durch die angebenene Zeichenkette getrennt sind
-ITA_BASE_API std::vector< std::string > splitString( const std::string& s, const std::string& sSeparator );
+ITA_BASE_API std::vector<std::string> splitString( const std::string& s, const std::string& sSeparator );
 
 //! Zeichenkette in Teile zerlegen die durch das angebenene Zeichen getrennt sind
-ITA_BASE_API void regexSplitString( const std::string& src, std::vector< std::string >& dest, const std::string& regex, bool bMatchCase = true );
+ITA_BASE_API void regexSplitString( const std::string& src, std::vector<std::string>& dest, const std::string& regex, bool bMatchCase = true );
 
 
 //! Entfernt alle Leerzeichen am Anfang und Ende einer Zeichenkette

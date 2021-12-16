@@ -20,14 +20,12 @@
 #define __ITA_HDFT_SPECTRUM_H__
 
 #include <ITABaseDefinitions.h>
-
 #include <ccomplex>
 #include <string>
 #include <vector>
 
 namespace ITABase
 {
-
 	/**
 	 * Diese Klasse realisiert half-size DFT-Spektren. Dies sind die DFT-Spektren
 	 * rein reellwertiger Signale, wie sie in der Akustik/Audiosignalverarbeitung
@@ -47,16 +45,16 @@ namespace ITABase
 	{
 	public:
 		//! Standard-Konstruktor
-		CHDFTSpectrum();
+		CHDFTSpectrum( );
 
 		//! Constructor
 		/**
-		  * Erzeugt ein Spektrum mit vorgegebener Größe und optional zu Null gesetztem Puffer
-		  *
-		  * \param fSampleRate Sampling rate
-		  * \param iDFTSize DFT-Spektrum-Größe
-		  * \param bZeroInit Setzt den Speicher bei wahr auf Null
-		  */
+		 * Erzeugt ein Spektrum mit vorgegebener Größe und optional zu Null gesetztem Puffer
+		 *
+		 * \param fSampleRate Sampling rate
+		 * \param iDFTSize DFT-Spektrum-Größe
+		 * \param bZeroInit Setzt den Speicher bei wahr auf Null
+		 */
 		explicit CHDFTSpectrum( const float fSampleRate, const int iDFTSize, const bool bZeroInit );
 
 		//! Kopierkonstruktor (Zeiger)
@@ -80,7 +78,7 @@ namespace ITABase
 		explicit CHDFTSpectrum( const CHDFTSpectrum& oSource );
 
 		//! Destruktor
-		virtual ~CHDFTSpectrum();
+		virtual ~CHDFTSpectrum( );
 
 		// Initialisieren
 		/**
@@ -91,44 +89,44 @@ namespace ITABase
 
 		// Größe des Spektrums (Anzahl Koeffizienten insgesamt) zurückgeben
 		// Hinweis: Symmetrische Koeffizienten werden hier nicht mitgezählt.
-		int GetSize() const;
+		int GetSize( ) const;
 
 		// Länge des korrespondieren Zeitsignals zurückgeben (Größe der DFT)
-		int GetDFTSize() const;
+		int GetDFTSize( ) const;
 
 		// Abtastrate des korrespondieren Zeitsignals zurückgeben
-		float GetSampleRate() const;
+		float GetSampleRate( ) const;
 
 		// Abtastrate des korrespondieren Zeitsignals setzen
 		void SetSampleRate( const float fSampleRate );
 
 		// Frequenzauflösung des Spektrums [Hz] zurückgeben
-		float GetFrequencyResolution() const; 
-		
+		float GetFrequencyResolution( ) const;
+
 		float GetFrequencyOfBin( const int iBinIndex ) const;
 
 		// Datenzeiger abrufen
-		float* GetData() const;
+		float* GetData( ) const;
 
 		// DFT Koeffizient(en) setzen (Real-/Imaginärteil bzw. Betrag/Phase)
 		void SetCoeffRI( const int iIndex, const float fReal, const float fImag = 0 );
-		void SetCoeffsRI( const float fReal, const  float fImag = 0 );
-		void SetCoeffsRI( const int iOffset, const  int iCount, const  float fReal, const  float fImag = 0 );
+		void SetCoeffsRI( const float fReal, const float fImag = 0 );
+		void SetCoeffsRI( const int iOffset, const int iCount, const float fReal, const float fImag = 0 );
 
 		//! Get complex value by index
-		std::complex< float > GetCoeff( const int iIndex ) const;
+		std::complex<float> GetCoeff( const int iIndex ) const;
 
 		//! Set coefficient by index
-		void SetCoeff( const int iIndex, std::complex< float >& cfCoeff );
+		void SetCoeff( const int iIndex, std::complex<float>& cfCoeff );
 
-		void SetCoeffMP( const int iIndex, const  float fMagnitude, const  float fPhase );
+		void SetCoeffMP( const int iIndex, const float fMagnitude, const float fPhase );
 		void SetCoeffsMP( const float fMagnitude, const float fPhase );
-		void SetCoeffsMP( const int iOffset, const int iCount, const  float fMagnitude, const  float fPhase );
+		void SetCoeffsMP( const int iOffset, const int iCount, const float fMagnitude, const float fPhase );
 
 		//! Betragswert setzen, vorhandene Phasen erhalten
-		void SetMagnitudePreservePhase( const  int iIndex, const float fMagnitude );
-		void SetMagnitudesPreservePhases( const  float fMagnitude );
-		void SetMagnitudesPreservePhases( const  int iOffset, const  int iCount, const float fMagnitude );
+		void SetMagnitudePreservePhase( const int iIndex, const float fMagnitude );
+		void SetMagnitudesPreservePhases( const float fMagnitude );
+		void SetMagnitudesPreservePhases( const int iOffset, const int iCount, const float fMagnitude );
 
 		//! Phase setzen, vorhandene Beträge erhalten
 		void SetPhasePreserveMagnitude( const int iIndex, const float fPhase );
@@ -167,33 +165,33 @@ namespace ITABase
 		void CalcPhases( float* pfPhasess );
 
 		//! Betragsgrößten Koeffizienten ermitteln
-		float FindMax() const;
+		float FindMax( ) const;
 		float FindMax( int& iMaxIndex ) const;
 
 		//! Negieren (Multiplikation mit -1 bzw. Phasendrehungum 180°)
-		void Negate();
+		void Negate( );
 
 		//! Konjugiert das Spectrum
-		void Conjugate();
+		void Conjugate( );
 
 		//! Set unity DFT coeffs (re == 1, im == 0)
-		void SetUnity();
+		void SetUnity( );
 
 		//! Set unity DFT coeffs (re == 1, im == 0)
-		void SetZero();
+		void SetZero( );
 
 		//! Komplexen bzw. rellen natürlichen Logarithmus berechnen
 		/**
-		  * Reller log entspricht dem Betrag des komplexen log.
-		  * Intern wird std::logf verwendet, so dass Betrag 0 den Wert -HUGE_VAL und der relle
-		  * Logarithmus für negative Werte den Wert NAN zurückgibt
-		  */
+		 * Reller log entspricht dem Betrag des komplexen log.
+		 * Intern wird std::logf verwendet, so dass Betrag 0 den Wert -HUGE_VAL und der relle
+		 * Logarithmus für negative Werte den Wert NAN zurückgibt
+		 */
 		void Log( const bool bComplex = true );
 
 		//! Komplexe bzw. reelle Exponentialfunktion berechnen
 		/**
-		  * Intern wird std::exp verwendet, so dass große Beträge +-HUGE_VAL zurückgeben
-		  */
+		 * Intern wird std::exp verwendet, so dass große Beträge +-HUGE_VAL zurückgeben
+		 */
 		void Exp( const bool bComplex = true );
 
 		//! Alle Filterkoeffizienten eines anderen Spektrums in dieses kopieren
@@ -212,13 +210,13 @@ namespace ITABase
 		CHDFTSpectrum& operator=( const CHDFTSpectrum& rhs );
 
 		//! Zeichenkette mit den Werten zurückgeben
-		std::string ToString();
+		std::string ToString( );
 
 		//! Calculates the energy of the spectrum
 		/**
-		* Returns the energy of a HDFTSpectrum as a float
-		*/
-		float GetEnergy() const;
+		 * Returns the energy of a HDFTSpectrum as a float
+		 */
+		float GetEnergy( ) const;
 
 
 	private:
@@ -226,8 +224,8 @@ namespace ITABase
 		int m_iDFTSize;
 		float m_fSampleRate;
 
-		mutable std::vector< float > m_vfData;
+		mutable std::vector<float> m_vfData;
 	};
-}
+} // namespace ITABase
 
 #endif // __ITA_HDFT_SPECTRUM_H__

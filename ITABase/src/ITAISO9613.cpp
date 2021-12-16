@@ -1,9 +1,7 @@
-#include <ITAISO9613.h>
-
 #include <ITAConstants.h>
 #include <ITAException.h>
+#include <ITAISO9613.h>
 #include <ITAThirdOctaveMagnitudeSpectrum.h>
-
 #include <cassert>
 
 using namespace ITABase;
@@ -13,7 +11,7 @@ double ISO9613::AtmosphericAbsorptionLevel( double dFrequency, double dDistance,
 {
 	// ISO 9613-1 Acoustics - Attenuation of sound during propagation outdoors
 
-	// Reference ambient atmospheric pressure (Standard Ambient Atmosphere) [kPa] 
+	// Reference ambient atmospheric pressure (Standard Ambient Atmosphere) [kPa]
 	// (Referenzatmosphärendruck Umgebung nach ISO Standard)
 	const double p_r = 101.325f;
 
@@ -30,8 +28,8 @@ double ISO9613::AtmosphericAbsorptionLevel( double dFrequency, double dDistance,
 	const double T = 273.15 + dTemperature;
 
 	// Equations (B.3) and (B.2) of Annex B used for calculation of h in (B.1)
-	const double C = -6.8346 * pow( T_01 / T, 1.261 ) + 4.6151;
-	const double p_sat_p_r = pow( ( double ) 10.0f, C );
+	const double C         = -6.8346 * pow( T_01 / T, 1.261 ) + 4.6151;
+	const double p_sat_p_r = pow( (double)10.0f, C );
 
 	// Molar concentration of water vapour [%] (Moleküldichte Wasserdampf)
 	// Equation (B.2)
@@ -39,12 +37,12 @@ double ISO9613::AtmosphericAbsorptionLevel( double dFrequency, double dDistance,
 	const double h = dHumidity * p_sat_p_r / ( p_a / p_r );
 
 	// Oxygen relaxation frequency [Hz]
-	// Equation (3) 
-	const double f_r_o = ( p_a / p_r ) * ( 24.0 + 4.04e4*h*( 0.02 + h ) / ( 0.391 + h ) );
+	// Equation (3)
+	const double f_r_o = ( p_a / p_r ) * ( 24.0 + 4.04e4 * h * ( 0.02 + h ) / ( 0.391 + h ) );
 
 	// Nitrogen relaxation frequency [Hz]
 	// Equation (4)
-	const double f_r_n = ( p_a / p_r ) * pow( T / T_0, -1.0 / 2.0 ) * ( 9.0f + 280.0*h*exp( -4.710 * ( pow( T / T_0, -( 1 / 3.0 ) ) - 1.0 ) ) );
+	const double f_r_n = ( p_a / p_r ) * pow( T / T_0, -1.0 / 2.0 ) * ( 9.0f + 280.0 * h * exp( -4.710 * ( pow( T / T_0, -( 1 / 3.0 ) ) - 1.0 ) ) );
 
 	// Parts of Equation (5) for the calculation of the attenuation coefficient [dB/m]
 	double dAlpha1 = 8.686 * pow( dFrequency, 2.0 );
@@ -56,7 +54,7 @@ double ISO9613::AtmosphericAbsorptionLevel( double dFrequency, double dDistance,
 	// Attenuation coefficient [dB/m], ~f, as assembly of Equation (5) parts
 	double dAlpha = dAlpha1 * ( dAlpha2 + dAlpha3 * ( dAlpha4 + dAlpha5 ) );
 
-	// Resulting atmospheric absorption [dB], ~alpha (~f) 
+	// Resulting atmospheric absorption [dB], ~alpha (~f)
 	// Equation (2)
 	double dAirAbsorptionDecibel = dAlpha * dDistance;
 
@@ -68,30 +66,32 @@ double ISO9613::AtmosphericAbsorptionFactor( double dFrequency, double dDistance
 {
 	double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
 
-	//Factor of absorbed signal energy [0:1]
+	// Factor of absorbed signal energy [0:1]
 	double dAirAbsorptionFactor = 1 - pow( 10, -dAirAbsorptionDecibel / 10.0 );
 
 	return dAirAbsorptionFactor;
 }
 
-void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity, double dStaticPressure/*= 101.325*/ )
+void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity,
+                                     double dStaticPressure /*= 101.325*/ )
 {
 	// loop over all frequencies
-	for( int i = 0; i < oA_atm_dB.GetNumBands(); i++ )
+	for( int i = 0; i < oA_atm_dB.GetNumBands( ); i++ )
 	{
-		double dFrequency = ( double ) oA_atm_dB.GetCenterFrequencies()[ i ];
+		double dFrequency            = (double)oA_atm_dB.GetCenterFrequencies( )[i];
 		double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
-		oA_atm_dB.SetMagnitude( i, ( float ) dAirAbsorptionDecibel );
+		oA_atm_dB.SetMagnitude( i, (float)dAirAbsorptionDecibel );
 	}
 }
 
-void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dHumidity, double dStaticPressure/*= 101.325*/ )
+void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dHumidity,
+                                     double dStaticPressure /*= 101.325*/ )
 {
 	// loop over all frequencies and converting from decibel to a factor between 0 and 1
-	for( int i = 0; i < oA_atm_factor.GetNumBands(); i++ )
+	for( int i = 0; i < oA_atm_factor.GetNumBands( ); i++ )
 	{
-		double dFrequency = ( double ) oA_atm_factor.GetCenterFrequencies()[ i ];
+		double dFrequency           = (double)oA_atm_factor.GetCenterFrequencies( )[i];
 		double dAirAbsorptionFactor = AtmosphericAbsorptionFactor( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
-		oA_atm_factor.SetMagnitude( i, ( float ) dAirAbsorptionFactor );
+		oA_atm_factor.SetMagnitude( i, (float)dAirAbsorptionFactor );
 	}
 }

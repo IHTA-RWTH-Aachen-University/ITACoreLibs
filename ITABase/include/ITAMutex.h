@@ -21,8 +21,8 @@
 
 #include <ITAUncopyable.h>
 
-#ifndef  _WIN32_WINNT // @todo: remove
-#define _WIN32_WINNT 0x0501
+#ifndef _WIN32_WINNT // @todo: remove
+#	define _WIN32_WINNT 0x0501
 #endif
 
 #include <windows.h>
@@ -33,20 +33,21 @@
  * die Erzeugung/Freigabe des Mutex-Kernelobjektes.
  * Sinn der  Klasse ist es, die Verwendung von Mutexen, durch
  * Erzeugung/Freigabe im Konstruktor/Destruktor, zu vereinfachen.
- * 
+ *
  * \note Der Unterschied zur Klasse ITACriticalSection entspricht dem Unterschied
  *       Mutex vs. CRITICAL_SECTION. Kritische Bereiche können nur innerhalb
  *       eines Threads benutzt werden, Mutexe hingegen prozeßübergreifend.
  *       Dafür sind CRITICAL_SECTIONs laut Microsoft etwas effizienter.
  */
 
-class ITA_BASE_API ITAMutex : public ITAUncopyable {
+class ITA_BASE_API ITAMutex : public ITAUncopyable
+{
 public:
-	ITAMutex();
-	~ITAMutex();
+	ITAMutex( );
+	~ITAMutex( );
 
-	void request() { WaitForSingleObject(hMutex, INFINITE); }
-	void release() { ReleaseMutex(hMutex); }
+	void request( ) { WaitForSingleObject( hMutex, INFINITE ); }
+	void release( ) { ReleaseMutex( hMutex ); }
 
 private:
 	HANDLE hMutex;

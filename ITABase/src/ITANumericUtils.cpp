@@ -2,13 +2,11 @@
 
 #include <ITAConstants.h>
 #include <ITAException.h>
-
-#include <cassert>
-#include <numeric>
-
 #include <VistaBase/VistaQuaternion.h>
 #include <VistaBase/VistaTransformMatrix.h>
 #include <VistaBase/VistaVector3D.h>
+#include <cassert>
+#include <numeric>
 
 using namespace ITAConstants;
 
@@ -17,19 +15,21 @@ int getExp2( const unsigned int x )
 	// Algorithmus: Bits überprüfen. Falls zwei Bits 1 sind -> keine 2er-Potenz
 
 	// Triviale Fälle:
-	if( x == 0 ) return -1;	// 0 ist keine Zweierpotenz
-	if( x == 1 ) return 0;     // 2^0 = 1 
+	if( x == 0 )
+		return -1; // 0 ist keine Zweierpotenz
+	if( x == 1 )
+		return 0; // 2^0 = 1
 
-	bool s = false;				// Suchflag
-	unsigned int n = sizeof( x ) * 8;	// Anzahl der Bits im Datentyp
-	unsigned int k = 0;			// Zähler
+	bool s         = false;           // Suchflag
+	unsigned int n = sizeof( x ) * 8; // Anzahl der Bits im Datentyp
+	unsigned int k = 0;               // Zähler
 
 	// Erstes 1-Bit von rechts nach links (LSB->MSB) suchen
 	// (Muss gefunden werden, da x!=0)
 	while( ( ( x >> k ) & 1 ) == 0 )
 		k++;
 
-	unsigned int l = k;	// Exponent speichern
+	unsigned int l = k; // Exponent speichern
 
 	// Weitersuchen
 	if( k < n )
@@ -39,7 +39,7 @@ int getExp2( const unsigned int x )
 			k++;
 	}
 
-	return ( s ? -1 : ( int ) l );
+	return ( s ? -1 : (int)l );
 }
 
 bool isPow2( const unsigned int x )
@@ -50,18 +50,19 @@ bool isPow2( const unsigned int x )
 unsigned int nextPow2( const unsigned int x )
 {
 	// Trivialer Fall:
-	if( x == 0 ) return 1;
+	if( x == 0 )
+		return 1;
 
-	bool s = false;		// Suchflag
-	int n = sizeof( x ) * 8;	// Anzahl der Bits im Datentyp
-	int k = n - 1;			// Zähler
+	bool s = false;           // Suchflag
+	int n  = sizeof( x ) * 8; // Anzahl der Bits im Datentyp
+	int k  = n - 1;           // Zähler
 
 	// Erstes 1-Bit von links nach rechts (MSB->LSB) suchen
 	// (Muss gefunden werden, da x!=0)
 	while( ( ( x >> k ) & 1 ) == 0 )
 		k--;
 
-	unsigned int l = k;	// Exponent speichern
+	unsigned int l = k; // Exponent speichern
 
 	// Weitersuchen
 	if( k > 1 )
@@ -72,18 +73,18 @@ unsigned int nextPow2( const unsigned int x )
 	}
 
 	// Zweites 1-Bit gefunden? Dann keine Zweierpotenz...
-	return ( s ? ( ( unsigned int ) 1 ) << ( l + 1 ) : x );
+	return ( s ? ( (unsigned int)1 ) << ( l + 1 ) : x );
 }
 
 int lwrmul( const int x, const int mul )
 {
-	int r = x % mul;	// Teilungsrest
+	int r = x % mul; // Teilungsrest
 	return ( r == 0 ? x : ( x > 0 ? x - r : x - r - mul ) );
 }
 
 int uprmul( const int x, const int mul )
 {
-	int r = x % mul;	// Teilungsrest
+	int r = x % mul; // Teilungsrest
 	return ( r == 0 ? x : ( x > 0 ? x + mul - r : x - r ) );
 }
 
@@ -94,7 +95,7 @@ unsigned int lwrmulu( const unsigned int x, const unsigned int mul )
 
 unsigned int uprmulu( const unsigned int x, const unsigned int mul )
 {
-	unsigned int r = x % mul;	// Teilungsrest
+	unsigned int r = x % mul; // Teilungsrest
 	return ( r == 0 ? x : x + mul - r );
 }
 
@@ -102,7 +103,8 @@ int uprdiv( const int a, const int b )
 {
 	// TODO: Testen mit negativen Zahlen!
 	int c = a / b;
-	if( ( a%b ) > 0 ) c++;
+	if( ( a % b ) > 0 )
+		c++;
 	return c;
 }
 
@@ -112,7 +114,8 @@ unsigned int uprdivu( const unsigned int a, const unsigned int b )
 		return 0;
 
 	unsigned int c = a / b;
-	if( ( a%b ) > 0 ) c++;
+	if( ( a % b ) > 0 )
+		c++;
 	return c;
 }
 
@@ -154,12 +157,12 @@ float correctAngle360( const float phi )
 
 double db10_to_ratio( const double db )
 {
-	return ( db == -std::numeric_limits< double >::infinity() ? 0.0f : pow( 10.0f, db / 10.0f ) );
+	return ( db == -std::numeric_limits<double>::infinity( ) ? 0.0f : pow( 10.0f, db / 10.0f ) );
 }
 
 double db20_to_ratio( const double db )
 {
-	return ( db == -std::numeric_limits< double >::infinity() ? 0.0f : pow( 10.0f, db / 20.0f ) );
+	return ( db == -std::numeric_limits<double>::infinity( ) ? 0.0f : pow( 10.0f, db / 20.0f ) );
 }
 
 double ratio_to_db10( const double r )
@@ -168,7 +171,7 @@ double ratio_to_db10( const double r )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Conversion to decibel not possible for negative values" );
 
 	if( r == 0.0f )
-		return -std::numeric_limits< double >::infinity();
+		return -std::numeric_limits<double>::infinity( );
 	else
 		return 10.0f * log10( r );
 }
@@ -179,7 +182,7 @@ double ratio_to_db20( const double r )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Conversion to decibel not possible for negative values" );
 
 	if( r == 0.0f )
-		return -std::numeric_limits< double >::infinity();
+		return -std::numeric_limits<double>::infinity( );
 	else
 		return 20.0f * log10( r );
 }
@@ -201,7 +204,8 @@ float canglef( const float re, const float im )
 			// Rein Imaginäre Zahl, d.h. im/re -> Division durch Null!
 			return ( im > 0 ? PI_F / 2.0f : -PI_F / 2.0f );
 	}
-	else {
+	else
+	{
 		if( re > 0 )
 			// Re > 0, Im != 0 -> Standardberechnung über Arcustangens.
 			return atan( im / re );
@@ -228,19 +232,19 @@ void csabsparg( const float in_re, const float in_im, const float dest_abs, floa
 	else
 	{
 		const float c = dest_abs / fMag;
-		out_re = in_re * c;
-		out_im = in_im * c;
+		out_re        = in_re * c;
+		out_im        = in_im * c;
 	}
 }
 
 void csargpabs( const float in_re, const float in_im, const float dest_arg, float& out_re, float& out_im )
 {
-	// Nur Anpassung des Winkels: (1) Bestimmung des gegebenen 
+	// Nur Anpassung des Winkels: (1) Bestimmung des gegebenen
 	// Betrags danach (2) Auswerten der Eulerformel
 
 	float l = cabsf( in_re, in_im );
-	out_re = l * cos( dest_arg );
-	out_im = l * sin( dest_arg );
+	out_re  = l * cos( dest_arg );
+	out_im  = l * sin( dest_arg );
 }
 
 /* +----------- RAD -----------+ */
@@ -261,7 +265,7 @@ float anglef_proj_NPI_PI( const float alpha )
 float anglef_proj_NPIH_PIH( const float alpha )
 {
 	float alpha_temp = fmodf( alpha + PI_F / 2.0f, PI_F ) - PI_F / 2.0f;
-	if( alpha_temp < -PI_F/2.0f )
+	if( alpha_temp < -PI_F / 2.0f )
 		alpha_temp += PI_F;
 	return alpha_temp;
 }
@@ -286,11 +290,13 @@ float anglef_proj_0_360_DEG( const float alpha )
 	return rad2gradf( anglef_proj_0_2PI( grad2radf( alpha ) ) );
 }
 
-float anglef_proj_N180_180_DEG( const float alpha ) {
+float anglef_proj_N180_180_DEG( const float alpha )
+{
 	return rad2gradf( anglef_proj_NPI_PI( grad2radf( alpha ) ) );
 }
 
-float anglef_proj_N90_90_DEG( const float alpha ) {
+float anglef_proj_N90_90_DEG( const float alpha )
+{
 	return rad2gradf( anglef_proj_NPIH_PIH( grad2radf( alpha ) ) );
 }
 
@@ -299,7 +305,7 @@ float anglef_mindiff_0_360_DEG( const float alpha, const float beta )
 	return rad2gradf( anglef_mindiff_0_2PI( grad2radf( alpha ), grad2radf( beta ) ) );
 }
 
-float anglef_mindiff_abs_0_360_DEG( const float alpha, const  float beta )
+float anglef_mindiff_abs_0_360_DEG( const float alpha, const float beta )
 {
 	return rad2gradf( anglef_mindiff_abs_0_2PI( grad2radf( alpha ), grad2radf( beta ) ) );
 }
@@ -331,21 +337,21 @@ void convertYPR2VU( const double yaw, const double pitch, const double roll, dou
 	double sp = sin( pitch ), cp = cos( pitch );
 	double sr = sin( roll ), cr = cos( roll );
 
-	vx = -sy*cp;
+	vx = -sy * cp;
 	vy = sp;
-	vz = -cy*cp;
+	vz = -cy * cp;
 
-	ux = cy*sr + sy*sp*cr;
-	uy = cp*cr;
-	uz = -sy*sr + cy*sp*cr;
+	ux = cy * sr + sy * sp * cr;
+	uy = cp * cr;
+	uz = -sy * sr + cy * sp * cr;
 }
 void convertVU2YPR( const float vx, const float vy, const float vz, const float ux, const float uy, const float uz, float& yaw, float& pitch, float& roll )
 {
 	double y, p, r;
 	convertVU2YPR( double( vx ), double( vy ), double( vz ), double( ux ), double( uy ), double( uz ), y, p, r );
-	yaw = float( y );
+	yaw   = float( y );
 	pitch = float( p );
-	roll = float( r );
+	roll  = float( r );
 }
 
 void convertVU2YPR( const double vx, const double vy, const double vz, const double ux, const double uy, const double uz, double& yaw, double& pitch, double& roll )
@@ -371,9 +377,9 @@ void convertVU2YPR( const double vx, const double vy, const double vz, const dou
 		 *
 		 */
 
-		yaw = atan2( ux, uz );
+		yaw   = atan2( ux, uz );
 		pitch = HALF_PI_F;
-		roll = 0;
+		roll  = 0;
 
 		return;
 	}
@@ -390,14 +396,14 @@ void convertVU2YPR( const double vx, const double vy, const double vz, const dou
 		 *
 		 */
 
-		yaw = atan2( -ux, -uz );
+		yaw   = atan2( -ux, -uz );
 		pitch = -HALF_PI_F;
-		roll = 0;
+		roll  = 0;
 
 		return;
 	}
 
-	yaw = atan2( -vx, -vz );
+	yaw   = atan2( -vx, -vz );
 	pitch = asin( vy );
 
 	/*
@@ -411,18 +417,19 @@ void convertVU2YPR( const double vx, const double vy, const double vz, const dou
 	 */
 
 	// y-component of cross production v x u
-	double zy = vz*ux - vx*uz;
+	double zy = vz * ux - vx * uz;
 
-	if( ( uy <= EPSILON ) && ( uy >= -EPSILON ) ) {
+	if( ( uy <= EPSILON ) && ( uy >= -EPSILON ) )
+	{
 		// y-component of cross production v x u
-		//double zy = vz*ux - vx*uz;
+		// double zy = vz*ux - vx*uz;
 		roll = ( zy <= 0 ? HALF_PI_F : -HALF_PI_F );
 		return;
 	}
 
 	// Hint: cos(pitch) = cos( arcsin(vy) ) = sqrt(1-vy^2)
-	double cp = sqrt( 1 - vy*vy );
-	roll = ( zy <= 0 ? acos( uy / cp ) : -acos( uy / cp ) );
+	double cp = sqrt( 1 - vy * vy );
+	roll      = ( zy <= 0 ? acos( uy / cp ) : -acos( uy / cp ) );
 
 	/* debug
 	double v_norm = vx*vx + vy*vy + vz*vz;
@@ -431,29 +438,26 @@ void convertVU2YPR( const double vx, const double vy, const double vz, const dou
 }
 
 
-
-void calculateYPRAnglesFromQuaternion(VistaQuaternion q, double& dRoll, double& dPitch, double& dYaw) {
-	//Quaternion: [qx, qy, qz, qw] as described/defined in VistaQuaternion
+void calculateYPRAnglesFromQuaternion( VistaQuaternion q, double& dRoll, double& dPitch, double& dYaw )
+{
+	// Quaternion: [qx, qy, qz, qw] as described/defined in VistaQuaternion
 	//			  [0,   1,  2,  3]
-	//Taken from http://www.tu-berlin.de/fileadmin/fg169/miscellaneous/Quaternions.pdf
-	//First convert Quaternion to a DCM, then transform DCM to euler
-	double a21 = 2 * (q[0] * q[1] + q[2] * q[3]);;
-	double a22 = pow(q[3], 2) - pow(q[0], 2) + pow(q[1], 2) - pow(q[2], 2);
+	// Taken from http://www.tu-berlin.de/fileadmin/fg169/miscellaneous/Quaternions.pdf
+	// First convert Quaternion to a DCM, then transform DCM to euler
+	double a21 = 2 * ( q[0] * q[1] + q[2] * q[3] );
+	;
+	double a22 = pow( q[3], 2 ) - pow( q[0], 2 ) + pow( q[1], 2 ) - pow( q[2], 2 );
 
-	double a13 = 2 * (q[0] * q[2] + q[1] * q[3]);
-	double a33 = pow(q[3], 2) - pow(q[0], 2) - pow(q[1], 2) + pow(q[2], 2);
+	double a13 = 2 * ( q[0] * q[2] + q[1] * q[3] );
+	double a33 = pow( q[3], 2 ) - pow( q[0], 2 ) - pow( q[1], 2 ) + pow( q[2], 2 );
 
-	double a23 = 2 * (q[1] * q[2] - q[0] * q[3]);
+	double a23 = 2 * ( q[1] * q[2] - q[0] * q[3] );
 
-	//Calculation is based on Roll around z; Yaw around negative x; Pitch around y
-	dRoll = atan2(-a21, a22);
-	dYaw = -atan2(-a13, a33);
-	dPitch = asin(-a23);
+	// Calculation is based on Roll around z; Yaw around negative x; Pitch around y
+	dRoll  = atan2( -a21, a22 );
+	dYaw   = -atan2( -a13, a33 );
+	dPitch = asin( -a23 );
 }
-
-
-
-
 
 
 void pow2space( std::vector<int>& dest, const int a, const int b )
@@ -463,22 +467,24 @@ void pow2space( std::vector<int>& dest, const int a, const int b )
 	if( ( xa == -1 ) || ( xb == -1 ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Interval boundaries must be powers of two" );
 
-	dest.clear();
+	dest.clear( );
 	if( xa > xb )
 	{
 		dest.reserve( xa - xb + 1 );
-		for( int x = xa; x >= xb; --x ) dest.push_back( 1 << x );
+		for( int x = xa; x >= xb; --x )
+			dest.push_back( 1 << x );
 	}
 	else
 	{
 		dest.reserve( xb - xa + 1 );
-		for( int x = xa; x <= xb; ++x ) dest.push_back( 1 << x );
+		for( int x = xa; x <= xb; ++x )
+			dest.push_back( 1 << x );
 	}
 }
 
 double theta2elevation( const double dThetaRAD )
 {
-	if( dThetaRAD<0 || dThetaRAD>ITAConstants::PI_D )
+	if( dThetaRAD < 0 || dThetaRAD > ITAConstants::PI_D )
 		ITA_EXCEPT1( INVALID_PARAMETER, "thetaRAD is only valid between 0 and PI" );
 
 	return ITAConstants::PI_D / 2.0f - dThetaRAD;
@@ -492,7 +498,7 @@ double elevation2theta( const double dElevationRAD )
 	return ITAConstants::PI_D / 2.0f - dElevationRAD;
 }
 
-int factorial( const  int m )
+int factorial( const int m )
 {
 	if( m < 0 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Factorial can only be calculated for a positive integer" );
@@ -522,46 +528,47 @@ int SHKronecker( const int m )
 		return 0;
 }
 
-std::vector< double > SHRealvaluedBasefunctions( const double thetaRAD, const  double azimuthRAD, const int maxOrder )
+std::vector<double> SHRealvaluedBasefunctions( const double thetaRAD, const double azimuthRAD, const int maxOrder )
 {
-	std::vector< double > Y;
-	int nmax = ( maxOrder + 1 )*( maxOrder + 1 );
+	std::vector<double> Y;
+	int nmax = ( maxOrder + 1 ) * ( maxOrder + 1 );
 	Y.resize( nmax );
 
 	Y = SHAssociatedLegendre( maxOrder, cos( thetaRAD ) );
 
 	for( int n = 0; n <= maxOrder; n++ )
 	{
-		Y[ SHDegreeOrder2Linear( 0, n ) ] *= SHNormalizeConst( 0, n );
+		Y[SHDegreeOrder2Linear( 0, n )] *= SHNormalizeConst( 0, n );
 		for( int m = 1; m <= n; m++ )
 		{
 			double Normalizing = SHNormalizeConst( m, n );
-			Y[ SHDegreeOrder2Linear( m, n ) ] *= cos( m*azimuthRAD )*Normalizing;
-			Y[ SHDegreeOrder2Linear( -m, n ) ] *= sin( m*azimuthRAD )*Normalizing;
+			Y[SHDegreeOrder2Linear( m, n )] *= cos( m * azimuthRAD ) * Normalizing;
+			Y[SHDegreeOrder2Linear( -m, n )] *= sin( m * azimuthRAD ) * Normalizing;
 		}
 	}
 	return Y;
 }
 
-std::vector<double> SHAssociatedLegendre( const int N, const  double mu )
+std::vector<double> SHAssociatedLegendre( const int N, const double mu )
 {
-	std::vector< double > P;
-	P.resize( ( N + 1 )*( N + 1 ) );
-	P[ 0 ] = 1.0;
+	std::vector<double> P;
+	P.resize( ( N + 1 ) * ( N + 1 ) );
+	P[0] = 1.0;
 	for( int n = 1; n <= N; n++ )
 	{
-		P[ SHDegreeOrder2Linear( n, n ) ] = ( -( 2 * n - 1 )*P[ SHDegreeOrder2Linear( ( n - 1 ), ( n - 1 ) ) ] * sqrt( 1 - ( mu*mu ) ) );
-		P[ SHDegreeOrder2Linear( n - 1, n ) ] = ( ( 2 * n ) - 1 )*mu*P[ SHDegreeOrder2Linear( n - 1, n - 1 ) ]; //m-ter Grad
+		P[SHDegreeOrder2Linear( n, n )]     = ( -( 2 * n - 1 ) * P[SHDegreeOrder2Linear( ( n - 1 ), ( n - 1 ) )] * sqrt( 1 - ( mu * mu ) ) );
+		P[SHDegreeOrder2Linear( n - 1, n )] = ( ( 2 * n ) - 1 ) * mu * P[SHDegreeOrder2Linear( n - 1, n - 1 )]; // m-ter Grad
 		if( n > 1 )
 		{
 			for( int m = 0; m <= ( n - 2 ); m++ )
 			{
-				P[ SHDegreeOrder2Linear( m, n ) ] = ( ( 2 * n - 1 )*mu*P[ SHDegreeOrder2Linear( m, n - 1 ) ] - ( n + m - 1 )*P[ SHDegreeOrder2Linear( m, n - 2 ) ] ) / ( n - m );
+				P[SHDegreeOrder2Linear( m, n )] =
+				    ( ( 2 * n - 1 ) * mu * P[SHDegreeOrder2Linear( m, n - 1 )] - ( n + m - 1 ) * P[SHDegreeOrder2Linear( m, n - 2 )] ) / ( n - m );
 			}
 		}
 		for( int m = 1; m <= n; m++ )
 		{
-			P[ SHDegreeOrder2Linear( -m, n ) ] = P[ SHDegreeOrder2Linear( m, n ) ];
+			P[SHDegreeOrder2Linear( -m, n )] = P[SHDegreeOrder2Linear( m, n )];
 		}
 	}
 	return P;
@@ -572,33 +579,34 @@ int SHDegreeOrder2Linear( const int m, const int n )
 	if( abs( m ) > n )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Abs(degree) cannot be greater than order" );
 
-	return ( n*n + n + m );
+	return ( n * n + n + m );
 }
 
-std::vector< double > HOARemaxWeights( int iTruncationOrder )
+std::vector<double> HOARemaxWeights( int iTruncationOrder )
 {
 	if( iTruncationOrder > 20 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "ReMAx decoding only implemented up to Truncatrion Order 20" );
 
-	std::vector< double > vdRemax;
-	double dMaxRootTable[ 21 ] = { 0.993752, 0.993129, 0.992407, 0.991565, 0.990575, 0.989401, 0.987993, 0.986284, 0.984183, 0.978229, 0.978229, 0.973907, 0.96816, 0.96029, 0.949108, 0.93247, 0.90618, 0.861136, 0.774597, 0.57735, 0 };
-	double dMaxRoot = dMaxRootTable[ 21 - iTruncationOrder - 1 ];
-	std::vector< double > vdAssoLegendre = ( SHAssociatedLegendre( iTruncationOrder, dMaxRoot ) );
+	std::vector<double> vdRemax;
+	double dMaxRootTable[21]           = { 0.993752, 0.993129, 0.992407, 0.991565, 0.990575, 0.989401, 0.987993, 0.986284, 0.984183, 0.978229, 0.978229,
+                                 0.973907, 0.96816,  0.96029,  0.949108, 0.93247,  0.90618,  0.861136, 0.774597, 0.57735,  0 };
+	double dMaxRoot                    = dMaxRootTable[21 - iTruncationOrder - 1];
+	std::vector<double> vdAssoLegendre = ( SHAssociatedLegendre( iTruncationOrder, dMaxRoot ) );
 
 	for( int k = 0; k <= iTruncationOrder; k++ )
 	{
-		vdRemax.push_back( vdAssoLegendre[ SHDegreeOrder2Linear( 0, k ) ] );
+		vdRemax.push_back( vdAssoLegendre[SHDegreeOrder2Linear( 0, k )] );
 	}
 
 	return vdRemax;
 }
 
-void SHLinear2DegreeOrder( const int iLinear, int &m, int &n )
+void SHLinear2DegreeOrder( const int iLinear, int& m, int& n )
 {
 	if( iLinear < 0 )
 		ITA_EXCEPT1( INVALID_PARAMETER, "The linear index has to be higher than one" );
 
 	std::vector<int> nm;
-	n = ( int ) floor( sqrt( ( double ) iLinear ) );
+	n = (int)floor( sqrt( (double)iLinear ) );
 	m = ( iLinear - n * n - n );
 }

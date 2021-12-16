@@ -28,50 +28,48 @@
 
 namespace ITABase
 {
-
 	class CHDFTSpectrum;
 
 	//! Multi-channel half-sided discrete fourier spectra
 	/**
-	  *
-	  * This class describes DFT spectrum data with variable number channels
-	  * and provides functionality for manipulation and math operations.
-	  *
-	  * This class extends the \ITAHDFTSpectrum for multi-channel applications.
-	  *
-	  */
+	 *
+	 * This class describes DFT spectrum data with variable number channels
+	 * and provides functionality for manipulation and math operations.
+	 *
+	 * This class extends the \ITAHDFTSpectrum for multi-channel applications.
+	 *
+	 */
 	class ITA_BASE_API CHDFTSpectra
 	{
 	public:
-
 		//! Constructor that initializes the
 		CHDFTSpectra( const float fSampleRate, const int iNumChannels, const int iDFTSize, const bool bZeroInit = true );
 
 		//! Constructor that uses a non-empty HDFTSpectrum vector
-		CHDFTSpectra( const std::vector< CHDFTSpectrum* >& vpSpectrumVec );
+		CHDFTSpectra( const std::vector<CHDFTSpectrum*>& vpSpectrumVec );
 
 		//! Standard destructor
-		~CHDFTSpectra();
+		~CHDFTSpectra( );
 
 		//! Return number of channels
 		/**
-		  * \return Number of spectra / dimension of filter
-		  */
-		int GetNumChannels() const;
+		 * \return Number of spectra / dimension of filter
+		 */
+		int GetNumChannels( ) const;
 
 		//! Return DFT size
 		/**
-		  * \return Number of coeffs + 1 for DC value
-		  */
-		int GetDFTSize() const;
+		 * \return Number of coeffs + 1 for DC value
+		 */
+		int GetDFTSize( ) const;
 
 		//! Returns the frequency of a bin by index (0 .. DFT-size - 1)
 		float GetFrequencyOfBin( const int iBinIndex ) const;
 
 		//! Return sampling rate
-		double GetSampleRate() const;
+		double GetSampleRate( ) const;
 
-		float GetFrequencyResolution() const;
+		float GetFrequencyResolution( ) const;
 
 		//! Adds the given spectra channel-wise
 		void add( const CHDFTSpectra* );
@@ -92,10 +90,10 @@ namespace ITABase
 		void div( const CHDFTSpectra* );
 
 		//! Set unity (all coefficiants real one)
-		void SetUnity();
+		void SetUnity( );
 
 		//! Set unity (all coefficiants real one)
-		void SetZero();
+		void SetZero( );
 
 		//! Copy from another Spectra
 		void CopyFrom( const CHDFTSpectra* otherSpectra );
@@ -109,10 +107,10 @@ namespace ITABase
 
 	private:
 		//! Standard constructor
-		CHDFTSpectra();
+		CHDFTSpectra( );
 
-		std::vector< CHDFTSpectrum* > m_vpSpectra; //! DFT spectra
+		std::vector<CHDFTSpectrum*> m_vpSpectra; //! DFT spectra
 	};
-}
+} // namespace ITABase
 
 #endif // INCLUDE_WATCHER_ITA_HDFT_SPECTRA

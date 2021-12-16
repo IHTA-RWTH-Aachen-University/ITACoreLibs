@@ -34,18 +34,19 @@
  * eine Instanz, welche mit der Methode getInstance() abgerufen werden kann.
  */
 
-class ITA_BASE_API ITAWinPCClock : public ITAClock{
+class ITA_BASE_API ITAWinPCClock : public ITAClock
+{
 public:
 	//! Singleton-Instanz abrufen
-	static ITAWinPCClock* getInstance();
+	static ITAWinPCClock* getInstance( );
 
-	std::string getName() const { return "Windows Performance Counters"; }
-	double getResolution() const;
-	double getFrequency() const;
-	double getTime();
+	std::string getName( ) const { return "Windows Performance Counters"; }
+	double getResolution( ) const;
+	double getFrequency( ) const;
+	double getTime( );
 
 private:
-	ITAWinPCClock();
+	ITAWinPCClock( );
 
 	static ITAWinPCClock* m_pInstance;
 	double m_dFrequency;

@@ -37,7 +37,7 @@ public:
 	/**
 	 * Dieser Konstruktor erzeugt einen leeren Frame, ohne Kanäle und der Länge 0.
 	 */
-	ITASampleFrame();
+	ITASampleFrame( );
 
 	//! Konstruktor
 	/**
@@ -83,27 +83,24 @@ public:
 	ITASampleFrame( const std::string& sFilePath );
 
 	//! Destruktor
-	virtual ~ITASampleFrame();
+	virtual ~ITASampleFrame( );
 
 	//! Ist der Frame leer?
 	/**
 	 * Ein Frame ist leer wenn er die Länge 0 und/oder keine Kanäle hat
 	 */
-	bool empty() const;
+	bool empty( ) const;
 
 	//! Anzahl Kanäle zurückgeben
-	inline int channels() const
-	{
-		return GetNumChannels();
-	};
+	inline int channels( ) const { return GetNumChannels( ); };
 
-	int GetNumChannels() const;
+	int GetNumChannels( ) const;
 
 	// Deprecated
-	int length() const;
+	int length( ) const;
 
 	//! Länge [Anzahl Samples] zurückgeben
-	int GetLength() const { return length(); };
+	int GetLength( ) const { return length( ); };
 
 	//! Frame initialisieren
 	/**
@@ -121,10 +118,7 @@ public:
 	void Init( int iChannels, int iLength, bool bZeroinit );
 
 	//! Legacy Init with small caps style
-	inline void init( int iChannels, int iLength, bool bZeroinit )
-	{
-		return Init( iChannels, iLength, bZeroinit );
-	};
+	inline void init( int iChannels, int iLength, bool bZeroinit ) { return Init( iChannels, iLength, bZeroinit ); };
 
 	void Load( const std::string& sFilePath );
 	void Load( const std::string& sFilePath, double& dSampleRate );
@@ -135,7 +129,7 @@ public:
 	 * Gibt den für den Frame allozierten Speicher frei und setzt seine
 	 * Anzahl Kanäle und Länge auf 0. Hierbei gehen natürlich alle Daten verloren.
 	 */
-	void free();
+	void free( );
 
 	//! Setzt alle Samples alles Kanäle auf den gegebenen Wert
 	void fill( float fValue );
@@ -149,13 +143,13 @@ public:
 	void fill( int iOffset, int iCount, float fValue );
 
 	//! Setzt alle Samples aller Kanäle zu Null
-	void zero();
+	void zero( );
 
 	//! Setzt einen Bereich von Samples aller Kanäle zu Null
 	void zero( int iOffset, int iCount );
 
 	//! Setzt Einheitsimpulse in jedem Kanal
-	void identity();
+	void identity( );
 
 	//! Ein-/Ausblenden
 	/**
@@ -224,8 +218,8 @@ public:
 
 	//! Cyclic shifting of samples
 	/**
-	* @param [in] iCount Shifts the samples in frames by given count
-	*/
+	 * @param [in] iCount Shifts the samples in frames by given count
+	 */
 	void CyclicShift( int iCount );
 
 	//! In-place Addition: Jedem Sample einen konstanten Wert addieren
@@ -276,7 +270,7 @@ public:
 	// Kombinierte Operatoren
 
 	// Werte eines anderen Frames mit einer Konstante multiplizieren und dann hierauf addieren
-	// Semantik: 
+	// Semantik:
 	// for i from 0 to iCount-1 do
 	//   this[dest_offset + i] += (scalar * source[src_offset + i])
 	//
@@ -296,7 +290,7 @@ public:
 	float findPeak( int* piChannel = NULL, int* piPeakIndex = NULL );
 
 	//! Negieren (Multiplikation mit -1 bzw. Phasendrehungum 180°)
-	void negate();
+	void negate( );
 
 	//! Normalize
 	/*
@@ -305,11 +299,8 @@ public:
 	 *
 	 * \return Overall peak value that has been used for normalization (can be negative)
 	 */
-	float Normalize();
-	inline float normalize()
-	{
-		return Normalize();
-	};
+	float Normalize( );
+	inline float normalize( ) { return Normalize( ); };
 
 	//! Read/Write Indizierungsoperator für Zugriff auf Kanaldaten
 	ITASampleBuffer& operator[]( int iChannel );
@@ -340,23 +331,26 @@ public:
 	ITASampleFrame& operator/=( const ITASampleFrame& rhs );
 
 	//! Informationen über den Puffer als Zeichenkette zurückgeben
-	std::string toString() const;
+	std::string toString( ) const;
 
 	//! Überblendfunktionen
-	enum {
-		LINEAR = 0,			//!< Lineare Überblendung aka. Rampe
-		COSINE_SQUARE = 1	//!< Cosinus-Quadrat Überblendung (aka Hanning-Fenster)
+	enum
+	{
+		LINEAR        = 0, //!< Lineare Überblendung aka. Rampe
+		COSINE_SQUARE = 1  //!< Cosinus-Quadrat Überblendung (aka Hanning-Fenster)
 	};
 
 	//! Überblendrichtungen
-	enum {
-		FADE_IN = 0,	//!< Einblenden
-		FADE_OUT = 1	//!< Ausblenden
+	enum
+	{
+		FADE_IN  = 0, //!< Einblenden
+		FADE_OUT = 1  //!< Ausblenden
 	};
 
-	enum {
-		CROSSFADE_TO_SOURCE = 0,	//!< Kreuzblende hin zum Quellsignal
-		CROSSFADE_FROM_SOURCE = 1	//!< Kreuzblende weg vom Quellsignal
+	enum
+	{
+		CROSSFADE_TO_SOURCE   = 0, //!< Kreuzblende hin zum Quellsignal
+		CROSSFADE_FROM_SOURCE = 1  //!< Kreuzblende weg vom Quellsignal
 	};
 
 private:
