@@ -2,34 +2,34 @@
 #ifndef INCLUDE_WATCHER_ITA_SOUND_SAMPLER_SLOT_BUFFER
 #define INCLUDE_WATCHER_ITA_SOUND_SAMPLER_SLOT_BUFFER
 
+#include "ITASoundSamplerSlot.h"
+
 #include <string>
 #include <vector>
-
-#include "ITASoundSamplerSlot.h"
 
 class ITASoundSamplerSlotbuffer
 {
 public:
-	ITASoundSamplerSlotbuffer();
-	~ITASoundSamplerSlotbuffer();
+	ITASoundSamplerSlotbuffer( );
+	~ITASoundSamplerSlotbuffer( );
 
 	// Größe des Puffers ändern
-	void Resize(int iNumSlots);
+	void Resize( int iNumSlots );
 
 	// Slot zurückgeben (beinhaltet implizites Resizing)
-	ITASoundSamplerSlot* GetSlot(int iBlockIndex);
+	ITASoundSamplerSlot* GetSlot( int iBlockIndex );
 
 	// Alle Playbacks eines Samples löschen und freigeben
-	void DeletePlaybacksOfSample(int iSampleID);
+	void DeletePlaybacksOfSample( int iSampleID );
 
 	// Alle Playbacks einer Spur löschen und freigeben
-	void DeletePlaybacksOfTrack(int iTrackID);
+	void DeletePlaybacksOfTrack( int iTrackID );
 
 	// Alle Playbacks löschen und freigeben
-	void DeleteAllPlaybacks();
+	void DeleteAllPlaybacks( );
 
 	// Leseposition weitersetzen
-	void IncrementPlaybackBlock();
+	void IncrementPlaybackBlock( );
 
 private:
 	int m_iSize;

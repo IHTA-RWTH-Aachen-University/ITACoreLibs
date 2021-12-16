@@ -20,93 +20,116 @@
 #include <ITAAudiofileReader.h>
 #include <ITAException.h>
 #include <ITAFunctors.h>
-
-#include <cstring>
 #include <algorithm>
+#include <cstring>
 
-ITASoundSampleImpl::ITASoundSampleImpl(const std::string& sFilename, int iMaxNumberOfChannels, double dRequiredSamplerate, std::string sName)
-: m_sName(sName), m_sFilename(sFilename), m_iLength(0), m_iPlaybackRefCount(0), m_bOriginFile(true) {
-	ITAAudiofileReader* pReader = ITAAudiofileReader::create(sFilename);
+ITASoundSampleImpl::ITASoundSampleImpl( const std::string& sFilename, int iMaxNumberOfChannels, double dRequiredSamplerate, std::string sName )
+    : m_sName( sName )
+    , m_sFilename( sFilename )
+    , m_iLength( 0 )
+    , m_iPlaybackRefCount( 0 )
+    , m_bOriginFile( true )
+{
+	ITAAudiofileReader* pReader = ITAAudiofileReader::create( sFilename );
 
-	if (pReader->getDomain() != ITADomain::ITA_TIME_DOMAIN) {
+	if( pReader->getDomain( ) != ITADomain::ITA_TIME_DOMAIN )
+	{
 		delete pReader;
-		ITA_EXCEPT1(INVALID_PARAMETER, "Audiofile is not in time domain");
+		ITA_EXCEPT1( INVALID_PARAMETER, "Audiofile is not in time domain" );
 	}
 
-	if (pReader->getNumberOfChannels() > iMaxNumberOfChannels) {
+	if( pReader->getNumberOfChannels( ) > iMaxNumberOfChannels )
+	{
 		delete pReader;
-		ITA_EXCEPT1(INVALID_PARAMETER, "Audiofile has too much channels");
+		ITA_EXCEPT1( INVALID_PARAMETER, "Audiofile has too much channels" );
 	}
 
-	if (pReader->getSamplerate() != dRequiredSamplerate) {
+	if( pReader->getSamplerate( ) != dRequiredSamplerate )
+	{
 		delete pReader;
-		ITA_EXCEPT1(INVALID_PARAMETER, "Audiofile has invalid sampling rate");
+		ITA_EXCEPT1( INVALID_PARAMETER, "Audiofile has invalid sampling rate" );
 	}
 
-	m_iLength = (signed) pReader->getLength();
-	m_vpData = pReader->read(pReader->getLength());
-	
+	m_iLength = (signed)pReader->getLength( );
+	m_vpData  = pReader->read( pReader->getLength( ) );
+
 	delete pReader;
 }
 
-ITASoundSampleImpl::ITASoundSampleImpl(const float** ppfChannelData, int iNumberOfChannels, int iLength, std::string sName)
-: m_sName(sName), m_iLength(iLength), m_iPlaybackRefCount(0), m_bOriginFile(false) {
-	
+ITASoundSampleImpl::ITASoundSampleImpl( const float** ppfChannelData, int iNumberOfChannels, int iLength, std::string sName )
+    : m_sName( sName )
+    , m_iLength( iLength )
+    , m_iPlaybackRefCount( 0 )
+    , m_bOriginFile( false )
+{
 	// Kopie der Daten erzeugen
-	m_vpData.resize(iNumberOfChannels, NULL);
-	for (int i=0; i<iNumberOfChannels; i++) {
+	m_vpData.resize( iNumberOfChannels, NULL );
+	for( int i = 0; i < iNumberOfChannels; i++ )
+	{
 		m_vpData[i] = new float[iLength];
-		memcpy(m_vpData[i], ppfChannelData[i], iLength*sizeof(float));
+		memcpy( m_vpData[i], ppfChannelData[i], iLength * sizeof( float ) );
 	}
 }
 
-ITASoundSampleImpl::~ITASoundSampleImpl() {
-	std::for_each(m_vpData.begin(), m_vpData.end(), arrayDeleteFunctor<float>);
+ITASoundSampleImpl::~ITASoundSampleImpl( )
+{
+	std::for_each( m_vpData.begin( ), m_vpData.end( ), arrayDeleteFunctor<float> );
 }
 
-bool ITASoundSampleImpl::OriginFile() const {
+bool ITASoundSampleImpl::OriginFile( ) const
+{
 	return m_bOriginFile;
 }
 
-std::string ITASoundSampleImpl::GetName() const {
+std::string ITASoundSampleImpl::GetName( ) const
+{
 	return m_sName;
 }
 
-void ITASoundSampleImpl::SetName(const std::string& sName) {
+void ITASoundSampleImpl::SetName( const std::string& sName )
+{
 	m_sName = sName;
 }
 
-std::string ITASoundSampleImpl::GetFilename() const {
+std::string ITASoundSampleImpl::GetFilename( ) const
+{
 	return m_sFilename;
 }
 
-int ITASoundSampleImpl::GetNumberOfChannels() const {
-	return (int) m_vpData.size();
+int ITASoundSampleImpl::GetNumberOfChannels( ) const
+{
+	return (int)m_vpData.size( );
 }
 
-int ITASoundSampleImpl::GetLength() const {
+int ITASoundSampleImpl::GetLength( ) const
+{
 	return m_iLength;
 }
 
-const float* ITASoundSampleImpl::GetChannelData(int iChannel) const {
+const float* ITASoundSampleImpl::GetChannelData( int iChannel ) const
+{
 	return m_vpData[iChannel];
 }
 
-bool ITASoundSampleImpl::HasPlaybackReferences() {
-	m_csPlaybackRefCount.enter();
-	bool bResult = (m_iPlaybackRefCount > 0);
-	m_csPlaybackRefCount.leave();
+bool ITASoundSampleImpl::HasPlaybackReferences( )
+{
+	m_csPlaybackRefCount.enter( );
+	bool bResult = ( m_iPlaybackRefCount > 0 );
+	m_csPlaybackRefCount.leave( );
 	return bResult;
 }
 
-void ITASoundSampleImpl::AddPlaybackReference() {
-	m_csPlaybackRefCount.enter();
+void ITASoundSampleImpl::AddPlaybackReference( )
+{
+	m_csPlaybackRefCount.enter( );
 	m_iPlaybackRefCount++;
-	m_csPlaybackRefCount.leave();
+	m_csPlaybackRefCount.leave( );
 }
 
-void ITASoundSampleImpl::RemovePlaybackReference() {
-	m_csPlaybackRefCount.enter();
-	if (m_iPlaybackRefCount>0) m_iPlaybackRefCount--;
-	m_csPlaybackRefCount.leave();
+void ITASoundSampleImpl::RemovePlaybackReference( )
+{
+	m_csPlaybackRefCount.enter( );
+	if( m_iPlaybackRefCount > 0 )
+		m_iPlaybackRefCount--;
+	m_csPlaybackRefCount.leave( );
 }
