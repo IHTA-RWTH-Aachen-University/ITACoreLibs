@@ -26,14 +26,15 @@ class ITAFFT;
  * von Instanzen der Klasse ITAFFT. Sie wird von den Backends implementiert.
  */
 
-class ITAFFTFactory {
+class ITAFFTFactory
+{
 public:
-	virtual ~ITAFFTFactory() {};
+	virtual ~ITAFFTFactory( ) { };
 
-	virtual ITAFFT* plan_dft(float* in, float* out, int size, int flags)=0;
-	virtual ITAFFT* plan_idft(float* in, float* out, int size, int flags)=0;
-	virtual ITAFFT* plan_dft_r2c(float* in, float* out, int size, int flags)=0;
-	virtual ITAFFT* plan_idft_c2r(float* in, float* out, int size, int flags)=0;
+	virtual ITAFFT* plan_dft( float* in, float* out, int size, int flags )      = 0;
+	virtual ITAFFT* plan_idft( float* in, float* out, int size, int flags )     = 0;
+	virtual ITAFFT* plan_dft_r2c( float* in, float* out, int size, int flags )  = 0;
+	virtual ITAFFT* plan_idft_c2r( float* in, float* out, int size, int flags ) = 0;
 };
 
 #endif // INCLUDE_WATCHER_ITA_FFT_FACTORY

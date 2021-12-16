@@ -19,6 +19,8 @@
 #ifndef INCLUDE_WATCHER_ITA_FFT_REALIZATION
 #define INCLUDE_WATCHER_ITA_FFT_REALIZATION
 
+#include <string>
+
 // Vorwärtsdeklarationen
 class ITAFFTRealization;
 
@@ -29,14 +31,15 @@ class ITAFFTRealization;
  * öffentlichen Klasse ITAFFT.
  */
 
-class ITAFFTRealization {
+class ITAFFTRealization
+{
 public:
-	virtual ~ITAFFTRealization() {}
+	virtual ~ITAFFTRealization( ) {}
 
-	virtual void execute()=0;
-	virtual void execute(float* in, float* out)=0;
+	virtual void execute( )                       = 0;
+	virtual void execute( float* in, float* out ) = 0;
 
-	virtual std::string toString()=0;
+	virtual std::string toString( ) = 0;
 };
 
 #endif // INCLUDE_WATCHER_ITA_FFT_REALIZATION
