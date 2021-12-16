@@ -24,7 +24,7 @@ float grad2radf(float phi);
  *
  * \note src und dest dürfen gleich sein (in-place Berechnung)
  */
-void RotateXYZ(const RG_Vector& src, RG_Vector& dest, float angleX, float angleY, float angleZ);
+void RotateXYZ( const RG_Vector& src, RG_Vector& dest, float angleX, float angleY, float angleZ );
 
 //! Cardanische Rotationen (Tait-Bryant Rotationen) eines Vektors durchführen
 /**
@@ -40,10 +40,10 @@ void RotateXYZ(const RG_Vector& src, RG_Vector& dest, float angleX, float angleY
  *
  * \note src und dest dürfen gleich sein (in-place Berechnung)
  */
-//void CardanTransform(const RG_Vector& src, RG_Vector& dest, float heading, float pitch, float bank);
+// void CardanTransform(const RG_Vector& src, RG_Vector& dest, float heading, float pitch, float bank);
 
-void Angles_to_VUVec(float phi, float theta, float rho, RG_Vector& view, RG_Vector& up);
+void Angles_to_VUVec( float phi, float theta, float rho, RG_Vector& view, RG_Vector& up );
 
-bool AngleSort(const std::pair<int, float>& a, const std::pair<int, float>& b);
+bool AngleSort( const std::pair<int, float>& a, const std::pair<int, float>& b );
 
 #endif // __HELPERS_H__
