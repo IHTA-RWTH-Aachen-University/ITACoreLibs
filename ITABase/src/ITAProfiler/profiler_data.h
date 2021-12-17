@@ -2,9 +2,9 @@
 #define INCLUDE_WATCHER_ITA_SIMULATION_SCHEDULER_PROFILER_PROFILER_DATA
 
 // std includes
+#include <algorithm>
 #include <cassert>
 #include <vector>
-#include <algorithm>
 
 // simulation scheduler includes
 #include "ITAProfiler/profiler.h"
@@ -19,9 +19,9 @@ namespace ITAProfiler
 	///
 	struct ProfileSection
 	{
-		ProfileSection ( ) { vpStartEndTimes.reserve ( NUMBER_RESERVED_OBJECTS ); }
+		ProfileSection( ) { vpStartEndTimes.reserve( NUMBER_RESERVED_OBJECTS ); }
 
-		void AddSection ( const CSection& oSection ) { vpStartEndTimes.emplace_back ( oSection.m_dBegin, oSection.m_dEnd ); }
+		void AddSection( const CSection& oSection ) { vpStartEndTimes.emplace_back( oSection.m_dBegin, oSection.m_dEnd ); }
 
 		///
 		/// \brief Vector of all intervals of this section.
@@ -36,12 +36,12 @@ namespace ITAProfiler
 	///
 	struct ProfileEventCount
 	{
-		ProfileEventCount ( ) { vTimeStamps.reserve ( NUMBER_RESERVED_OBJECTS ); }
+		ProfileEventCount( ) { vTimeStamps.reserve( NUMBER_RESERVED_OBJECTS ); }
 
 		///
 		/// \brief Add another event.
 		///
-		void operator++ ( int ) { vTimeStamps.push_back ( ITAClock::getDefaultClock ( )->getTime ( ) ); }
+		void operator++( int ) { vTimeStamps.push_back( ITAClock::getDefaultClock( )->getTime( ) ); }
 
 		///
 		/// \brief Vector for the time stamps of this EventCount.
@@ -56,13 +56,13 @@ namespace ITAProfiler
 	///
 	struct ProfileValue
 	{
-		ProfileValue ( ) { voValueData.reserve ( NUMBER_RESERVED_OBJECTS ); }
+		ProfileValue( ) { voValueData.reserve( NUMBER_RESERVED_OBJECTS ); }
 
 		///
 		/// \brief Add a Value to the ProfileValue.
 		/// \param valueData the ValueData to be added.
 		///
-		void AddValue ( const ValueData& valueData ) { voValueData.push_back ( valueData ); }
+		void AddValue( const ValueData& valueData ) { voValueData.push_back( valueData ); }
 
 		///
 		/// \brief Get the data of ProfileValue.
@@ -71,16 +71,16 @@ namespace ITAProfiler
 		/// \return the data of ProfileValue.
 		///
 		template<class T>
-		std::vector<std::pair<T, double>> GetData ( double sStartTime ) const
+		std::vector<std::pair<T, double>> GetData( double sStartTime ) const
 		{
-			std::vector<std::pair<T, double>> vData ( voValueData.size ( ) );
+			std::vector<std::pair<T, double>> vData( voValueData.size( ) );
 
-			std::transform ( voValueData.begin ( ), voValueData.end ( ), vData.begin ( ), [&] ( const ValueData& data ) -> std::pair<T, double> {
-				assert ( data.GetType ( ) == StdToDataType<T>::eDataType );
+			std::transform( voValueData.begin( ), voValueData.end( ), vData.begin( ), [&]( const ValueData& data ) -> std::pair<T, double> {
+				assert( data.GetType( ) == StdToDataType<T>::eDataType );
 
 				std::pair<T, double> returnData;
-				returnData.first = *std::static_pointer_cast<T> ( data.GetValue ( ) );
-				returnData.second = data.GetTimeStamp ( ) - sStartTime;
+				returnData.first  = *std::static_pointer_cast<T>( data.GetValue( ) );
+				returnData.second = data.GetTimeStamp( ) - sStartTime;
 
 				return returnData;
 			} );
@@ -92,13 +92,13 @@ namespace ITAProfiler
 		/// \brief Get the DataType of the ProfileValue.
 		/// \return the DataType of the ProfileValue.
 		///
-		DataType GetDataType ( ) const { return voValueData.front ( ).GetType ( ); }
+		DataType GetDataType( ) const { return voValueData.front( ).GetType( ); }
 
 		///
 		/// \brief Get the number of stored values.
 		/// \return the number of stored values.
 		///
-		size_t Size ( ) const { return voValueData.size ( ); }
+		size_t Size( ) const { return voValueData.size( ); }
 
 	private:
 		///

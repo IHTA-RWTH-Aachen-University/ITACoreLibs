@@ -4,9 +4,9 @@
 // std includes
 
 // API includes
-#include <ITABaseDefinitions.h>
-
 #include "ITAClock.h"
+
+#include <ITABaseDefinitions.h>
 
 namespace ITAProfiler
 {
@@ -51,13 +51,13 @@ namespace ITAProfiler
 		const static DataType eDataType = DataTypeName;  \
 	}
 
-	DATATYPE_CONVERSION ( DataType::Bool, bool );
-	DATATYPE_CONVERSION ( DataType::Char, char );
-	DATATYPE_CONVERSION ( DataType::Int, int );
-	DATATYPE_CONVERSION ( DataType::UnsignedInt, unsigned int );
-	DATATYPE_CONVERSION ( DataType::UnsignedLongInt, unsigned long int );
-	DATATYPE_CONVERSION ( DataType::Float, float );
-	DATATYPE_CONVERSION ( DataType::Double, double );
+	DATATYPE_CONVERSION( DataType::Bool, bool );
+	DATATYPE_CONVERSION( DataType::Char, char );
+	DATATYPE_CONVERSION( DataType::Int, int );
+	DATATYPE_CONVERSION( DataType::UnsignedInt, unsigned int );
+	DATATYPE_CONVERSION( DataType::UnsignedLongInt, unsigned long int );
+	DATATYPE_CONVERSION( DataType::Float, float );
+	DATATYPE_CONVERSION( DataType::Double, double );
 
 	template<>
 	struct StdToDataType<std::size_t>
@@ -74,13 +74,13 @@ namespace ITAProfiler
 	class ITA_BASE_API ValueData
 	{
 	public:
-		ValueData ( ) = default;
+		ValueData( ) = default;
 
 		///
 		/// \brief Get the value.
 		/// \return a void shared_ptr to the value.
 		///
-		std::shared_ptr<void> GetValue ( ) const { return m_pData; }
+		std::shared_ptr<void> GetValue( ) const { return m_pData; }
 
 		///
 		/// \brief Set the value.
@@ -88,11 +88,11 @@ namespace ITAProfiler
 		/// \param value the value to be set.
 		///
 		template<class T>
-		void SetValue ( const T& value )
+		void SetValue( const T& value )
 		{
 			using Type = typename ::std::remove_reference<typename ::std::remove_cv<T>::type>::type;
 
-			m_pData = std::static_pointer_cast<void> ( std::make_shared<T> ( value ) );
+			m_pData     = std::static_pointer_cast<void>( std::make_shared<T>( value ) );
 			m_eDataType = StdToDataType<Type>::eDataType;
 		}
 
@@ -100,13 +100,13 @@ namespace ITAProfiler
 		/// \brief Get the DataType of the value.
 		/// \return the DataType of the value.
 		///
-		DataType GetType ( ) const { return m_eDataType; }
+		DataType GetType( ) const { return m_eDataType; }
 
 		///
 		/// \brief Get the time stamp of the value.
 		/// \return the time stamp of the value.
 		///
-		double GetTimeStamp ( ) const { return m_dTimeStamp; }
+		double GetTimeStamp( ) const { return m_dTimeStamp; }
 
 	private:
 		///
@@ -122,7 +122,7 @@ namespace ITAProfiler
 		///
 		/// \brief Time stamp of the value.
 		///
-		double m_dTimeStamp = ITAClock::getDefaultClock ( )->getTime ( );
+		double m_dTimeStamp = ITAClock::getDefaultClock( )->getTime( );
 	};
 } // namespace ITAProfiler
 

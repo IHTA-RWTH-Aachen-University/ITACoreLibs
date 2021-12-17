@@ -1,11 +1,11 @@
 #include <ITAProfiler/profiler.h>
 
 // simulation scheduler includes
-#include <ITAProfiler/profiler_types.h>
-
 #include "profiler_data.h"
 #include "profiler_key.h"
 #include "profiler_thread_storage.h"
+
+#include <ITAProfiler/profiler_types.h>
 
 // std includes
 #include <algorithm>
@@ -31,27 +31,27 @@ using namespace nlohmann;
 namespace ITAProfiler
 {
 	template<class T>
-	std::string ConvertToString ( const std::vector<T>& data, int iPrecision = 8, const std::string& sSeperator = ", " )
+	std::string ConvertToString( const std::vector<T>& data, int iPrecision = 8, const std::string& sSeperator = ", " )
 	{
 		std::stringstream ss;
 
-		ss.precision ( iPrecision );
+		ss.precision( iPrecision );
 		ss << std::scientific;
 
-		ss << data.front ( );
+		ss << data.front( );
 
-		std::for_each ( data.begin ( ) + 1, data.end ( ), [&] ( const T& val ) { ss << sSeperator << val; } );
+		std::for_each( data.begin( ) + 1, data.end( ), [&]( const T& val ) { ss << sSeperator << val; } );
 
-		return ss.str ( );
+		return ss.str( );
 	}
 
 	class ProfilerInstance;
 
 #if _MSC_VER >= 1900 && FALSE
-#define MAGIC_STATICS
-#define THREAD_LOCAL thread_local
+#	define MAGIC_STATICS
+#	define THREAD_LOCAL thread_local
 #else
-#define THREAD_LOCAL __declspec( thread )
+#	define THREAD_LOCAL __declspec( thread )
 #endif
 
 	static THREAD_LOCAL SProfilerThreadStorage* THIS_THREAD = nullptr;
@@ -73,7 +73,7 @@ namespace ITAProfiler
 		/// \brief Get the  instance.
 		/// \note This implementation is thread safe.
 		///
-		static CProfiler& GetInstance ( );
+		static CProfiler& GetInstance( );
 
 		///
 		/// \brief Add an event to the profiler.
@@ -81,15 +81,15 @@ namespace ITAProfiler
 		/// \param sFunctionName name of the function that started the section.
 		/// \param sFile name of the file in which the section was started.
 		///
-		void AddEventCount ( const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
+		void AddEventCount( const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
 		{
-			if ( !m_bEnabled )
+			if( !m_bEnabled )
 				return;
 
-			if ( THIS_THREAD == nullptr )
-				RegisterThread ( );
+			if( THIS_THREAD == nullptr )
+				RegisterThread( );
 
-			THIS_THREAD->m_mEventCount[{ sName, sFunctionName, sFile, std::this_thread::get_id ( ) }]++;
+			THIS_THREAD->m_mEventCount[{ sName, sFunctionName, sFile, std::this_thread::get_id( ) }]++;
 		}
 
 		///
@@ -101,64 +101,64 @@ namespace ITAProfiler
 		/// \param sFunctionName name of the function that started the section.
 		/// \param sFile name of the file in which the section was started.
 		///
-		void StartSection ( CSection& oSection, const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
+		void StartSection( CSection& oSection, const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
 		{
-			if ( !m_bEnabled )
+			if( !m_bEnabled )
 				return;
 
-			if ( THIS_THREAD == nullptr )
-				RegisterThread ( );
+			if( THIS_THREAD == nullptr )
+				RegisterThread( );
 
-			oSection.Start ( );
+			oSection.Start( );
 
-			THIS_THREAD->m_msOpenSections[std::this_thread::get_id ( )].push ( { { sName, sFunctionName, sFile, std::this_thread::get_id ( ) }, oSection } );
+			THIS_THREAD->m_msOpenSections[std::this_thread::get_id( )].push( { { sName, sFunctionName, sFile, std::this_thread::get_id( ) }, oSection } );
 		}
 
 		///
 		/// \brief End the last opened section in the current thread.
 		///
-		void EndSection ( )
+		void EndSection( )
 		{
-			if ( !m_bEnabled )
+			if( !m_bEnabled )
 				return;
 
-			if ( THIS_THREAD == nullptr )
-				RegisterThread ( );
+			if( THIS_THREAD == nullptr )
+				RegisterThread( );
 
-			const auto iterator = THIS_THREAD->m_msOpenSections.find ( std::this_thread::get_id ( ) );
-			if ( iterator != THIS_THREAD->m_msOpenSections.end ( ) )
+			const auto iterator = THIS_THREAD->m_msOpenSections.find( std::this_thread::get_id( ) );
+			if( iterator != THIS_THREAD->m_msOpenSections.end( ) )
 			{
 				auto& openSections = iterator->second;
-				if ( !openSections.top ( ).second.get ( ).Finished ( ) )
-					openSections.top ( ).second.get ( ).End ( );
+				if( !openSections.top( ).second.get( ).Finished( ) )
+					openSections.top( ).second.get( ).End( );
 
-				THIS_THREAD->m_mSections[openSections.top ( ).first].AddSection ( openSections.top ( ).second );
+				THIS_THREAD->m_mSections[openSections.top( ).first].AddSection( openSections.top( ).second );
 
-				openSections.pop ( );
+				openSections.pop( );
 			}
 		}
 
 		///
 		/// \brief End all open sections for all threads.
 		///
-		void EndAllSections ( )
+		void EndAllSections( )
 		{
-			std::lock_guard<std::mutex> lock ( m_oMutex );
+			std::lock_guard<std::mutex> lock( m_oMutex );
 
-			for ( auto& thread : m_mThreadStorage )
+			for( auto& thread: m_mThreadStorage )
 			{
-				for ( auto& key : thread.second.m_msOpenSections )
+				for( auto& key: thread.second.m_msOpenSections )
 				{
-					while ( !key.second.empty ( ) )
+					while( !key.second.empty( ) )
 					{
 						auto& openSections = key.second;
 
-						if ( !openSections.top ( ).second.get ( ).Finished ( ) )
-							openSections.top ( ).second.get ( ).End ( );
+						if( !openSections.top( ).second.get( ).Finished( ) )
+							openSections.top( ).second.get( ).End( );
 
-						thread.second.m_mSections[openSections.top ( ).first].AddSection ( openSections.top ( ).second );
+						thread.second.m_mSections[openSections.top( ).first].AddSection( openSections.top( ).second );
 
-						openSections.pop ( );
+						openSections.pop( );
 					}
 				}
 			}
@@ -169,11 +169,11 @@ namespace ITAProfiler
 		///
 		/// Only the first invocation of this has an effect.
 		///
-		void NameThread ( const std::string& sName )
+		void NameThread( const std::string& sName )
 		{
-			std::lock_guard<std::mutex> lock ( m_oMutex );
-			if ( m_mThreadNames.find ( std::this_thread::get_id ( ) ) == m_mThreadNames.end ( ) )
-				m_mThreadNames[std::this_thread::get_id ( )] = sName;
+			std::lock_guard<std::mutex> lock( m_oMutex );
+			if( m_mThreadNames.find( std::this_thread::get_id( ) ) == m_mThreadNames.end( ) )
+				m_mThreadNames[std::this_thread::get_id( )] = sName;
 		}
 
 		///
@@ -185,30 +185,30 @@ namespace ITAProfiler
 		/// \param sFunctionName name of the function that issued the event.
 		/// \param sFile name of the file in which the event was issued.
 		///
-		void AddValue ( const std::string& sName, const ValueData& value, const std::string& sFunctionName, const std::string& sFile )
+		void AddValue( const std::string& sName, const ValueData& value, const std::string& sFunctionName, const std::string& sFile )
 		{
-			if ( !m_bEnabled )
+			if( !m_bEnabled )
 				return;
 
-			if ( THIS_THREAD == nullptr )
-				RegisterThread ( );
+			if( THIS_THREAD == nullptr )
+				RegisterThread( );
 
-			THIS_THREAD->m_mValues[{ sName, sFunctionName, sFile, std::this_thread::get_id ( ) }].AddValue ( value );
+			THIS_THREAD->m_mValues[{ sName, sFunctionName, sFile, std::this_thread::get_id( ) }].AddValue( value );
 		}
 
 		///
 		/// \brief Register a thread with a thread storage.
 		///
-		void RegisterThread ( ) { THIS_THREAD = &GetThreadStorageReferenceByID ( std::this_thread::get_id ( ) ); }
+		void RegisterThread( ) { THIS_THREAD = &GetThreadStorageReferenceByID( std::this_thread::get_id( ) ); }
 
 		///
 		/// \brief Thread save access to thread storage map.
 		/// \param oThreadId ID of the thread storage to be retrieved.
 		/// \return reference to the desired thread storage.
 		///
-		SProfilerThreadStorage& GetThreadStorageReferenceByID ( std::thread::id oThreadId )
+		SProfilerThreadStorage& GetThreadStorageReferenceByID( std::thread::id oThreadId )
 		{
-			std::lock_guard<std::mutex> lock ( m_oMutex );
+			std::lock_guard<std::mutex> lock( m_oMutex );
 
 			return m_mThreadStorage[oThreadId];
 		}
@@ -217,65 +217,65 @@ namespace ITAProfiler
 		/// \brief Parses the profiler data as a JSON file.
 		/// \return a string stream containing the profiler data as a JSON file.
 		///
-		std::stringstream ProfilerToJSON ( )
+		std::stringstream ProfilerToJSON( )
 		{
 			json jnRoot;
 
-			jnRoot["Time Unit"] = "us - 1e-6";
-			jnRoot["CPU Frequency"] = ITAClock::getDefaultClock ( )->getFrequency ( );
+			jnRoot["Time Unit"]     = "us - 1e-6";
+			jnRoot["CPU Frequency"] = ITAClock::getDefaultClock( )->getFrequency( );
 
 			json jnSection;
 			json jnEventCount;
 			json jnValue;
-			
+
 			// Disable profiling while we write to file.
 			m_bEnabled = false;
 
 			// Wait a bit for sections to end
-			VistaTimeUtils::Sleep ( 50 );
+			VistaTimeUtils::Sleep( 50 );
 
 			// Now we force all sections to end.
-			EndAllSections ( );
+			EndAllSections( );
 
 			// Lock the mutex as we want thread safe access to the thread storage.
-			std::lock_guard<std::mutex> lock ( m_oMutex );
+			std::lock_guard<std::mutex> lock( m_oMutex );
 
 			ITAStopWatch swSection, swEvent, swValue, swThread;
 
-			for ( const auto& threadStorage : m_mThreadStorage )
+			for( const auto& threadStorage: m_mThreadStorage )
 			{
-				swThread.start ( );
-				for ( const auto& sectionPair : threadStorage.second.m_mSections )
+				swThread.start( );
+				for( const auto& sectionPair: threadStorage.second.m_mSections )
 				{
-					swSection.start ( );
-					jnSection.push_back ( ProfileSectionToJSON ( sectionPair, m_mThreadNames ) );
-					swSection.stop ( );
+					swSection.start( );
+					jnSection.push_back( ProfileSectionToJSON( sectionPair, m_mThreadNames ) );
+					swSection.stop( );
 				}
 
-				for ( const auto& eventCountPair : threadStorage.second.m_mEventCount )
+				for( const auto& eventCountPair: threadStorage.second.m_mEventCount )
 				{
-					swEvent.start ( );
-					jnEventCount.push_back ( ProfileEventCountToJSON ( eventCountPair, m_mThreadNames ) );
-					swEvent.stop ( );
+					swEvent.start( );
+					jnEventCount.push_back( ProfileEventCountToJSON( eventCountPair, m_mThreadNames ) );
+					swEvent.stop( );
 				}
 
-				for ( const auto& valuePair : threadStorage.second.m_mValues )
+				for( const auto& valuePair: threadStorage.second.m_mValues )
 				{
-					swValue.start ( );
-					jnValue.push_back ( ProfileValuesToJSON ( valuePair, m_mThreadNames ) );
-					swValue.stop ( );
+					swValue.start( );
+					jnValue.push_back( ProfileValuesToJSON( valuePair, m_mThreadNames ) );
+					swValue.stop( );
 				}
-				swThread.stop ( );
+				swThread.stop( );
 			}
 
-			jnRoot["Section SW"] = swSection.ToString ( );
-			jnRoot["Event SW"] = swEvent.ToString ( );
-			jnRoot["Value SW"] = swValue.ToString ( );
-			jnRoot["Thread SW"] = swThread.ToString ( ) + ", sum=" + std::to_string ( swThread.sum ( ) );
+			jnRoot["Section SW"] = swSection.ToString( );
+			jnRoot["Event SW"]   = swEvent.ToString( );
+			jnRoot["Value SW"]   = swValue.ToString( );
+			jnRoot["Thread SW"]  = swThread.ToString( ) + ", sum=" + std::to_string( swThread.sum( ) );
 
-			jnRoot["Profile Sections"] = jnSection;
+			jnRoot["Profile Sections"]    = jnSection;
 			jnRoot["Profile EventCounts"] = jnEventCount;
-			jnRoot["Profile Values"] = jnValue;
+			jnRoot["Profile Values"]      = jnValue;
 
 			// Reenable profiling
 			m_bEnabled = true;
@@ -291,38 +291,36 @@ namespace ITAProfiler
 		/// \param mThreadNames map, containing the names of the threads.
 		/// \return a JSON Node with the data of the given eventCount pair.
 		///
-		json ProfileEventCountToJSON ( const std::pair<ProfilerKey, ProfileEventCount>& eventCountPair,
-		                                   const std::unordered_map<std::thread::id, std::string>& mThreadNames )
+		json ProfileEventCountToJSON( const std::pair<ProfilerKey, ProfileEventCount>& eventCountPair,
+		                              const std::unordered_map<std::thread::id, std::string>& mThreadNames )
 		{
 			std::string sThreadName;
 
-			const auto threadNameIterator = mThreadNames.find ( eventCountPair.first.iThreadId );
+			const auto threadNameIterator = mThreadNames.find( eventCountPair.first.iThreadId );
 
-			if ( threadNameIterator != mThreadNames.end ( ) )
+			if( threadNameIterator != mThreadNames.end( ) )
 				sThreadName = threadNameIterator->second;
-			
-			json jnRoot;
-			jnRoot["Name"] = eventCountPair.first.sName;
-			jnRoot["File Name"] = eventCountPair.first.sFile;
-			jnRoot["Function Name"] = eventCountPair.first.sFunction;
-			jnRoot["Thread Id"] = std::hash<std::thread::id> ( ) ( eventCountPair.first.iThreadId );
 
-			if ( !sThreadName.empty ( ) )
+			json jnRoot;
+			jnRoot["Name"]          = eventCountPair.first.sName;
+			jnRoot["File Name"]     = eventCountPair.first.sFile;
+			jnRoot["Function Name"] = eventCountPair.first.sFunction;
+			jnRoot["Thread Id"]     = std::hash<std::thread::id>( )( eventCountPair.first.iThreadId );
+
+			if( !sThreadName.empty( ) )
 				jnRoot["Thread Name"] = sThreadName;
 
-			jnRoot["Count"] = eventCountPair.second.vTimeStamps.size ( );
+			jnRoot["Count"] = eventCountPair.second.vTimeStamps.size( );
 
-			std::vector<double> vdTimeStamps ( eventCountPair.second.vTimeStamps.size ( ) );
+			std::vector<double> vdTimeStamps( eventCountPair.second.vTimeStamps.size( ) );
 
-			std::transform ( eventCountPair.second.vTimeStamps.begin ( ),
-			                 eventCountPair.second.vTimeStamps.end ( ),
-			                 vdTimeStamps.begin ( ),
-			                 [&] ( const double& time ) -> double { return time - m_dStartTime; } );
+			std::transform( eventCountPair.second.vTimeStamps.begin( ), eventCountPair.second.vTimeStamps.end( ), vdTimeStamps.begin( ),
+			                [&]( const double& time ) -> double { return time - m_dStartTime; } );
 
-			const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
+			const int precision = 1 + std::ceil( std::log10( ITAClock::getDefaultClock( )->getFrequency( ) ) );
 
-			jnRoot["Time Stamps"] = ConvertToString ( vdTimeStamps, precision, "," );
-			
+			jnRoot["Time Stamps"] = ConvertToString( vdTimeStamps, precision, "," );
+
 			return jnRoot;
 		}
 
@@ -334,44 +332,40 @@ namespace ITAProfiler
 		/// \param mThreadNames map, containing the names of the threads.
 		/// \return a JSON Node with the data of the given section pair.
 		///
-		json ProfileSectionToJSON ( const std::pair<ProfilerKey, ProfileSection>& sectionPair, const std::unordered_map<std::thread::id, std::string>& mThreadNames )
+		json ProfileSectionToJSON( const std::pair<ProfilerKey, ProfileSection>& sectionPair, const std::unordered_map<std::thread::id, std::string>& mThreadNames )
 		{
 			std::string sThreadName;
 
-			const auto threadNameIterator = mThreadNames.find ( sectionPair.first.iThreadId );
+			const auto threadNameIterator = mThreadNames.find( sectionPair.first.iThreadId );
 
-			if ( threadNameIterator != mThreadNames.end ( ) )
+			if( threadNameIterator != mThreadNames.end( ) )
 				sThreadName = threadNameIterator->second;
 
 			json jnRoot;
-			jnRoot["Name"] = sectionPair.first.sName;
-			jnRoot["File Name"] = sectionPair.first.sFile;
+			jnRoot["Name"]          = sectionPair.first.sName;
+			jnRoot["File Name"]     = sectionPair.first.sFile;
 			jnRoot["Function Name"] = sectionPair.first.sFunction;
-			jnRoot["Thread Id"] = std::hash<std::thread::id> ( ) ( sectionPair.first.iThreadId );
+			jnRoot["Thread Id"]     = std::hash<std::thread::id>( )( sectionPair.first.iThreadId );
 
-			if ( !sThreadName.empty ( ) )
+			if( !sThreadName.empty( ) )
 				jnRoot["Thread Name"] = sThreadName;
 
-			jnRoot["Count"] = sectionPair.second.vpStartEndTimes.size ( );
+			jnRoot["Count"] = sectionPair.second.vpStartEndTimes.size( );
 
-			std::vector<double> vdStartTime ( sectionPair.second.vpStartEndTimes.size ( ) );
-			std::vector<double> vdEndTime ( sectionPair.second.vpStartEndTimes.size ( ) );
+			std::vector<double> vdStartTime( sectionPair.second.vpStartEndTimes.size( ) );
+			std::vector<double> vdEndTime( sectionPair.second.vpStartEndTimes.size( ) );
 
-			std::transform ( sectionPair.second.vpStartEndTimes.begin ( ),
-			                 sectionPair.second.vpStartEndTimes.end ( ),
-			                 vdStartTime.begin ( ),
-			                 [&] ( const std::pair<double, double>& interval ) -> double { return interval.first - m_dStartTime; } );
+			std::transform( sectionPair.second.vpStartEndTimes.begin( ), sectionPair.second.vpStartEndTimes.end( ), vdStartTime.begin( ),
+			                [&]( const std::pair<double, double>& interval ) -> double { return interval.first - m_dStartTime; } );
 
-			std::transform ( sectionPair.second.vpStartEndTimes.begin ( ),
-			                 sectionPair.second.vpStartEndTimes.end ( ),
-			                 vdEndTime.begin ( ),
-			                 [&] ( const std::pair<double, double>& interval ) -> double { return interval.second - m_dStartTime; } );
+			std::transform( sectionPair.second.vpStartEndTimes.begin( ), sectionPair.second.vpStartEndTimes.end( ), vdEndTime.begin( ),
+			                [&]( const std::pair<double, double>& interval ) -> double { return interval.second - m_dStartTime; } );
 
-			const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
+			const int precision = 1 + std::ceil( std::log10( ITAClock::getDefaultClock( )->getFrequency( ) ) );
 
-			jnRoot["Start Times"] = ConvertToString ( vdStartTime, precision, "," );
-			jnRoot["End Times"] = ConvertToString ( vdEndTime, precision, "," );
-			
+			jnRoot["Start Times"] = ConvertToString( vdStartTime, precision, "," );
+			jnRoot["End Times"]   = ConvertToString( vdEndTime, precision, "," );
+
 			return jnRoot;
 		}
 
@@ -381,58 +375,58 @@ namespace ITAProfiler
 		/// \param mThreadNames map, containing the names of the threads.
 		/// \return a JSON Node with the data of the given ProfileValue pair.
 		///
-		json ProfileValuesToJSON ( const std::pair<ProfilerKey, ProfileValue>& valuePair, const std::unordered_map<std::thread::id, std::string>& mThreadNames )
+		json ProfileValuesToJSON( const std::pair<ProfilerKey, ProfileValue>& valuePair, const std::unordered_map<std::thread::id, std::string>& mThreadNames )
 		{
 			std::string sThreadName;
 
-			const auto threadNameIterator = mThreadNames.find ( valuePair.first.iThreadId );
+			const auto threadNameIterator = mThreadNames.find( valuePair.first.iThreadId );
 
-			if ( threadNameIterator != mThreadNames.end ( ) )
+			if( threadNameIterator != mThreadNames.end( ) )
 				sThreadName = threadNameIterator->second;
-			
-			json jnRoot;
-			jnRoot["Name"] = "Name", valuePair.first.sName;
-			jnRoot["File Name"] = valuePair.first.sFile;
-			jnRoot["Function Name"] = valuePair.first.sFunction;
-			jnRoot["Thread Id"] = std::hash<std::thread::id> ( ) ( valuePair.first.iThreadId );
 
-			if ( !sThreadName.empty ( ) )
+			json jnRoot;
+			jnRoot["Name"]          = "Name", valuePair.first.sName;
+			jnRoot["File Name"]     = valuePair.first.sFile;
+			jnRoot["Function Name"] = valuePair.first.sFunction;
+			jnRoot["Thread Id"]     = std::hash<std::thread::id>( )( valuePair.first.iThreadId );
+
+			if( !sThreadName.empty( ) )
 				jnRoot["Thread Name"] = sThreadName;
 
-			jnRoot["Count"] = valuePair.second.Size ( );
-			
+			jnRoot["Count"] = valuePair.second.Size( );
+
 			json valueNodes;
 
 			// store the tim stamps
-			switch ( valuePair.second.GetDataType ( ) )
+			switch( valuePair.second.GetDataType( ) )
 			{
 				case DataType::Bool:
-					valueNodes = ValueDataToJSON<bool> ( valuePair.second );
+					valueNodes = ValueDataToJSON<bool>( valuePair.second );
 					break;
 				case DataType::Char:
-					valueNodes = ValueDataToJSON<char> ( valuePair.second );
+					valueNodes = ValueDataToJSON<char>( valuePair.second );
 					break;
 				case DataType::Int:
-					valueNodes = ValueDataToJSON<int> ( valuePair.second );
+					valueNodes = ValueDataToJSON<int>( valuePair.second );
 					break;
 				case DataType::UnsignedInt:
-					valueNodes = ValueDataToJSON<unsigned int> ( valuePair.second );
+					valueNodes = ValueDataToJSON<unsigned int>( valuePair.second );
 					break;
 				case DataType::UnsignedLongInt:
-					valueNodes = ValueDataToJSON<unsigned long int> ( valuePair.second );
+					valueNodes = ValueDataToJSON<unsigned long int>( valuePair.second );
 					break;
 				case DataType::Float:
-					valueNodes = ValueDataToJSON<float> ( valuePair.second );
+					valueNodes = ValueDataToJSON<float>( valuePair.second );
 					break;
 				case DataType::Double:
-					valueNodes = ValueDataToJSON<double> ( valuePair.second );
+					valueNodes = ValueDataToJSON<double>( valuePair.second );
 					break;
 				default:
-					ITA_EXCEPT_INVALID_PARAMETER ( "Unkown data type" );
+					ITA_EXCEPT_INVALID_PARAMETER( "Unkown data type" );
 			}
 
-			jnRoot.insert ( valueNodes.begin (  ), valueNodes.end() );
-			
+			jnRoot.insert( valueNodes.begin( ), valueNodes.end( ) );
+
 			return jnRoot;
 		}
 
@@ -443,22 +437,22 @@ namespace ITAProfiler
 		/// \return returns a tuple with the JSONNode for the time stamp and data.
 		///
 		template<class T>
-		json ValueDataToJSON ( const ProfileValue& oProfileValue )
+		json ValueDataToJSON( const ProfileValue& oProfileValue )
 		{
-			std::vector<std::pair<T, double>> dataVector = oProfileValue.GetData<T> ( m_dStartTime );
-			
-			std::vector<T> vTData ( dataVector.size ( ) );
-			std::vector<double> vdTimeStamps ( dataVector.size ( ) );
+			std::vector<std::pair<T, double>> dataVector = oProfileValue.GetData<T>( m_dStartTime );
 
-			std::transform ( dataVector.begin ( ), dataVector.end ( ), vTData.begin ( ), [] ( const std::pair<T, double>& p ) -> T { return p.first; } );
+			std::vector<T> vTData( dataVector.size( ) );
+			std::vector<double> vdTimeStamps( dataVector.size( ) );
 
-			std::transform ( dataVector.begin ( ), dataVector.end ( ), vdTimeStamps.begin ( ), [] ( const std::pair<T, double>& p ) -> double { return p.second; } );
+			std::transform( dataVector.begin( ), dataVector.end( ), vTData.begin( ), []( const std::pair<T, double>& p ) -> T { return p.first; } );
 
-			const int precision = 1 + std::ceil ( std::log10 ( ITAClock::getDefaultClock ( )->getFrequency ( ) ) );
-			
+			std::transform( dataVector.begin( ), dataVector.end( ), vdTimeStamps.begin( ), []( const std::pair<T, double>& p ) -> double { return p.second; } );
+
+			const int precision = 1 + std::ceil( std::log10( ITAClock::getDefaultClock( )->getFrequency( ) ) );
+
 			json jnRoot;
-			jnRoot["Time Stamps"] = ConvertToString ( vdTimeStamps, precision, "," );
-			jnRoot["Data"] = ConvertToString ( vTData, 8, "," );
+			jnRoot["Time Stamps"] = ConvertToString( vdTimeStamps, precision, "," );
+			jnRoot["Data"]        = ConvertToString( vTData, 8, "," );
 			return jnRoot;
 		}
 
@@ -467,13 +461,13 @@ namespace ITAProfiler
 		friend ProfilerInstance;
 #endif
 
-		CProfiler ( ) { m_dStartTime = ITAClock::getDefaultClock ( )->getTime ( ); }
+		CProfiler( ) { m_dStartTime = ITAClock::getDefaultClock( )->getTime( ); }
 
-		~CProfiler ( ) = default;
+		~CProfiler( ) = default;
 
-		CProfiler ( const CProfiler& other ) = delete;
+		CProfiler( const CProfiler& other ) = delete;
 
-		CProfiler& operator= ( const CProfiler& other ) = delete;
+		CProfiler& operator=( const CProfiler& other ) = delete;
 
 		double m_dStartTime = 0;
 
@@ -506,7 +500,7 @@ namespace ITAProfiler
 		CProfiler instance;
 	} PROFILE_MANAGER;
 
-	CProfiler& CProfiler::GetInstance ( )
+	CProfiler& CProfiler::GetInstance( )
 	{
 #ifdef MAGIC_STATICS
 		static CProfiler instance;
@@ -516,41 +510,39 @@ namespace ITAProfiler
 #endif
 	}
 
-	void CSection::Start ( ) { m_dBegin = ITAClock::getDefaultClock ( )->getTime ( ); }
+	void CSection::Start( ) { m_dBegin = ITAClock::getDefaultClock( )->getTime( ); }
 
-	void CSection::End ( ) { m_dEnd = ITAClock::getDefaultClock ( )->getTime ( ); }
+	void CSection::End( ) { m_dEnd = ITAClock::getDefaultClock( )->getTime( ); }
 
-	bool CSection::Finished ( ) const { return m_dEnd >= m_dBegin; }
+	bool CSection::Finished( ) const { return m_dEnd >= m_dBegin; }
 
-	CSection::~CSection ( )
+	CSection::~CSection( )
 	{
-		if ( !Finished ( ) )
-			ITAProfiler::EndSection ( );
+		if( !Finished( ) )
+			ITAProfiler::EndSection( );
 	}
 
-	void StartSection ( CSection& oSection, const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
+	void StartSection( CSection& oSection, const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
 	{
-		CProfiler::GetInstance ( ).StartSection ( oSection, sName, sFunctionName, sFile );
+		CProfiler::GetInstance( ).StartSection( oSection, sName, sFunctionName, sFile );
 	}
 
-	void EndSection ( ) { CProfiler::GetInstance ( ).EndSection ( ); }
+	void EndSection( ) { CProfiler::GetInstance( ).EndSection( ); }
 
-	void EndAllSections ( ) { CProfiler::GetInstance ( ).EndAllSections ( ); }
+	void EndAllSections( ) { CProfiler::GetInstance( ).EndAllSections( ); }
 
-	void AddEventCount ( const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
+	void AddEventCount( const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
 	{
-		CProfiler::GetInstance ( ).AddEventCount ( sName, sFunctionName, sFile );
+		CProfiler::GetInstance( ).AddEventCount( sName, sFunctionName, sFile );
 	}
 
-	void StoreValue ( const std::string& sName, const ValueData& valueData, const std::string& sFunctionName, const std::string& sFile )
+	void StoreValue( const std::string& sName, const ValueData& valueData, const std::string& sFunctionName, const std::string& sFile )
 	{
-		CProfiler::GetInstance ( ).AddValue ( sName, valueData, sFunctionName, sFile );
+		CProfiler::GetInstance( ).AddValue( sName, valueData, sFunctionName, sFile );
 	}
 
-	void NameThread ( const std::string& sName ) { CProfiler::GetInstance ( ).NameThread ( sName ); }
+	void NameThread( const std::string& sName ) { CProfiler::GetInstance( ).NameThread( sName ); }
 
-	std::stringstream ProfilerToJson ( ) { return CProfiler::GetInstance ( ).ProfilerToJSON ( ); }
+	std::stringstream ProfilerToJson( ) { return CProfiler::GetInstance( ).ProfilerToJSON( ); }
 
 } // namespace ITAProfiler
-
-

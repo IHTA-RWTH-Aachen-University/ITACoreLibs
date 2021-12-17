@@ -15,10 +15,10 @@
 /// \{
 ///
 #define ITA_PROFILER_STRINGIFY( a )            #a
-#define ITA_PROFILER_STRINGIFICATION( a )      ITA_PROFILER_STRINGIFY ( a )
+#define ITA_PROFILER_STRINGIFICATION( a )      ITA_PROFILER_STRINGIFY( a )
 #define ITA_PROFILER_TOKEN_JOIN( x, y )        x##y
-#define ITA_PROFILER_TOKEN_CONCATENATE( x, y ) ITA_PROFILER_TOKEN_JOIN ( x, y )
-#define ITA_PROFILER_UNIQUE_SECTION( x )       ITA_PROFILER_TOKEN_CONCATENATE ( unique_profiler_mark_name_, x )
+#define ITA_PROFILER_TOKEN_CONCATENATE( x, y ) ITA_PROFILER_TOKEN_JOIN( x, y )
+#define ITA_PROFILER_UNIQUE_SECTION( x )       ITA_PROFILER_TOKEN_CONCATENATE( unique_profiler_mark_name_, x )
 ///
 /// \}
 ///
@@ -26,43 +26,43 @@
 ///
 /// \brief Issue an event with the name \p NAME.
 ///
-#define ITA_PROFILER_EVENT_COUNT( NAME ) ITAProfiler::AddEventCount ( NAME, __FUNCTION__, __FILE__ );
+#define ITA_PROFILER_EVENT_COUNT( NAME ) ITAProfiler::AddEventCount( NAME, __FUNCTION__, __FILE__ );
 
 ///
 /// \brief Add the value \p VALUE to the profiler under the name \p NAME.
 ///
-#define ITA_PROFILER_VALUE( NAME, VALUE ) ITAProfiler::AddValue ( NAME, VALUE, __FUNCTION__, __FILE__ );
+#define ITA_PROFILER_VALUE( NAME, VALUE ) ITAProfiler::AddValue( NAME, VALUE, __FUNCTION__, __FILE__ );
 
 ///
 /// \brief Start a section with the name \p NAME.
 ///
-#define ITA_PROFILER_SECTION( NAME )                                \
-	ITAProfiler::CSection ITA_PROFILER_UNIQUE_SECTION ( __LINE__ ); \
-	ITAProfiler::StartSection ( ITA_PROFILER_UNIQUE_SECTION ( __LINE__ ), NAME, __FUNCTION__, __FILE__ );
+#define ITA_PROFILER_SECTION( NAME )                               \
+	ITAProfiler::CSection ITA_PROFILER_UNIQUE_SECTION( __LINE__ ); \
+	ITAProfiler::StartSection( ITA_PROFILER_UNIQUE_SECTION( __LINE__ ), NAME, __FUNCTION__, __FILE__ );
 
 ///
 /// \brief Start a section with the name "Full".
 ///
-#define ITA_PROFILER_FUNCTION( ) ITA_PROFILER_SECTION ( "Full" );
+#define ITA_PROFILER_FUNCTION( ) ITA_PROFILER_SECTION( "Full" );
 
 ///
 /// \brief End the last opened section in this thread.
 ///
-#define ITA_PROFILER_END_SECTION( ) ITAProfiler::EndSection ( );
+#define ITA_PROFILER_END_SECTION( ) ITAProfiler::EndSection( );
 
 ///
 /// \brief Name the current thread.
 ///
 /// Only the first invocation of this has an effect.
 ///
-#define ITA_PROFILER_NAME_THREAD( NAME ) ITAProfiler::NameThread ( NAME );
+#define ITA_PROFILER_NAME_THREAD( NAME ) ITAProfiler::NameThread( NAME );
 
 ///
 /// \brief Name the current thread "Main".
 ///
 /// Only the first invocation of this has an effect.
 ///
-#define ITA_PROFILER_NAME_THREAD_MAIN( ) ITAProfiler::NameThread ( "Main" );
+#define ITA_PROFILER_NAME_THREAD_MAIN( ) ITAProfiler::NameThread( "Main" );
 
 namespace ITAProfiler
 {
@@ -84,17 +84,17 @@ namespace ITAProfiler
 		///
 		/// \brief Start the timing for the section.
 		///
-		void Start ( );
+		void Start( );
 
 		///
 		/// \brief End the timing for the section.
 		///
-		void End ( );
+		void End( );
 
 		///
 		/// \brief Returns true if the section was ended.
 		///
-		bool Finished ( ) const;
+		bool Finished( ) const;
 
 		///
 		/// \brief Start time of the section.
@@ -107,14 +107,14 @@ namespace ITAProfiler
 		double m_dEnd = -1;
 
 	public:
-		CSection ( ) = default;
+		CSection( ) = default;
 
 		///
 		/// \brief Destructor for CSection
 		///
 		/// This ends the section.
 		///
-		~CSection ( );
+		~CSection( );
 	};
 
 	///
@@ -124,17 +124,17 @@ namespace ITAProfiler
 	/// \param sFunctionName name of the function that started the section.
 	/// \param sFile name of the file in which the section was started.
 	///
-	void ITA_BASE_API StartSection ( CSection& oSection, const std::string& sName, const std::string& sFunctionName, const std::string& sFile );
+	void ITA_BASE_API StartSection( CSection& oSection, const std::string& sName, const std::string& sFunctionName, const std::string& sFile );
 
 	///
 	/// \brief End the last opened section in this thread.
 	///
-	void ITA_BASE_API EndSection ( );
+	void ITA_BASE_API EndSection( );
 
 	///
 	/// \brief End all currently open sections.
 	///
-	void ITA_BASE_API EndAllSections ( );
+	void ITA_BASE_API EndAllSections( );
 
 	///
 	/// \brief Add a EventCount to the profiler.
@@ -142,7 +142,7 @@ namespace ITAProfiler
 	/// \param sFunctionName name of the function that issued the event.
 	/// \param sFile name of the file in which the event was issued.
 	///
-	void ITA_BASE_API AddEventCount ( const std::string& sName, const std::string& sFunctionName, const std::string& sFile );
+	void ITA_BASE_API AddEventCount( const std::string& sName, const std::string& sFunctionName, const std::string& sFile );
 
 	///
 	/// \brief Add a value to the profiler.
@@ -153,7 +153,7 @@ namespace ITAProfiler
 	/// \param sFunctionName name of the function that issued the event.
 	/// \param sFile name of the file in which the event was issued.
 	///
-	void ITA_BASE_API StoreValue ( const std::string& sName, const ValueData& oValueData, const std::string& sFunctionName, const std::string& sFile );
+	void ITA_BASE_API StoreValue( const std::string& sName, const ValueData& oValueData, const std::string& sFunctionName, const std::string& sFile );
 
 	///
 	/// \brief Add a value to the profiler.
@@ -165,12 +165,12 @@ namespace ITAProfiler
 	/// \param sFile name of the file in which the event was issued.
 	///
 	template<class T>
-	void AddValue ( const std::string& sName, const T& value, const std::string& sFunctionName, const std::string& sFile )
+	void AddValue( const std::string& sName, const T& value, const std::string& sFunctionName, const std::string& sFile )
 	{
 		ValueData valueData;
-		valueData.SetValue ( value );
+		valueData.SetValue( value );
 
-		StoreValue ( sName, valueData, sFunctionName, sFile );
+		StoreValue( sName, valueData, sFunctionName, sFile );
 	}
 
 	///
@@ -178,12 +178,12 @@ namespace ITAProfiler
 	///
 	/// Only the first invocation of this has an effect.
 	///
-	void ITA_BASE_API NameThread ( const std::string& sName );
+	void ITA_BASE_API NameThread( const std::string& sName );
 
 	///
 	/// \brief Parse the profiler data as a json file.
 	///
-	std::stringstream ITA_BASE_API ProfilerToJson ( );
+	std::stringstream ITA_BASE_API ProfilerToJson( );
 
 } // namespace ITAProfiler
 

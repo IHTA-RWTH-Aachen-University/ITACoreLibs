@@ -16,7 +16,7 @@ namespace ITAProfiler
 		std::string sFile;
 		std::thread::id iThreadId;
 
-		bool operator== ( const ProfilerKey& other ) const
+		bool operator==( const ProfilerKey& other ) const
 		{
 			return ( sName == other.sName && sFunction == other.sFunction && sFile == other.sFile && iThreadId == other.iThreadId );
 		}
@@ -28,14 +28,14 @@ namespace std
 	template<>
 	struct hash<ITAProfiler::ProfilerKey>
 	{
-		std::size_t operator( ) ( const ITAProfiler::ProfilerKey& k ) const
+		std::size_t operator( )( const ITAProfiler::ProfilerKey& k ) const
 		{
 			using std::hash;
 			using std::size_t;
 			using std::string;
 
-			return ( ( ( hash<string> ( ) ( k.sName ) ^ ( hash<string> ( ) ( k.sFunction ) << 1 ) ) >> 1 ) ^ ( hash<string> ( ) ( k.sFile ) << 1 ) >> 1 ) ^
-			       ( hash<std::thread::id> ( ) ( k.iThreadId ) << 1 );
+			return ( ( ( hash<string>( )( k.sName ) ^ ( hash<string>( )( k.sFunction ) << 1 ) ) >> 1 ) ^ ( hash<string>( )( k.sFile ) << 1 ) >> 1 ) ^
+			       ( hash<std::thread::id>( )( k.iThreadId ) << 1 );
 		}
 	};
 } // namespace std
