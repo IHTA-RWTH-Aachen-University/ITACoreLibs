@@ -101,7 +101,7 @@ install (TARGETS SplineTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if (ITA_BASE_WITH_JSON_SUPPORT)
 	add_executable (ITABaseUtilsJSONTest ITABaseUtilsJSONTest.cpp)
-	target_link_libraries (ITABaseUtilsJSONTest PUBLIC ITABase::ITABase)
+	target_link_libraries (ITABaseUtilsJSONTest PUBLIC ITABase::ITABase nlohmann_json::nlohmann_json)
 
 	set_property (TARGET ITABaseUtilsJSONTest PROPERTY FOLDER "Tests/ITABase")
 	set_property (TARGET ITABaseUtilsJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
@@ -111,7 +111,7 @@ if (ITA_BASE_WITH_JSON_SUPPORT)
 # ######################################################################################################################
 	
 	add_executable (ITABaseProfilerJSONTest ITABaseProfilerJSONTest.cpp)
-	target_link_libraries (ITABaseProfilerJSONTest PUBLIC ITABase::ITABase)
+	target_link_libraries (ITABaseProfilerJSONTest PUBLIC ITABase::ITABase nlohmann_json::nlohmann_json)
 
 	set_property (TARGET ITABaseProfilerJSONTest PROPERTY FOLDER "Tests/ITABase")
 	set_property (TARGET ITABaseProfilerJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
