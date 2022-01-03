@@ -19,7 +19,7 @@ if (CMAKE_GENERATOR MATCHES "Visual Studio")
 	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
 endif ()
 
-#---Options---
+# ---Options---
 option (ITA_CTC_WITH_DUAL_CTC "Build support for Crosstalk-Cancellation with arbitrary loudspeaker number and pose" OFF)
 option (ITA_CTC_WITH_N_CTC "Build support for two-loudspeaker Crosstalk-Cancellation (deprecated)" ON)
 option (ITA_CTC_WITH_QUAD_CTC "Build support for quad-loudspeaker Crosstalk-Cancellation (deprecated)" OFF)
@@ -28,16 +28,16 @@ option (ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE
 		OFF
 )
 option (ITA_CTC_WITH_TESTS "Build the tests for the library" OFF)
-#---END: Options---
+# ---END: Options---
 
-#External libs
+# External libs
 add_subdirectory (external_libs)
 
-#Library
+# Library
 add_library (${PROJECT_NAME} include/ITACTCDefinitions.h)
 add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
-#Additional source files
+# Additional source files
 if (ITA_CTC_WITH_DUAL_CTC)
 	target_sources (
 		${PROJECT_NAME} PRIVATE include/ITADualCTC.h include/ITADualCTCStreamFilter.h src/ITADualCTC.cpp
@@ -57,37 +57,38 @@ if (ITA_CTC_WITH_QUAD_CTC)
 	)
 endif ()
 
-#Set include directory for library
+# Set include directory for library
 target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITACTC>
+	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITACTC>
 )
 
-#Linking
+# Linking
 target_link_libraries (
 	${PROJECT_NAME} PRIVATE ITABase::ITABase ITAFFT::ITAFFT ITADataSources::ITADataSources DAFF
 							ITAConvolution::ITAConvolution DAFF
 )
 
-#---Compile definitions---
+# ---Compile definitions---
 if (ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE)
 	target_compile_definitions (${PROJECT_NAME} PRIVATE NCTC_EXPORT_FILTER_TO_HARDDRIVE)
 endif ()
 
-#Definitions for Shared/Static
+# Definitions for Shared/Static
 target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_CTC_EXPORT,ITA_CTC_STATIC>)
-#Required compiler features
+# Required compiler features
 target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
-#---END: Compile definitions---
+# ---END: Compile definitions---
 
-#If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
+# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
 if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
 endif ()
 
 # Organize sources in folders
-GroupSourcesByFolder(${PROJECT_NAME})
+groupsourcesbyfolder (${PROJECT_NAME})
 
-#Install & export
+# Install & export
 packageProject (
 	NAME ITACTC
 	VERSION ${PROJECT_VERSION}
@@ -100,7 +101,7 @@ packageProject (
 	DISABLE_VERSION_SUFFIX YES
 )
 
-#Tests
+# Tests
 if (ITA_CTC_WITH_TESTS)
 	add_subdirectory (tests)
 endif ()
