@@ -40,7 +40,9 @@ if (ITA_CONVOLUTION_NUPCONV_WITH_PERFORMANCE_LOGGER)
 	target_link_libraries (NUPConvPerformanceProvileView ITAConvolution::ITAConvolution)
 
 	set_property (TARGET NUPConvPerformanceProvileView PROPERTY FOLDER "Tests/ITAConvolution/NUP")
-	set_property (TARGET NUPConvPerformanceProvileView PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+	set_property (
+		TARGET NUPConvPerformanceProvileView PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	)
 
 	install (TARGETS NUPConvPerformanceProvileView RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 

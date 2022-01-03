@@ -18,7 +18,10 @@ add_executable (ITAUniformPartitionedConvolutionTest ITAUniformPartitionedConvol
 target_link_libraries (ITAUniformPartitionedConvolutionTest ITAConvolution::ITAConvolution)
 
 set_property (TARGET ITAUniformPartitionedConvolutionTest PROPERTY FOLDER "Tests/ITAConvolution")
-set_property (TARGET ITAUniformPartitionedConvolutionTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+set_property (
+	TARGET ITAUniformPartitionedConvolutionTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY
+														 ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+)
 
 install (TARGETS ITAUniformPartitionedConvolutionTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
