@@ -57,7 +57,9 @@ if (ITA_BASE_WITH_SNDFILE)
 	target_link_libraries (ITABaseSampleFrameTest PUBLIC ITABase::ITABase)
 
 	set_property (TARGET ITABaseSampleFrameTest PROPERTY FOLDER "Tests/ITABase")
-	set_property (TARGET ITABaseSampleFrameTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+	set_property (
+		TARGET ITABaseSampleFrameTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	)
 
 	install (TARGETS ITABaseSampleFrameTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -71,7 +73,9 @@ if (ITA_BASE_WITH_SAMPLERATE)
 	target_link_libraries (ITABaseAudioSampleTest PUBLIC ITABase::ITABase)
 
 	set_property (TARGET ITABaseAudioSampleTest PROPERTY FOLDER "Tests/ITABase")
-	set_property (TARGET ITABaseAudioSampleTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+	set_property (
+		TARGET ITABaseAudioSampleTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	)
 
 	install (TARGETS ITABaseAudioSampleTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -107,14 +111,16 @@ if (ITA_BASE_WITH_JSON_SUPPORT)
 	set_property (TARGET ITABaseUtilsJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 	install (TARGETS ITABaseUtilsJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-	
-# ######################################################################################################################
-	
+
+	# ##################################################################################################################
+
 	add_executable (ITABaseProfilerJSONTest ITABaseProfilerJSONTest.cpp)
 	target_link_libraries (ITABaseProfilerJSONTest PUBLIC ITABase::ITABase nlohmann_json::nlohmann_json)
 
 	set_property (TARGET ITABaseProfilerJSONTest PROPERTY FOLDER "Tests/ITABase")
-	set_property (TARGET ITABaseProfilerJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+	set_property (
+		TARGET ITABaseProfilerJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	)
 
 	install (TARGETS ITABaseProfilerJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif ()

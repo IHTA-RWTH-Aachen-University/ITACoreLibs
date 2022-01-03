@@ -12,7 +12,7 @@ endif (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
 
 include (${CPM_DOWNLOAD_LOCATION})
 
-CPMAddPackage(
+CPMAddPackage (
 	NAME GrpSrcByDir
 	GITHUB_REPOSITORY TheLartians/GroupSourcesByFolder.cmake
 	VERSION 1.0
@@ -38,7 +38,7 @@ if (GrpSrcByDir_ADDED)
 	endif ()
 
 	# The file is now pathced, add it
-	add_subdirectory(${GrpSrcByDir_SOURCE_DIR} ${GrpSrcByDir_BINARY_DIR})
+	add_subdirectory (${GrpSrcByDir_SOURCE_DIR} ${GrpSrcByDir_BINARY_DIR})
 endif ()
 
 CPMAddPackage (
@@ -67,7 +67,7 @@ if (PkgProj_ADDED)
 	endif ()
 
 	# The file is now pathced, add it
-	add_subdirectory(${PkgProj_SOURCE_DIR} ${PkgProj_BINARY_DIR})
+	add_subdirectory (${PkgProj_SOURCE_DIR} ${PkgProj_BINARY_DIR})
 endif ()
 
 CPMAddPackage (
