@@ -115,7 +115,7 @@ else ()
 endif ()
 
 # Organize sources in folders
-groupsourcesbyfolder (${PROJECT_NAME})
+GroupSourcesByFolder (${PROJECT_NAME})
 
 # Install & export
 packageProject (
