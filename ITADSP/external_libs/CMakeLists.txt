@@ -16,7 +16,7 @@ CPMAddPackage (
 	NAME DSPFilters
 	GITHUB_REPOSITORY vinniefalco/DSPFilters
 	GIT_TAG master
-	DOWNLOAD_ONLY
+	DOWNLOAD_ONLY ON
 )
 
 if (DSPFilters_ADDED)
@@ -28,7 +28,8 @@ if (DSPFilters_ADDED)
 	add_library (DSPFilters::DSPFilters ALIAS DSPFilters)
 
 	target_include_directories (
-		DSPFilters PUBLIC $<BUILD_INTERFACE:${DSPFilters_SOURCE_DIR}/shared/DSPFilters/include> $<INSTALL_INTERFACE:INCLUDE_PATH>
+		DSPFilters PUBLIC $<BUILD_INTERFACE:${DSPFilters_SOURCE_DIR}/shared/DSPFilters/include>
+						  $<INSTALL_INTERFACE:INCLUDE_PATH>
 	)
 
 	set_property (TARGET DSPFilters PROPERTY FOLDER "external_libs")

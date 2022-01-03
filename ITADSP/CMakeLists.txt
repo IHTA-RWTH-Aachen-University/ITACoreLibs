@@ -19,28 +19,40 @@ if (CMAKE_GENERATOR MATCHES "Visual Studio")
 	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
 endif ()
 
-#---Options---
+include (CMakeDependentOption)
+
+# ---Options---
 option (ITA_DSP_WITH_JSON_SUPPORT "Build ITA DSP with JSON support" OFF)
-option (ITA_DSP_WITH_INTEL_MKL_SUPPORT "Build ITA DSP with Intel MKL support" OFF)
 option (ITA_DSP_WITH_BENCHMARKS "Build the benchmarks of the library" OFF)
 option (ITA_DSP_WITH_TESTS "Build the tests for the library" OFF)
+
+# find_package (mkl)
+cmake_dependent_option (ITA_DSP_WITH_INTEL_MKL_SUPPORT "Build ITA DSP with Intel MKL support" OFF "${mkl_FOUND}" OFF)
 
 if (ITA_DSP_WITH_INTEL_MKL_SUPPORT)
 	message (WARNING "MKL support may be obsolete. However, this is not determined yet.")
 endif ()
-#---END: Options---
+# ---END: Options---
 
-#External libs
+# External libs
 add_subdirectory (external_libs)
 
-# Check if ITABase has JSON support, as the preprocessor define propergates through to ITADSP we have to check if its set, so ITADSP also links angisnt nlohmann::json
-get_target_property(JSON_CHECK ITABase::ITABase COMPILE_DEFINITIONS)
+# Check if ITABase has JSON support, as the preprocessor define propergates through to ITADSP we have to check if its
+# set, so ITADSP also links angisnt nlohmann::json
+get_target_property (JSON_CHECK ITABase::ITABase COMPILE_DEFINITIONS)
 if ("WITH_JSON_SUPPORT" IN_LIST JSON_CHECK AND NOT ITA_DSP_WITH_JSON_SUPPORT)
-	message(WARNING "ITABase is being build wiht JSON support, enabling it for ITADSP as well.\nConsider enabling 'ITA_DSP_WITH_JSON_SUPPORT' to surppess this warning")
-	set (ITA_DSP_WITH_JSON_SUPPORT ON CACHE BOOL "Build ITA DSP with JSON support" FORCE)
-endif()
+	message (
+		WARNING
+			"ITABase is being build wiht JSON support, enabling it for ITADSP as well.\nConsider enabling 'ITA_DSP_WITH_JSON_SUPPORT' to surppess this warning"
+	)
+	set (
+		ITA_DSP_WITH_JSON_SUPPORT
+		ON
+		CACHE BOOL "Build ITA DSP with JSON support" FORCE
+	)
+endif ()
 
-#Library
+# Library
 add_library (
 	${PROJECT_NAME}
 	include/ITADSP/PD/JetEngine.h
@@ -75,12 +87,13 @@ add_library (
 )
 add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
-#Set include directory for library
+# Set include directory for library
 target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITADSP>
+	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITADSP>
 )
 
-#Linking
+# Linking
 target_link_libraries (
 	${PROJECT_NAME}
 	PUBLIC ITABase::ITABase ITAFFT::ITAFFT ITAConvolution::ITAConvolution
@@ -91,20 +104,20 @@ if (ITA_DSP_WITH_JSON_SUPPORT)
 	target_compile_definitions (${PROJECT_NAME} PUBLIC WITH_JSON_SUPPORT)
 endif ()
 
-#Definitions for Shared/Static
+# Definitions for Shared/Static
 target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_DSP_EXPORT,ITA_DSP_STATIC>)
-#Required compiler features
+# Required compiler features
 target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
 
-#If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
+# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
 if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
 endif ()
 
 # Organize sources in folders
-GroupSourcesByFolder(${PROJECT_NAME})
+groupsourcesbyfolder (${PROJECT_NAME})
 
-#Install & export
+# Install & export
 packageProject (
 	NAME ${PROJECT_NAME}
 	VERSION ${PROJECT_VERSION}
@@ -117,12 +130,12 @@ packageProject (
 	DISABLE_VERSION_SUFFIX YES
 )
 
-#Tests
+# Tests
 if (ITA_DSP_WITH_TESTS)
 	add_subdirectory (tests)
 endif ()
 
-#Benchmarks
+# Benchmarks
 if (ITA_DSP_WITH_BENCHMARKS)
 	add_subdirectory (benchmarks)
 endif ()
