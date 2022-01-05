@@ -161,7 +161,7 @@ if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h
 
 	target_include_directories (
 		spline SYSTEM PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include>
-							 $<INSTALL_INTERFACE:INCLUDE_PATH>
+							 $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/spline>
 	)
 
 	set_property (TARGET spline PROPERTY FOLDER "external_libs")
@@ -171,7 +171,7 @@ if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h
 		VERSION 1.0
 		BINARY_DIR ${PROJECT_BINARY_DIR}
 		INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include
-		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/spline
 		NAMESPACE Spline
 		DISABLE_VERSION_SUFFIX YES
 	)
@@ -200,7 +200,8 @@ if (vista_ADDED)
 	set_target_properties (vista_base PROPERTIES PUBLIC_HEADER "${vista_base_headers}")
 
 	target_include_directories (
-		vista_base PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs> $<INSTALL_INTERFACE:INCLUDE_PATH>
+		vista_base PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+						  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/VistaBase>
 	)
 
 	set_property (TARGET vista_base PROPERTY FOLDER "vista_libs")
@@ -234,7 +235,8 @@ if (vista_ADDED)
 	set_target_properties (vista_aspects PROPERTIES PUBLIC_HEADER "${vista_aspects_headers}")
 
 	target_include_directories (
-		vista_aspects PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs> $<INSTALL_INTERFACE:INCLUDE_PATH>
+		vista_aspects PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+							 $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/VistaAspects>
 	)
 
 	target_link_libraries (vista_aspects PUBLIC vista::vista_base)
@@ -275,7 +277,7 @@ if (vista_ADDED)
 
 	target_include_directories (
 		vista_inter_proc_comm PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
-									 $<INSTALL_INTERFACE:INCLUDE_PATH>
+									 $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/VistaInterProcComm>
 	)
 
 	target_link_libraries (vista_inter_proc_comm PUBLIC vista::vista_base vista::vista_aspects)
@@ -324,7 +326,8 @@ if (vista_ADDED)
 	set_target_properties (vista_math PROPERTIES PUBLIC_HEADER "${vista_math_headers}")
 
 	target_include_directories (
-		vista_math PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs> $<INSTALL_INTERFACE:INCLUDE_PATH>
+		vista_math PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+						  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/VistaMath>
 	)
 
 	target_link_libraries (vista_math PUBLIC vista::vista_base)
@@ -360,7 +363,8 @@ if (vista_ADDED)
 	set_target_properties (vista_tools PROPERTIES PUBLIC_HEADER "${vista_tools_headers}")
 
 	target_include_directories (
-		vista_tools PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs> $<INSTALL_INTERFACE:INCLUDE_PATH>
+		vista_tools PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
+						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/VistaTools>
 	)
 
 	target_link_libraries (
