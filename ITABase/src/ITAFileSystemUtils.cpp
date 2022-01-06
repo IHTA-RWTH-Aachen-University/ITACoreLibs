@@ -194,28 +194,28 @@ namespace ITA
 {
 	namespace FileSystemUtils
 	{
-		std::string GetAbsolutePath(const std::string& sFilePath_RelativeToExecutionFolder)
+		std::string GetAbsolutePath( const std::string& sFilePath_RelativeToExecutionFolder )
 		{
 			// Inspiration by FOX
 #if !defined(WIN32) && !defined(PLATFORM_X64)
 			ITA_EXCEPT_NOT_IMPLEMENTED;
 #else
-			char cAbsoluteFilePath[MAX_PATH];
-			GetFullPathNameA(sFilePath_RelativeToExecutionFolder.c_str(), MAX_PATH, cAbsoluteFilePath, nullptr);
-			return std::string(cAbsoluteFilePath);
+			char cAbsoluteFilePath[ MAX_PATH ];
+			GetFullPathNameA( sFilePath_RelativeToExecutionFolder.c_str(), MAX_PATH, cAbsoluteFilePath, nullptr );
+			return std::string( cAbsoluteFilePath );
 #endif
 		}
 
-		std::string GetBasePath(const std::string& sFilePath)
+		std::string GetBasePath( const std::string& sFilePath )
 		{
 			// Inspiration by FOX
 #if !defined(WIN32) && !defined(PLATFORM_X64)
 			ITA_EXCEPT_NOT_IMPLEMENTED;
 #else
-			char cDrive[MAX_PATH];
-			char cDir[MAX_PATH];
-			_splitpath(sFilePath.c_str(), cDrive, cDir, nullptr, nullptr);
-			return std::string(cDrive) + std::string(cDir);
+			char cDrive[ MAX_PATH ];
+			char cDir[ MAX_PATH ];
+			_splitpath( sFilePath.c_str(), cDrive, cDir, nullptr, nullptr );
+			return std::string( cDrive ) + std::string( cDir );
 #endif
 		}
 	}

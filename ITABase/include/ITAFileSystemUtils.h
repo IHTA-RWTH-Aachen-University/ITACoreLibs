@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2020
+ *		RWTH Aachen University, Germany, 2015-2021
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -46,8 +46,8 @@ namespace ITA
 {
 	namespace FileSystemUtils
 	{
-		ITA_BASE_API std::string GetAbsolutePath(const std::string& sFilePath_RelativeToExecutionFolder);
-		ITA_BASE_API std::string GetBasePath(const std::string& sFilePath);
+		ITA_BASE_API std::string GetAbsolutePath( const std::string& sFilePath_RelativeToExecutionFolder );
+		ITA_BASE_API std::string GetBasePath( const std::string& sFilePath );
 	}
 }
 

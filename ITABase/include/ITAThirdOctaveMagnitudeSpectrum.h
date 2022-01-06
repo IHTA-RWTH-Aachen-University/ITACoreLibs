@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2020
+ *		RWTH Aachen University, Germany, 2015-2021
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -49,7 +49,7 @@ namespace ITABase
 			return 31;
 		};
 
-		inline static std::vector< float > GetCenterFrequencies()
+		inline static const std::vector< float >& GetCenterFrequencies()
 		{
 			return ITAConstants::THIRD_OCTAVE_CENTER_FREQUENCIES_ISO_F;
 		};
