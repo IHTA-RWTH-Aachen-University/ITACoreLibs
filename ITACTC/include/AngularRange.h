@@ -31,40 +31,41 @@
  *
  * Wichtig: Alle Winkelangaben sind in Grad (nicht Bogengrad)
  */
-class AngularRange {
+class AngularRange
+{
 public:
 	//! Standardkonstruktor
-	AngularRange();
+	AngularRange( );
 
 	//! Initialisierungskonstruktor (geschlossenes Winkelintervall)
-	AngularRange(float fLower, float fUpper);
+	AngularRange( float fLower, float fUpper );
 
 	//! Unteren Bereichswinkel zurückgeben
-	float getLowerAngle() const;
+	float getLowerAngle( ) const;
 
 	//! Oberen Bereichswinkel zurückgeben
-	float getUpperAngle() const;
+	float getUpperAngle( ) const;
 
 	//! Unteren Bereichswinkel setzen
-	void setLowerAngle(float fLower);
+	void setLowerAngle( float fLower );
 
 	//! Unteren Bereichswinkel setzen
-	void setUpperAngle(float fUpper);
+	void setUpperAngle( float fUpper );
 
 	//! Winkelbereich setzen (geschlossenes Winkelintervall)
-	void setRange(float fLower, float fUpper);
+	void setRange( float fLower, float fUpper );
 
 	//! Zurückgeben ob ein Winkel im Intervall liegt
-	bool contains(float fAngle) const;
+	bool contains( float fAngle ) const;
 
 	//! Zurückgeben ob das Intervall ein anderes Intervall schneidet
-	bool intersects(const AngularRange& dest) const;
+	bool intersects( const AngularRange& dest ) const;
 
 	//! Zurückgeben ob das Intervall den vollständigen Bereich [0°, 360°) abdeckt
-	bool complete() const;
+	bool complete( ) const;
 
 	//! Repräsentation als Zeichenkette zurückgeben
-	std::string toString() const;
+	std::string toString( ) const;
 
 protected:
 	float m_fLower, m_fUpper;

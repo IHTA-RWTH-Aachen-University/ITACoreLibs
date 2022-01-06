@@ -19,14 +19,14 @@
 #ifndef INCLUDE_WATCHER_ITA_CTC_DEFINITIONS
 #define INCLUDE_WATCHER_ITA_CTC_DEFINITIONS
 
-#if ( defined WIN32 ) && !( defined ITA_CTC_STATIC )
- #ifdef ITA_CTC_EXPORT
-  #define ITA_CTC_API __declspec( dllexport )
- #else
-  #define ITA_CTC_API __declspec( dllimport )
- #endif
+#if( defined WIN32 ) && !( defined ITA_CTC_STATIC )
+#	ifdef ITA_CTC_EXPORT
+#		define ITA_CTC_API __declspec( dllexport )
+#	else
+#		define ITA_CTC_API __declspec( dllimport )
+#	endif
 #else
- #define ITA_CTC_API
+#	define ITA_CTC_API
 #endif
 
 #endif // INCLUDE_WATCHER_ITA_CTC_DEFINITIONS

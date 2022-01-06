@@ -41,7 +41,7 @@ class DSMBCTrigger;
  *  besteht aus der Summe eines Filteranteils des linken Eingangssignals,
  *  sowie eines Filteranteils des rechten Eingangssignals. Daher gibt es
  *  8 individuelle Filter(impulsantworten).
- *  
+ *
  *  Blackbox-Sicht:        CTC-Filter (8)
  *                         o o o o o o o o
  *                         | | | | | | | |
@@ -87,15 +87,16 @@ class DSMBCTrigger;
  *                    |                          | + |------>O Lautsprecher 4
  *                    |   +--------------+       |   |
  *                    +-->| CTC-Filter13 |------>|   |
- *                        +--------------+       +---+  
- *  
+ *                        +--------------+       +---+
+ *
  *  Sie hat immer vier Ausgangskanäle und übernimmt die Samplerate und Blocklänge ihrer Eingangsquelle.
  *  Die Realisierung der Filterung erfolgt als gleichförmige Zerlegte partitionierte
  *  Overlap-save Blockfaltung im Frequenzbereich (uniform partitioned frequency-domain).
  *  Der Austausch aller CTC-Filter geschieht stets atomar (in einem Aufruf).
  */
 
-class ITAQuadCTCStreamfilter : public ITADatasourceRealizationEventHandler {
+class ITAQuadCTCStreamfilter : public ITADatasourceRealizationEventHandler
+{
 public:
 	//! Konstruktor
 	/**
@@ -105,21 +106,17 @@ public:
 	 * \param iFilterCrossfadeLength Überblendlänge [Anzahl Samples] für alle Filter
 	 */
 
-	ITAQuadCTCStreamfilter(double dSamplerate,
-						   int iBlocklength,
-					       int iFilterlength,
-						   int iFilterExchangeMode,
-						   int iFilterCrossfadeLength);
+	ITAQuadCTCStreamfilter( double dSamplerate, int iBlocklength, int iFilterlength, int iFilterExchangeMode, int iFilterCrossfadeLength );
 
 	//! Destruktor
-	~ITAQuadCTCStreamfilter();
+	~ITAQuadCTCStreamfilter( );
 
 	// Eingangsdatenquelle setzen
 	// (Hinweis: Muss genau zwei Kanäle haben)
-	void setInputDatasource(ITADatasource* pdsInput);
+	void setInputDatasource( ITADatasource* pdsInput );
 
 	// Ausgangsdatenquelle zurückgeben
-	ITADatasource* getOutputDatasource() const;
+	ITADatasource* getOutputDatasource( ) const;
 
 	//! Den kompletten Filtersatz austauschen
 	/**
@@ -132,36 +129,34 @@ public:
 	 *
 	 * \note Für leere Filter dürfen auch Nullzeiger übergeben werden (Geschwindigkeitsvorteil)
 	 */
-	void setFilters(const float* pfCTCFilter00, const float* pfCTCFilter10,
-		            const float* pfCTCFilter01, const float* pfCTCFilter11,
-					const float* pfCTCFilter02, const float* pfCTCFilter12,
-					const float* pfCTCFilter03, const float* pfCTCFilter13);
+	void setFilters( const float* pfCTCFilter00, const float* pfCTCFilter10, const float* pfCTCFilter01, const float* pfCTCFilter11, const float* pfCTCFilter02,
+	                 const float* pfCTCFilter12, const float* pfCTCFilter03, const float* pfCTCFilter13 );
 
 	// --= Implementierung der Hooks für "ITADatasourceRealization" =--
 
-	void HandleProcessStream(ITADatasourceRealization* pSender, const ITAStreamInfo* pStreamInfo);
-	void HandlePostIncrementBlockPointer(ITADatasourceRealization* pSender);
+	void HandleProcessStream( ITADatasourceRealization* pSender, const ITAStreamInfo* pStreamInfo );
+	void HandlePostIncrementBlockPointer( ITADatasourceRealization* pSender );
 
 private:
-	double m_dSamplerate;							// Abtastrate [Hz]
-	int m_iBlocklength;								// Streaming-Blocklänge
+	double m_dSamplerate; // Abtastrate [Hz]
+	int m_iBlocklength;   // Streaming-Blocklänge
 	ITADatasource* m_pdsInput;
 	ITADatasourceRealization* m_pdsOutput;
 	int m_iFilterlength;
 	DSMBCFilterPool* m_pFilterPool;
 	DSMBCTrigger* m_pFilterExchangeTrigger;
-	std::vector<DSMBCConvolver*> m_vpConvolvers;	// 8 individuelle Blockfalter für jedes CTC-Filter
+	std::vector<DSMBCConvolver*> m_vpConvolvers; // 8 individuelle Blockfalter für jedes CTC-Filter
 
 	typedef std::vector<DSMBCFilter*> FilterSet;
-	std::vector<FilterSet> m_vNextFilters;			// Queue: Nächste Filtersätze zum Austausch
-	ITACriticalSection m_csNextFilters;				// Lock für Queue (siehe oben)
+	std::vector<FilterSet> m_vNextFilters; // Queue: Nächste Filtersätze zum Austausch
+	ITACriticalSection m_csNextFilters;    // Lock für Queue (siehe oben)
 
 	// Für interne Zeitnahme
 	ITAStopwatch m_swLoadFilters;
 	ITAStopwatch m_swConvolution;
 
 	// Filter für einen Kanal setzen
-	void setFilter(int iIndex, const float* pfFilter);
+	void setFilter( int iIndex, const float* pfFilter );
 };
 
 #endif // __ITA_QUADCTC_STREAMFILTER_H__
