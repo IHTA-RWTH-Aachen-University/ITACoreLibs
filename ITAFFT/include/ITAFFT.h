@@ -145,8 +145,8 @@ public:
 
 	// Nur zur Kompatibilität mit alten Projekten (Sollte man nicht mehr verwenden!)
 	// Gleiche Semantik, wie die alte MKL-Funktion SCFFT1DC!
-	static const int SPLIT_FFT_R2C = 5;      //!< Reell-zu-komplex DFT mit altem C memory layout (Real- und Imaginürteile hintereinander getrennt)
-	static const int SPLIT_IFFT_C2R = 6;     //!< Reell-zu-komplex DFT mit altem C memory layout (Real- und Imaginürteile hintereinander getrennt)
+	static const int SPLIT_FFT_R2C  = 5; //!< Reell-zu-komplex DFT mit altem C memory layout (Real- und Imaginürteile hintereinander getrennt)
+	static const int SPLIT_IFFT_C2R = 6; //!< Reell-zu-komplex DFT mit altem C memory layout (Real- und Imaginürteile hintereinander getrennt)
 
 	// Gleiche Semantik, wie die alte MKL-Funktion CSFFT1DC! (Diese spezielle Variante ist normalisiert!)
 	static const int NORMALIZED_SPLIT_IFFT_C2R = 7; //!< Reell-zu-komplex DFT mit altem C memory layout (Real- und Imaginürteile hintereinander getrennt)
@@ -155,17 +155,18 @@ public:
 	static const int MKL_SCFFT1DC = SPLIT_FFT_R2C;
 	static const int MKL_CSFFT1DC = NORMALIZED_SPLIT_IFFT_C2R;
 
-	/*	
+	/*
 	//! Fehlerbehandlungsrichtlinien
 	enum {
-		DO_NOTHING = 0,	//!< Nichts unternehmen im Fehlerfall. Programmablauf wird nicht unterbrochen
-		//ASSERTION,
-		THROW_EXCEPTION //!< Ausnahme auslösen im Fehlerfall. Programmablauf wird unterbrochen.
+	    DO_NOTHING = 0,	//!< Nichts unternehmen im Fehlerfall. Programmablauf wird nicht unterbrochen
+	    //ASSERTION,
+	    THROW_EXCEPTION //!< Ausnahme auslösen im Fehlerfall. Programmablauf wird unterbrochen.
 	};
 	*/
 
 	//! Flags zur Planung der FFTs
-	enum {
+	enum
+	{
 		PLAN_USING_MEASUREMENT = 0, //!< Nutzt die genaue Planungsmethode für FFTs (für viele Koeffizienten sehr langsam)
 		PLAN_USING_ESTIMATION  = 1  //!< Nutzt die schätzende Planungsmethode für FFTs (für viele Koeffizienten sehr schnell)
 	} PlanningMethods;
@@ -174,7 +175,7 @@ public:
 	/**
 	 * Erzeugt eine ungeplante Fouriertransformation
 	 */
-	ITAFFT();
+	ITAFFT( );
 
 	//! Planungskonstruktor
 	/**
@@ -189,13 +190,13 @@ public:
 	 * \note Bei reell-zu-komplex und komplex-zu-reell Fouriertransformationen bezieht sich
 	 *       die Grüüe der Transformation immer auf die Anzahl reeller Koeffizienten.
 	 */
-	ITAFFT(int type, int size, float* in, float* out, int iPlanningMethod=PLAN_USING_MEASUREMENT);
+	ITAFFT( int type, int size, float* in, float* out, int iPlanningMethod = PLAN_USING_MEASUREMENT );
 
 	//! Destruktor
-	virtual ~ITAFFT();
+	virtual ~ITAFFT( );
 
 	//! Gibt zurück ob die Transformation bereits geplant wurde
-	bool isPlanned();
+	bool isPlanned( );
 
 	//! Plant die Transformation
 	/**
@@ -210,13 +211,13 @@ public:
 	 * \note Bei reell-zu-komplex und komplex-zu-reell Fouriertransformationen bezieht sich
 	 *       die Grüüe der Transformation immer auf die Anzahl reeller Koeffizienten.
 	 */
-	void plan(int type, int size, float* in, float* out, int iPlannungMethod=PLAN_USING_MEASUREMENT);
+	void plan( int type, int size, float* in, float* out, int iPlannungMethod = PLAN_USING_MEASUREMENT );
 
 	//! Transformation durchführen (auf geplanten Daten)
 	/**
 	 * Führt die Transformation auf den geplanten Daten aus
 	 */
-	void execute();
+	void execute( );
 
 	//! Transformation durchführen (auf anderen als geplante Daten)
 	/**
@@ -225,15 +226,15 @@ public:
 	 * Datenpuffer die gleichen Eigenschaften aufweisen, wie die bei der
 	 * Planung verwendeten (in-place/out-of-place, SIMD alignment/no SIMD alignment)
 	 */
-	void execute(float* in, float* out);
+	void execute( float* in, float* out );
 
 	//! Gibt Informationen über die Transformation als Zeichenkette zurück
-	std::string toString();
+	std::string toString( );
 
 private:
 	// Kopieren der Instanzen verbieten
-	ITAFFT(const ITAFFT& ) {};
-	ITAFFT& operator=(const ITAFFT& ) { return *this; };
+	ITAFFT( const ITAFFT& ) { };
+	ITAFFT& operator=( const ITAFFT& ) { return *this; };
 
 	ITAFFTRealization* m_pRealization; //!< Pointer zur Schnittstelle
 };

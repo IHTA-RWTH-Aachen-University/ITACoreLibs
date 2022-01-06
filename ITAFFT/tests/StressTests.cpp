@@ -15,66 +15,75 @@
  *  nachzuspielen und deren Bugfixing zu überprüfen.
  */
 
-#include <ITAFFT.h>
-#include <ITAException.h>
-#include <ITAStringUtils.h>
 #include <FastMath.h>
-#include <cstdlib> 
-#include <ctime> 
+#include <ITAException.h>
+#include <ITAFFT.h>
+#include <ITAStringUtils.h>
 #include <conio.h>
+#include <cstdlib>
+#include <ctime>
 #include <process.h>
 #include <stdio.h>
 #include <windows.h>
 
-void StressThreadProc(LPVOID lpParam) {
-	printf("Thread %d is up and running!\n", *((int*) lpParam));
+void StressThreadProc( LPVOID lpParam )
+{
+	printf( "Thread %d is up and running!\n", *( (int*)lpParam ) );
 
-	while (true) {
-		int k = (rand() % 16)+1;
-		int n = 1<<k;
+	while( true )
+	{
+		int k = ( rand( ) % 16 ) + 1;
+		int n = 1 << k;
 
-		float* a = fm_falloc(n+2);
-		float* b = fm_falloc(n+2);
+		float* a = fm_falloc( n + 2 );
+		float* b = fm_falloc( n + 2 );
 
 		ITAFFT fft;
-		fft.plan(rand()%2 ? ITAFFT::FFT_R2C : ITAFFT::IFFT_C2R, n, a, b);
+		fft.plan( rand( ) % 2 ? ITAFFT::FFT_R2C : ITAFFT::IFFT_C2R, n, a, b );
 
-		fft.execute();
+		fft.execute( );
 
-		fm_free(a);
-		fm_free(b);
+		fm_free( a );
+		fm_free( b );
 	}
 }
 
-void test_Parallel_Plan_and_Exec() {
-	srand((unsigned) time(0)); 
+void test_Parallel_Plan_and_Exec( )
+{
+	srand( (unsigned)time( 0 ) );
 
 	const int n = 20;
 	HANDLE hThreads[n];
 	int iThreadIDs[n];
-	memset(hThreads, 0, sizeof(HANDLE));
+	memset( hThreads, 0, sizeof( HANDLE ) );
 
-	printf("Running %d threads in parallel\n", n);
-	for (int i=0; i<n; i++) {
+	printf( "Running %d threads in parallel\n", n );
+	for( int i = 0; i < n; i++ )
+	{
 		iThreadIDs[i] = i;
-		hThreads[i] = (HANDLE) _beginthread(StressThreadProc, 0, iThreadIDs + i);
+		hThreads[i]   = (HANDLE)_beginthread( StressThreadProc, 0, iThreadIDs + i );
 	}
 
-	printf("\nStress test started. Press any key to abort!\n\n");
-	_getch();
+	printf( "\nStress test started. Press any key to abort!\n\n" );
+	_getch( );
 
-	for (int i=0; i<n; i++) {
-		CloseHandle(hThreads[i]);
-		printf("Thread %d terminated.\n", i);
+	for( int i = 0; i < n; i++ )
+	{
+		CloseHandle( hThreads[i] );
+		printf( "Thread %d terminated.\n", i );
 	}
-	printf("Done.\n");
+	printf( "Done.\n" );
 }
 
-int main(int argc, char* argv[]) {
-	try {
-		test_Parallel_Plan_and_Exec();
-	} catch (ITAException& e) {
-		fprintf(stderr, "Error: %s\n", e.toString().c_str());
+int main( int argc, char* argv[] )
+{
+	try
+	{
+		test_Parallel_Plan_and_Exec( );
+	}
+	catch( ITAException& e )
+	{
+		fprintf( stderr, "Error: %s\n", e.toString( ).c_str( ) );
 	}
 
 	return 0;

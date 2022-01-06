@@ -27,12 +27,13 @@ class ITAFFTRealization;
 // Diese abstrakte Klasse definiert die Schnittstelle für die Erzeugung
 // von Realisierungen von FFTs, wie sie die Backends bereitstellen.
 
-class ITAFFTBackend {
+class ITAFFTBackend
+{
 public:
-	virtual ~ITAFFTBackend() {};
+	virtual ~ITAFFTBackend( ) { };
 
 	// Planungsmethode wie in der Klasse ITAFFT
-	virtual ITAFFTRealization* plan(int type, int size, float* in, float* out, unsigned int uiFlags)=0;
+	virtual ITAFFTRealization* plan( int type, int size, float* in, float* out, unsigned int uiFlags ) = 0;
 };
 
 #endif // INCLUDE_WATCHER_ITA_FFT_BACKEND
