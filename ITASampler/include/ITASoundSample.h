@@ -1,20 +1,20 @@
 /*
-* ----------------------------------------------------------------
-*
-*		ITA core libs
-*		(c) Copyright Institute of Technical Acoustics (ITA)
-*		RWTH Aachen University, Germany, 2015-2021
-*
-* ----------------------------------------------------------------
-*				    ____  __________  _______
-*				   //  / //__   ___/ //  _   |
-*				  //  /    //  /    //  /_|  |
-*				 //  /    //  /    //  ___   |
-*				//__/    //__/    //__/   |__|
-*
-* ----------------------------------------------------------------
-*
-*/
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2021
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
 /*
  *      +------------------+
  *  --->| ITA Sampler      |--->
@@ -48,28 +48,28 @@ class ITASoundSample
 {
 public:
 	//! Destruktor
-	inline virtual ~ITASoundSample() {};
+	inline virtual ~ITASoundSample( ) { };
 
 	//! Gibt zurück ob dieses Sample aus einer Datei geladen wurde
-	virtual bool OriginFile() const=0;
+	virtual bool OriginFile( ) const = 0;
 
 	//! Name zurückgeben
-	virtual std::string GetName() const=0;
+	virtual std::string GetName( ) const = 0;
 
 	//! Name setzen
-	void SetName(const std::string& sName);
+	void SetName( const std::string& sName );
 
 	//! Dateiname zurückgeben (nur bei Samples die aus Dateien geladen wurden)
-	virtual std::string GetFilename() const=0;
+	virtual std::string GetFilename( ) const = 0;
 
 	//! Anzahl Kanäle zurückgeben
-	virtual int GetNumberOfChannels() const=0;
+	virtual int GetNumberOfChannels( ) const = 0;
 
 	//! Länge [Anzahl Samples]
-	virtual int GetLength() const=0;
+	virtual int GetLength( ) const = 0;
 
 	// Zeiger auf die Daten eines Kanals zurückgeben
-	virtual const float* GetChannelData(int iChannel) const=0;
+	virtual const float* GetChannelData( int iChannel ) const = 0;
 };
 
 #endif // INCLUDE_WATCHER_ITA_SOUND_SAMPLE

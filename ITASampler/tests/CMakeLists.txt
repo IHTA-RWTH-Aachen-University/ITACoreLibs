@@ -1,49 +1,34 @@
-cmake_minimum_required( VERSION 2.8 )
+cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
-project( ITASamplerTest )
-list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-include( VistaCommon )
+project (ITASamplerTest)
 
+if (TARGET asio::asio AND ITA_DATA_SOURCES_WITH_INTEGRATED_ASIO)
+	add_executable (DrumsOnKeyboard DrumsOnKeyboard.cpp)
+	target_link_libraries (DrumsOnKeyboard PUBLIC ITASampler::ITASampler ITADataSources::ITADataSources)
 
-vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
-vista_use_package( ITASampler REQUIRED FIND_DEPENDENCIES )
-vista_use_package( ITADataSources REQUIRED )
-vista_use_package( OpenDAFF QUIET )
+	set_property (TARGET DrumsOnKeyboard PROPERTY FOLDER "Tests/ITASampler")
+	set_property (TARGET DrumsOnKeyboard PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
+	install (TARGETS DrumsOnKeyboard RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif ()
 
-add_definitions( -DIEEE754_64FLOAT=1 )
-if( ITA_CORE_LIBS_BUILD_STATIC )
-	add_definitions( -DITA_BASE_STATIC -DITA_SAMPLER_STATIC -DITA_DATA_SOURCES_STATIC )
-endif( )
+if (TARGET DAFF
+	AND TARGET asio::asio
+	AND ITA_DATA_SOURCES_WITH_INTEGRATED_ASIO
+)
+	add_executable (RainyDay RainyDay.cpp)
+	target_link_libraries (RainyDay PUBLIC ITASampler::ITASampler ITADataSources::ITADataSources DAFF)
 
+	set_property (TARGET RainyDay PROPERTY FOLDER "Tests/ITASampler")
+	set_property (TARGET RainyDay PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
-if( VASIO_FOUND )
-	add_executable( DrumsOnKeyboard DrumsOnKeyboard.cpp )
-	target_link_libraries( DrumsOnKeyboard ${VISTA_USE_PACKAGE_LIBRARIES} )
+	install (TARGETS RainyDay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif ()
 
-	vista_configure_app( DrumsOnKeyboard )
-	vista_install( DrumsOnKeyboard )
-	vista_create_default_info_file( DrumsOnKeyboard )
+add_executable (Tests Tests.cpp)
+target_link_libraries (Tests PUBLIC ITASampler::ITASampler ITADataSources::ITADataSources)
 
-	set_property( TARGET DrumsOnKeyboard PROPERTY FOLDER "ITACoreLibs/Tests/ITASampler" )
-endif( )
+set_property (TARGET Tests PROPERTY FOLDER "Tests/ITASampler")
+set_property (TARGET Tests PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
-if( VOPENDAFF_FOUND AND VASIO_FOUND )
-	add_executable( RainyDay RainyDay.cpp )
-	target_link_libraries( RainyDay ${VISTA_USE_PACKAGE_LIBRARIES} )
-
-	vista_configure_app( RainyDay )
-	vista_install( RainyDay )
-	vista_create_default_info_file( RainyDay )
-
-	set_property( TARGET RainyDay PROPERTY FOLDER "ITACoreLibs/Tests/ITASampler" )
-endif( )
-
-add_executable( Tests Tests.cpp )
-target_link_libraries( Tests ${VISTA_USE_PACKAGE_LIBRARIES} )
-
-vista_configure_app( Tests )
-vista_install( Tests )
-vista_create_default_info_file( Tests )
-
-set_property( TARGET Tests PROPERTY FOLDER "ITACoreLibs/Tests/ITASampler" )
+install (TARGETS Tests RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

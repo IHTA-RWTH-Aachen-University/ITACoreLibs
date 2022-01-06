@@ -21,9 +21,10 @@
 static int iGlobalPlaybackIDCounter = 1;
 static ITACriticalSection csGlobalPlaybackIDCounter;
 
-int generatePlaybackID() {
-	csGlobalPlaybackIDCounter.enter();
+int generatePlaybackID( )
+{
+	csGlobalPlaybackIDCounter.enter( );
 	int iResult = iGlobalPlaybackIDCounter++;
-	csGlobalPlaybackIDCounter.leave();
+	csGlobalPlaybackIDCounter.leave( );
 	return iResult;
 }

@@ -19,14 +19,14 @@
 #ifndef INCLUDE_WATCHER_ITA_SAMPLER_DEFINITIONS
 #define INCLUDE_WATCHER_ITA_SAMPLER_DEFINITIONS
 
-#if ( defined WIN32 ) && !( defined ITA_SAMPLER_STATIC )
- #ifdef ITA_SAMPLER_EXPORT
-  #define ITA_SAMPLER_API __declspec( dllexport )
- #else
-  #define ITA_SAMPLER_API __declspec( dllimport )
- #endif
+#if( defined WIN32 ) && !( defined ITA_SAMPLER_STATIC )
+#	ifdef ITA_SAMPLER_EXPORT
+#		define ITA_SAMPLER_API __declspec( dllexport )
+#	else
+#		define ITA_SAMPLER_API __declspec( dllimport )
+#	endif
 #else
- #define ITA_SAMPLER_API
+#	define ITA_SAMPLER_API
 #endif
 
 #endif // INCLUDE_WATCHER_ITA_SAMPLER_DEFINITIONS
