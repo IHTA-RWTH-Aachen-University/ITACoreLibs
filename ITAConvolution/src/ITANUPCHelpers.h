@@ -1,6 +1,7 @@
 #ifndef __HELPERS_H__
 #define __HELPERS_H__
 
+#include <string>
 #include <vector>
 
 /*
@@ -23,8 +24,8 @@ void show( float* ri, float* ii, unsigned int n );
 inline void cmulf( float* dest, const float* src, unsigned int n );
 
 /*
-	Hilfsfunktionen für Datei Ein- und Ausgabe
-	*/
+    Hilfsfunktionen für Datei Ein- und Ausgabe
+    */
 
 // Einen unsigned int als unsigned char in einen Stream schreiben
 // (Rückgabewert: 0 -> kein Fehler, 1 sonst)
@@ -57,7 +58,7 @@ void TRACE_BUFFER( char* name, float* src, unsigned int count, unsigned int digi
 void TRACE_BUFFER( char* name, double* src, unsigned int count, unsigned int digits = 3 );
 
 // Felder eines float-Arrays von komplexen Zahlen auf der Konsole ausgeben (dim = Anzahl der komplexen Koeff.)
-//void TRACE_BUFFER_COMPLEX(char* name, float* src, unsigned int dim, unsigned int digits=3);
+// void TRACE_BUFFER_COMPLEX(char* name, float* src, unsigned int dim, unsigned int digits=3);
 
 
 #endif

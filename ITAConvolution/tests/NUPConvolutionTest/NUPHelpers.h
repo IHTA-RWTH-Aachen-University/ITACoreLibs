@@ -5,7 +5,7 @@
 
 // Ein float-Array aus einer Audiodatei laden
 // (Erzeugt Array und setzt Parameter via Call-by-Reference)
-float* load( char* pszFilename, float*& pfData, unsigned int &uiLength );
+float* load( char* pszFilename, float*& pfData, unsigned int& uiLength );
 
 // Ein float-Array in eine Audiodatei schreiben
 float* store( char* pszFilename, float* pfData, unsigned int uiLength );
@@ -21,8 +21,8 @@ void show( float* ri, float* ii, unsigned int n );
 inline void cmulf( float* dest, const float* src, unsigned int n );
 
 /*
-	Hilfsfunktionen für Datei Ein- und Ausgabe
-	*/
+    Hilfsfunktionen für Datei Ein- und Ausgabe
+    */
 
 // Einen unsigned int als unsigned char in einen Stream schreiben
 // (Rückgabewert: 0 -> kein Fehler, 1 sonst)

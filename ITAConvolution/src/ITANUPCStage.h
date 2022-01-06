@@ -20,12 +20,12 @@ class Task;
 //#define STAGE_RECORD_OUTPUT
 
 /*
-	TODO-Liste:
+    TODO-Liste:
 
-	- _pfTemp wird einmal erzeugt und passt sich der Überblendlänge nicht an.
-	Dadurch steigt der Speicherplatzbedarf!
+    - _pfTemp wird einmal erzeugt und passt sich der Überblendlänge nicht an.
+    Dadurch steigt der Speicherplatzbedarf!
 
-	*/
+    */
 
 // Konstante für unbegrenzte Zeiten
 const int64_t INFINITE_TIME = INT64_MAX; // <- größter int64_t Wert
@@ -62,24 +62,24 @@ public:
 	enum
 	{
 		TASK_CALCULATION_COMPLETED = 0,
-		TASK_QUANTUM_EXCEEDED = 1,
-		TASK_DEADLINE_EXCEEDED = 2
+		TASK_QUANTUM_EXCEEDED      = 1,
+		TASK_DEADLINE_EXCEEDED     = 2
 	};
 
-	const CUPartition* m_pPartition;	// Uniforme Zerlegung
-	const int& iPartLength;			// Teillänge    [# Filterkoeffizienten]
-	const int& iMultiplicity;		// Vielfachheit [# Filterteile]
+	const CUPartition* m_pPartition; // Uniforme Zerlegung
+	const int& iPartLength;          // Teillänge    [# Filterkoeffizienten]
+	const int& iMultiplicity;        // Vielfachheit [# Filterteile]
 
-	float* pfLeftOutput;			// Ausgabepuffer (Zeitbereich)
+	float* pfLeftOutput; // Ausgabepuffer (Zeitbereich)
 	float* pfRightOutput;
 
-	std::string sTag;					// DEBUG: Hilfstag
+	std::string sTag; // DEBUG: Hilfstag
 
-	//ITANUFilterComponentImpl* pFC;		// Benutzte Filterkomponente
+	// ITANUFilterComponentImpl* pFC;		// Benutzte Filterkomponente
 	// (Wird von aussen neu gesetzt mit Mutex)
 
-	ITAAtomicInt iCrossfadeLength;		// Länge der Überblendung
-	ITAAtomicInt iCrossfadeFunc;		// Überblendfunktion
+	ITAAtomicInt iCrossfadeLength; // Länge der Überblendung
+	ITAAtomicInt iCrossfadeFunc;   // Überblendfunktion
 
 	ITAStopWatch swSingleFFT, swSingleConvolution, swSingleIFFT, swCompleteIFFT;
 	// ITAStopWatch swIFFT, swConvolution, swMix, swTotal;
@@ -89,19 +89,19 @@ public:
 	CStage( const CUPartition* pPartition );
 
 	// Destruktor
-	~CStage();
+	~CStage( );
 
 	// Stufe zurücksetzen
-	void Reset();
+	void Reset( );
 
 	// ID des aktuellen Task zurückgeben (0 falls kein Task)
-	Task* GetCurrentTask() const;
+	Task* GetCurrentTask( ) const;
 
 	// Nächste Filterkomponente zuweisen
 	void ExchangeFilter( CUFilter* pFilter );
 
 	// Geschätzte Mindestberechnungsdauer eines neuen Task in Sekunden zurückgeben
-	double EstimatedInitalQuantum();
+	double EstimatedInitalQuantum( );
 
 	// Einen Task berechnen bzw. dessen Berechnung fortsetzen
 	// (Rückgabewert: true, falls Task gerechnet,
@@ -112,19 +112,19 @@ public:
 	class CSequencePointer
 	{
 	public:
-		int iMain;	// Punkt im Ablauf der gesamten Berechnung ("compute")
-		int iCDI;	// Punkt im Ablauf Convolve/Downmix/IFFT
+		int iMain; // Punkt im Ablauf der gesamten Berechnung ("compute")
+		int iCDI;  // Punkt im Ablauf Convolve/Downmix/IFFT
 
-		enum 
+		enum
 		{
-			PREPARE = 0,		// FFT der Eingabedaten durchgeführen
+			PREPARE = 0, // FFT der Eingabedaten durchgeführen
 
 			// 1. Berechnungspfad: Kein Austausch der IR
 			PATH1 = 10,
 
 			// 2. Berechnungspfad: IR-Austausch: Neue IR != 0, Alte IR = 0
 			PATH2_LOAD = 20,
-			PATH2_CDI = 21,
+			PATH2_CDI  = 21,
 
 			// 3. Berechnungspfad: IR-Austausch: Neue IR = 0, Alte IR != 0
 			PATH3 = 30,
@@ -133,35 +133,31 @@ public:
 			PATH4_CDI_OLD = 40,
 			PATH4_CDI_NEW = 41,
 
-			COMPLETED = 100	// Berechnung abgeschlossen
+			COMPLETED = 100 // Berechnung abgeschlossen
 		};
 
 		static const int CDI_COMPLETED = INT_MAX;
 
-		inline CSequencePointer()
-			: iMain( PREPARE )
-			, iCDI( 0 )
-		{
-		};
+		inline CSequencePointer( ) : iMain( PREPARE ), iCDI( 0 ) { };
 	};
 
 private:
-	CUFilter* pCurFilter; // Aktuelles Filter
-	CUFilter* pNewFilter; // Neues Filter
-	tbb::concurrent_queue< CUFilter* > qNewFilters; // Queue für die neu zugewiesene Filter [lock-free]
+	CUFilter* pCurFilter;                         // Aktuelles Filter
+	CUFilter* pNewFilter;                         // Neues Filter
+	tbb::concurrent_queue<CUFilter*> qNewFilters; // Queue für die neu zugewiesene Filter [lock-free]
 
-	int nDFTCoeffs;	// Anzahl der symmetrischen komplex-konjugierten DFT-Koeffzienten
+	int nDFTCoeffs; // Anzahl der symmetrischen komplex-konjugierten DFT-Koeffzienten
 
-	float* pfInput;			// Interner Eingabepuffer (Zeitbereich)
-	float* pfLeftTemp;		// Temporäre Puffer für die Überblendung
+	float* pfInput;    // Interner Eingabepuffer (Zeitbereich)
+	float* pfLeftTemp; // Temporäre Puffer für die Überblendung
 	float* pfRightTemp;
 
 	// Variablennamen: "_F" = Frequenzbereich
-	std::vector<float*> vpfInput_F;		// Arrays der Eingabedaten (Frequenzbereich)
-	std::vector<float*> vpfOutput_F;	// Arrays der Ausgabedaten (Frequenzbereich)
-	std::vector<float*> vpfIR_F;		// Teile der Impulsantwort (Spektralbereich)
-	std::vector<float*> vpfLeftMix_F;	// Zeiger auf alle zu mischenden spektral Daten
-	std::vector<float*> vpfRightMix_F;	// Zeiger auf alle zu mischenden spektral Daten
+	std::vector<float*> vpfInput_F;    // Arrays der Eingabedaten (Frequenzbereich)
+	std::vector<float*> vpfOutput_F;   // Arrays der Ausgabedaten (Frequenzbereich)
+	std::vector<float*> vpfIR_F;       // Teile der Impulsantwort (Spektralbereich)
+	std::vector<float*> vpfLeftMix_F;  // Zeiger auf alle zu mischenden spektral Daten
+	std::vector<float*> vpfRightMix_F; // Zeiger auf alle zu mischenden spektral Daten
 
 	// DEBUG:
 #ifdef STAGE_RECORD_OUTPUT
@@ -172,17 +168,17 @@ private:
 
 	// -= Berechnungs-interne Variablen =-----------------------------------------
 
-	// Hinweis: Diese Variablen sind im Klassen-Scope definiert, wg. der 
+	// Hinweis: Diese Variablen sind im Klassen-Scope definiert, wg. der
 	//          Unterbrechbarkeit der Berechnungsmethode calc
 
-	//bool bExchangeFilter;
+	// bool bExchangeFilter;
 
 	ITAFFT fft, ifft;
 	ITAAtomicPtr<Task> pCurTask;
 
 	// Alle Faltungen durchführen, die Ergebnisse im Spektralbereich mischen
 	// und das Misch-Ergebnis in den Zeitbereich transformieren (in pfOutput)
-	// 
+	//
 	// Deadline = 0 -> Keine Breakpoints
 	// Rückgabewerte: true   Berechnung vollständig durchgeführt
 	//                false  Abbruch durch Breakpoint
@@ -191,9 +187,9 @@ private:
 	inline int convolveDownmixIFFT( Task* pTask, bool bInterruptable, int64_t iRDTSC_EndOfQuantum, bool bDestOutput = true );
 
 	// Einmaliges Ausmessen der dominanten Rechenoperationen
-	void measure();
+	void measure( );
 
-	void printSomething();
+	void printSomething( );
 
 	// Handler: Arbeit an einem Task beenden (vollständig|unvollständig|verspätet)
 	int updateTask( int iResult );

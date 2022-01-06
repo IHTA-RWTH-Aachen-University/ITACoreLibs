@@ -1,24 +1,23 @@
-#include <ITADirectConvolution.h>
 #include "ITADirectConvolutionImpl.h"
 
-ITADirectConvolution::ITADirectConvolution() : m_pImpl( NULL )
-{
-}
+#include <ITADirectConvolution.h>
 
-ITADirectConvolution::ITADirectConvolution( const int src1length, const int src2length, const int flags )
-	: m_pImpl( NULL )
+ITADirectConvolution::ITADirectConvolution( ) : m_pImpl( NULL ) {}
+
+ITADirectConvolution::ITADirectConvolution( const int src1length, const int src2length, const int flags ) : m_pImpl( NULL )
 {
 	Plan( src1length, src2length, flags );
 }
 
-ITADirectConvolution::~ITADirectConvolution()
+ITADirectConvolution::~ITADirectConvolution( )
 {
 	delete m_pImpl;
 }
 
 void ITADirectConvolution::Plan( const int src1length, const int src2length, const int flags )
 {
-	if( m_pImpl ) {
+	if( m_pImpl )
+	{
 		delete m_pImpl;
 		m_pImpl = NULL;
 	}
@@ -26,7 +25,7 @@ void ITADirectConvolution::Plan( const int src1length, const int src2length, con
 	m_pImpl = new ITADirectConvolutionImpl( src1length, src2length, flags );
 }
 
-bool ITADirectConvolution::IsPlanned() const
+bool ITADirectConvolution::IsPlanned( ) const
 {
 	return ( m_pImpl != NULL );
 }

@@ -19,17 +19,14 @@
 #ifndef INCLUDE_WATCHER_ITA_UP_CONVOLVER
 #define INCLUDE_WATCHER_ITA_UP_CONVOLVER
 
-#include <ITAConvolutionDefinitions.h>
-
 #include <ITABaseDefinitions.h>
+#include <ITAConvolutionDefinitions.h>
 #include <ITACriticalSection.h>
-#include <ITAUncopyable.h>
-#include <vector>
 #include <ITAUPTrigger.h>
-
-#include <tbb/concurrent_queue.h>
-
+#include <ITAUncopyable.h>
 #include <atomic>
+#include <tbb/concurrent_queue.h>
+#include <vector>
 
 // Vorwürtsdeklarationen
 class ITAUPFilter;
@@ -62,12 +59,11 @@ class ITAFFT;
 class ITA_CONVOLUTION_API ITAUPConvolution : public ITAUncopyable
 {
 public:
-
 	//! Standard-Konstruktor
 	/**
 	 * Erzeugt einen Falter der seinen eigenen Filterpool betreibt
 	 */
-	ITAUPConvolution();
+	ITAUPConvolution( );
 
 	//! Initialierungs-Konstruktor
 	/**
@@ -79,7 +75,7 @@ public:
 	ITAUPConvolution( const int iBlocklength, const int iMaxFilterlength, ITAUPFilterPool* pFilterPool = NULL );
 
 	//! Destruktor
-	virtual ~ITAUPConvolution();
+	virtual ~ITAUPConvolution( );
 
 	//! Initialisieren
 	/**
@@ -91,31 +87,31 @@ public:
 	void Init( const int iBlocklength, const int iFilterLength );
 
 	//! Blocklänge zurückgeben
-	int GetBlocklength() const;
+	int GetBlocklength( ) const;
 
 	//! Maximale Filterlänge [Anzahl Filterkoeffizienten] zurückgeben
-	int GetMaxFilterlength() const;
+	int GetMaxFilterlength( ) const;
 
 	//! Trigger für den Filteraustausch zurückgeben (NULL falls keiner zugeordnet)
-	const ITAUPTrigger* GetFilterExchangeTrigger() const;
+	const ITAUPTrigger* GetFilterExchangeTrigger( ) const;
 
 	//! Trigger für den Filteraustausch setzen
 	void SetFilterExchangeTrigger( const ITAUPTrigger* pTrigger );
 
 	//! Filteraustausch-Modus zurückgeben
-	int GetFilterExchangeFadingFunction();
+	int GetFilterExchangeFadingFunction( );
 
 	//! Filteraustausch-Modus setzen
 	void SetFilterExchangeFadingFunction( const int iMode );
 
 	//! überblendlänge [Samples] des Filteraustauschs zurückgeben
-	int GetFilterCrossfadeLength();
+	int GetFilterCrossfadeLength( );
 
 	//! überblendlänge [Samples] für den Filteraustausch setzen
 	void SetFilterCrossfadeLength( const int iLength );
 
 	//! Verstärkung zurückgeben
-	float GetGain() const;
+	float GetGain( ) const;
 
 	//! Verstärkung setzen
 	// Hinweis: Falls bSetImmediately==true gesetzt, wird die Verstärkung nicht
@@ -123,7 +119,7 @@ public:
 	void SetGain( const float fGain, const bool bSetImmediately = false );
 
 	//! Filterpool zurückgeben
-	ITAUPFilterPool* GetFilterPool() const;
+	ITAUPFilterPool* GetFilterPool( ) const;
 
 	//! Filterpool setzen
 	/**
@@ -132,7 +128,7 @@ public:
 	void SetFilterPool( ITAUPFilterPool* pFilterPool );
 
 	//! Freies Filter anfordern
-	ITAUPFilter* RequestFilter();
+	ITAUPFilter* RequestFilter( );
 
 	//! Filter wieder zur anderweitigen Benutzung freigeben
 	void ReleaseFilter( ITAUPFilter* pFilter );
@@ -141,7 +137,7 @@ public:
 	/**
 	 * Das aktive Filter ist jenes, welches der Falter momentan benutzt.
 	 */
-	ITAUPFilter* GetActiveFilter();
+	ITAUPFilter* GetActiveFilter( );
 
 	//! Filter austauschen
 	/**
@@ -150,7 +146,7 @@ public:
 	void ExchangeFilter( ITAUPFilter* pNewFilter, const int iExchangeMode = ITABase::FadingFunction::COSINE_SQUARE, const int iCrossfadeLength = -1 );
 
 	//! Löscht alle internen Samplepuffer
-	void clear();
+	void clear( );
 
 	//! Faltungsmethode
 	/**
@@ -177,7 +173,8 @@ public:
 	 * \param iOutputMode   Ausgabemodus (überschreiben oder Einmischen)
 	 */
 
-	void Process( const float* pfInputData, const int iInputLength, float* pfOutputData, const int iOutputLength, const int iOutputMode = ITABase::MixingMethod::OVERWRITE );
+	void Process( const float* pfInputData, const int iInputLength, float* pfOutputData, const int iOutputLength,
+	              const int iOutputMode = ITABase::MixingMethod::OVERWRITE );
 
 private:
 	typedef struct
@@ -190,26 +187,26 @@ private:
 	int m_iBlocklength;
 	int m_iMaxFilterlength;
 
-	std::atomic< int > m_iExchangeFadingFunction;				// Austauschmodus
-	std::atomic< int > m_iCrossfadeLength;			// überblendlänge
-	std::atomic< float > m_fCurrentGain;				// Aktuelle Verstärkung
-	std::atomic< float > m_fNewGain;					// Gewünschte Verstärkung
-	std::atomic< ITAUPFilter* > m_pCurrentFilter;	// Aktives Filter
-	tbb::strict_ppl::concurrent_queue<FilterUpdate> m_qExchangeFilters;	// Queue: Nächste Filter zum Austausch
+	std::atomic<int> m_iExchangeFadingFunction;             // Austauschmodus
+	std::atomic<int> m_iCrossfadeLength;                    // überblendlänge
+	std::atomic<float> m_fCurrentGain;                      // Aktuelle Verstärkung
+	std::atomic<float> m_fNewGain;                          // Gewünschte Verstärkung
+	std::atomic<ITAUPFilter*> m_pCurrentFilter;             // Aktives Filter
+	tbb::concurrent_queue<FilterUpdate> m_qExchangeFilters; // Queue: Nächste Filter zum Austausch
 
-	float *m_pfTimeInputBuffer;					// Eingangspuffer (Zeitbereich)
-	float *m_pfTimeOutputBuffer1;				// Ausgangspuffer (Zeitbereich)
-	float *m_pfTimeOutputBuffer2;				// Ausgangspuffer (Zeitbereich)
-	float *m_pfFreqAuxBuffer;					// Hilfspuffer (Frequenz-bereich)
-	float *m_pfFreqMixdownBuffer;				// Mischpuffer (Frequenz-bereich)
-	int m_iFreqCoeffs;							// Anzahl DFT-Koeffizienten (Symetrien eingerechnet)
-	std::vector< float* > m_vpfFreqDelayLine;		// Frequency-domain delay line (FDL)
-	ITAFFT *m_pFFT, *m_pIFFT;					// FFT, IFFT der Daten
-	ITACriticalSection m_csPool;				// Exklusiver Zugriff auf den Filterpool
+	float* m_pfTimeInputBuffer;             // Eingangspuffer (Zeitbereich)
+	float* m_pfTimeOutputBuffer1;           // Ausgangspuffer (Zeitbereich)
+	float* m_pfTimeOutputBuffer2;           // Ausgangspuffer (Zeitbereich)
+	float* m_pfFreqAuxBuffer;               // Hilfspuffer (Frequenz-bereich)
+	float* m_pfFreqMixdownBuffer;           // Mischpuffer (Frequenz-bereich)
+	int m_iFreqCoeffs;                      // Anzahl DFT-Koeffizienten (Symetrien eingerechnet)
+	std::vector<float*> m_vpfFreqDelayLine; // Frequency-domain delay line (FDL)
+	ITAFFT *m_pFFT, *m_pIFFT;               // FFT, IFFT der Daten
+	ITACriticalSection m_csPool;            // Exklusiver Zugriff auf den Filterpool
 
-	ITAUPFilterPool* m_pCurrentPool;			// Gesetzer Filterpool
-	ITAUPFilterPool* m_pOwnPool;				// Falter-eigener Filterpool
-	ITAUPTriggerWatch m_oTriggerWatch;			// TriggerWatch für den Filteraustausch
+	ITAUPFilterPool* m_pCurrentPool;   // Gesetzer Filterpool
+	ITAUPFilterPool* m_pOwnPool;       // Falter-eigener Filterpool
+	ITAUPTriggerWatch m_oTriggerWatch; // TriggerWatch für den Filteraustausch
 
 
 	void CopyOutputApplyGain1( float* pfDest, const float* pfSrc, const int iNumSamples, const int iOutputMode );

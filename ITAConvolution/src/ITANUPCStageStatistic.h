@@ -24,18 +24,20 @@ public:
 	// Interruptions = Anzahl der Unterbrechungen der Tasks
 	ITATimeseriesAnalyzer<int> aInterruptions;
 
-	StageStatistic() { reset(); }
+	StageStatistic( ) { reset( ); }
 
 	// Statistik zurücksetzen
-	void reset() {
+	void reset( )
+	{
 		nDropouts = 0;
-		aExecutionDeadtime.reset();
-		aExecutionTime.reset();
-		aInterruptions.reset();
+		aExecutionDeadtime.reset( );
+		aExecutionTime.reset( );
+		aInterruptions.reset( );
 	}
 
 	// Einen Task behandeln
-	void handleTask( const Task& task, int iStatus ) {
+	void handleTask( const Task& task, int iStatus )
+	{
 		aExecutionDeadtime.handle( toSeconds( task.iRDTSCStart - task.iRDTSCCreation ) );
 
 		if( iStatus == CStage::TASK_DEADLINE_EXCEEDED )

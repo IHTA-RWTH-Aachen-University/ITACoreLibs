@@ -20,7 +20,6 @@
 #define INCLUDE_WATCHER_DSMBC_FILTER_POOL
 
 #include <ITAConvolutionDefinitions.h>
-
 #include <ITACriticalSection.h>
 #include <ITAFFT.h>
 #include <list>
@@ -52,25 +51,25 @@ public:
 	/**
 	 * Hinweis: Das Objekt kann nur freigegeben werden, wenn es nicht mehr benutzt wird!
 	 */
-	virtual ~ITAUPFilterPool();
+	virtual ~ITAUPFilterPool( );
 
 	//! Blocklänge zurückgeben
-	int GetBlocklength() const;
+	int GetBlocklength( ) const;
 
 	//! Maximale Filterlänge [Anzahl Filterkoeffizienten] zurückgeben
-	int GetMaxFilterlength() const;
+	int GetMaxFilterlength( ) const;
 
 	//! Anzahl freier Filter zurückgeben
-	int GetNumFreeFilters() const;
+	int GetNumFreeFilters( ) const;
 
 	//! Anzahl freier Filter zurückgeben
-	int GetNumUsedFilters() const;
+	int GetNumUsedFilters( ) const;
 
 	//! Anzahl freier Filter zurückgeben
-	int GetNumTotalFilters() const;
+	int GetNumTotalFilters( ) const;
 
 	//! Freies Filter anfordern
-	ITAUPFilter* RequestFilter();
+	ITAUPFilter* RequestFilter( );
 
 	//! Filter wieder zur anderweitigen Benutzung freigeben
 	/**
@@ -83,10 +82,10 @@ public:
 private:
 	int m_iBlocklength;
 	int m_iMaxFilterLength;
-	std::list<ITAUPFilter*> m_lpFreeFilters;		// Unbenutzte (freie) Filter im Pool
-	std::list<ITAUPFilter*> m_lpUsedFilters;		// Benutzte Filter im Pool
-	std::list<ITAUPFilter*> m_lpAutoFilters;		// Filter welche nicht mehr seitens den Benutzers gebraucht werden, aber noch in einem Falter benutzt werden
-	ITACriticalSection m_csFilters;					// Exklusiver Zugriff auf die Listen
+	std::list<ITAUPFilter*> m_lpFreeFilters; // Unbenutzte (freie) Filter im Pool
+	std::list<ITAUPFilter*> m_lpUsedFilters; // Benutzte Filter im Pool
+	std::list<ITAUPFilter*> m_lpAutoFilters; // Filter welche nicht mehr seitens den Benutzers gebraucht werden, aber noch in einem Falter benutzt werden
+	ITACriticalSection m_csFilters;          // Exklusiver Zugriff auf die Listen
 };
 
 #endif // INCLUDE_WATCHER_DSMBC_FILTER_POOL

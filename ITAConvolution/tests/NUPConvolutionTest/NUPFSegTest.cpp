@@ -1,7 +1,7 @@
-#include "../../src/ITANUPCFilterSegmentation.h"
 #include "../../src/ITANUPCFilterSegmentation.cpp"
-#include <ITAException.h>
+#include "../../src/ITANUPCFilterSegmentation.h"
 
+#include <ITAException.h>
 #include <stdio.h>
 
 using namespace std;
@@ -20,21 +20,20 @@ int main( int argc, char** )
 		fs.push_back( fseg_make( 16384, 7 ) );
 		fsc.addSegmentation( fs, 44100 );
 
-		fs.clear();
+		fs.clear( );
 		fs.push_back( fseg_make( 128, 2 ) );
 		fs.push_back( fseg_make( 256, 1 ) );
 		fs.push_back( fseg_make( 512, 11 ) );
 		fsc.addSegmentation( fs, 48000 );
 
-		printf( fsc.toString().c_str() );
+		printf( fsc.toString( ).c_str( ) );
 
 		// Try to save it
 		fsc.store( "NUPFSegTest_FilterSegmentation.fsc" );
 
 		// Try to reload it
 		FSegCollection fsc2( "test.fsc" );
-		printf( fsc.toString().c_str() );
-
+		printf( fsc.toString( ).c_str( ) );
 	}
 	catch( ITAException& e )
 	{
