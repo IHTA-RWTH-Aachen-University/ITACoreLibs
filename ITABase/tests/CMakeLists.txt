@@ -128,7 +128,7 @@ endif ()
 # ######################################################################################################################
 
 add_executable (NumericUtilsTest NumericUtilsTest.cpp)
-target_link_libraries (NumericUtilsTest PUBLIC ITABase::ITABase)
+target_link_libraries (NumericUtilsTest PUBLIC ITABase::ITABase Eigen3::Eigen)
 
 set_property (TARGET NumericUtilsTest PROPERTY FOLDER "Tests/ITABase")
 set_property (TARGET NumericUtilsTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})

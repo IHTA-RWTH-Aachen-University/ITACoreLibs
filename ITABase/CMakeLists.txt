@@ -55,7 +55,7 @@ add_subdirectory ("src")
 # Linking
 target_link_libraries (
 	${PROJECT_NAME}
-	PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline Eigen3::Eigen
+	PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline
 	PUBLIC vista::vista_base vista::vista_tools
 )
 
