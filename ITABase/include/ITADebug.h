@@ -21,7 +21,7 @@
 
 #include <ITABaseDefinitions.h>
 
-void ITA_BASE_API DEBUG_PRINTF(const char* format, ... );
+void ITA_BASE_API DEBUG_PRINTF( const char* format, ... );
 
 // Setzt den Namen eines Thread, welcher in der VisualStudio Thread-Liste angezeigt wird
 void ITA_BASE_API SetThreadName( long lThreadID, const char* szThreadName );

@@ -41,7 +41,7 @@
  *          Trotzdem darf die Anzahl Felder im Ausgangssignal geringer sein.
  *          In diesem Falle wird das Faltungsergebnis gekürzt.
  */
-void ITA_BASE_API conv( const float *A, int M, const float *B, int N, float* C, int K );
-void ITA_BASE_API conv( const double *A, int M, const double *B, int N, double* C, int K );
+void ITA_BASE_API conv( const float *A, int M, const float *B, int N, float *C, int K );
+void ITA_BASE_API conv( const double *A, int M, const double *B, int N, double *C, int K );
 
 #endif // INCLUDE_WATCHER_ITA_SIMPLE_CONVOLUTION

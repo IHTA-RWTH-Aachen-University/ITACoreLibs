@@ -1,10 +1,9 @@
 #include <ITASimpleConvolution.h>
-
 #include <algorithm>
 
 // @todo jst: move to ITADSP
 
-void conv( const float *A, int M, const float *B, int N, float* C, int K )
+void conv( const float* A, int M, const float* B, int N, float* C, int K )
 {
 	// TODO: Mehr Geschwindigkeit durch Vektorisierung?!
 
@@ -22,31 +21,31 @@ void conv( const float *A, int M, const float *B, int N, float* C, int K )
 
 	if( M >= N )
 	{
-		X = A;
+		X  = A;
 		nx = M;
-		Y = B;
+		Y  = B;
 		ny = N;
 	}
 	else
 	{
-		X = B;
+		X  = B;
 		nx = N;
-		Y = A;
+		Y  = A;
 		ny = M;
 	}
 
 	// �u�ere Schleife �ber die Ausgangssamples
 	for( int n = 0; n < std::min( nx + ny - 1, K ); n++ )
 	{
-		C[ n ] = 0;
+		C[n] = 0;
 
 		// Inner Schleife �ber die Filterkoeffizienten der Impulsantwort
 		for( int k = std::max( 0, n + 1 - ny ); k < std::min( nx, n + 1 ); k++ )
-			C[ n ] += X[ k ] * Y[ n - k ];
+			C[n] += X[k] * Y[n - k];
 	}
 }
 
-void conv( const double *A, int M, const double *B, int N, double* C, int K )
+void conv( const double* A, int M, const double* B, int N, double* C, int K )
 {
 	// TODO: Mehr Geschwindigkeit durch Vektorisierung?!
 
@@ -64,26 +63,26 @@ void conv( const double *A, int M, const double *B, int N, double* C, int K )
 
 	if( M >= N )
 	{
-		X = A;
+		X  = A;
 		nx = M;
-		Y = B;
+		Y  = B;
 		ny = N;
 	}
 	else
 	{
-		X = B;
+		X  = B;
 		nx = N;
-		Y = A;
+		Y  = A;
 		ny = M;
 	}
 
 	// �u�ere Schleife �ber die Ausgangssamples
 	for( int n = 0; n < std::min( nx + ny - 1, K ); n++ )
 	{
-		C[ n ] = 0;
+		C[n] = 0;
 
 		// Inner Schleife �ber die Filterkoeffizienten der Impulsantwort
 		for( int k = std::max( 0, n + 1 - ny ); k < std::min( nx, n + 1 ); k++ )
-			C[ n ] += X[ k ] * Y[ n - k ];
+			C[n] += X[k] * Y[n - k];
 	}
 }

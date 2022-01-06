@@ -1,20 +1,20 @@
 /*
-* ----------------------------------------------------------------
-*
-*		ITA core libs
-*		(c) Copyright Institute of Technical Acoustics (ITA)
-*		RWTH Aachen University, Germany, 2015-2021
-*
-* ----------------------------------------------------------------
-*				    ____  __________  _______
-*				   //  / //__   ___/ //  _   |
-*				  //  /    //  /    //  /_|  |
-*				 //  /    //  /    //  ___   |
-*				//__/    //__/    //__/   |__|
-*
-* ----------------------------------------------------------------
-*
-*/
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2021
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
 
 #ifndef INCLUDE_WATCHER_ITA_CRITICALSECTION
 #define INCLUDE_WATCHER_ITA_CRITICALSECTION
@@ -42,24 +42,24 @@ class ITA_BASE_API ITACriticalSection : public ITAUncopyable
 {
 public:
 	//! Standardkonstruktor
-	ITACriticalSection();
+	ITACriticalSection( );
 
 	//! Kopierkonstruktor
 	ITACriticalSection( const ITACriticalSection& cs );
 
 	//! Destruktor
-	virtual ~ITACriticalSection();
+	virtual ~ITACriticalSection( );
 
 	//! Versucht in den kritischen Bereich einzutreten ohne zu blocken
 	/**
-	  * Ist ein Eintritt möglich, wird der Bereich betreten und der
-	  * Besitz übernommen (lock).
-	  *
-	  * \return True, wenn eintritt möglich war, false sonst
-	  */
-	virtual bool tryenter() const;
-	virtual void enter() const;
-	virtual void leave() const;
+	 * Ist ein Eintritt möglich, wird der Bereich betreten und der
+	 * Besitz übernommen (lock).
+	 *
+	 * \return True, wenn eintritt möglich war, false sonst
+	 */
+	virtual bool tryenter( ) const;
+	virtual void enter( ) const;
+	virtual void leave( ) const;
 
 	ITACriticalSection& operator=( const ITACriticalSection& rhs );
 
@@ -72,17 +72,10 @@ class ITA_BASE_API ITACriticalSectionLock
 {
 public:
 	//! Konstruktor. Betritt den kritischen Bereich.
-	inline ITACriticalSectionLock( const ITACriticalSection& cs )
-		: m_cs( cs )
-	{
-		m_cs.enter();
-	};
+	inline ITACriticalSectionLock( const ITACriticalSection& cs ) : m_cs( cs ) { m_cs.enter( ); };
 
 	//! Destruktor. Verlässt den kritischen Bereich.
-	~ITACriticalSectionLock()
-	{
-		m_cs.leave();
-	};
+	~ITACriticalSectionLock( ) { m_cs.leave( ); };
 
 private:
 	const ITACriticalSection& m_cs;
@@ -91,4 +84,3 @@ private:
 };
 
 #endif // INCLUDE_WATCHER_ITA_CRITICALSECTION
-

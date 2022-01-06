@@ -1,22 +1,15 @@
 ﻿#include <ITABase/ITAProgress.h>
 
-ITABase::IProgressHandler::IProgressHandler( std::string sName /*= "unnamed" */ )
-	: m_sName( sName )
-{
+ITABase::IProgressHandler::IProgressHandler( std::string sName /*= "unnamed" */ ) : m_sName( sName ) {}
 
-}
-
-ITABase::IProgressHandler::~IProgressHandler()
-{
-
-}
+ITABase::IProgressHandler::~IProgressHandler( ) {}
 
 void ITABase::IProgressHandler::SetName( const std::string& sName )
 {
 	m_sName = sName;
 }
 
-std::string ITABase::IProgressHandler::GetName() const
+std::string ITABase::IProgressHandler::GetName( ) const
 {
 	return m_sName;
 }
@@ -26,7 +19,7 @@ void ITABase::IProgressHandler::SetSection( const std::string& sSection )
 	m_sSection = sSection;
 }
 
-std::string ITABase::IProgressHandler::GetSection() const
+std::string ITABase::IProgressHandler::GetSection( ) const
 {
 	return m_sSection;
 }
@@ -36,7 +29,7 @@ void ITABase::IProgressHandler::SetItem( const std::string& sItem )
 	m_sItem = sItem;
 }
 
-std::string ITABase::IProgressHandler::GetItem() const
+std::string ITABase::IProgressHandler::GetItem( ) const
 {
 	return m_sItem;
 }

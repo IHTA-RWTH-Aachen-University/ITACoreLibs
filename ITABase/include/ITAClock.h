@@ -20,12 +20,11 @@
 #define INCLUDE_WATCHER_ITA_CLOCK
 
 #include <ITABaseDefinitions.h>
-
 #include <string>
 
 /**
  * Diese abstrakte Klasse definiert die Schnittstelle für Zeitgeber
- * welche zur (hochgenauen) Zeitmessung eingesetzt werden können. 
+ * welche zur (hochgenauen) Zeitmessung eingesetzt werden können.
  * Anwendung des Zeitgebers ist das (hochgenaue) Messen von Zeitintervallen.
  * Ein Zeitgeber gibt die Zeit in Sekunden aus. Diese Zeit hat nicht
  * zunächst keine Bezugszeit. Die Semantik des Zahlenwertes (Sekunden)
@@ -51,16 +50,16 @@
 class ITA_BASE_API ITAClock
 {
 public:
-	virtual ~ITAClock() {};
+	virtual ~ITAClock( ) { };
 
 	//! Standard Zeitgeber zurückgeben
-	static ITAClock* getDefaultClock();
+	static ITAClock* getDefaultClock( );
 
 	//! Name zurückgeben
 	/**
 	 * Gibt den Namen des Zeitmessers zurück (z.B. Windows Performance Counters, Posix Real-time Clock)
 	 */
-	virtual std::string getName() const=0;
+	virtual std::string getName( ) const = 0;
 
 	//! Auflösung zurückgeben
 	/**
@@ -68,7 +67,7 @@ public:
 	 * in Sekunden zurück. In der Interpretation von Zeitzählern, entspricht die
 	 * Auflösung der Periodendauer eines Zählerschrittes (timerticks).
 	 */
-	virtual double getResolution() const=0;
+	virtual double getResolution( ) const = 0;
 
 	//! Frequenz zurückgeben
 	/**
@@ -76,13 +75,13 @@ public:
 	 * In der Interpretation von Zeitzählern, entspricht die Frequenz der
 	 * Anzahl der Zählerschritte (timerticks) pro Sekunde.
 	 */
-	virtual double getFrequency() const=0;
+	virtual double getFrequency( ) const = 0;
 
 	//! Aktuelle Zeit zurückgeben
 	/**
 	 * Gibt die aktuelle Zeit des Zeitgebers in Sekunden zurück.
 	 */
-	virtual double getTime()=0;
+	virtual double getTime( ) = 0;
 };
 
 #endif // INCLUDE_WATCHER_ITA_CLOCK

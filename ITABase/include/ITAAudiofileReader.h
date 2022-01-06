@@ -19,9 +19,8 @@
 #ifndef INCLUDE_WATCHER_ITA_AUDIOFILE_READER
 #define INCLUDE_WATCHER_ITA_AUDIOFILE_READER
 
-#include <ITABaseDefinitions.h>
 #include <ITAAudiofileCommon.h>
-
+#include <ITABaseDefinitions.h>
 #include <string>
 #include <vector>
 
@@ -34,20 +33,20 @@ public:
 	 * \note Never returns NULL but raises ITAException on error.
 	 */
 	static ITAAudiofileReader* create( const std::string& sFilePath );
-	virtual ~ITAAudiofileReader();
-	ITAAudiofileProperties getAudiofileProperties() const;
-	ITAQuantization getQuantization() const;
-	ITADomain getDomain() const;
-	int getNumberOfChannels() const;
-	double getSamplerate() const;
+	virtual ~ITAAudiofileReader( );
+	ITAAudiofileProperties getAudiofileProperties( ) const;
+	ITAQuantization getQuantization( ) const;
+	ITADomain getDomain( ) const;
+	int getNumberOfChannels( ) const;
+	double getSamplerate( ) const;
 
 	//! Returns absolute length of audio file in samples
-	int getLength() const;
+	int getLength( ) const;
 
 	//! Returns current read cursor position
-	int getCursor() const;
+	int getCursor( ) const;
 
-	std::string getComment() const;
+	std::string getComment( ) const;
 
 	//! Seek to a specified position inside audio file
 	virtual void seek( int iOffset ) = 0;
@@ -63,7 +62,7 @@ public:
 	 *
 	 * \note Im Fehlerfall löst die Methode eine Ausnahme des Typs ITAException aus
 	 */
-	std::vector< float* > read( int iLength );
+	std::vector<float*> read( int iLength );
 
 	//! Lesen in vorgegebene Zielpuffer
 	/**
@@ -83,7 +82,7 @@ public:
 	 *
 	 * \note Im Fehlerfall löst die Methode eine Ausnahme des Typs ITAException aus
 	 */
-	virtual void read( int iLength, std::vector< float* > vpfDest ) = 0;
+	virtual void read( int iLength, std::vector<float*> vpfDest ) = 0;
 
 protected:
 	ITAQuantization m_eQuantization;
@@ -102,6 +101,6 @@ ITA_BASE_API void sneakAudiofile( const std::string& sFilePath, ITAAudiofileProp
 ITA_BASE_API std::vector<float*> readAudiofile( const std::string& sFilePath, ITAAudiofileProperties& props );
 
 //! Audiodatei in Puffer laden (Puffer sind vorgegeben)
-ITA_BASE_API void readAudiofile( const std::string& sFilePath, ITAAudiofileProperties& props, std::vector< float* >& vpfData );
+ITA_BASE_API void readAudiofile( const std::string& sFilePath, ITAAudiofileProperties& props, std::vector<float*>& vpfData );
 
 #endif // INCLUDE_WATCHER_ITA_AUDIOFILE_READER

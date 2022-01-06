@@ -2,13 +2,13 @@
 
 #include "ITAException.h"
 
-ITAMutex::ITAMutex()
+ITAMutex::ITAMutex( )
 {
 	if( FAILED( hMutex = CreateMutex( NULL, FALSE, NULL ) ) )
 		ITA_EXCEPT1( UNKNOWN, "Mutex konnte nicht erzeugt werden" );
 }
 
-ITAMutex::~ITAMutex()
+ITAMutex::~ITAMutex( )
 {
 	WaitForSingleObject( hMutex, INFINITE );
 	CloseHandle( hMutex );

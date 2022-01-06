@@ -1,20 +1,20 @@
 /*
-* ----------------------------------------------------------------
-*
-*		ITA core libs
-*		(c) Copyright Institute of Technical Acoustics (ITA)
-*		RWTH Aachen University, Germany, 2015-today
-*
-* ----------------------------------------------------------------
-*				    ____  __________  _______
-*				   //  / //__   ___/ //  _   |
-*				  //  /    //  /    //  /_|  |
-*				 //  /    //  /    //  ___   |
-*				//__/    //__/    //__/   |__|
-*
-* ----------------------------------------------------------------
-*
-*/
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-today
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
 // $Id: ITAPosixRealtimeClock.h 2057 2011-10-24 20:08:48Z fwefers $
 
 #ifndef __ITA_POSIXRTC_H__
@@ -31,18 +31,19 @@
  * eine Instanz, welche mit der Methode getInstance() abgerufen werden kann.
  */
 
-class ITAPosixRealtimeClock : public ITAClock {
+class ITAPosixRealtimeClock : public ITAClock
+{
 public:
 	//! Singleton-Instanz abrufen
-	static ITAPosixRealtimeClock* getInstance();
+	static ITAPosixRealtimeClock* getInstance( );
 
-	std::string getName() const { return "POSIX real-time clock"; }
-	double getResolution() const;
-	double getFrequency() const;
-	double getTime();
+	std::string getName( ) const { return "POSIX real-time clock"; }
+	double getResolution( ) const;
+	double getFrequency( ) const;
+	double getTime( );
 
 private:
-	ITAPosixRealtimeClock();
+	ITAPosixRealtimeClock( );
 
 	static ITAPosixRealtimeClock* m_pInstance;
 	double m_dResolution;

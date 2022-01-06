@@ -1,117 +1,150 @@
-cmake_minimum_required( VERSION 2.8 )
+cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
-project( ITABaseTests )
-list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-include( VistaCommon )
+project (ITABaseTests)
 
+# ######################################################################################################################
 
-vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
+add_executable (ITAStringUtilsTest ITAStringUtilsTest.cpp)
+target_link_libraries (ITAStringUtilsTest PUBLIC ITABase::ITABase)
 
-add_executable( ITAStringUtilsTest ITAStringUtilsTest.cpp )
-target_link_libraries( ITAStringUtilsTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+set_property (TARGET ITAStringUtilsTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ITAStringUtilsTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
-vista_configure_app( ITAStringUtilsTest )
-vista_install( ITAStringUtilsTest )
-vista_create_default_info_file( ITAStringUtilsTest )
+install (TARGETS ITAStringUtilsTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-set_property( TARGET ITAStringUtilsTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+# ######################################################################################################################
 
+add_executable (ConfigUtilsTest ConfigUtilsTest.cpp)
+target_link_libraries (ConfigUtilsTest PUBLIC ITABase::ITABase)
 
-add_executable( ConfigUtilsTest ConfigUtilsTest.cpp )
-target_link_libraries( ConfigUtilsTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+set_property (TARGET ConfigUtilsTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ConfigUtilsTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
-vista_configure_app( ConfigUtilsTest )
-vista_install( ConfigUtilsTest )
-vista_create_default_info_file( ConfigUtilsTest )
+install (TARGETS ConfigUtilsTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-set_property( TARGET ConfigUtilsTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+file (
+	GENERATE
+	OUTPUT ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ConfigUtilsTest.ini
+	INPUT ${CMAKE_CURRENT_LIST_DIR}/ConfigUtilsTest.ini
+)
+install (FILES ${CMAKE_CURRENT_LIST_DIR}/ConfigUtilsTest.ini TYPE BIN)
 
-add_executable( AttenuationISO9613Test AttenuationISO9613Test.cpp )
-target_link_libraries( AttenuationISO9613Test ${VISTA_USE_PACKAGE_LIBRARIES} )
+# ######################################################################################################################
 
-vista_configure_app( AttenuationISO9613Test )
-vista_install( AttenuationISO9613Test )
-vista_create_default_info_file( AttenuationISO9613Test )
+add_executable (AttenuationISO9613Test AttenuationISO9613Test.cpp)
+target_link_libraries (AttenuationISO9613Test PUBLIC ITABase::ITABase)
 
-set_property( TARGET AttenuationISO9613Test PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+set_property (TARGET AttenuationISO9613Test PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET AttenuationISO9613Test PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
+install (TARGETS AttenuationISO9613Test RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-add_executable( ITABaseSampleBufferTest ITABaseSampleBufferTest.cpp )
-target_link_libraries( ITABaseSampleBufferTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+# ######################################################################################################################
 
-vista_configure_app( ITABaseSampleBufferTest )
-vista_install( ITABaseSampleBufferTest )
-vista_create_default_info_file( ITABaseSampleBufferTest )
+add_executable (ITABaseSampleBufferTest ITABaseSampleBufferTest.cpp)
+target_link_libraries (ITABaseSampleBufferTest PUBLIC ITABase::ITABase)
 
-set_property( TARGET ITABaseSampleBufferTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+set_property (TARGET ITABaseSampleBufferTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ITABaseSampleBufferTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
+install (TARGETS ITABaseSampleBufferTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-if( ITA_BASE_WITH_SNDFILE )
+# ######################################################################################################################
 
-	add_executable( ITABaseSampleFrameTest ITABaseSampleFrameTest.cpp )
-	target_link_libraries( ITABaseSampleFrameTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+if (ITA_BASE_WITH_SNDFILE)
 
-	vista_configure_app( ITABaseSampleFrameTest )
-	vista_install( ITABaseSampleFrameTest )
-	vista_create_default_info_file( ITABaseSampleFrameTest )
+	add_executable (ITABaseSampleFrameTest ITABaseSampleFrameTest.cpp)
+	target_link_libraries (ITABaseSampleFrameTest PUBLIC ITABase::ITABase)
 
-	set_property( TARGET ITABaseSampleFrameTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
-	
-endif( )
+	set_property (TARGET ITABaseSampleFrameTest PROPERTY FOLDER "Tests/ITABase")
+	set_property (
+		TARGET ITABaseSampleFrameTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	)
 
+	install (TARGETS ITABaseSampleFrameTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-if( ITA_BASE_WITH_SAMPLERATE )
+endif ()
 
-	add_executable( ITABaseAudioSampleTest ITABaseAudioSampleTest.cpp )
-	target_link_libraries( ITABaseAudioSampleTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+# ######################################################################################################################
 
-	vista_configure_app( ITABaseAudioSampleTest )
-	vista_install( ITABaseAudioSampleTest )
-	vista_create_default_info_file( ITABaseAudioSampleTest )
+if (ITA_BASE_WITH_SAMPLERATE)
 
-	set_property( TARGET ITABaseAudioSampleTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
-	
-endif( )
+	add_executable (ITABaseAudioSampleTest ITABaseAudioSampleTest.cpp)
+	target_link_libraries (ITABaseAudioSampleTest PUBLIC ITABase::ITABase)
 
+	set_property (TARGET ITABaseAudioSampleTest PROPERTY FOLDER "Tests/ITABase")
+	set_property (
+		TARGET ITABaseAudioSampleTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	)
 
-add_executable( ITABaseSpectrumTests ITABaseSpectrumTests.cpp )
-target_link_libraries( ITABaseSpectrumTests ${VISTA_USE_PACKAGE_LIBRARIES} )
+	install (TARGETS ITABaseAudioSampleTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-vista_configure_app( ITABaseSpectrumTests )
-vista_install( ITABaseSpectrumTests )
-vista_create_default_info_file( ITABaseSpectrumTests )
+endif ()
 
-set_property( TARGET ITABaseSpectrumTests PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+# ######################################################################################################################
 
+add_executable (ITABaseSpectrumTests ITABaseSpectrumTests.cpp)
+target_link_libraries (ITABaseSpectrumTests PUBLIC ITABase::ITABase)
 
-add_executable( SplineTest SplineTest.cpp )
-target_link_libraries( SplineTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+set_property (TARGET ITABaseSpectrumTests PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET ITABaseSpectrumTests PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
-vista_configure_app( SplineTest )
-vista_install( SplineTest )
-vista_create_default_info_file( SplineTest )
+install (TARGETS ITABaseSpectrumTests RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-set_property( TARGET SplineTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+# ######################################################################################################################
 
+add_executable (SplineTest SplineTest.cpp)
+target_link_libraries (SplineTest PUBLIC ITABase::ITABase)
 
-add_executable( NumericUtilsTest NumericUtilsTest.cpp )
-target_link_libraries( NumericUtilsTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+set_property (TARGET SplineTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET SplineTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
-vista_configure_app( NumericUtilsTest )
-vista_install( NumericUtilsTest )
-vista_create_default_info_file( NumericUtilsTest )
+install (TARGETS SplineTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-set_property( TARGET NumericUtilsTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+# ######################################################################################################################
 
+if (ITA_BASE_WITH_JSON_SUPPORT)
+	add_executable (ITABaseUtilsJSONTest ITABaseUtilsJSONTest.cpp)
+	target_link_libraries (ITABaseUtilsJSONTest PUBLIC ITABase::ITABase nlohmann_json::nlohmann_json)
 
-add_executable( TriangulationTest TriangulationTest.cpp )
-target_link_libraries( TriangulationTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+	set_property (TARGET ITABaseUtilsJSONTest PROPERTY FOLDER "Tests/ITABase")
+	set_property (TARGET ITABaseUtilsJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
-vista_configure_app( TriangulationTest )
-vista_install( TriangulationTest )
-vista_create_default_info_file( TriangulationTest )
+	install (TARGETS ITABaseUtilsJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-set_property( TARGET TriangulationTest PROPERTY FOLDER "ITACoreLibs/Tests/ITABase" )
+	# ##################################################################################################################
 
+	add_executable (ITABaseProfilerJSONTest ITABaseProfilerJSONTest.cpp)
+	target_link_libraries (ITABaseProfilerJSONTest PUBLIC ITABase::ITABase nlohmann_json::nlohmann_json)
 
-add_subdirectory( "VistaTests" )
+	set_property (TARGET ITABaseProfilerJSONTest PROPERTY FOLDER "Tests/ITABase")
+	set_property (
+		TARGET ITABaseProfilerJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	)
+
+	install (TARGETS ITABaseProfilerJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif ()
+
+# ######################################################################################################################
+
+add_executable (NumericUtilsTest NumericUtilsTest.cpp)
+target_link_libraries (NumericUtilsTest PUBLIC ITABase::ITABase)
+
+set_property (TARGET NumericUtilsTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET NumericUtilsTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+
+install (TARGETS NumericUtilsTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# ######################################################################################################################
+
+add_executable (TriangulationTest TriangulationTest.cpp)
+target_link_libraries (TriangulationTest PUBLIC ITABase::ITABase)
+
+set_property (TARGET TriangulationTest PROPERTY FOLDER "Tests/ITABase")
+set_property (TARGET TriangulationTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+
+install (TARGETS TriangulationTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# ######################################################################################################################
+
+add_subdirectory (VistaTests)

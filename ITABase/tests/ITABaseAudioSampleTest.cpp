@@ -1,6 +1,5 @@
-#include <ITAException.h>
 #include <ITAAudioSample.h>
-
+#include <ITAException.h>
 #include <iostream>
 
 using namespace std;
@@ -29,8 +28,8 @@ int main( int, char** )
 		CITAAudioSample as128kfs( 128000.0f );
 
 		as44kfs.Init( 2, 2 * 44100, 44.1e3, true );
-		as44kfs[ 0 ][ 0 ] = 1.0f;
-		as44kfs[ 0 ][ as44kfs.GetLength() - 1 ] = -1.0f;
+		as44kfs[0][0]                        = 1.0f;
+		as44kfs[0][as44kfs.GetLength( ) - 1] = -1.0f;
 
 		as48kfs.Load( as44kfs );
 		as96kfs.Load( as48kfs );

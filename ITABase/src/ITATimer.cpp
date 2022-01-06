@@ -13,8 +13,8 @@ ITATimer::ITATimer( double dDuration, bool bPeriodic )
 	InitializeCriticalSection( &m_cs );
 	m_dDuration = dDuration;
 	m_bPeriodic = bPeriodic;
-	m_bActive = false;
-	m_bDirty = false;
+	m_bActive   = false;
+	m_bDirty    = false;
 
 	m_hWaitableTimer = m_hTerminateEvent = m_hThread = 0;
 
@@ -33,11 +33,12 @@ ITATimer::ITATimer( double dDuration, bool bPeriodic )
 	SetThreadPriority( m_hThread, THREAD_PRIORITY_TIME_CRITICAL );
 }
 
-ITATimer::~ITATimer()
+ITATimer::~ITATimer( )
 {
 	EnterCriticalSection( &m_cs );
 
-	if( ( m_hTerminateEvent != 0 ) && ( m_hThread != 0 ) ) {
+	if( ( m_hTerminateEvent != 0 ) && ( m_hThread != 0 ) )
+	{
 		SetEvent( m_hTerminateEvent );
 		WaitForSingleObject( m_hThread, 2000 );
 	}
@@ -48,17 +49,17 @@ ITATimer::~ITATimer()
 	DeleteCriticalSection( &m_cs );
 }
 
-double ITATimer::getDuration() const
+double ITATimer::getDuration( ) const
 {
 	return m_dDuration;
 }
 
-bool ITATimer::isPeriodic() const
+bool ITATimer::isPeriodic( ) const
 {
 	return m_bPeriodic;
 }
 
-void ITATimer::start()
+void ITATimer::start( )
 {
 	EnterCriticalSection( &m_cs );
 	if( m_bActive )
@@ -71,7 +72,7 @@ void ITATimer::start()
 	liDueTime.QuadPart = 0;
 
 	// Dauer in 100-Nanosekunden-Intervallen
-	long lPeriod = ( long ) std::floor( m_dDuration * 1000 );
+	long lPeriod = (long)std::floor( m_dDuration * 1000 );
 
 	if( FAILED( SetWaitableTimer( m_hWaitableTimer, &liDueTime, lPeriod, NULL, NULL, FALSE ) ) )
 	{
@@ -84,7 +85,8 @@ void ITATimer::start()
 	LeaveCriticalSection( &m_cs );
 }
 
-void ITATimer::stop() {
+void ITATimer::stop( )
+{
 	EnterCriticalSection( &m_cs );
 	if( !m_bActive )
 	{
@@ -103,7 +105,7 @@ void ITATimer::stop() {
 	LeaveCriticalSection( &m_cs );
 }
 
-bool ITATimer::isActive()
+bool ITATimer::isActive( )
 {
 	EnterCriticalSection( &m_cs );
 	bool bResult = m_bActive;
@@ -119,8 +121,8 @@ void ITATimer::attach( ITATimerEventHandler* pHandler )
 	// Sicherstellen, das kein Handler mehr als einmal enthalten ist...
 	EnterCriticalSection( &m_cs );
 
-	std::vector<ITATimerEventHandler*>::const_iterator cit = std::find( m_vHandlers.begin(), m_vHandlers.end(), pHandler );
-	if( cit == m_vHandlers.end() )
+	std::vector<ITATimerEventHandler*>::const_iterator cit = std::find( m_vHandlers.begin( ), m_vHandlers.end( ), pHandler );
+	if( cit == m_vHandlers.end( ) )
 	{
 		m_vHandlers.push_back( pHandler );
 		m_bDirty = true;
@@ -132,12 +134,13 @@ void ITATimer::attach( ITATimerEventHandler* pHandler )
 void ITATimer::detach( ITATimerEventHandler* pHandler )
 {
 	// Der Nullzeiger wird nie enthalten sein!
-	if( pHandler == 0 ) return;
+	if( pHandler == 0 )
+		return;
 
 	EnterCriticalSection( &m_cs );
 
-	std::vector<ITATimerEventHandler*>::iterator it = std::find( m_vHandlers.begin(), m_vHandlers.end(), pHandler );
-	if( it != m_vHandlers.end() )
+	std::vector<ITATimerEventHandler*>::iterator it = std::find( m_vHandlers.begin( ), m_vHandlers.end( ), pHandler );
+	if( it != m_vHandlers.end( ) )
 	{
 		m_vHandlers.erase( it );
 		m_bDirty = true;
@@ -154,9 +157,9 @@ void ITATimer::attach( ITATimerCallback* pCallback )
 	// Sicherstellen, das kein Handler mehr als einmal enthalten ist...
 	EnterCriticalSection( &m_cs );
 
-	std::vector<ITATimerCallback*>::const_iterator cit = std::find( m_vCallbacks.begin(), m_vCallbacks.end(), pCallback );
+	std::vector<ITATimerCallback*>::const_iterator cit = std::find( m_vCallbacks.begin( ), m_vCallbacks.end( ), pCallback );
 
-	if( cit == m_vCallbacks.end() )
+	if( cit == m_vCallbacks.end( ) )
 	{
 		m_vCallbacks.push_back( pCallback );
 		m_bDirty = true;
@@ -168,12 +171,13 @@ void ITATimer::attach( ITATimerCallback* pCallback )
 void ITATimer::detach( ITATimerCallback* pCallback )
 {
 	// Der Nullzeiger wird nie enthalten sein!
-	if( pCallback == 0 ) return;
+	if( pCallback == 0 )
+		return;
 
 	EnterCriticalSection( &m_cs );
 
-	std::vector<ITATimerCallback*>::iterator it = std::find( m_vCallbacks.begin(), m_vCallbacks.end(), pCallback );
-	if( it != m_vCallbacks.end() )
+	std::vector<ITATimerCallback*>::iterator it = std::find( m_vCallbacks.begin( ), m_vCallbacks.end( ), pCallback );
+	if( it != m_vCallbacks.end( ) )
 	{
 		m_vCallbacks.erase( it );
 		m_bDirty = true;
@@ -182,17 +186,16 @@ void ITATimer::detach( ITATimerCallback* pCallback )
 	LeaveCriticalSection( &m_cs );
 }
 
-void ITATimer::fire()
+void ITATimer::fire( )
 {
-
 	/* Idee hier: Es soll nicht über die ganze Zeit der Handler/Callback-Aufrufe
-				  die Instanz-eigene Critical Section gelockt werden. Deshalb wird
-				  mittels dirty-flag beschrieben, ob sich eine Änderung bei den
-				  Handlern/Callbacks ergeben hat. Nur im Falle einer Änderung
-				  werden die (internen) Handler-/Callback-Container mit den externen
-				  synchronisiert. So ist lock-Zeit nur auf die Abfrage der dirty-flag
-				  begrenzt.
-				  */
+	              die Instanz-eigene Critical Section gelockt werden. Deshalb wird
+	              mittels dirty-flag beschrieben, ob sich eine Änderung bei den
+	              Handlern/Callbacks ergeben hat. Nur im Falle einer Änderung
+	              werden die (internen) Handler-/Callback-Container mit den externen
+	              synchronisiert. So ist lock-Zeit nur auf die Abfrage der dirty-flag
+	              begrenzt.
+	              */
 
 	EnterCriticalSection( &m_cs );
 
@@ -206,36 +209,37 @@ void ITATimer::fire()
 	if( m_bDirty )
 	{
 		// Synchronisieren
-		m_vHandlersInternal.clear();
+		m_vHandlersInternal.clear( );
 		// TODO: Das macht Probleme... Warum?
-		//std::copy(m_vHandlers.begin(), m_vHandlers.end(), m_vHandlersInternal.begin());
-		for( size_t i = 0; i < m_vHandlers.size(); i++ )
-			m_vHandlersInternal.push_back( m_vHandlers[ i ] );
+		// std::copy(m_vHandlers.begin(), m_vHandlers.end(), m_vHandlersInternal.begin());
+		for( size_t i = 0; i < m_vHandlers.size( ); i++ )
+			m_vHandlersInternal.push_back( m_vHandlers[i] );
 
-		m_vCallbacksInternal.clear();
-		//std::copy(m_vCallbacks.begin(), m_vCallbacks.end(), m_vCallbacksInternal.begin());
-		for( size_t i = 0; i < m_vCallbacks.size(); i++ )
-			m_vCallbacksInternal.push_back( m_vCallbacks[ i ] );
+		m_vCallbacksInternal.clear( );
+		// std::copy(m_vCallbacks.begin(), m_vCallbacks.end(), m_vCallbacksInternal.begin());
+		for( size_t i = 0; i < m_vCallbacks.size( ); i++ )
+			m_vCallbacksInternal.push_back( m_vCallbacks[i] );
 
 		m_bDirty = false;
 	}
 
 	LeaveCriticalSection( &m_cs );
 
-	for( std::vector<ITATimerEventHandler*>::iterator it = m_vHandlersInternal.begin(); it != m_vHandlersInternal.end(); ++it )
+	for( std::vector<ITATimerEventHandler*>::iterator it = m_vHandlersInternal.begin( ); it != m_vHandlersInternal.end( ); ++it )
 		( *it )->handleTimerEvent( *this );
 
-	for( std::vector<ITATimerCallback*>::iterator it = m_vCallbacksInternal.begin(); it != m_vCallbacksInternal.end(); ++it )
+	for( std::vector<ITATimerCallback*>::iterator it = m_vCallbacksInternal.begin( ); it != m_vCallbacksInternal.end( ); ++it )
 		( *it )( *this );
 }
 
 DWORD WINAPI ITATimer::threadProc( LPVOID lpParameter )
 {
-	ITATimer* pInstance = ( ITATimer* ) lpParameter;
-	HANDLE hObjects[ 2 ] = { pInstance->m_hTerminateEvent, pInstance->m_hWaitableTimer };
+	ITATimer* pInstance = (ITATimer*)lpParameter;
+	HANDLE hObjects[2]  = { pInstance->m_hTerminateEvent, pInstance->m_hWaitableTimer };
 	do
 	{
-		if( WaitForMultipleObjects( 2, hObjects, FALSE, INFINITE ) == WAIT_OBJECT_0 ) return 0;
-		pInstance->fire();
+		if( WaitForMultipleObjects( 2, hObjects, FALSE, INFINITE ) == WAIT_OBJECT_0 )
+			return 0;
+		pInstance->fire( );
 	} while( true );
 }

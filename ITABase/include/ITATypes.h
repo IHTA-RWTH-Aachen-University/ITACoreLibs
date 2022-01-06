@@ -21,7 +21,6 @@
 
 #include <ITABaseDefinitions.h>
 #include <ITATypes.h>
-
 #include <string>
 
 //! Quantization type
@@ -53,7 +52,7 @@ ITA_BASE_API std::string toString( ITADomain eDomain );
 
 #ifdef WIN32
 // Define necessary typedef from stdint.h for Microsoft compilers before Visual C++ 2010
-#if _MSC_VER < 1600
+#	if _MSC_VER < 1600
 
 typedef __int8 int8_t;
 typedef __int16 int16_t;
@@ -65,18 +64,18 @@ typedef unsigned __int16 uint16_t;
 typedef unsigned __int32 uint32_t;
 typedef unsigned __int64 uint64_t;
 
-#else
-#include <stdint.h>
-#endif
+#	else
+#		include <stdint.h>
+#	endif
 
 #else // UNIX
 
-#include <stdint.h>
+#	include <stdint.h>
 
 #endif // WIN32 & UNIX
 
 #ifndef NULL
-#define NULL 0
+#	define NULL 0
 #endif
 
 #endif // INCLUDE_WATCHER_ITA_TYPES

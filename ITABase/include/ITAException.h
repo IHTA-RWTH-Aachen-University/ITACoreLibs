@@ -33,9 +33,9 @@ public:
 	//! Error types
 	enum
 	{
-		UNKNOWN = 1,		//!< Unspecified
-		OUT_OF_MEMORY,		//!< Out of memory
-		INVALID_PARAMETER,	//!< Invalid parameter
+		UNKNOWN = 1,       //!< Unspecified
+		OUT_OF_MEMORY,     //!< Out of memory
+		INVALID_PARAMETER, //!< Invalid parameter
 		MODAL_EXCEPTION,
 		IO_ERROR,
 		NOT_IMPLEMENTED,
@@ -48,20 +48,20 @@ public:
 	};
 
 	ITAException( int uiErrorcode = UNKNOWN, std::string sModule = "", std::string sReason = "" );
-	inline virtual ~ITAException() {};
+	inline virtual ~ITAException( ) { };
 
-	std::string ToString() const;
+	std::string ToString( ) const;
 
-	int iErrorCode;		//!< Error code
-	std::string sModule;	//!< Module name
-	std::string sReason;	//!< Versatile reason
+	int iErrorCode;      //!< Error code
+	std::string sModule; //!< Module name
+	std::string sReason; //!< Versatile reason
 };
 
 // Helper macros
-#define ITA_EXCEPT0( TYPE ) throw ITAException( ITAException::TYPE, __FUNCTION__ );
-#define ITA_EXCEPT1( TYPE, REASON ) throw ITAException( ITAException::TYPE, __FUNCTION__, REASON );
+#define ITA_EXCEPT0( TYPE )                    throw ITAException( ITAException::TYPE, __FUNCTION__ );
+#define ITA_EXCEPT1( TYPE, REASON )            throw ITAException( ITAException::TYPE, __FUNCTION__, REASON );
 #define ITA_EXCEPT_INVALID_PARAMETER( REASON ) throw ITAException( ITAException::INVALID_PARAMETER, __FUNCTION__, REASON );
-#define ITA_EXCEPT_NOT_IMPLEMENTED  throw ITAException( ITAException::NOT_IMPLEMENTED, __FUNCTION__ );
+#define ITA_EXCEPT_NOT_IMPLEMENTED             throw ITAException( ITAException::NOT_IMPLEMENTED, __FUNCTION__ );
 
 //! STL stream output operator
 ITA_BASE_API std::ostream& operator<<( std::ostream& os, const ITAException& ex );

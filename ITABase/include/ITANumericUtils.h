@@ -20,20 +20,18 @@
 #define INCLUDE_WATCHER_ITA_NUMERIC_UTILS
 
 #include <ITABaseDefinitions.h>
-
+#include <VistaBase/VistaQuaternion.h>
+#include <VistaBase/VistaTransformMatrix.h>
+#include <VistaBase/VistaVector3D.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <vector>
 
-#include <VistaBase/VistaQuaternion.h>
-#include <VistaBase/VistaTransformMatrix.h>
-#include <VistaBase/VistaVector3D.h>
-
 
 // Ein Makro für die Berechnung von Prozentsätzen (Wieviel Prozent p sind P von G?)
 // Wichtiges Feature: Behandlung des Falles G = 0. Rückgabewert in diesem Fall 0.
-#define PERCENT_OF(P, G) (G == 0 ? 0 : 100*(double) P/(double) G)
+#define PERCENT_OF( P, G ) ( G == 0 ? 0 : 100 * (double)P / (double)G )
 
 //! Zweierexponent einer natürlichen Zahl ermitteln
 /**
@@ -49,20 +47,6 @@ ITA_BASE_API bool isPow2( unsigned int x );
 //! Nächstgrößeres Zweierpotenz zurückgeben
 ITA_BASE_API unsigned int nextPow2( unsigned int x );
 
-// Rundung auf Compilern definieren die dies nicht standardmäßig mitliefern
-// not so nice!! consider namespacing this very typical function names
-
-#ifndef HAVE_ROUND
-ITA_BASE_API inline double round( double x )
-{
-	return ( x < 0 ? ceil( ( x ) -0.5 ) : floor( ( x ) +0.5 ) );
-};
-
-ITA_BASE_API inline float roundf( float x )
-{
-	return ( x < 0 ? ceil( ( x ) -0.5f ) : floor( ( x ) +0.5f ) );
-};
-#endif
 
 //! Nächstkleineres Vielfaches von mul zu einer Zahl x zurückgeben
 /**
@@ -186,9 +170,9 @@ ITA_BASE_API double ratio_to_db20( const double r );
 
 //! Betrag einer komplexen Zahl berechnen
 /**
-  * @param[in] fReal Real part
-  * @param[in] fImag Imaginary part
-  */
+ * @param[in] fReal Real part
+ * @param[in] fImag Imaginary part
+ */
 ITA_BASE_API float cabsf( const float fReal, const float fImag );
 
 //! Phase einer komplexen Zahl berechnen
@@ -340,20 +324,19 @@ ITA_BASE_API void convertYPR2VU( const double yaw, const double pitch, const dou
 ITA_BASE_API void convertYPR2VU( const float yaw, const float pitch, const float roll, float& vx, float& vy, float& vz, float& ux, float& uy, float& uz );
 
 // Orientierung in View-Up-Vektor in Yaw-Pitch-Roll Winkeln umrechnen (Alle Winkel in Bogenmaß)
-ITA_BASE_API void convertVU2YPR( const double vx, const double vy, const double vz,
-	const double ux, const double uy, const double uz,
-	double& yaw, double& pitch, double& roll );
+ITA_BASE_API void convertVU2YPR( const double vx, const double vy, const double vz, const double ux, const double uy, const double uz, double& yaw, double& pitch,
+                                 double& roll );
 
 //! Orientierung in View-Up-Vektor in Yaw-Pitch-Roll Winkeln umrechnen (Alle Winkel in Bogenmaß)
 ITA_BASE_API void convertVU2YPR( const float vx, const float vy, const float vz, const float ux, const float uy, const float uz, float& yaw, float& pitch, float& roll );
 
 
 //! Orientation in Quaternion: calculate Yaw-Pitch-Roll angles (all angles in radian)
-ITA_BASE_API void calculateYPRAnglesFromQuaternion(VistaQuaternion q, double& dRoll, double& dPitch, double& dYaw);
+ITA_BASE_API void calculateYPRAnglesFromQuaternion( VistaQuaternion q, double& dRoll, double& dPitch, double& dYaw );
 
 
 //! Datenklasse für Fehlerwerte
-template< typename T >
+template<typename T>
 class ITA_BASE_API ErrorValues
 {
 public:
@@ -361,34 +344,30 @@ public:
 	T avgAbsError;
 	T maxAbsError;
 
-	int indexMaxAbsError;	// Index of element where max abs error
+	int indexMaxAbsError; // Index of element where max abs error
 
-	inline ErrorValues()
-		: minAbsError( 0 )
-		, avgAbsError( 0 )
-		, maxAbsError( 0 )
-		, indexMaxAbsError( 0 )
-	{};
+	inline ErrorValues( ) : minAbsError( 0 ), avgAbsError( 0 ), maxAbsError( 0 ), indexMaxAbsError( 0 ) { };
 };
 
 //! Fehler zwischen zwei Vektoren berechnen
-template< typename Tc, typename Ta, typename Tb >
+template<typename Tc, typename Ta, typename Tb>
 inline ErrorValues<Tc> computeErrorValues( const Ta* A, const Tb* B, const int size )
 {
 	ErrorValues<Tc> v;
-	if( size == 0 ) return v;
+	if( size == 0 )
+		return v;
 
-	Tb absErr = std::abs( ( Tc ) A[ 0 ] - ( Tc ) B[ 0 ] );
+	Tb absErr     = std::abs( (Tc)A[0] - (Tc)B[0] );
 	v.minAbsError = v.avgAbsError = v.maxAbsError = absErr;
 
 	for( int i = 1; i < size; ++i )
 	{
-		absErr = std::abs( ( Tc ) A[ i ] - ( Tc ) B[ i ] );
+		absErr        = std::abs( (Tc)A[i] - (Tc)B[i] );
 		v.minAbsError = std::min( v.minAbsError, absErr );
 
 		if( absErr > v.maxAbsError )
 		{
-			v.maxAbsError = absErr;
+			v.maxAbsError      = absErr;
 			v.indexMaxAbsError = i;
 		}
 
@@ -401,9 +380,10 @@ inline ErrorValues<Tc> computeErrorValues( const Ta* A, const Tb* B, const int s
 
 
 //! Fills a vector with numbers dest = { a+n*s < b | n in N }
-template< typename T > inline void linspace( std::vector< T >& dest, T a, T b, T s = 1 )
+template<typename T>
+inline void linspace( std::vector<T>& dest, T a, T b, T s = 1 )
 {
-	dest.clear();
+	dest.clear( );
 	if( s == 0 )
 	{
 		dest.push_back( a );
@@ -430,9 +410,9 @@ template< typename T > inline void linspace( std::vector< T >& dest, T a, T b, T
 
 //! Fills a vector with powers of two in the range a=2^i <= 2^j <= 2^k=b
 /**
-  * @note a and b must be powers of two, otherwise an exception is thrown)
-  */
-ITA_BASE_API void pow2space( std::vector< int >& dest, const int a, const int b );
+ * @note a and b must be powers of two, otherwise an exception is thrown)
+ */
+ITA_BASE_API void pow2space( std::vector<int>& dest, const int a, const int b );
 
 //! Returns the elevation angle (0 = frontal direction) in radians from a polar angle theta (0 = above)
 ITA_BASE_API double theta2elevation( const double dThetaRAD );
@@ -453,15 +433,15 @@ ITA_BASE_API int SHKronecker( const int m );
 ITA_BASE_API int SHDegreeOrder2Linear( const int m, const int n );
 
 //! Returns degree and order of a basefunctions from a linear index, linear indexing starts with 0
-ITA_BASE_API void SHLinear2DegreeOrder( const int iLinear, int &m, int &n );
+ITA_BASE_API void SHLinear2DegreeOrder( const int iLinear, int& m, int& n );
 
 //! Calculates the remax weightings up to a given order
-ITA_BASE_API std::vector< double > HOARemaxWeights( int iTruncationOrder );
+ITA_BASE_API std::vector<double> HOARemaxWeights( int iTruncationOrder );
 
 //! Calculates the realvalued Basefunctions of SH for e.g. Ambisonics
-ITA_BASE_API std::vector< double > SHRealvaluedBasefunctions( const double thetaRAD, const double azimuthRAD, const int maxOrder );
+ITA_BASE_API std::vector<double> SHRealvaluedBasefunctions( const double thetaRAD, const double azimuthRAD, const int maxOrder );
 
 //! Calculates the associated legendre polynomials
-ITA_BASE_API std::vector< double > SHAssociatedLegendre( const int N, const double mu );
+ITA_BASE_API std::vector<double> SHAssociatedLegendre( const int N, const double mu );
 
 #endif // INCLUDE_WATCHER_ITA_NUMERIC_UTILS

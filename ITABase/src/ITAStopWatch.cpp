@@ -1,33 +1,30 @@
-#include <ITAStopWatch.h>
-
 #include <ITAException.h>
-
-#include <string>
+#include <ITAStopWatch.h>
 #include <cmath>
 #include <float.h>
 #include <sstream>
+#include <string>
 
-bool ITAStopWatch::m_bInstanceCreated = false;
+bool ITAStopWatch::m_bInstanceCreated    = false;
 double ITAStopWatch::m_dStartStopLatency = 0;
 
-ITAStopWatch::ITAStopWatch( bool bStartImmediately /* = false */ )
-	: m_pClock( ITAClock::getDefaultClock() )
+ITAStopWatch::ITAStopWatch( bool bStartImmediately /* = false */ ) : m_pClock( ITAClock::getDefaultClock( ) )
 {
 	// Falls dies die erste Stopwatch ist die erzeugt wird: Latenz messen
 	if( !m_bInstanceCreated )
 	{
 		ITACriticalSection cs;
-		cs.enter();
-		start();
-		stop();
-		reset();
+		cs.enter( );
+		start( );
+		stop( );
+		reset( );
 		for( unsigned int i = 0; i < 100; i++ )
 		{
-			start();
-			stop();
+			start( );
+			stop( );
 		}
-		cs.leave();
-		m_dStartStopLatency = minimum();
+		cs.leave( );
+		m_dStartStopLatency = minimum( );
 
 		/* DEBUG:
 		printf("%s: Measured start/stop latency: %0.3f ns\n",
@@ -37,16 +34,14 @@ ITAStopWatch::ITAStopWatch( bool bStartImmediately /* = false */ )
 		m_bInstanceCreated = true;
 	}
 
-	reset();
+	reset( );
 
 	if( bStartImmediately )
-		start();
+		start( );
 }
 
-ITAStopWatch::ITAStopWatch( ITAClock* pClock )
-	: m_pClock( pClock )
+ITAStopWatch::ITAStopWatch( ITAClock* pClock ) : m_pClock( pClock )
 {
-
 	if( !pClock )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Clock must not be NULL" );
 
@@ -54,27 +49,27 @@ ITAStopWatch::ITAStopWatch( ITAClock* pClock )
 	if( !m_bInstanceCreated )
 	{
 		ITACriticalSection cs;
-		cs.enter();
-		start();
-		stop();
-		reset();
+		cs.enter( );
+		start( );
+		stop( );
+		reset( );
 		for( unsigned int i = 0; i < 100; i++ )
 		{
-			start();
-			stop();
+			start( );
+			stop( );
 		}
-		cs.leave();
-		m_dStartStopLatency = minimum();
+		cs.leave( );
+		m_dStartStopLatency = minimum( );
 
 		m_bInstanceCreated = true;
 	}
 
-	reset();
+	reset( );
 }
 
-void ITAStopWatch::reset()
+void ITAStopWatch::reset( )
 {
-	m_csReadWrite.enter();
+	m_csReadWrite.enter( );
 	m_uiCycles = 0;
 	m_dSum = m_dSquareSum = 0;
 
@@ -82,110 +77,111 @@ void ITAStopWatch::reset()
 	m_dMax = 0;
 
 	m_bStarted = false;
-	m_csReadWrite.leave();
+	m_csReadWrite.leave( );
 }
 
-void ITAStopWatch::start()
+void ITAStopWatch::start( )
 {
-	m_dStart = m_pClock->getTime();
+	m_dStart   = m_pClock->getTime( );
 	m_bStarted = true;
 }
 
-bool ITAStopWatch::started() const
+bool ITAStopWatch::started( ) const
 {
 	return m_bStarted;
 }
 
-double ITAStopWatch::stop()
+double ITAStopWatch::stop( )
 {
-	m_dStop = m_pClock->getTime();
+	m_dStop = m_pClock->getTime( );
 
 	double t = m_dStop - m_dStart - m_dStartStopLatency;
 
-	m_csReadWrite.enter();
+	m_csReadWrite.enter( );
 
 	m_dMin = ( std::min )( m_dMin, t );
 	m_dMax = ( std::max )( m_dMax, t );
 	m_dSum += t;
-	m_dSquareSum += ( t*t );
+	m_dSquareSum += ( t * t );
 	m_uiCycles++;
 	m_bStarted = false;
 
-	m_csReadWrite.leave();
+	m_csReadWrite.leave( );
 	return t;
 }
 
-unsigned int ITAStopWatch::cycles() const
+unsigned int ITAStopWatch::cycles( ) const
 {
-	m_csReadWrite.enter();
+	m_csReadWrite.enter( );
 	unsigned int uiResult = m_uiCycles;
-	m_csReadWrite.leave();
+	m_csReadWrite.leave( );
 	return uiResult;
 }
 
-double ITAStopWatch::minimum() const
+double ITAStopWatch::minimum( ) const
 {
 	return ( m_uiCycles == 0 ? 0.0f : m_dMin );
 }
 
-double ITAStopWatch::maximum() const
+double ITAStopWatch::maximum( ) const
 {
 	return m_dMax;
 }
 
-double ITAStopWatch::mean() const
+double ITAStopWatch::mean( ) const
 {
-	if( m_csReadWrite.tryenter() == true )
+	if( m_csReadWrite.tryenter( ) == true )
 	{
 		if( m_uiCycles == 0 )
 		{
-			m_csReadWrite.leave();
+			m_csReadWrite.leave( );
 			return 0;
 		}
 		double dResult = m_dSum / m_uiCycles;
-		m_csReadWrite.leave();
+		m_csReadWrite.leave( );
 		return dResult;
 	}
 
 	return 0;
 }
 
-double ITAStopWatch::variance() const
+double ITAStopWatch::variance( ) const
 {
-	if( m_csReadWrite.tryenter() == true )
+	if( m_csReadWrite.tryenter( ) == true )
 	{
-		if( m_uiCycles == 0 ) {
-			m_csReadWrite.leave();
+		if( m_uiCycles == 0 )
+		{
+			m_csReadWrite.leave( );
 			return 0;
 		}
 
 		// Formel: sigma = E(X^2) - E(X)^2
-		double x = ( m_dSum / m_uiCycles );
-		double dResult = ( m_dSquareSum / m_uiCycles ) - ( x*x );
-		m_csReadWrite.leave();
+		double x       = ( m_dSum / m_uiCycles );
+		double dResult = ( m_dSquareSum / m_uiCycles ) - ( x * x );
+		m_csReadWrite.leave( );
 		return dResult;
 	}
 
 	return 0;
 }
 
-double ITAStopWatch::std_deviation() const
+double ITAStopWatch::std_deviation( ) const
 {
-	return sqrt( variance() );
+	return sqrt( variance( ) );
 }
 
-double ITAStopWatch::selftest()
+double ITAStopWatch::selftest( )
 {
 	ITAStopWatch sw;
-	sw.start();
-	sw.stop();
-	sw.reset();
+	sw.start( );
+	sw.stop( );
+	sw.reset( );
 	for( int i = 0; i < 1000; i++ )
 	{
-		sw.start();
-		sw.stop();
+		sw.start( );
+		sw.stop( );
 	}
-	return sw.mean();
+	return sw.mean( );
 }
 
 std::string TimeToString( const double dTimeSeconds )
@@ -206,30 +202,30 @@ std::string TimeToString( const double dTimeSeconds )
 	else
 		ss << dTimeSeconds << "s";
 
-	return ss.str();
+	return ss.str( );
 };
 
-std::string ITAStopWatch::ToString() const
+std::string ITAStopWatch::ToString( ) const
 {
 	std::ostringstream ss;
-	ss << "avg=" << TimeToString( mean() ) << ", ";
-	ss << "stddev=" << TimeToString( std_deviation() ) << ", ";
-	ss << "min=" << TimeToString( minimum() ) << ", ";
-	ss << "max=" << TimeToString( maximum() ) << ", ";
-	ss << "cycles=" << cycles();
+	ss << "avg=" << TimeToString( mean( ) ) << ", ";
+	ss << "stddev=" << TimeToString( std_deviation( ) ) << ", ";
+	ss << "min=" << TimeToString( minimum( ) ) << ", ";
+	ss << "max=" << TimeToString( maximum( ) ) << ", ";
+	ss << "cycles=" << cycles( );
 
-	return ss.str();
+	return ss.str( );
 }
 
-ITABase::CStatistics ITAStopWatch::GetStatistics(std::string sName) const
+ITABase::CStatistics ITAStopWatch::GetStatistics( std::string sName ) const
 {
-	ITABase::CStatistics oStats(sName);
-	oStats.sUnits = "s";
-	oStats.dMin = minimum();
-	oStats.dMax = maximum();
-	oStats.dMean = mean();
-	oStats.dStdDev = std_deviation();
-	oStats.uiNumSamples = cycles();
+	ITABase::CStatistics oStats( sName );
+	oStats.sUnits       = "s";
+	oStats.dMin         = minimum( );
+	oStats.dMax         = maximum( );
+	oStats.dMean        = mean( );
+	oStats.dStdDev      = std_deviation( );
+	oStats.uiNumSamples = cycles( );
 
 	return oStats;
 }

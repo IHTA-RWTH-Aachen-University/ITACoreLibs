@@ -29,12 +29,12 @@
 #include <vector>
 
 #ifdef WIN32
-#include <Windows.h>
+#	include <Windows.h>
 #endif
 
 // Weitere Includes
-#ifndef  _WIN32_WINNT // @todo: remove
-#define _WIN32_WINNT 0x0501
+#ifndef _WIN32_WINNT // @todo: remove
+#	define _WIN32_WINNT 0x0501
 #endif
 
 // Vorwärtsdeklarationen
@@ -49,15 +49,15 @@ public:
 	 *
 	 * \param tSource Aufrufende Timer-Instanz
 	 */
-	virtual void handleTimerEvent(const ITATimer& tSource)=0;
+	virtual void handleTimerEvent( const ITATimer& tSource ) = 0;
 };
 
 //! Typdefinition einer Callback-Funktion für Timer-Handling
-typedef void (ITATimerCallback)(const ITATimer&);
+typedef void( ITATimerCallback )( const ITATimer& );
 
 /**
  * Diese Klasse realisiert einen Zeitgeber (timer).
- * Ein Timer löst nach einer vorgegeben Zeit einmalig 
+ * Ein Timer löst nach einer vorgegeben Zeit einmalig
  * oder periodisch ein Timer-Ereignis aus. Dabei wird
  * eine Rückruffunktion (callback) aufgerufen bzw.
  * ein assozierter Timer-Event-Handler aufgerufen.
@@ -77,39 +77,39 @@ public:
 	 *       wird eine ITAException ausgelöst
 	 *
 	 * \note Die Implementierung beruht auf Win32-Timern, deren
-	 *       Auslösung auf Millisekunden beschränkt ist!     
+	 *       Auslösung auf Millisekunden beschränkt ist!
 	 */
-	ITATimer(double dDuration, bool bPeriodic=true);
+	ITATimer( double dDuration, bool bPeriodic = true );
 
 	//! Destruktor
-	virtual ~ITATimer();
+	virtual ~ITATimer( );
 
 	//! Timer-Intervall zurückgeben
-	double getDuration() const;
+	double getDuration( ) const;
 
 	//! Zurückgeben, ob der Timer periodisch ist
-	bool isPeriodic() const;
+	bool isPeriodic( ) const;
 
 	//! Timer starten
-	void start();
+	void start( );
 
 	//! Timer stoppen
-	void stop();
+	void stop( );
 
 	//! Zurückgeben, ob der Timer gestartet ist
-	bool isActive();
+	bool isActive( );
 
 	//! Einen Handler beim Timer anmelden
-	void attach(ITATimerEventHandler* pHandler);
+	void attach( ITATimerEventHandler* pHandler );
 
 	//! Einen Handler beim Timer abmelden
-	void detach(ITATimerEventHandler* pHandler);
+	void detach( ITATimerEventHandler* pHandler );
 
 	//! Ein Callback beim Timer anmelden
-	void attach(ITATimerCallback* pCallback);
+	void attach( ITATimerCallback* pCallback );
 
 	//! Ein Callback beim Timer abmelden
-	void detach(ITATimerCallback* pCallback);
+	void detach( ITATimerCallback* pCallback );
 
 private:
 	HANDLE m_hThread;
@@ -129,10 +129,10 @@ private:
 	bool m_bDirty;
 
 	// Methode zum Auslösen der Timer-Ereignisses
-	void fire();
+	void fire( );
 
 	// Thread-Funktion
-	static DWORD WINAPI threadProc(LPVOID lpParameter);
+	static DWORD WINAPI threadProc( LPVOID lpParameter );
 };
 
 #endif // INCLUDE_WATCHER_ITA_TIMER

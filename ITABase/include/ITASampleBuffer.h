@@ -30,17 +30,17 @@ class ITASampleFrame;
 
 //! Buffer for a field of audio samples of type 32-bit floating point
 /**
-  *
-  */
+ *
+ */
 class ITA_BASE_API ITASampleBuffer
 {
 public:
-	ITASampleBuffer();
+	ITASampleBuffer( );
 
 	//! Create sample buffer of certain size
 	/**
-	  * \param iLength	Length (size) of buffer in samples
-	  */
+	 * \param iLength	Length (size) of buffer in samples
+	 */
 	explicit ITASampleBuffer( int iLength, bool bZeroInit = true );
 
 	//! Copy constructor as pointer
@@ -51,39 +51,30 @@ public:
 
 	//! Copy constructor as reference
 	/**
-	* \param pbSource Reference to source buffer
-	*/
+	 * \param pbSource Reference to source buffer
+	 */
 	ITASampleBuffer( const ITASampleBuffer& sbSource );
 
-	virtual ~ITASampleBuffer();
+	virtual ~ITASampleBuffer( );
 
-	bool IsEmpty() const;
+	bool IsEmpty( ) const;
 
 	//! Deprecated
-	inline int length()
-	{
-		return GetLength();
-	};
+	inline int length( ) { return GetLength( ); };
 
 	//! Length (size) of buffer (number of samples)
-	int GetLength() const;
+	int GetLength( ) const;
 
 	//! Deprecated
-	inline const float* data() const
-	{
-		return GetData();
-	};
+	inline const float* data( ) const { return GetData( ); };
 
-	inline float* data()
-	{
-		return GetData();
-	};
+	inline float* data( ) { return GetData( ); };
 
 	//! Data pointer read-only
-	const float* GetData() const;
+	const float* GetData( ) const;
 
 	//! Data pointer
-	float* GetData();
+	float* GetData( );
 
 	//! Initialize
 	/**
@@ -95,7 +86,7 @@ public:
 	void Init( int iLength, bool bZeroInit = true );
 
 	//! Free allocated samples
-	void Free();
+	void Free( );
 
 	//! Sets all buffer samples to given value
 	void Fill( float fValue );
@@ -109,13 +100,13 @@ public:
 	void Fill( int iOffset, int iCount, float fValue );
 
 	//! Sets all samples to zero
-	void Zero();
+	void Zero( );
 
 	//! Sets given samples to zero
 	void Zero( int iOffset, int iCount );
 
 	//! Sets a Cronecker-Delta function (diskrete Dirac impulse)
-	void Identity();
+	void Identity( );
 
 	//! Fade ind or fade out
 	/**
@@ -171,7 +162,7 @@ public:
 	 * \note Kein Schreiben über das Pufferende hinaus!
 	 */
 	void write( const float* pfSrc, int iCount, int iDestOffset = 0 );
-	
+
 
 	//! Write samples from a source to the buffer (overwrites!)
 	/**
@@ -184,10 +175,7 @@ public:
 	 *
 	 * \@ote Make sure source buffer has iCount valid samples. Buffer will be overwritten by new samples.
 	 */
-	inline void WriteSamples( const float* pfSrc, int iCount, int iDestOffset = 0 )
-	{
-		write( pfSrc, iCount, iDestOffset );
-	};
+	inline void WriteSamples( const float* pfSrc, int iCount, int iDestOffset = 0 ) { write( pfSrc, iCount, iDestOffset ); };
 
 	//! Add samples from a source to the buffer
 	/**
@@ -310,7 +298,7 @@ public:
 	// Spezial-Operatoren
 
 	// Werte eines anderen Puffers mit einer Konstante multiplizieren und dann hierauf addieren
-	// Semantik: 
+	// Semantik:
 	// for i from 0 to iCount-1 do
 	//   this[dest_offset + i] += (scalar * source[src_offset + i])
 	//
@@ -329,17 +317,17 @@ public:
 	float FindPeak( int* piPeakIndex = NULL );
 
 	//! Negieren (Multiplikation mit -1 bzw. Phasendrehungum 180°)
-	void Negate();
+	void Negate( );
 
 	//! Normalize data
-	void Normalize();
+	void Normalize( );
 
 	//! Calculate root-mean-square
 	/**
-	  * @param[in] bPower If true, the RMS value is divided by the length of the buffer
-	  *
-	  * @return Root-Mean-Square value
-	  */
+	 * @param[in] bPower If true, the RMS value is divided by the length of the buffer
+	 *
+	 * @return Root-Mean-Square value
+	 */
 	float RootMeanSquare( bool bPower = true ) const;
 
 	//! Read/Write Indizierungsoperator
@@ -367,10 +355,10 @@ public:
 	ITASampleBuffer& operator/=( const ITASampleBuffer& rhs );
 
 	//! Informationen über den Puffer als Zeichenkette zurückgeben
-	std::string toString() const;
+	std::string toString( ) const;
 
 	//! Werte als Zeichenkette zurückgeben
-	std::string ValuesToString() const;
+	std::string ValuesToString( ) const;
 
 	void Load( const std::string& sFilePath );
 	void Load( const std::string& sFilePath, float& fSampleRate );

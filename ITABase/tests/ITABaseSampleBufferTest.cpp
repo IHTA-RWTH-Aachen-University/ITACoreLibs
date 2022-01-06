@@ -17,17 +17,16 @@
  */
 
 #include <ITAException.h>
-#include <ITAStopWatch.h>
 #include <ITASampleBuffer.h>
-
-#include <iostream>
+#include <ITAStopWatch.h>
 #include <assert.h>
+#include <iostream>
 
 using namespace std;
 
 int main( int, char** )
 {
 	ITASampleBuffer sb;
-	
+
 	return 0;
 }

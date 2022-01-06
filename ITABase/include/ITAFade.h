@@ -32,7 +32,7 @@
  * @param iFadingSign  Fade in or out
  * @param iFadingFunction Fading function
  */
-void ITA_BASE_API Fade(float* pfData, int iFadeLength, int iFadingSign, int iFadingFunction );
+void ITA_BASE_API Fade( float* pfData, int iFadeLength, int iFadingSign, int iFadingFunction );
 
 //! Signal blenden (erweitert)
 /**

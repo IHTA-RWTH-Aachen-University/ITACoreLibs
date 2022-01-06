@@ -21,41 +21,35 @@
 
 // ITABase
 #include <ITABaseDefinitions.h>
-
-#include <string>
 #include <algorithm>
 #include <sstream>
+#include <string>
 
 
 namespace ITABase
 {
 	//! Statistical values class
 	/**
-	  * JSON exporter available: ITABase::Utils::JSON::Export( CStatistics(), "stats.json" );
-	  */
+	 * JSON exporter available: ITABase::Utils::JSON::Export( CStatistics(), "stats.json" );
+	 */
 
 	class ITA_BASE_API CStatistics
 	{
 	public:
 		//! Konstruktor
-		inline CStatistics( std::string sName = "", std::string sUnits = "s")
-			: sName(sName)
-			, sUnits(sUnits)
-		{
-			Reset();
-		};
+		inline CStatistics( std::string sName = "", std::string sUnits = "s" ) : sName( sName ), sUnits( sUnits ) { Reset( ); };
 
-		inline void Reset()
+		inline void Reset( )
 		{
 			dMean = dStdDev = dMin = dMax = 0.0;
-			uiNumSamples = 0;
+			uiNumSamples                  = 0;
 		};
 
-		inline std::string ToString() const
+		inline std::string ToString( ) const
 		{
 			std::stringstream ss;
 			ss << dMean << " ( " << dStdDev << " ) [ " << dMin << " ..  " << dMax << " ], N = " << uiNumSamples << std::endl;
-			return ss.str();
+			return ss.str( );
 		};
 
 	public:
@@ -65,11 +59,11 @@ namespace ITABase
 	};
 
 	//! Outstream operator
-	inline std::ostream& operator<<(std::ostream& os, ITABase::CStatistics& stats)
+	inline std::ostream& operator<<( std::ostream& os, ITABase::CStatistics& stats )
 	{
-		os << stats.ToString();
+		os << stats.ToString( );
 		return os;
 	};
-}
+} // namespace ITABase
 
 #endif // INCLUDE_WATCHER_ITA_STATISTICS

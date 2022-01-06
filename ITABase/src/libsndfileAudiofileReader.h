@@ -10,10 +10,10 @@ class libsndfileAudiofileReader : public ITAAudiofileReader
 {
 public:
 	libsndfileAudiofileReader( const std::string& sFilePath );
-	~libsndfileAudiofileReader();
+	~libsndfileAudiofileReader( );
 
 	void seek( int iOffset );
-	void read( int iLength, std::vector< float* > vpfDest );
+	void read( int iLength, std::vector<float*> vpfDest );
 
 private:
 	SNDFILE* _sf;
