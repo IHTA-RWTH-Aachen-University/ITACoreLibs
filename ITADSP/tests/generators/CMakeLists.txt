@@ -1,38 +1,34 @@
-cmake_minimum_required( VERSION 2.8 )
+cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
-project( ITADSPGeneratorsTest )
-list( APPEND CMAKE_MODULE_PATH "$ENV{VISTA_CMAKE_COMMON}" )
-include( VistaCommon )
+project (ITADSPGeneratorsTest)
 
+# ######################################################################################################################
 
-vista_use_package( ITABase REQUIRED FIND_DEPENDENCIES )
-vista_use_package( ITADSP REQUIRED FIND_DEPENDENCIES )
-vista_use_package( ITADataSources REQUIRED FIND_DEPENDENCIES )
+add_executable (ITADSPIIRFilterGeneratorTest ITADSPIIRFilterGeneratorTest.cpp)
+target_link_libraries (ITADSPIIRFilterGeneratorTest PUBLIC ITADSP::ITADSP ITADataSources::ITADataSources)
 
+set_property (TARGET ITADSPIIRFilterGeneratorTest PROPERTY FOLDER "Tests/ITADSP/generators")
+set_property (
+	TARGET ITADSPIIRFilterGeneratorTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+)
 
-if( ITA_CORE_LIBS_BUILD_STATIC )
-	add_definitions( -DITA_BASE_STATIC -DITA_DSP_STATIC -DITA_DATA_SOURCES_STATIC -DITA_CONVOLUTION_STATIC )
-endif( )
+install (TARGETS ITADSPIIRFilterGeneratorTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-if( ITA_VISTA_BUILD_STATIC )
-	add_definitions( -DVISTATOOLS_STATIC -DVISTABASE_STATIC -DVISTAMATH_STATIC -DVISTAASPECTS_STATIC -DVISTAINTERPROCCOMM_STATIC )
-endif( )
+# ######################################################################################################################
 
+if (ITA_BASE_WITH_JSON_SUPPORT)
 
-add_executable( ITADSPIIRFilterGeneratorTest ITADSPIIRFilterGeneratorTest.cpp )
-target_link_libraries( ITADSPIIRFilterGeneratorTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+	add_executable (ITADSPThirdOctaveFilterGeneratorFIRTest ITADSPThirdOctaveFilterGeneratorFIRTest.cpp)
+	target_link_libraries (ITADSPThirdOctaveFilterGeneratorFIRTest PUBLIC ITADSP::ITADSP)
 
-vista_configure_app( ITADSPIIRFilterGeneratorTest )
-vista_install( ITADSPIIRFilterGeneratorTest )
-vista_create_default_info_file( ITADSPIIRFilterGeneratorTest )
+	set_property (TARGET ITADSPThirdOctaveFilterGeneratorFIRTest PROPERTY FOLDER "Tests/ITADSP/generators")
+	set_property (
+		TARGET ITADSPThirdOctaveFilterGeneratorFIRTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY
+																${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	)
 
-set_property( TARGET ITADSPIIRFilterGeneratorTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/generators" )
+	install (TARGETS ITADSPThirdOctaveFilterGeneratorFIRTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-add_executable( ITADSPThirdOctaveFilterGeneratorFIRTest ITADSPThirdOctaveFilterGeneratorFIRTest.cpp )
-target_link_libraries( ITADSPThirdOctaveFilterGeneratorFIRTest ${VISTA_USE_PACKAGE_LIBRARIES} )
+endif ()
 
-vista_configure_app( ITADSPThirdOctaveFilterGeneratorFIRTest )
-vista_install( ITADSPThirdOctaveFilterGeneratorFIRTest )
-vista_create_default_info_file( ITADSPThirdOctaveFilterGeneratorFIRTest )
-
-set_property( TARGET ITADSPThirdOctaveFilterGeneratorFIRTest PROPERTY FOLDER "ITACoreLibs/Tests/ITADSP/generators" )
+# ######################################################################################################################

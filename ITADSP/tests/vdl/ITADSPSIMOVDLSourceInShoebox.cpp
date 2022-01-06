@@ -19,39 +19,36 @@
  *
  */
 
-#include <ITASIMOVariableDelayLine.h>
-
-#include <ITAStringUtils.h>
 #include <ITAAudiofileWriter.h>
+#include <ITAFileDataSource.h>
+#include <ITASIMOVariableDelayLine.h>
 #include <ITASampleBuffer.h>
 #include <ITASampleFrame.h>
-
 #include <ITAStreamFunctionGenerator.h>
-#include <ITAFileDataSource.h>
 #include <ITAStreamInfo.h>
-
+#include <ITAStringUtils.h>
 #include <cassert>
-#include <iostream>
 #include <cmath>
+#include <iostream>
 #include <vector>
 
 using namespace std;
 
-const float fSimulateSeconds = 20; // s
-const float fShoeboxLength = 10.0f; // m
-const float fShoeboxWidth = 7.0f; // m
-const float fShoeboxHeight = 3.0f; // m
+const float fSimulateSeconds = 20;    // s
+const float fShoeboxLength   = 10.0f; // m
+const float fShoeboxWidth    = 7.0f;  // m
+const float fShoeboxHeight   = 3.0f;  // m
 
 const float fCircleRadiusHorizontal = 3.0f; // m
-const float fCircleDuration = 3.0f; // s
+const float fCircleDuration         = 3.0f; // s
 
 const float fSpeedOfSound = 343.0f; // m/s
 
-const string sInFilePath = "CirculatingSource_Signal.wav";
+const string sInFilePath  = "CirculatingSource_Signal.wav";
 const string sOutFilePath = "CirculatingSource_ShoeboxRoom.wav";
 
 const unsigned int iBlockLength = 128;
-const double dSampleRate = 44.1e3;
+const double dSampleRate        = 44.1e3;
 
 float DistanceToPropagationTime( const float fDistanceMeter )
 {
@@ -70,34 +67,35 @@ int main( int, char** )
 
 	assert( fShoeboxLength > fShoeboxWidth );
 	const float fMaxReservedDelaySamples = float( fShoeboxLength * pow( 2, 1 ) / double( fSpeedOfSound ) * dSampleRate );
-	CITASIMOVariableDelayLine* pSIMOVDL = new CITASIMOVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, ITABase::InterpolationFunctions::CUBIC_SPLINE );
+	CITASIMOVariableDelayLine* pSIMOVDL =
+	    new CITASIMOVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, ITABase::InterpolationFunctions::CUBIC_SPLINE );
 
-	unsigned int uiNumberOfFrames = ( unsigned int ) ceil( dSampleRate * fSimulateSeconds / ( float ) iBlockLength );
+	unsigned int uiNumberOfFrames = (unsigned int)ceil( dSampleRate * fSimulateSeconds / (float)iBlockLength );
 
 	// OpenGL coordinates
-	const int iCursorDirect = pSIMOVDL->AddCursor();
-	const int iCursorPositiveX = pSIMOVDL->AddCursor();
-	const int iCursorNegativeX = pSIMOVDL->AddCursor();
-	const int iCursorPositiveY = pSIMOVDL->AddCursor();
-	const int iCursorNegativeY = pSIMOVDL->AddCursor();
-	const int iCursorPositiveZ = pSIMOVDL->AddCursor();
-	const int iCursorNegativeZ = pSIMOVDL->AddCursor();
+	const int iCursorDirect    = pSIMOVDL->AddCursor( );
+	const int iCursorPositiveX = pSIMOVDL->AddCursor( );
+	const int iCursorNegativeX = pSIMOVDL->AddCursor( );
+	const int iCursorPositiveY = pSIMOVDL->AddCursor( );
+	const int iCursorNegativeY = pSIMOVDL->AddCursor( );
+	const int iCursorPositiveZ = pSIMOVDL->AddCursor( );
+	const int iCursorNegativeZ = pSIMOVDL->AddCursor( );
 
 	ITAAudiofileProperties props_in;
-	props_in.iChannels = 1;
-	props_in.dSampleRate = dSampleRate;
-	props_in.eQuantization = ITAQuantization::ITA_FLOAT;
-	props_in.eDomain = ITADomain::ITA_TIME_DOMAIN;
-	props_in.iLength = ( unsigned int ) uiNumberOfFrames * iBlockLength;
+	props_in.iChannels            = 1;
+	props_in.dSampleRate          = dSampleRate;
+	props_in.eQuantization        = ITAQuantization::ITA_FLOAT;
+	props_in.eDomain              = ITADomain::ITA_TIME_DOMAIN;
+	props_in.iLength              = (unsigned int)uiNumberOfFrames * iBlockLength;
 	ITAAudiofileWriter* writer_in = ITAAudiofileWriter::create( sInFilePath, props_in );
 	ITAAudiofileProperties props_out( props_in );
-	props_out.iChannels = pSIMOVDL->GetNumCursors();
+	props_out.iChannels            = pSIMOVDL->GetNumCursors( );
 	ITAAudiofileWriter* writer_out = ITAAudiofileWriter::create( sOutFilePath, props_out );
 
 	ITAStreamInfo oState;
 
 	ITASampleBuffer* psbInput = new ITASampleBuffer( iBlockLength, true );
-	ITASampleFrame* psfOutput = new ITASampleFrame( pSIMOVDL->GetNumCursors(), iBlockLength, true );
+	ITASampleFrame* psfOutput = new ITASampleFrame( pSIMOVDL->GetNumCursors( ), iBlockLength, true );
 
 	cout << "Input file: " << sInFilePath << endl;
 	cout << "Processing ";
@@ -146,13 +144,13 @@ int main( int, char** )
 		pSIMOVDL->WriteBlock( psbInput );
 		pSIMOVDL->ReadBlockAndIncrement( psfOutput );
 
-		std::vector< float* > pIn;
-		pIn.push_back( psbInput->data() );
+		std::vector<float*> pIn;
+		pIn.push_back( psbInput->data( ) );
 		writer_in->write( iBlockLength, pIn );
 		writer_out->write( psfOutput, iBlockLength );
 		n++;
 
-		pIntputStream->IncrementBlockPointer();
+		pIntputStream->IncrementBlockPointer( );
 
 		if( n % ( uiNumberOfFrames / 40 ) == 0 )
 			cout << ".";

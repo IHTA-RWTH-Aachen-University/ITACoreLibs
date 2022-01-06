@@ -20,32 +20,31 @@
  *
  */
 
-#include <ITASIMOVariableDelayLineBase.h>
+#include "VistaTools\VistaRandomNumberGenerator.h"
 
-#include <ITAStringUtils.h>
 #include <ITAAudiofileWriter.h>
+#include <ITAFileDataSource.h>
+#include <ITASIMOVariableDelayLineBase.h>
 #include <ITASampleBuffer.h>
 #include <ITASampleFrame.h>
-
 #include <ITAStreamFunctionGenerator.h>
-#include <ITAFileDataSource.h>
 #include <ITAStreamInfo.h>
-
+#include <ITAStringUtils.h>
+#include <algorithm>
+#include <cassert>
 #include <iostream>
 #include <math.h>
-#include <algorithm>
 #include <vector>
-#include "VistaTools\VistaRandomNumberGenerator.h"
 
 using namespace std;
 
-const unsigned int iBlockLength = 128;
-const double dSampleRate = 44.1e3;
+const unsigned int iBlockLength    = 128;
+const double dSampleRate           = 44.1e3;
 const int iMaxReservedDelaySamples = 5 * iBlockLength;
-const float fSimulateSeconds = 10;
-const float fInitialDelaySamples = 10 * 2 * iBlockLength - 1;
+const float fSimulateSeconds       = 10;
+const float fInitialDelaySamples   = 10 * 2 * iBlockLength - 1;
 
-const string sInFilePath = "ITASIMOVariableDelayLineBaseTest_in.wav";
+const string sInFilePath   = "ITASIMOVariableDelayLineBaseTest_in.wav";
 const string sOutFilePath1 = "ITASIMOVariableDelayLineBaseTest_out1.wav";
 const string sOutFilePath2 = "ITASIMOVariableDelayLineBaseTest_out2.wav";
 
@@ -57,69 +56,69 @@ int main( int, char** )
 
 	auto pSIMOVDL = new CITASIMOVariableDelayLineBase( iMaxReservedDelaySamples );
 
-	double dSamplerate = dSampleRate;
-	unsigned int uiBlocklength = iBlockLength;
-	unsigned int uiNumberOfFrames = ( unsigned int ) std::ceil( dSamplerate * fSimulateSeconds / ( float ) uiBlocklength );
+	double dSamplerate            = dSampleRate;
+	unsigned int uiBlocklength    = iBlockLength;
+	unsigned int uiNumberOfFrames = (unsigned int)std::ceil( dSamplerate * fSimulateSeconds / (float)uiBlocklength );
 
-	int iCursor1 = pSIMOVDL->AddCursor();
+	int iCursor1 = pSIMOVDL->AddCursor( );
 	pSIMOVDL->SetDelaySamples( iCursor1, 0 );
 	pSIMOVDL->SetOverlapSamples( iCursor1, 0, 0 );
-	int iCursor2 = pSIMOVDL->AddCursor();
+	int iCursor2 = pSIMOVDL->AddCursor( );
 	pSIMOVDL->SetDelaySamples( iCursor2, 120 );
 	pSIMOVDL->SetOverlapSamples( iCursor2, 1, 1 ); // E.g. for linear interpolation one additional sample at left & right bounds
 
 	ITAAudiofileProperties props;
-	props.iChannels = 1;
-	props.dSampleRate = dSamplerate;
-	props.eQuantization = ITAQuantization::ITA_FLOAT;
-	props.eDomain = ITADomain::ITA_TIME_DOMAIN;
-	props.iLength = uiNumberOfFrames * uiBlocklength;
+	props.iChannels                        = 1;
+	props.dSampleRate                      = dSamplerate;
+	props.eQuantization                    = ITAQuantization::ITA_FLOAT;
+	props.eDomain                          = ITADomain::ITA_TIME_DOMAIN;
+	props.iLength                          = uiNumberOfFrames * uiBlocklength;
 	ITAAudiofileWriter* writer_out_cursor2 = ITAAudiofileWriter::create( sOutFilePath2, props );
-	ITAAudiofileWriter* writer_in = ITAAudiofileWriter::create( sInFilePath, props );
+	ITAAudiofileWriter* writer_in          = ITAAudiofileWriter::create( sInFilePath, props );
 	ITAAudiofileWriter* writer_out_cursor1 = ITAAudiofileWriter::create( sOutFilePath1, props );
 
 	ITASampleFrame psbOutputCursor2_all( 1, props.iLength, true );
 
 	ITAStreamInfo oState;
 
-	ITASampleBuffer* psbInput = new ITASampleBuffer( uiBlocklength, true );
+	ITASampleBuffer* psbInput         = new ITASampleBuffer( uiBlocklength, true );
 	ITASampleBuffer* psbOutputCursor1 = new ITASampleBuffer( uiBlocklength, true );
 	ITASampleBuffer* psbOutputCursor2 = new ITASampleBuffer( iMaxReservedDelaySamples, true );
 
 	cout << "Input file: " << sInFilePath << endl;
 	cout << "Processing ";
 
-	unsigned int n = 0;
-	int iVariableDelaySamples = pSIMOVDL->GetNewDelaySamples( iCursor2 );
+	unsigned int n                       = 0;
+	int iVariableDelaySamples            = pSIMOVDL->GetNewDelaySamples( iCursor2 );
 	unsigned int nVariableSamplesWritten = 0;
 	while( n < uiNumberOfFrames )
 	{
 		// Add new samples
 		psbInput->write( pIntputStream->GetBlockPointer( 0, &oState ), uiBlocklength );
-		pSIMOVDL->Write( ( int ) uiBlocklength, psbInput->GetData() );
+		pSIMOVDL->Write( (int)uiBlocklength, psbInput->GetData( ) );
 
-		pSIMOVDL->Read( iCursor1, ( int ) uiBlocklength, psbOutputCursor1->GetData() );
+		pSIMOVDL->Read( iCursor1, (int)uiBlocklength, psbOutputCursor1->GetData( ) );
 
-		//iVariableLength = VistaRandomNumberGenerator::GetStandardRNG()->GenerateInt32( 1, min( iMaxReservedDelaySamples, int( 2 * uiBlocklength ) ) );
+		// iVariableLength = VistaRandomNumberGenerator::GetStandardRNG()->GenerateInt32( 1, min( iMaxReservedDelaySamples, int( 2 * uiBlocklength ) ) );
 		if( iMaxReservedDelaySamples > iVariableDelaySamples )
 			iVariableDelaySamples++;
 		pSIMOVDL->SetDelaySamples( iCursor2, iVariableDelaySamples );
-		int iEffectiveReadLength = pSIMOVDL->GetEffectiveReadLength( iCursor2, ( int ) uiBlocklength );
-		if( iEffectiveReadLength < psbOutputCursor2->GetLength() )
+		int iEffectiveReadLength = pSIMOVDL->GetEffectiveReadLength( iCursor2, (int)uiBlocklength );
+		if( iEffectiveReadLength < psbOutputCursor2->GetLength( ) )
 			psbOutputCursor2->Init( iEffectiveReadLength );
-		pSIMOVDL->Read( iCursor2, ( int ) uiBlocklength, psbOutputCursor2->GetData() );
+		pSIMOVDL->Read( iCursor2, (int)uiBlocklength, psbOutputCursor2->GetData( ) );
 
 
-		std::vector< float* > pIn;
-		pIn.push_back( psbInput->data() );
+		std::vector<float*> pIn;
+		pIn.push_back( psbInput->data( ) );
 		writer_in->write( uiBlocklength, pIn );
 
-		std::vector< float* > pOut1;
-		pOut1.push_back( psbOutputCursor1->data() );
+		std::vector<float*> pOut1;
+		pOut1.push_back( psbOutputCursor1->data( ) );
 		writer_out_cursor1->write( uiBlocklength, pOut1 );
 
-		std::vector< float* > pOut2;
-		pOut2.push_back( psbOutputCursor2->GetData() + pSIMOVDL->GetOverlappingSamplesLeft( iCursor2 ) );
+		std::vector<float*> pOut2;
+		pOut2.push_back( psbOutputCursor2->GetData( ) + pSIMOVDL->GetOverlappingSamplesLeft( iCursor2 ) );
 		if( nVariableSamplesWritten + iVariableDelaySamples < props.iLength )
 		{
 			writer_out_cursor2->write( iEffectiveReadLength - pSIMOVDL->GetOverlappingSamples( iCursor2 ), pOut2 );
@@ -132,7 +131,7 @@ int main( int, char** )
 			nVariableSamplesWritten += N;
 		}
 
-		pIntputStream->IncrementBlockPointer();
+		pIntputStream->IncrementBlockPointer( );
 		pSIMOVDL->Increment( uiBlocklength );
 
 		n++;
@@ -145,10 +144,10 @@ int main( int, char** )
 	{
 		int N = props.iLength - nVariableSamplesWritten;
 		psbOutputCursor2->Zero( 0, N );
-		std::vector< float* > pOut;
-		pOut.push_back( psbOutputCursor2->data() );
+		std::vector<float*> pOut;
+		pOut.push_back( psbOutputCursor2->data( ) );
 		writer_out_cursor2->write( N, pOut );
-		//writer_out_cursor2->write( &psbOutputCursor2_all );
+		// writer_out_cursor2->write( &psbOutputCursor2_all );
 	}
 
 	assert( nVariableSamplesWritten == props.iLength );

@@ -19,14 +19,14 @@
 #ifndef INCLUDE_WATCHER_ITA_DSP_DEFINITIONS
 #define INCLUDE_WATCHER_ITA_DSP_DEFINITIONS
 
-#if ( defined WIN32 ) && !( defined ITA_DSP_STATIC )
- #ifdef ITA_DSP_EXPORT
-  #define ITA_DSP_API __declspec( dllexport )
- #else
-  #define ITA_DSP_API __declspec( dllimport )
- #endif
+#if( defined WIN32 ) && !( defined ITA_DSP_STATIC )
+#	ifdef ITA_DSP_EXPORT
+#		define ITA_DSP_API __declspec( dllexport )
+#	else
+#		define ITA_DSP_API __declspec( dllimport )
+#	endif
 #else
- #define ITA_DSP_API
+#	define ITA_DSP_API
 #endif
 
 #endif // INCLUDE_WATCHER_ITA_DSP_DEFINITIONS

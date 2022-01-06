@@ -19,12 +19,10 @@
 #ifndef IW_ITA_THIRD_OCTAVE_FILTERBANK_FIR
 #define IW_ITA_THIRD_OCTAVE_FILTERBANK_FIR
 
-#include <ITAThirdOctaveFilterbank.h>
-#include <ITAThirdOctaveFIRFilterGenerator.h>
-
-#include <ITAUPFilter.h>
 #include <ITAFastMath.h>
-
+#include <ITAThirdOctaveFIRFilterGenerator.h>
+#include <ITAThirdOctaveFilterbank.h>
+#include <ITAUPFilter.h>
 #include <cassert>
 
 class ITAUPConvolution;
@@ -35,19 +33,19 @@ class ITA_DSP_API CITAThirdOctaveFilterbankFIR : public CITAThirdOctaveFilterban
 public:
 	CITAThirdOctaveFilterbankFIR( const double dSampleRate, const int iBlockLength );
 
-	virtual ~CITAThirdOctaveFilterbankFIR();
+	virtual ~CITAThirdOctaveFilterbankFIR( );
 
 	virtual void SetIdentity( const bool bSmoothChangeover = true );
 	virtual void SetMagnitudes( const ITABase::CThirdOctaveGainMagnitudeSpectrum& oMags, const bool bSmoothChangeover = true );
-	int GetLatency() const;
-	virtual void Clear();
+	int GetLatency( ) const;
+	virtual void Clear( );
 	virtual void Process( const float* pfInputSamples, float* pfOutputSamples );
 
 private:
 	int m_iBlocklength;
 	int m_iConvolutionTaps;
 	int m_iGeneratorFilterLength;
-	std::vector< float > m_vfGeneratedFIR;
+	std::vector<float> m_vfGeneratedFIR;
 	CITAThirdOctaveFIRFilterGenerator* m_pGenerator;
 	ITAUPConvolution* m_pConvolver;
 };

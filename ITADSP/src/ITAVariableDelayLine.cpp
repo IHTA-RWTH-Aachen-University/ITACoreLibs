@@ -1,18 +1,15 @@
-#include <ITAVariableDelayLine.h>
-
-#include <ITAInterpolation.h>
+#include <ITAConstants.h>
+#include <ITADebug.h>
 #include <ITAFastMath.h>
+#include <ITAInterpolation.h>
 #include <ITANumericUtils.h>
 #include <ITASampleBuffer.h>
 #include <ITAStringUtils.h>
-#include <ITAConstants.h>
-#include <ITADebug.h>
-
-#include <spline.h>
-
+#include <ITAVariableDelayLine.h>
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <spline.h>
 
 
 // Interpolation resampling factor range (otherwise crossfading is used)
@@ -22,58 +19,59 @@
 
 // --= VDL =--
 
-CITAVariableDelayLine::CITAVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const int iAlgorithm /* = cubic spline */ )
-	: m_dSampleRate( dSamplerate )
-	, m_iBlockLength( iBlocklength )
-	, m_iSwitchingAlgorithm( iAlgorithm )
-	, m_psbVDLBuffer( nullptr )
-	, m_psbTemp( nullptr )
-	, m_bFracDelays( false )
-	, m_pInterpolationRoutine( nullptr )
+CITAVariableDelayLine::CITAVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples,
+                                              const int iAlgorithm /* = cubic spline */ )
+    : m_dSampleRate( dSamplerate )
+    , m_iBlockLength( iBlocklength )
+    , m_iSwitchingAlgorithm( iAlgorithm )
+    , m_psbVDLBuffer( nullptr )
+    , m_psbTemp( nullptr )
+    , m_bFracDelays( false )
+    , m_pInterpolationRoutine( nullptr )
 {
 	assert( dSamplerate > 0 );
 	assert( iBlocklength > 0 );
 
 	// Define size of temp buffer depending on maximum oversampling factor
-	int iTempBufferBlockLength = ( ( int ) ceil( MAX_RESAMPLING_FACTOR ) + 1 )*m_iBlockLength;
-	m_psbTemp = new ITASampleBuffer( iTempBufferBlockLength, true );
+	int iTempBufferBlockLength = ( (int)ceil( MAX_RESAMPLING_FACTOR ) + 1 ) * m_iBlockLength;
+	m_psbTemp                  = new ITASampleBuffer( iTempBufferBlockLength, true );
 
 	ReserveMaximumDelaySamples( fReservedMaxDelaySamples );
 
 	m_iFadeLength = std::min( m_iBlockLength, 32 );
 
 	if( m_iSwitchingAlgorithm == LINEAR_INTERPOLATION )
-		m_pInterpolationRoutine = new CITASampleLinearInterpolation();
+		m_pInterpolationRoutine = new CITASampleLinearInterpolation( );
 
 	if( m_iSwitchingAlgorithm == CUBIC_SPLINE_INTERPOLATION )
-		m_pInterpolationRoutine = new CITASampleCubicSplineInterpolation();
+		m_pInterpolationRoutine = new CITASampleCubicSplineInterpolation( );
 
 	if( m_iSwitchingAlgorithm == WINDOWED_SINC_INTERPOLATION )
-		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation();
+		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation( );
 
-#if (ITA_DSP_VDL_DATA_LOG == 1)
+#if( ITA_DSP_VDL_DATA_LOG == 1 )
 	m_oDataLog.setOutputFile( "VDL.log" );
 #endif
 
-	Clear();
+	Clear( );
 }
 
-void CITAVariableDelayLine::Clear()
+void CITAVariableDelayLine::Clear( )
 {
-	m_psbVDLBuffer->Zero();
-	m_psbTemp->Zero();
+	m_psbVDLBuffer->Zero( );
+	m_psbTemp->Zero( );
 
-	m_iWriteCursor = 0;
+	m_iWriteCursor  = 0;
 	m_fCurrentDelay = 0;
-	m_fNewDelay = 0;
-	m_bStarted = false;
+	m_fNewDelay     = 0;
+	m_bStarted      = false;
 
-	m_swProcess.reset();
-	m_swBufferSizeInc.reset();
+	m_swProcess.reset( );
+	m_swBufferSizeInc.reset( );
 	m_iNumberOfDropouts = 0;
 }
 
-CITAVariableDelayLine::~CITAVariableDelayLine()
+CITAVariableDelayLine::~CITAVariableDelayLine( )
 {
 	delete m_psbVDLBuffer;
 	delete m_psbTemp;
@@ -84,33 +82,38 @@ CITAVariableDelayLine::~CITAVariableDelayLine()
 	else if( m_iSwitchingAlgorithm == CROSSFADE )
 		sAddition = "(Crossfading)";
 	else
-		sAddition = "(" + m_pInterpolationRoutine->GetName() + ")";
+		sAddition = "(" + m_pInterpolationRoutine->GetName( ) + ")";
 
 	delete m_pInterpolationRoutine;
 
-	if( m_swProcess.cycles() > 0 )
+	if( m_swProcess.cycles( ) > 0 )
 	{
-		DEBUG_PRINTF( " * [VDL] Process time monitor: avg=%.2f us max=%.2f us stddev=%.2f us, dropouts=%i %s\n", m_swProcess.mean()*1e6, m_swProcess.maximum()*1e6, m_swProcess.std_deviation()*1e6, m_iNumberOfDropouts, sAddition.c_str() );
+		DEBUG_PRINTF( " * [VDL] Process time monitor: avg=%.2f us max=%.2f us stddev=%.2f us, dropouts=%i %s\n", m_swProcess.mean( ) * 1e6, m_swProcess.maximum( ) * 1e6,
+		              m_swProcess.std_deviation( ) * 1e6, m_iNumberOfDropouts, sAddition.c_str( ) );
 	}
 }
 
-int CITAVariableDelayLine::GetAlgorithm() const {
+int CITAVariableDelayLine::GetAlgorithm( ) const
+{
 	return m_iSwitchingAlgorithm;
 }
 
-void CITAVariableDelayLine::SetAlgorithm( int iAlgorithm ) {
+void CITAVariableDelayLine::SetAlgorithm( int iAlgorithm )
+{
 	m_iSwitchingAlgorithm = iAlgorithm;
 }
 
-float CITAVariableDelayLine::GetReservedMaximumDelaySamples() const {
-	return ( float ) ( m_iVDLBufferSize - m_iBlockLength );
+float CITAVariableDelayLine::GetReservedMaximumDelaySamples( ) const
+{
+	return (float)( m_iVDLBufferSize - m_iBlockLength );
 }
 
-float CITAVariableDelayLine::GetReservedMaximumDelayTime() const {
-	return GetReservedMaximumDelaySamples() / ( float ) m_dSampleRate;
+float CITAVariableDelayLine::GetReservedMaximumDelayTime( ) const
+{
+	return GetReservedMaximumDelaySamples( ) / (float)m_dSampleRate;
 }
 
-int CITAVariableDelayLine::GetMinimumDelaySamples() const
+int CITAVariableDelayLine::GetMinimumDelaySamples( ) const
 {
 	if( !m_pInterpolationRoutine )
 		return 0;
@@ -121,9 +124,9 @@ int CITAVariableDelayLine::GetMinimumDelaySamples() const
 	return ( iLeft + iRight );
 }
 
-float CITAVariableDelayLine::GetMinimumDelayTime() const
+float CITAVariableDelayLine::GetMinimumDelayTime( ) const
 {
-	return GetMinimumDelaySamples() / ( float ) m_dSampleRate;
+	return GetMinimumDelaySamples( ) / (float)m_dSampleRate;
 }
 
 void CITAVariableDelayLine::ReserveMaximumDelaySamples( float fMaxDelaySamples )
@@ -133,40 +136,37 @@ void CITAVariableDelayLine::ReserveMaximumDelaySamples( float fMaxDelaySamples )
 	assert( fMaxDelaySamples >= 0 ); // Verz�gerung immer positiv
 
 	// Anzahl Pufferbl�cke bestimmen
-	int iNewBufferSize = uprmul( ( int ) ceil( fMaxDelaySamples ), m_iBlockLength );
+	int iNewBufferSize = uprmul( (int)ceil( fMaxDelaySamples ), m_iBlockLength );
 
 	assert( iNewBufferSize > 0 ); // Puffer muss eine Gr��e haben
 
 	if( !m_psbVDLBuffer )
 	{
-
 		/*
 		 *  Erste Initalisierung des Puffers
 		 *  Hinweis: Hier ist keine Synchronisierung erforderlich, da dieser Ast
 		 *  nur durch den Konstruktor aufgerufen wird
 		 */
 
-		m_psbVDLBuffer = new ITASampleBuffer( iNewBufferSize, true );
+		m_psbVDLBuffer   = new ITASampleBuffer( iNewBufferSize, true );
 		m_iVDLBufferSize = iNewBufferSize;
-		m_iWriteCursor = 0;
-
+		m_iWriteCursor   = 0;
 	}
 	else
 	{
-
 		// Puffer schon gross genug => Nichts tun...
-		if( m_psbVDLBuffer->length() >= iNewBufferSize )
+		if( m_psbVDLBuffer->length( ) >= iNewBufferSize )
 			return;
 
-		m_swBufferSizeInc.start();
+		m_swBufferSizeInc.start( );
 
-		assert( m_psbVDLBuffer->length() >= 0 ); // VDL-Pufferl�nge muss eine Gr��e haben
+		assert( m_psbVDLBuffer->length( ) >= 0 ); // VDL-Pufferl�nge muss eine Gr��e haben
 
-		m_csBuffer.enter();
+		m_csBuffer.enter( );
 
 
 		// Alte Puffergr��e sichern
-		int iOldBufferSize = m_psbVDLBuffer->length();
+		int iOldBufferSize = m_psbVDLBuffer->length( );
 
 		// Vorhandene Daten zyklisch Kopieren (aktuelle Schreibposition => Anfang abrollen)
 		ITASampleBuffer* psbNewBuffer = new ITASampleBuffer( iNewBufferSize, true );
@@ -174,23 +174,25 @@ void CITAVariableDelayLine::ReserveMaximumDelaySamples( float fMaxDelaySamples )
 
 		// Alten Puffer freigeben, neuen zuweisen
 		delete m_psbVDLBuffer;
-		m_psbVDLBuffer = psbNewBuffer;
+		m_psbVDLBuffer   = psbNewBuffer;
 		m_iVDLBufferSize = iNewBufferSize;
-		m_iWriteCursor = iOldBufferSize; // Hinten anh�ngend weiterschreiben
+		m_iWriteCursor   = iOldBufferSize; // Hinten anh�ngend weiterschreiben
 
-		m_csBuffer.leave();
+		m_csBuffer.leave( );
 
-		double t = m_swBufferSizeInc.stop() * 1e6;
-		std::cout << "VairableDelayLine: Buffer increment from " << iOldBufferSize << " samples to " << iNewBufferSize << " samples triggered, took " << timeToString( t * 1e-6 );
+		double t = m_swBufferSizeInc.stop( ) * 1e6;
+		std::cout << "VairableDelayLine: Buffer increment from " << iOldBufferSize << " samples to " << iNewBufferSize << " samples triggered, took "
+		          << timeToString( t * 1e-6 );
 	}
 }
 
 void CITAVariableDelayLine::ReserveMaximumDelayTime( float fMaxDelaySecs )
 {
-	ReserveMaximumDelaySamples( fMaxDelaySecs * ( float ) m_dSampleRate );
+	ReserveMaximumDelaySamples( fMaxDelaySecs * (float)m_dSampleRate );
 }
 
-bool CITAVariableDelayLine::GetFractionalDelaysEnabled() const {
+bool CITAVariableDelayLine::GetFractionalDelaysEnabled( ) const
+{
 	return m_bFracDelays;
 }
 
@@ -199,7 +201,7 @@ void CITAVariableDelayLine::SetFractionalDelaysEnabled( bool bEnabled )
 	m_bFracDelays = bEnabled;
 }
 
-float CITAVariableDelayLine::GetDelaySamples() const
+float CITAVariableDelayLine::GetDelaySamples( ) const
 {
 	// Um Konsistenz zu wahren geben wir immer den
 	// neuen Verz�gerungswert zur�ck, da es sein kann,
@@ -215,10 +217,10 @@ float CITAVariableDelayLine::GetDelaySamples() const
 float CITAVariableDelayLine::GetDelaySamples( int& iIntegerDelay, float& fFractionalDelay ) const
 {
 	// Lokale Kopie der Verz�gerung
-	float fDelay = GetDelaySamples();
+	float fDelay = GetDelaySamples( );
 
-	iIntegerDelay = ( int ) floor( fDelay );
-	fFractionalDelay = fDelay - ( float ) iIntegerDelay;
+	iIntegerDelay    = (int)floor( fDelay );
+	fFractionalDelay = fDelay - (float)iIntegerDelay;
 	return fDelay;
 }
 
@@ -239,7 +241,7 @@ void CITAVariableDelayLine::SetDelaySamples( float fDelaySamples )
 	// Process()-Routine �berlassen
 	m_fNewDelay = fDelaySamples;
 
-	//DEBUG_PRINTF(" * [VDL] Delay set to %.3f samples\n", fDelaySamples);
+	// DEBUG_PRINTF(" * [VDL] Delay set to %.3f samples\n", fDelaySamples);
 
 	// Falls das Streaming noch nicht gestartet ist sofort die
 	// neue Verz�gerung �bernehmen, sonst wird im ersten Block
@@ -251,12 +253,12 @@ void CITAVariableDelayLine::SetDelaySamples( float fDelaySamples )
 
 void CITAVariableDelayLine::SetDelayTime( float fDelaySecs )
 {
-	SetDelaySamples( fDelaySecs * ( float ) m_dSampleRate );
+	SetDelaySamples( fDelaySecs * (float)m_dSampleRate );
 }
 
 void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleBuffer* psbOutput )
 {
-	m_swProcess.start();
+	m_swProcess.start( );
 
 	// Start-Flag setzen
 	if( !m_bStarted )
@@ -272,14 +274,14 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 
 	// Lokale Kopie der neuen Verz�gerung
 	float fCurrentDelay = m_fCurrentDelay;
-	float fNewDelay = m_fNewDelay;
+	float fNewDelay     = m_fNewDelay;
 
-#if (ITA_DSP_VDL_DATA_LOG == 1)
+#if( ITA_DSP_VDL_DATA_LOG == 1 )
 	VDLLogData oLogDataItem;
-	oLogDataItem.fCurrentDelay = fCurrentDelay;
-	oLogDataItem.fNewDelay = m_fNewDelay;
+	oLogDataItem.fCurrentDelay     = fCurrentDelay;
+	oLogDataItem.fNewDelay         = m_fNewDelay;
 	oLogDataItem.fResamplingFactor = 1;
-	oLogDataItem.iTargetBlockSize = m_iBlockLength;
+	oLogDataItem.iTargetBlockSize  = m_iBlockLength;
 #endif
 
 	// --= Keine �nderung der Verz�gerung (f�r rasant schnelle statische Szenen) =--
@@ -287,14 +289,14 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	if( fNewDelay == fCurrentDelay )
 	{
 		// Keine �nderung der Verz�gerung. Einfach Anfang der VDL in den Ausgang kopieren.
-		int iReadCursor = ( m_iWriteCursor + m_iVDLBufferSize - ( int ) ceil( fCurrentDelay ) ) % m_iVDLBufferSize;
+		int iReadCursor = ( m_iWriteCursor + m_iVDLBufferSize - (int)ceil( fCurrentDelay ) ) % m_iVDLBufferSize;
 		psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursor, 0 );
 
 		// Schreibzeiger um Blockl�nge vergr��ern (BlockPointerIncrement)
 		m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 
-#if (ITA_DSP_VDL_DATA_LOG == 1)
-		oLogDataItem.fProcessingTime = ( float ) ( m_swProcess.stop()*1.0e6 );
+#if( ITA_DSP_VDL_DATA_LOG == 1 )
+		oLogDataItem.fProcessingTime = (float)( m_swProcess.stop( ) * 1.0e6 );
 		m_oDataLog.log( oLogDataItem );
 #endif
 
@@ -305,20 +307,17 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	// --= �nderung der Verz�gerung =--
 
 	// Zerlegen in Ganzzahl und Kommazahl
-	int iCurrentIntDelay = ( int ) ceil( fCurrentDelay );
-	float fCurrentFracDelay = ( float ) iCurrentIntDelay - fCurrentDelay;
-	assert( fCurrentFracDelay >= 0.0f );  // Subsample darf nicht negativ sein
-	int iNewIntDelay = ( int ) ceil( fNewDelay );
-	float fNewFracDelay = ( float ) iNewIntDelay - fNewDelay;
+	int iCurrentIntDelay    = (int)ceil( fCurrentDelay );
+	float fCurrentFracDelay = (float)iCurrentIntDelay - fCurrentDelay;
+	assert( fCurrentFracDelay >= 0.0f ); // Subsample darf nicht negativ sein
+	int iNewIntDelay    = (int)ceil( fNewDelay );
+	float fNewFracDelay = (float)iNewIntDelay - fNewDelay;
 	assert( fNewFracDelay >= 0.0f ); // Subsample darf nicht negativ sein
 	int iDeltaDelay = iNewIntDelay - iCurrentIntDelay;
 
 	// Falls Interpolation gew�nscht ist, Grenzen pr�fen
-	if( ( iAlgorithm == LINEAR_INTERPOLATION ) ||
-		( iAlgorithm == WINDOWED_SINC_INTERPOLATION ) ||
-		( iAlgorithm == CUBIC_SPLINE_INTERPOLATION ) )
+	if( ( iAlgorithm == LINEAR_INTERPOLATION ) || ( iAlgorithm == WINDOWED_SINC_INTERPOLATION ) || ( iAlgorithm == CUBIC_SPLINE_INTERPOLATION ) )
 	{
-
 		/*
 		 * Folgendes Problem kann bei der Abstandsverkleinerung auftreten:
 		 * Ist die Abstandsverkleinerung zu schnell, werden Frequenzen so stark gestaucht,
@@ -341,9 +340,9 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		 */
 
 		// Resamplingfaktor auf dem Eingangsstream bezogen auf eine Blockl�nge berechnen
-		float fResamplingFactor = 1 - iDeltaDelay / ( float ) m_iBlockLength;
+		float fResamplingFactor = 1 - iDeltaDelay / (float)m_iBlockLength;
 
-#if (ITA_DSP_VDL_DATA_LOG == 1)
+#if( ITA_DSP_VDL_DATA_LOG == 1 )
 		oLogDataItem.fResamplingFactor = fResamplingFactor;
 #endif
 
@@ -351,7 +350,8 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		if( ( fResamplingFactor <= MIN_RESAMPLING_FACTOR ) || ( fResamplingFactor > MAX_RESAMPLING_FACTOR ) )
 		{
 			iAlgorithm = CROSSFADE;
-			std::cout << "VariableDelayLine: Forced crossfading, because resampling factor is out of bounds: r=" << fResamplingFactor << "( min = " << MIN_RESAMPLING_FACTOR << ", max = " << MAX_RESAMPLING_FACTOR << " )" << std::endl;
+			std::cout << "VariableDelayLine: Forced crossfading, because resampling factor is out of bounds: r=" << fResamplingFactor
+			          << "( min = " << MIN_RESAMPLING_FACTOR << ", max = " << MAX_RESAMPLING_FACTOR << " )" << std::endl;
 		}
 	}
 
@@ -360,113 +360,118 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 
 	// VDL-Puffergr��e wird nur addiert, damit
 	int iReadCursorCurrent = ( m_iWriteCursor - iCurrentIntDelay + m_iVDLBufferSize ) % m_iVDLBufferSize;
-	int iReadCursorNew = ( m_iWriteCursor - iNewIntDelay + m_iVDLBufferSize ) % m_iVDLBufferSize;
+	int iReadCursorNew     = ( m_iWriteCursor - iNewIntDelay + m_iVDLBufferSize ) % m_iVDLBufferSize;
 	assert( iReadCursorCurrent >= 0 ); // Cursor darf nicht negativ sein
-	assert( iReadCursorNew >= 0 ); // Cursor darf nicht negativ sein
+	assert( iReadCursorNew >= 0 );     // Cursor darf nicht negativ sein
 
 
 	// --= Umschaltverfahren =--
 
-	// TODO:  - vermutlich sehen die R�mpfe f�r jede andere Interpolation �hnlich aus, sodass man mit getOverlap() vereinheitlichen kann. 
+	// TODO:  - vermutlich sehen die R�mpfe f�r jede andere Interpolation �hnlich aus, sodass man mit getOverlap() vereinheitlichen kann.
 	//			(LinInterp schon fertig, aber erst Erfahrungen mit den anderen Verfahren sammeln...)
 
 	int iSize;
 	int iLeft, iRight; // �berlappung an den Grenzen
 	switch( iAlgorithm )
 	{
+			// o Hartes Umschalten
+		case SWITCH:
+			// Direkt neue Verz�gerung nehmen. Einfach kopieren. Keine R�cksicht nehmen.
+			psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
 
-		// o Hartes Umschalten
-	case SWITCH:
-		// Direkt neue Verz�gerung nehmen. Einfach kopieren. Keine R�cksicht nehmen.
-		psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
+			break;
 
-		break;
+			// o Umschalten mittels Kreuzblende
+		case CROSSFADE:
+			// Kreuzblende mittels tempor�rem Puffer
+			assert( m_iFadeLength <= m_psbTemp->length( ) ); // Zu gro�e Blende f�r diesen Puffer
+			m_psbTemp->cyclic_write( m_psbVDLBuffer, m_iFadeLength, iReadCursorCurrent, 0 );
+			psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
 
-		// o Umschalten mittels Kreuzblende
-	case CROSSFADE:
-		// Kreuzblende mittels tempor�rem Puffer
-		assert( m_iFadeLength <= m_psbTemp->length() ); // Zu gro�e Blende f�r diesen Puffer
-		m_psbTemp->cyclic_write( m_psbVDLBuffer, m_iFadeLength, iReadCursorCurrent, 0 );
-		psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
+			psbOutput->Crossfade( m_psbTemp, 0, m_iFadeLength, ITABase::CrossfadeDirection::FROM_SOURCE, ITABase::FadingFunction::COSINE_SQUARE );
 
-		psbOutput->Crossfade( m_psbTemp, 0, m_iFadeLength, ITABase::CrossfadeDirection::FROM_SOURCE, ITABase::FadingFunction::COSINE_SQUARE );
-
-		break;
+			break;
 
 
-		// o Umschalten durch Stauchen oder Strecken: Lineare Interpolation, Kubische Spline-Interpolation oder gefensterte Sinc-Interpolation
-	default:
+			// o Umschalten durch Stauchen oder Strecken: Lineare Interpolation, Kubische Spline-Interpolation oder gefensterte Sinc-Interpolation
+		default:
 
-		/* Zur Erkl�rung:
+			/* Zur Erkl�rung:
 
-			Verringerung der Verz�gerung => Samples stauchen
-			(Size > Blocklength), "Zeit" muss eingeholt werden
-			Resamplingfaktor > 1
+			    Verringerung der Verz�gerung => Samples stauchen
+			    (Size > Blocklength), "Zeit" muss eingeholt werden
+			    Resamplingfaktor > 1
 
-			Vergr��ern der Verz�gerung => Samples strecken
-			(Size < Blocklength), "Zeit" muss gedehnt werden
-			Resamplingfaktor < 1
-			*/
+			    Vergr��ern der Verz�gerung => Samples strecken
+			    (Size < Blocklength), "Zeit" muss gedehnt werden
+			    Resamplingfaktor < 1
+			    */
 
-		// �berlappung an den Grenzen holen
-		m_pInterpolationRoutine->GetOverlapSamples( iLeft, iRight );
+			// �berlappung an den Grenzen holen
+			m_pInterpolationRoutine->GetOverlapSamples( iLeft, iRight );
 
-		// Neuer Abstand
-		if( iNewIntDelay < iLeft )
-			iSize = m_iBlockLength; // Kausalit�t erzwingen, wenn der Abstand kleiner als linker �berlappbereich ist
-		else
-			iSize = iCurrentIntDelay - iNewIntDelay + m_iBlockLength;
+			// Neuer Abstand
+			if( iNewIntDelay < iLeft )
+				iSize = m_iBlockLength; // Kausalit�t erzwingen, wenn der Abstand kleiner als linker �berlappbereich ist
+			else
+				iSize = iCurrentIntDelay - iNewIntDelay + m_iBlockLength;
 
-#if (ITA_DSP_VDL_DATA_LOG == 1)
-		oLogDataItem.iTargetBlockSize = iSize;
+#if( ITA_DSP_VDL_DATA_LOG == 1 )
+			oLogDataItem.iTargetBlockSize = iSize;
 #endif
 
-		// Sicherstellen, dass Daten des rechten �berlappungsbereichs vorhanden sind
-		// (VDL Puffer sollte immer mindestens eine Blockl�nge gr��er sein als die
-		//  aktuelle Verz�gerung)
-		assert( iLeft < m_iBlockLength ); // �berlapp links bereits gr��er als Blockl�nge
-		assert( iRight < m_iBlockLength ); // �berlapp rechts bereits gr��er als Blockl�nge
-		assert( m_iVDLBufferSize > iNewIntDelay + iRight ); // Neue Verz�gerung und rechter �berlapp gr��er als VDL L�nge
+			// Sicherstellen, dass Daten des rechten �berlappungsbereichs vorhanden sind
+			// (VDL Puffer sollte immer mindestens eine Blockl�nge gr��er sein als die
+			//  aktuelle Verz�gerung)
+			assert( iLeft < m_iBlockLength );                   // �berlapp links bereits gr��er als Blockl�nge
+			assert( iRight < m_iBlockLength );                  // �berlapp rechts bereits gr��er als Blockl�nge
+			assert( m_iVDLBufferSize > iNewIntDelay + iRight ); // Neue Verz�gerung und rechter �berlapp gr��er als VDL L�nge
 
-		// "Size" Daten plus �berlappung aus dem Hauptpuffer vom momentanen Lesekopf an
-		// den Anfang des Tempor�rpuffers kopieren
-		assert( iLeft + iSize + iRight <= m_psbTemp->length() ); // iTempBufferBlockLength zu klein
-		m_psbTemp->cyclic_write( m_psbVDLBuffer, iLeft + iSize + iRight, iReadCursorCurrent - iLeft, 0 );
+			// "Size" Daten plus �berlappung aus dem Hauptpuffer vom momentanen Lesekopf an
+			// den Anfang des Tempor�rpuffers kopieren
+			assert( iLeft + iSize + iRight <= m_psbTemp->length( ) ); // iTempBufferBlockLength zu klein
+			m_psbTemp->cyclic_write( m_psbVDLBuffer, iLeft + iSize + iRight, iReadCursorCurrent - iLeft, 0 );
 
-		// Interpolieren: Tempor�rpuffer (Gr��e Size+Offset) --> Output (Gr��e Blockl�nge)
-		// Input Offset = iLeft -> effektive Inputl�nge = iSize
-		// iRight wird implizit durch die Interpolationsroutine verwendet, d.h.
-		// bei iInputLength von iLeft+iSize wird auf weitere Daten zugegriffen, die 
-		// rechts davon liegen und im Tempor�rpuffer vorhanden sein m�ssen!
-		int iInputLength = iSize;
-		int iInputStartOffset = iLeft;
-		m_pInterpolationRoutine->Interpolate( m_psbTemp, iInputLength, iInputStartOffset, psbOutput, m_iBlockLength );
+			// Interpolieren: Tempor�rpuffer (Gr��e Size+Offset) --> Output (Gr��e Blockl�nge)
+			// Input Offset = iLeft -> effektive Inputl�nge = iSize
+			// iRight wird implizit durch die Interpolationsroutine verwendet, d.h.
+			// bei iInputLength von iLeft+iSize wird auf weitere Daten zugegriffen, die
+			// rechts davon liegen und im Tempor�rpuffer vorhanden sein m�ssen!
+			int iInputLength      = iSize;
+			int iInputStartOffset = iLeft;
+			m_pInterpolationRoutine->Interpolate( m_psbTemp, iInputLength, iInputStartOffset, psbOutput, m_iBlockLength );
 
-		for( int k = 0; k < psbOutput->GetLength(); k++ )
-		{
-			if( std::isnan( psbOutput->GetData()[ k ] ) )
+			for( int k = 0; k < psbOutput->GetLength( ); k++ )
 			{
-				std::stringstream ss;
-				ss << "PANIC! VDL produced NAN value at output sample " << k << std::endl;
-				ss << "\t" << "Switching from " + IntToString( iCurrentIntDelay ) + " to " + IntToString( iNewIntDelay ) << std::endl;
-				ss << "\t" << "Write cursor: " << m_iWriteCursor << std::endl;
-				ss << "\t" << "Read cursor current: " << iReadCursorCurrent << std::endl;
-				ss << "\t" << "Read cursor new:     " << iReadCursorNew << std::endl;
-				ss << "\t" << "Interpolation routine: " << m_pInterpolationRoutine->GetName() << std::endl;
-
-				int iNANsInInputBuffer = 0;
-				for( int k1 = 0; k1 < psbOutput->GetLength(); k1++ )
+				if( std::isnan( psbOutput->GetData( )[k] ) )
 				{
-					if( std::isnan( m_psbTemp->GetData()[ k ] ) )
-						iNANsInInputBuffer++;
+					std::stringstream ss;
+					ss << "PANIC! VDL produced NAN value at output sample " << k << std::endl;
+					ss << "\t"
+					   << "Switching from " + IntToString( iCurrentIntDelay ) + " to " + IntToString( iNewIntDelay ) << std::endl;
+					ss << "\t"
+					   << "Write cursor: " << m_iWriteCursor << std::endl;
+					ss << "\t"
+					   << "Read cursor current: " << iReadCursorCurrent << std::endl;
+					ss << "\t"
+					   << "Read cursor new:     " << iReadCursorNew << std::endl;
+					ss << "\t"
+					   << "Interpolation routine: " << m_pInterpolationRoutine->GetName( ) << std::endl;
+
+					int iNANsInInputBuffer = 0;
+					for( int k1 = 0; k1 < psbOutput->GetLength( ); k1++ )
+					{
+						if( std::isnan( m_psbTemp->GetData( )[k] ) )
+							iNANsInInputBuffer++;
+					}
+					ss << "\t"
+					   << "NaN values in input buffer: " << iNANsInInputBuffer << std::endl;
+
+					ITA_EXCEPT1( INVALID_PARAMETER, ss.str( ).c_str( ) );
 				}
-				ss << "\t" << "NaN values in input buffer: " << iNANsInInputBuffer << std::endl;
-
-				ITA_EXCEPT1( INVALID_PARAMETER, ss.str().c_str() );
 			}
-		}
 
-		break;
+			break;
 
 
 	} // end case switch
@@ -479,44 +484,49 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	m_iWriteCursor = ( m_iWriteCursor + m_iBlockLength ) % m_iVDLBufferSize;
 
 	// Zeitnahme
-	double t = m_swProcess.stop();
+	double t = m_swProcess.stop( );
 	if( t > m_iBlockLength / m_dSampleRate )
 	{
-		DEBUG_PRINTF( " * [VDL] Overload, processing took %.2f ms\n", t*1e3 );
+		DEBUG_PRINTF( " * [VDL] Overload, processing took %.2f ms\n", t * 1e3 );
 		m_iNumberOfDropouts++;
 	}
 
-#if (ITA_DSP_VDL_DATA_LOG == 1)
-	oLogDataItem.fProcessingTime = ( float ) ( t*1e6 );
+#if( ITA_DSP_VDL_DATA_LOG == 1 )
+	oLogDataItem.fProcessingTime = (float)( t * 1e6 );
 	m_oDataLog.log( oLogDataItem );
 #endif
 
 	return;
 }
 
-#if (ITA_DSP_VDL_DATA_LOG == 1)
+#if( ITA_DSP_VDL_DATA_LOG == 1 )
 std::ostream& CITAVariableDelayLine::VDLLogData::outputDesc( std::ostream& os )
 {
-	os	<< "Current delay" << "\t" 
-		<< "New delay" << "\t" 
-		<< "Resampling factor" << "\t" 
-		<< "Target block size" << "\t" 
-		<<  "Processing time [us]" <<  std::endl;
-	return os; 
+	os << "Current delay"
+	   << "\t"
+	   << "New delay"
+	   << "\t"
+	   << "Resampling factor"
+	   << "\t"
+	   << "Target block size"
+	   << "\t"
+	   << "Processing time [us]" << std::endl;
+	return os;
 }
 
-std::ostream& CITAVariableDelayLine::VDLLogData::outputData(std::ostream& os) const {
+std::ostream& CITAVariableDelayLine::VDLLogData::outputData( std::ostream& os ) const
+{
 	os << fCurrentDelay << "\t" << fNewDelay << "\t" << fResamplingFactor << "\t" << iTargetBlockSize << "\t" << fProcessingTime << std::endl;
-	return os; 
+	return os;
 }
 #endif
 
-float CITAVariableDelayLine::GetDelayTime() const
+float CITAVariableDelayLine::GetDelayTime( ) const
 {
 	return m_fCurrentDelay;
 }
 
-float CITAVariableDelayLine::GetNewDelayTime() const
+float CITAVariableDelayLine::GetNewDelayTime( ) const
 {
 	return float( m_fNewDelay / m_dSampleRate );
 }

@@ -1,15 +1,12 @@
-#include <ITASIMOVariableDelayLine.h>
-
 #include <ITAFastMath.h>
+#include <ITAInterpolation.h>
 #include <ITANumericUtils.h>
+#include <ITASIMOVariableDelayLine.h>
 #include <ITASampleBuffer.h>
 #include <ITASampleFrame.h>
-#include <ITAInterpolation.h>
-
-#include <spline.h>
-
 #include <cassert>
 #include <cmath>
+#include <spline.h>
 
 // Interpolation resampling factor range (otherwise crossfading is used)
 #define MIN_RESAMPLING_FACTOR 0.0f // [0, inf) ... aber sinnvoll z.B. 0, 0.1, 0.5 (< 1)
@@ -17,33 +14,33 @@
 
 
 CITASIMOVariableDelayLine::CITASIMOVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const int iAlgorithm )
-	: CITASIMOVariableDelayLineBase( ( int ) ceil( fReservedMaxDelaySamples ) )
-	, m_dSampleRate( dSamplerate )
-	, m_iBlockLength( iBlocklength )
-	, m_iSwitchingAlgorithm( iAlgorithm )
-	, m_pInterpolationRoutine( nullptr )
+    : CITASIMOVariableDelayLineBase( (int)ceil( fReservedMaxDelaySamples ) )
+    , m_dSampleRate( dSamplerate )
+    , m_iBlockLength( iBlocklength )
+    , m_iSwitchingAlgorithm( iAlgorithm )
+    , m_pInterpolationRoutine( nullptr )
 {
 	assert( dSamplerate > 0 );
 	assert( iBlocklength > 0 );
 
 	m_iFadeLength = std::min( m_iBlockLength, 32 );
 
-	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::LINEAR)
-		m_pInterpolationRoutine = new CITASampleLinearInterpolation();
+	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::LINEAR )
+		m_pInterpolationRoutine = new CITASampleLinearInterpolation( );
 
-	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::CUBIC_SPLINE)
-		m_pInterpolationRoutine = new CITASampleCubicSplineInterpolation();
+	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::CUBIC_SPLINE )
+		m_pInterpolationRoutine = new CITASampleCubicSplineInterpolation( );
 
-	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::WINDOWED_SINC)
-		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation();
+	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::WINDOWED_SINC )
+		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation( );
 }
 
-CITASIMOVariableDelayLine::~CITASIMOVariableDelayLine()
+CITASIMOVariableDelayLine::~CITASIMOVariableDelayLine( )
 {
 	delete m_pInterpolationRoutine;
 }
 
-int CITASIMOVariableDelayLine::GetAlgorithm() const
+int CITASIMOVariableDelayLine::GetAlgorithm( ) const
 {
 	return m_iSwitchingAlgorithm;
 }
@@ -53,12 +50,12 @@ void CITASIMOVariableDelayLine::SetAlgorithm( int iAlgorithm )
 	m_iSwitchingAlgorithm = iAlgorithm;
 }
 
-float CITASIMOVariableDelayLine::GetReservedMaximumDelayTime() const
+float CITASIMOVariableDelayLine::GetReservedMaximumDelayTime( ) const
 {
-	return GetReservedMaximumDelaySamples() / ( float ) m_dSampleRate;
+	return GetReservedMaximumDelaySamples( ) / (float)m_dSampleRate;
 }
 
-int CITASIMOVariableDelayLine::GetMinimumDelaySamples() const
+int CITASIMOVariableDelayLine::GetMinimumDelaySamples( ) const
 {
 	if( !m_pInterpolationRoutine )
 		return 0;
@@ -69,38 +66,38 @@ int CITASIMOVariableDelayLine::GetMinimumDelaySamples() const
 	return ( iLeft + iRight );
 }
 
-float CITASIMOVariableDelayLine::GetMinimumDelayTime() const
+float CITASIMOVariableDelayLine::GetMinimumDelayTime( ) const
 {
-	return GetMinimumDelaySamples() / ( float ) m_dSampleRate;
+	return GetMinimumDelaySamples( ) / (float)m_dSampleRate;
 }
 
 void CITASIMOVariableDelayLine::ReserveMaximumDelayTime( const float fMaxDelaySecs )
 {
-	ReserveMaximumDelaySamples( int( ( double ) fMaxDelaySecs * m_dSampleRate ) );
+	ReserveMaximumDelaySamples( int( (double)fMaxDelaySecs * m_dSampleRate ) );
 }
 
 void CITASIMOVariableDelayLine::SetDelayTime( const int iCursorID, const float fDelaySeconds )
 {
-	SetDelaySamples( iCursorID, ( int ) round( ( double ) fDelaySeconds * m_dSampleRate ) );
+	SetDelaySamples( iCursorID, (int)round( (double)fDelaySeconds * m_dSampleRate ) );
 }
 
 void CITASIMOVariableDelayLine::WriteBlock( const ITASampleBuffer* psbInput )
 {
-	CITASIMOVariableDelayLineBase::Write( m_iBlockLength, psbInput->GetData() );
+	CITASIMOVariableDelayLineBase::Write( m_iBlockLength, psbInput->GetData( ) );
 }
 
 void CITASIMOVariableDelayLine::ReadBlockAndIncrement( ITASampleFrame* psfOutput )
 {
 	assert( psfOutput );
-	const std::vector< int > viIDs = GetCursorIDs();
+	const std::vector<int> viIDs = GetCursorIDs( );
 
-	if( psfOutput->GetNumChannels() != GetNumCursors() )
+	if( psfOutput->GetNumChannels( ) != GetNumCursors( ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Mismatching channel number, provide a sample frame with same number of channels as cursors available" );
 
-	for( int i = 0; i < GetNumCursors(); i++ )
-		ReadBlock( viIDs[ i ], &( *psfOutput )[ i ] );
+	for( int i = 0; i < GetNumCursors( ); i++ )
+		ReadBlock( viIDs[i], &( *psfOutput )[i] );
 
-	Increment();
+	Increment( );
 }
 
 void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer* psbOutput )
@@ -108,19 +105,19 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	if( !CursorExists( iCursorID ) )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
 
-	m_swProcess.start();
+	m_swProcess.start( );
 
 	int iAlgorithmLocalCopy = m_iSwitchingAlgorithm;
 
 
 	int iCurrentDelayLocalCopy = GetCurrentDelaySamples( iCursorID );
-	int iNewDelayLocalCopy = GetNewDelaySamples( iCursorID );
+	int iNewDelayLocalCopy     = GetNewDelaySamples( iCursorID );
 
 	// Use a fast-forward copy in case of no new delay (static situation)
 	if( iNewDelayLocalCopy == iCurrentDelayLocalCopy )
 	{
 		// No change of delay, simply copy samples from read cursor [ NO INTERPOLATION REQUIRED ]s
-		CITASIMOVariableDelayLineBase::Read( iCursorID, m_iBlockLength, psbOutput->GetData() );
+		CITASIMOVariableDelayLineBase::Read( iCursorID, m_iBlockLength, psbOutput->GetData( ) );
 		return;
 	}
 
@@ -128,20 +125,18 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	// --= Änderung der Verzögerung =--
 
 	// Zerlegen in Ganzzahl und Kommazahl
-	int iCurrentIntDelay = ( int ) ceil( iCurrentDelayLocalCopy );
-	float fCurrentFracDelay = ( float ) iCurrentIntDelay - iCurrentDelayLocalCopy;
-	assert( fCurrentFracDelay >= 0.0f );  // Subsample darf nicht negativ sein
-	int iNewIntDelay = ( int ) ceil( iNewDelayLocalCopy );
-	float fNewFracDelay = ( float ) iNewIntDelay - iNewDelayLocalCopy;
+	int iCurrentIntDelay    = (int)ceil( iCurrentDelayLocalCopy );
+	float fCurrentFracDelay = (float)iCurrentIntDelay - iCurrentDelayLocalCopy;
+	assert( fCurrentFracDelay >= 0.0f ); // Subsample darf nicht negativ sein
+	int iNewIntDelay    = (int)ceil( iNewDelayLocalCopy );
+	float fNewFracDelay = (float)iNewIntDelay - iNewDelayLocalCopy;
 	assert( fNewFracDelay >= 0.0f ); // Subsample darf nicht negativ sein
 	int iDeltaDelay = iNewIntDelay - iCurrentIntDelay;
 
 	// Falls Interpolation gewünscht ist, Grenzen prüfen
-	if( ( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::LINEAR ) ||
-		( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::CUBIC_SPLINE) ||
-		( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::WINDOWED_SINC) )
+	if( ( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::LINEAR ) || ( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::CUBIC_SPLINE ) ||
+	    ( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::WINDOWED_SINC ) )
 	{
-
 		/*
 		 * Folgendes Problem kann bei der Abstandsverkleinerung auftreten:
 		 * Ist die Abstandsverkleinerung zu schnell, werden Frequenzen so stark gestaucht,
@@ -164,7 +159,7 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 		 */
 
 		// Resamplingfaktor auf dem Eingangsstream bezogen auf eine Blocklänge berechnen
-		float fResamplingFactor = 1 - iDeltaDelay / ( float ) m_iBlockLength;
+		float fResamplingFactor = 1 - iDeltaDelay / (float)m_iBlockLength;
 
 		// Wenn Voraussetzungen verletzt werden, für diesen Bearbeitungsschritt auf weiches Umschalten wechseln
 		if( ( fResamplingFactor <= MIN_RESAMPLING_FACTOR ) || ( fResamplingFactor > MAX_RESAMPLING_FACTOR ) )
@@ -178,9 +173,9 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 
 	// VDL-Puffergröße wird nur addiert, damit
 	int iReadCursorCurrent = ( m_iWriteCursor - iCurrentIntDelay + m_iVDLBufferSize ) % m_iVDLBufferSize;
-	int iReadCursorNew = ( m_iWriteCursor - iNewIntDelay + m_iVDLBufferSize ) % m_iVDLBufferSize;
+	int iReadCursorNew     = ( m_iWriteCursor - iNewIntDelay + m_iVDLBufferSize ) % m_iVDLBufferSize;
 	assert( iReadCursorCurrent >= 0 ); // Cursor darf nicht negativ sein
-	assert( iReadCursorNew >= 0 ); // Cursor darf nicht negativ sein
+	assert( iReadCursorNew >= 0 );     // Cursor darf nicht negativ sein
 
 
 	// --= Umschaltverfahren =--
@@ -189,75 +184,74 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	int iLeft, iRight; // Überlappung an den Grenzen
 	switch( iAlgorithmLocalCopy )
 	{
+		// o Umschalten mittels Kreuzblende
+		case ITABase::InterpolationFunctions::NONE:
+		{
+			// Kreuzblende mittels temporärem Puffer
+			assert( m_iFadeLength <= m_psbTemp->length( ) ); // Zu große Blende für diesen Puffer
+			m_psbTemp->cyclic_write( m_psbVDLBuffer, m_iFadeLength, iReadCursorCurrent, 0 );
+			psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
 
-	// o Umschalten mittels Kreuzblende
-	case ITABase::InterpolationFunctions::NONE:
-	{
-		// Kreuzblende mittels temporärem Puffer
-		assert( m_iFadeLength <= m_psbTemp->length() ); // Zu große Blende für diesen Puffer
-		m_psbTemp->cyclic_write( m_psbVDLBuffer, m_iFadeLength, iReadCursorCurrent, 0 );
-		psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
+			psbOutput->Crossfade( m_psbTemp, 0, m_iFadeLength, ITABase::CrossfadeDirection::FROM_SOURCE, ITABase::FadingFunction::COSINE_SQUARE );
 
-		psbOutput->Crossfade( m_psbTemp, 0, m_iFadeLength, ITABase::CrossfadeDirection::FROM_SOURCE, ITABase::FadingFunction::COSINE_SQUARE );
+			break;
+		}
 
-		break;
-	}
+		// o Umschalten durch Stauchen oder Strecken: Lineare Interpolation, Kubische Spline-Interpolation oder gefensterte Sinc-Interpolation
+		default:
+		{
+			/* Zur Erklärung:
 
-	// o Umschalten durch Stauchen oder Strecken: Lineare Interpolation, Kubische Spline-Interpolation oder gefensterte Sinc-Interpolation
-	default:
-	{
-		/* Zur Erklärung:
+			    Verringerung der Verzögerung => Samples stauchen
+			    (Size > Blocklength), "Zeit" muss eingeholt werden
+			    Resamplingfaktor > 1
 
-			Verringerung der Verzögerung => Samples stauchen
-			(Size > Blocklength), "Zeit" muss eingeholt werden
-			Resamplingfaktor > 1
+			    Vergrößern der Verzögerung => Samples strecken
+			    (Size < Blocklength), "Zeit" muss gedehnt werden
+			    Resamplingfaktor < 1
+			    */
 
-			Vergrößern der Verzögerung => Samples strecken
-			(Size < Blocklength), "Zeit" muss gedehnt werden
-			Resamplingfaktor < 1
-			*/
+			// Überlappung an den Grenzen holen
+			m_pInterpolationRoutine->GetOverlapSamples( iLeft, iRight );
 
-		// Überlappung an den Grenzen holen
-		m_pInterpolationRoutine->GetOverlapSamples( iLeft, iRight );
+			// Neuer Abstand
+			if( iNewIntDelay < iLeft )
+				iSize = m_iBlockLength; // Kausalität erzwingen, wenn der Abstand kleiner als linker Überlappbereich ist
+			else
+				iSize = iCurrentIntDelay - iNewIntDelay + m_iBlockLength;
 
-		// Neuer Abstand
-		if( iNewIntDelay < iLeft )
-			iSize = m_iBlockLength; // Kausalität erzwingen, wenn der Abstand kleiner als linker Überlappbereich ist
-		else
-			iSize = iCurrentIntDelay - iNewIntDelay + m_iBlockLength;
+			// Sicherstellen, dass Daten des rechten Überlappungsbereichs vorhanden sind
+			// (VDL Puffer sollte immer mindestens eine Blocklänge größer sein als die
+			//  aktuelle Verzögerung)
+			assert( iLeft < m_iBlockLength );                   // Überlapp links bereits größer als Blocklänge
+			assert( iRight < m_iBlockLength );                  // Überlapp rechts bereits größer als Blocklänge
+			assert( m_iVDLBufferSize > iNewIntDelay + iRight ); // Neue Verzögerung und rechter Überlapp größer als VDL Länge
 
-		// Sicherstellen, dass Daten des rechten Überlappungsbereichs vorhanden sind
-		// (VDL Puffer sollte immer mindestens eine Blocklänge größer sein als die
-		//  aktuelle Verzögerung)
-		assert( iLeft < m_iBlockLength ); // Überlapp links bereits größer als Blocklänge
-		assert( iRight < m_iBlockLength ); // Überlapp rechts bereits größer als Blocklänge
-		assert( m_iVDLBufferSize > iNewIntDelay + iRight ); // Neue Verzögerung und rechter Überlapp größer als VDL Länge
+			// "Size" Daten plus Überlappung aus dem Hauptpuffer vom momentanen Lesekopf an
+			// den Anfang des Temporärpuffers kopieren
+			assert( iLeft + iSize + iRight <= m_psbTemp->length( ) ); // iTempBufferBlockLength zu klein
+			m_psbTemp->cyclic_write( m_psbVDLBuffer, iLeft + iSize + iRight, iReadCursorCurrent - iLeft, 0 );
 
-		// "Size" Daten plus Überlappung aus dem Hauptpuffer vom momentanen Lesekopf an
-		// den Anfang des Temporärpuffers kopieren
-		assert( iLeft + iSize + iRight <= m_psbTemp->length() ); // iTempBufferBlockLength zu klein
-		m_psbTemp->cyclic_write( m_psbVDLBuffer, iLeft + iSize + iRight, iReadCursorCurrent - iLeft, 0 );
+			// Interpolieren: Temporärpuffer (Größe Size+Offset) --> Output (Größe Blocklänge)
+			// Input Offset = iLeft -> effektive Inputlänge = iSize
+			// But: iInputLength is the length of sample to be interpolated from! (in & out length determines resampling factor)
+			// iRight wird implizit durch die Interpolationsroutine verwendet, d.h.
+			// bei iInputLength von iLeft+iSize wird auf weitere Daten zugegriffen, die
+			// rechts davon liegen und im Temporärpuffer vorhanden sein müssen!
+			int iInputLength      = iSize;
+			int iInputStartOffset = iLeft;
+			m_pInterpolationRoutine->Interpolate( m_psbTemp, iInputLength, iInputStartOffset, psbOutput, m_iBlockLength );
 
-		// Interpolieren: Temporärpuffer (Größe Size+Offset) --> Output (Größe Blocklänge)
-		// Input Offset = iLeft -> effektive Inputlänge = iSize
-		// But: iInputLength is the length of sample to be interpolated from! (in & out length determines resampling factor)
-		// iRight wird implizit durch die Interpolationsroutine verwendet, d.h.
-		// bei iInputLength von iLeft+iSize wird auf weitere Daten zugegriffen, die 
-		// rechts davon liegen und im Temporärpuffer vorhanden sein müssen!
-		int iInputLength = iSize;
-		int iInputStartOffset = iLeft;
-		m_pInterpolationRoutine->Interpolate( m_psbTemp, iInputLength, iInputStartOffset, psbOutput, m_iBlockLength );
-
-		break;
-	}
+			break;
+		}
 
 	} // end case switch
 
 	// Neue Verzögerung speichern
-	m_lUserCursors[ iCursorID ].iOldReadCursorSamples = iNewDelayLocalCopy;
+	m_lUserCursors[iCursorID].iOldReadCursorSamples = iNewDelayLocalCopy;
 
 	// Zeitnahme
-	double t = m_swProcess.stop();
+	double t = m_swProcess.stop( );
 
 	if( m_bBenchmark && t > double( m_iBlockLength ) / m_dSampleRate )
 		std::cerr << "[ SIMOVDL ] Dropout detected, reading block for cursor " << iCursorID << " took too long: " << t << std::endl;
@@ -265,7 +259,7 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	return;
 }
 
-void CITASIMOVariableDelayLine::Increment()
+void CITASIMOVariableDelayLine::Increment( )
 {
 	CITASIMOVariableDelayLineBase::Increment( m_iBlockLength );
 }
