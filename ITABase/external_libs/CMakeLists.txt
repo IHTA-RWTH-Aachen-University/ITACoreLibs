@@ -20,7 +20,7 @@ CPMAddPackage (
 )
 
 if (GrpSrcByDir_ADDED)
-	find_package (Git)
+	find_package (Git 2.29 REQUIRED)
 	execute_process (
 		COMMAND ${GIT_EXECUTABLE} apply --check "${CMAKE_CURRENT_LIST_DIR}/patches/source_group_rel_path.patch"
 		RESULT_VARIABLE patch_ok
@@ -49,7 +49,7 @@ CPMAddPackage (
 )
 
 if (PkgProj_ADDED)
-	find_package (Git)
+	find_package (Git 2.29 REQUIRED)
 	execute_process (
 		COMMAND ${GIT_EXECUTABLE} apply --check "${CMAKE_CURRENT_LIST_DIR}/patches/change_install_dir.patch"
 		RESULT_VARIABLE patch_ok
