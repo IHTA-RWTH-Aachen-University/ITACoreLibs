@@ -96,8 +96,8 @@ target_include_directories (
 # Linking
 target_link_libraries (
 	${PROJECT_NAME}
-	PUBLIC ITABase::ITABase ITAFFT::ITAFFT ITAConvolution::ITAConvolution
-	PRIVATE Spline::spline TBB::tbb DSPFilters
+	PUBLIC ITABase::ITABase ITAFFT::ITAFFT ITAConvolution::ITAConvolution DSPFilters
+	PRIVATE Spline::spline TBB::tbb
 )
 if (ITA_DSP_WITH_JSON_SUPPORT)
 	target_link_libraries (${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
