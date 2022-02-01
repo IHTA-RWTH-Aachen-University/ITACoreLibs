@@ -92,7 +92,7 @@ endif ()
 # Definitions for Shared/Static
 target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_BASE_EXPORT,ITA_BASE_STATIC>)
 # Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
+target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
 
 # If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
 if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
