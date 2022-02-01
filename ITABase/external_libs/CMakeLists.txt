@@ -293,6 +293,7 @@ if (vista_ADDED)
 
 	set_target_properties (vista_inter_proc_comm PROPERTIES PUBLIC_HEADER "${vista_inter_proc_comm_headers}")
 	target_compile_features (vista_inter_proc_comm PUBLIC cxx_std_17)
+	target_compile_definitions (vista_inter_proc_comm PRIVATE _HAS_STD_BYTE=0)
 
 	target_include_directories (
 		vista_inter_proc_comm PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
