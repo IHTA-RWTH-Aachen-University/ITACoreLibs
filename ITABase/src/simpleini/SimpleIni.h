@@ -426,7 +426,7 @@ public:
 		bool ConvertToStore( const SI_CHAR *a_pszString )
 		{
 			size_t uLen = this->SizeToStore( a_pszString );
-			if( uLen == ( size_t )( -1 ) )
+			if( uLen == (size_t)( -1 ) )
 			{
 				return false;
 			}
@@ -1079,7 +1079,7 @@ SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::LoadFile( const cha
 	FILE *fp = NULL;
 #if __STDC_WANT_SECURE_LIB__ && !_WIN32_WCE
 	fopen_s( &fp, a_pszFile, "rb" );
-#else // !__STDC_WANT_SECURE_LIB__
+#else  // !__STDC_WANT_SECURE_LIB__
 	fp = fopen( a_pszFile, "rb" );
 #endif // __STDC_WANT_SECURE_LIB__
 	if( !fp )
@@ -1099,7 +1099,7 @@ SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::LoadFile( const SI_
 	FILE *fp = NULL;
 #		if __STDC_WANT_SECURE_LIB__ && !_WIN32_WCE
 	_wfopen_s( &fp, a_pwszFile, L"rb" );
-#		else // !__STDC_WANT_SECURE_LIB__
+#		else  // !__STDC_WANT_SECURE_LIB__
 	fp = _wfopen( a_pwszFile, L"rb" );
 #		endif // __STDC_WANT_SECURE_LIB__
 	if( !fp )
@@ -1107,7 +1107,7 @@ SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::LoadFile( const SI_
 	SI_Error rc = LoadFile( fp );
 	fclose( fp );
 	return rc;
-#	else // !_WIN32 (therefore SI_CONVERT_ICU)
+#	else  // !_WIN32 (therefore SI_CONVERT_ICU)
 	char szFile[256];
 	u_austrncpy( szFile, a_pwszFile, sizeof( szFile ) );
 	return LoadFile( szFile );
@@ -1174,7 +1174,7 @@ SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::Load( const char *a
 
 	// determine the length of the converted data
 	size_t uLen = converter.SizeFromStore( a_pData, a_uDataLen );
-	if( uLen == ( size_t )( -1 ) )
+	if( uLen == (size_t)( -1 ) )
 	{
 		return SI_FAIL;
 	}
@@ -1556,7 +1556,7 @@ bool CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::LoadMultiLineText( SI_C
 		// move this line down to the location that it should be if necessary
 		if( pDataLine < pCurrLine )
 		{
-			size_t nLen = ( size_t )( a_pData - pCurrLine );
+			size_t nLen = (size_t)( a_pData - pCurrLine );
 			memmove( pDataLine, pCurrLine, nLen * sizeof( SI_CHAR ) );
 			pDataLine[nLen] = '\0';
 		}
@@ -2021,7 +2021,7 @@ SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::SaveFile( const cha
 	FILE *fp = NULL;
 #if __STDC_WANT_SECURE_LIB__ && !_WIN32_WCE
 	fopen_s( &fp, a_pszFile, "wb" );
-#else // !__STDC_WANT_SECURE_LIB__
+#else  // !__STDC_WANT_SECURE_LIB__
 	fp = fopen( a_pszFile, "wb" );
 #endif // __STDC_WANT_SECURE_LIB__
 	if( !fp )
@@ -2042,7 +2042,7 @@ SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::SaveFile( const SI_
 	SI_Error rc = SaveFile( fp, a_bAddSignature );
 	fclose( fp );
 	return rc;
-#	else // !_WIN32 (therefore SI_CONVERT_ICU)
+#	else  // !_WIN32 (therefore SI_CONVERT_ICU)
 	char szFile[256];
 	u_austrncpy( szFile, a_pwszFile, sizeof( szFile ) );
 	return SaveFile( szFile, a_bAddSignature );
@@ -2593,7 +2593,7 @@ public:
 		else
 		{
 			size_t retval = mbstowcs( a_pOutputData, a_pInputData, a_uOutputDataSize );
-			return retval != ( size_t )( -1 );
+			return retval != (size_t)( -1 );
 		}
 	}
 
@@ -2622,7 +2622,7 @@ public:
 		else
 		{
 			size_t uLen = wcstombs( NULL, a_pInputData, 0 );
-			if( uLen == ( size_t )( -1 ) )
+			if( uLen == (size_t)( -1 ) )
 			{
 				return uLen;
 			}
@@ -2967,7 +2967,7 @@ public:
 		SI_ASSERT( a_uInputDataLen != (size_t)-1 );
 
 		int retval = MultiByteToWideChar( m_uCodePage, 0, a_pInputData, (int)a_uInputDataLen, 0, 0 );
-		return ( size_t )( retval > 0 ? retval : -1 );
+		return (size_t)( retval > 0 ? retval : -1 );
 	}
 
 	/** Convert the input string from the storage format to SI_CHAR.
@@ -3002,7 +3002,7 @@ public:
 	size_t SizeToStore( const SI_CHAR *a_pInputData )
 	{
 		int retval = WideCharToMultiByte( m_uCodePage, 0, (const wchar_t *)a_pInputData, -1, 0, 0, 0, 0 );
-		return ( size_t )( retval > 0 ? retval : -1 );
+		return (size_t)( retval > 0 ? retval : -1 );
 	}
 
 	/** Convert the input string to the storage format of this data.

@@ -57,8 +57,11 @@ public:
 	 *
 	 * \param pInput			 In buffer pointer
 	 * \param iInputLength		 Length of input samples to run interpolation on (not including overlapping samples required for algorithm, this is given by
-	 * iInputStartOffset) \param iInputStartOffset Offset on input buffer (usually = left-side overlap samples) \param pOutput			 Out buffer pointer \param
-	 * iOutputLength	 Length of requested output sample \param iOutputOffset	 Offset where to write into output buffer
+	 *                           iInputStartOffset)
+	 * \param iInputStartOffset  Offset on input buffer (usually = left-side overlap samples)
+	 * \param pOutput			 Out buffer pointer
+	 * \param iOutputLength	 Length of requested output sample
+	 * \param iOutputOffset	 Offset where to write into output buffer
 	 *
 	 * \return True, if interpolation algorithm could be executed
 	 *
