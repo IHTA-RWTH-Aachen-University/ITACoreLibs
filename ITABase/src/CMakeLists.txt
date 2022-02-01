@@ -94,7 +94,3 @@ else ()
 endif ()
 
 add_subdirectory (ITABase)
-
-if (ITA_BASE_WITH_JSON_SUPPORT)
-	add_subdirectory (ITAProfiler)
-endif ()

@@ -78,7 +78,3 @@ target_include_directories (
 )
 
 add_subdirectory (ITABase)
-
-if (ITA_BASE_WITH_JSON_SUPPORT)
-	add_subdirectory (ITAProfiler)
-endif ()
