@@ -5,7 +5,7 @@ project (ita_convoi)
 add_executable (${PROJECT_NAME} ita_convoi.cpp)
 target_link_libraries (${PROJECT_NAME} PUBLIC ITAConvolution::ITAConvolution ITADataSources::ITADataSources)
 
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
+target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
 
 if (NOT WIN32)
 	target_link_libraries (${PROJECT_NAME} PUBLIC ncurses)
