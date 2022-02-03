@@ -77,7 +77,7 @@ endif ()
 # Definitions for Shared/Static
 target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_CTC_EXPORT,ITA_CTC_STATIC>)
 # Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_11)
+target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
 # ---END: Compile definitions---
 
 # If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
