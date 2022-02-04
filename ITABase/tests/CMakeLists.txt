@@ -111,18 +111,6 @@ if (ITA_BASE_WITH_JSON_SUPPORT)
 	set_property (TARGET ITABaseUtilsJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 	install (TARGETS ITABaseUtilsJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-
-	# ##################################################################################################################
-
-	add_executable (ITABaseProfilerJSONTest ITABaseProfilerJSONTest.cpp)
-	target_link_libraries (ITABaseProfilerJSONTest PUBLIC ITABase::ITABase nlohmann_json::nlohmann_json)
-
-	set_property (TARGET ITABaseProfilerJSONTest PROPERTY FOLDER "Tests/ITABase")
-	set_property (
-		TARGET ITABaseProfilerJSONTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-	)
-
-	install (TARGETS ITABaseProfilerJSONTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif ()
 
 # ######################################################################################################################
