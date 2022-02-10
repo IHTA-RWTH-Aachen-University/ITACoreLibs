@@ -22,6 +22,8 @@
 #include <ITADSPDefinitions.h>
 #include <ITAThirdOctaveMagnitudeSpectrum.h>
 
+#include <memory>
+
 //! Terzbandspektrum-Filterbank zur digitalen Filterung
 /**
  * Diese Oberklasse für Filterbänke, die zur Realisierung der Filterung von Terzbandspektren dient,
@@ -54,6 +56,9 @@ public:
 	 * \return Zeiger auf die erzeugte Terzfilterbank
 	 */
 	static CITAThirdOctaveFilterbank* Create( const double dSampleRate, const int iBlockLength, const int iMethod = FIR_SPLINE_LINEAR_PHASE );
+
+	/// Factory method similar to Create(), but returns a unique pointer
+	static std::unique_ptr<CITAThirdOctaveFilterbank> CreateUnique( const double dSampleRate, const int iBlockLength, const int iMethod = FIR_SPLINE_LINEAR_PHASE );
 
 	//! Destruktor
 	virtual inline ~CITAThirdOctaveFilterbank( ) { };
