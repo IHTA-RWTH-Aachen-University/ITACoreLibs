@@ -423,7 +423,12 @@ ITA_BASE_API double elevation2theta( const double dElevationRAD );
 // Calculates the factorial of an positive integer m
 ITA_BASE_API int factorial( const int m );
 
-//! Calculates the normalizing constant for SHRealvaluedBasefunctions
+/// <summary>
+/// Calculates the real-valued base functions of SH for e.g. Ambisonics
+/// </summary>
+/// <param name="thetaRAD">Elevation in rad. 0 refers to north pole and PI to south pole.</param>
+/// <param name="azimuthRAD">Azimuth in rad. 0 refers to front and PI/2 refers to left.</param>
+/// <param name="maxOrder">Ambisonics truncation order</param>
 ITA_BASE_API double SHNormalizeConst( const int m, const int n );
 
 //! Calculates the Kronecker delta
