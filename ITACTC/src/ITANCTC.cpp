@@ -173,9 +173,6 @@ void ITANCTC::CalculateFilter( std::vector<ITABase::CHDFTSpectra*>& vpCTCFilter 
 				break;
 		}
 
-		if( bOutOfRange )
-			ITA_EXCEPT_INVALID_PARAMETER( "CTC filters could not be created because HRIR direction is out of bounds and not covered by input HRIR" );
-
 		ITABase::CHDFTSpectra* pHRTF( m_vpHRTFs[n] );
 
 		// Convert HRIRs to HRTFs
