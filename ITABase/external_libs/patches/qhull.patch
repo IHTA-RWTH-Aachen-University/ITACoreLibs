@@ -1,0 +1,95 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f50b187..16b5e8c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -673,90 +673,3 @@ if(${BUILD_STATIC_LIBS})
+        COMMAND sh -c "./user_eg3 rbox '10 D2' '2 D2' qhull 's p' facets")
+ endif()
+ 
+-# ---------------------------------------
+-# Define install
+-# ---------------------------------------
+-
+-set(qhull_TARGETS_INSTALL ${qhull_TARGETS_APPLICATIONS})
+-if (BUILD_SHARED_LIBS)
+-    list(APPEND qhull_TARGETS_INSTALL ${qhull_TARGETS_SHARED})
+-endif()
+-if (BUILD_STATIC_LIBS)
+-    list(APPEND qhull_TARGETS_INSTALL ${qhull_TARGETS_STATIC})
+-endif()
+-
+-install(TARGETS ${qhull_TARGETS_INSTALL} EXPORT QhullTargets
+-        RUNTIME DESTINATION ${BIN_INSTALL_DIR}
+-        LIBRARY DESTINATION ${LIB_INSTALL_DIR}
+-        ARCHIVE DESTINATION ${LIB_INSTALL_DIR}
+-        INCLUDES DESTINATION include)
+-
+-include(CMakePackageConfigHelpers)
+-
+-write_basic_package_version_file(
+-    "${CMAKE_CURRENT_BINARY_DIR}/QhullExport/QhullConfigVersion.cmake"
+-    VERSION ${qhull_VERSION}
+-    COMPATIBILITY AnyNewerVersion
+-)
+-
+-export(EXPORT QhullTargets
+-  FILE "${CMAKE_CURRENT_BINARY_DIR}/QhullExport/QhullTargets.cmake"
+-  NAMESPACE Qhull:: 
+-)
+-
+-configure_file(${PROJECT_SOURCE_DIR}/build/config.cmake.in
+-  "${CMAKE_CURRENT_BINARY_DIR}/QhullExport/QhullConfig.cmake"
+-  @ONLY
+-)
+-
+-set(ConfigPackageLocation lib/cmake/Qhull)
+-install(EXPORT QhullTargets
+-  FILE
+-    QhullTargets.cmake
+-  NAMESPACE
+-    Qhull::
+-  DESTINATION
+-    ${ConfigPackageLocation}
+-)
+-install(
+-  FILES
+-    "${CMAKE_CURRENT_BINARY_DIR}/QhullExport/QhullConfig.cmake"
+-    "${CMAKE_CURRENT_BINARY_DIR}/QhullExport/QhullConfigVersion.cmake"
+-  DESTINATION
+-    ${ConfigPackageLocation}
+-  COMPONENT
+-    Devel
+-)
+-
+-set(PkgConfigLocation lib/pkgconfig)
+-foreach(pkgconfig IN ITEMS "${qhull_SHAREDR};Qhull reentrant shared library"
+-                           "${qhull_STATIC};Qhull static library"
+-                           "${qhull_STATICR};Qhull reentrant static library"
+-                           "${qhull_CPP};Qhull C++ library")
+-    list(GET pkgconfig 0 LIBRARY_NAME)
+-    if(LIBRARY_NAME STREQUAL "libqhull")
+-        set(LIBRARY_NAME "qhull")
+-    endif()
+-    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+-        string(REGEX REPLACE "_(.)$" "_\\1d" LIBRARY_NAME ${LIBRARY_NAME})
+-        string(REGEX REPLACE "([^d])$" "\\1_d" LIBRARY_NAME ${LIBRARY_NAME})
+-    endif()
+-    list(GET pkgconfig 1 LIBRARY_DESCRIPTION)
+-    configure_file(build/qhull.pc.in ${LIBRARY_NAME}.pc @ONLY)
+-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${LIBRARY_NAME}.pc DESTINATION ${PkgConfigLocation} COMPONENT Devel)
+-endforeach()
+-
+-install(FILES ${libqhull_HEADERS}    DESTINATION ${INCLUDE_INSTALL_DIR}/libqhull)
+-install(FILES src/libqhull/DEPRECATED.txt DESTINATION ${INCLUDE_INSTALL_DIR}/libqhull)
+-install(FILES ${libqhullr_HEADERS}    DESTINATION ${INCLUDE_INSTALL_DIR}/libqhull_r)
+-install(FILES ${libqhullcpp_HEADERS} DESTINATION ${INCLUDE_INSTALL_DIR}/libqhullcpp)
+-install(FILES html/qhull.man         DESTINATION ${MAN_INSTALL_DIR} RENAME qhull.1)
+-install(FILES html/rbox.man          DESTINATION ${MAN_INSTALL_DIR} RENAME rbox.1)
+-install(FILES ${doc_FILES}           DESTINATION ${DOC_INSTALL_DIR})
+-install(DIRECTORY html/              DESTINATION ${DOC_INSTALL_DIR}/html)
+-install(FILES src/Changes.txt        DESTINATION ${DOC_INSTALL_DIR}/src)
+-
+-add_custom_target(uninstall
+-    COMMENT "uninstall Qhull by deleting files in install_manifest.txt"
+-    COMMAND cat install_manifest.txt | tr -d \"\\r\" | xargs -r rm
+-)

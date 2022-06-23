@@ -496,3 +496,62 @@ if (eigen_ADDED)
 		PROPERTIES FOLDER external_libs/eigen
 	)
 endif ()
+
+CPMAddPackage (
+	NAME qhull
+	GIT_REPOSITORY https://github.com/qhull/qhull
+	GIT_TAG 2020.2
+	DOWNLOAD_ONLY YES # Delay the inclusion of this to after the patch
+)
+
+if (qhull_ADDED)
+	find_package (Git 2.29 REQUIRED)
+	execute_process (
+		COMMAND ${GIT_EXECUTABLE} apply --check "${CMAKE_CURRENT_LIST_DIR}/patches/qhull.patch"
+		RESULT_VARIABLE patch_ok
+		WORKING_DIRECTORY ${qhull_SOURCE_DIR}
+		ERROR_QUIET
+	)
+
+	if (${patch_ok} STREQUAL "0")
+		execute_process (
+			COMMAND ${GIT_EXECUTABLE} apply --whitespace=fix "${CMAKE_CURRENT_LIST_DIR}/patches/qhull.patch"
+			RESULT_VARIABLE patch_ok
+			WORKING_DIRECTORY ${qhull_SOURCE_DIR}
+		)
+	endif ()
+
+	cpm_add_subdirectory (qhul FALSE ${qhull_SOURCE_DIR} ${qhull_BINARY_DIR} FALSE "BUILD_SHARED_LIBS OFF")
+
+	set_target_properties (
+		libqhull
+		qconvex
+		qdelaunay
+		qhalf
+		qhull
+		qhull_p
+		qhull_r
+		qhullcpp
+		qhullp
+		qhullstatic
+		qhullstatic_r
+		qvoronoi
+		rbox
+		testqset
+		testqset_r
+		user_eg
+		user_eg2
+		user_eg3
+		user_egp
+		PROPERTIES FOLDER external_libs/qhull
+	)
+
+	packageProject (
+		NAME qhullcpp
+		VERSION 2020.2
+		BINARY_DIR ${PROJECT_BINARY_DIR}
+		INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+		NAMESPACE qhull
+		DISABLE_VERSION_SUFFIX YES
+	)
+endif ()
