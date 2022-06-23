@@ -65,11 +65,6 @@ namespace ITABase
 			std::vector<VistaTriangle> m_vtTriangulation;
 
 			/* Implementation from VBAPFreeFieldRenderer */
-			class VAVec3
-			{
-			public:
-				double x, y, z;
-			};
 			// Loudspeaker
 			class CLoudspeaker
 			{
@@ -77,7 +72,7 @@ namespace ITABase
 				std::string sIdentifier;
 				int iIdentifier;
 				int iChannel;
-				VAVec3 pos;
+				VistaVector3D pos;
 			};
 
 			std::vector<CLoudspeaker> m_voLoudspeaker; //!< List of all loudspeaker for the VBAP setup

@@ -61,7 +61,7 @@ CTriangulation::CTriangulation( const std::vector<VistaVector3D>& vv3Loudspeaker
 {
 	for( size_t i = 0; i < vv3Loudspeaker.size( ); i++ )
 	{
-		VAVec3 v3 { vv3Loudspeaker[i][0], vv3Loudspeaker[i][1], vv3Loudspeaker[i][2] };
+		VistaVector3D v3 { vv3Loudspeaker[i][0], vv3Loudspeaker[i][1], vv3Loudspeaker[i][2] };
 		CLoudspeaker ls { vsID[i], viID[i], viChannel[i], v3 };
 		m_voLoudspeaker.push_back( ls );
 	}
@@ -968,9 +968,9 @@ void CTriangulation::Triangulate( )
 	for( size_t i = 0; i < m_voLoudspeaker.size( ); i++ )
 	{
 		// Calculate position of loudspeaker from virtual sound source
-		speakerHelp[0] = m_voLoudspeaker[i].pos.x;
-		speakerHelp[1] = ( m_voLoudspeaker[i].pos.y - 1.34 ); // center points around (0,0,0) Speakerpos usually center around
-		speakerHelp[2] = m_voLoudspeaker[i].pos.z;
+		speakerHelp[0] = m_voLoudspeaker[i].pos[0];
+		speakerHelp[1] = ( m_voLoudspeaker[i].pos[1] - 1.34 ); // center points around (0,0,0) Speakerpos usually center around
+		speakerHelp[2] = m_voLoudspeaker[i].pos[2];
 		speakerHelp.Normalize( ); // Normalize vector to shift SpeakerPos >> they should now build a unit sphere around (0,0,0)
 		vvUnitSpeakerList.insert( vvUnitSpeakerList.end( ), speakerHelp );
 	}
