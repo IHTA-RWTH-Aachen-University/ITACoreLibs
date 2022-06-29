@@ -523,6 +523,9 @@ if (qhull_ADDED)
 
 	cpm_add_subdirectory (qhul FALSE ${qhull_SOURCE_DIR} ${qhull_BINARY_DIR} FALSE "BUILD_SHARED_LIBS OFF")
 
+	# TODO: Check if istall is valid!
+	target_include_directories(qhullcpp PUBLIC $<BUILD_INTERFACE:${qhull_SOURCE_DIR}/src> $<BUILD_INTERFACE:${qhull_BINARY_DIR}> )
+
 	set_target_properties (
 		libqhull
 		qconvex
