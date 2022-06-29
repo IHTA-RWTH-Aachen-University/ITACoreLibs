@@ -118,6 +118,7 @@ int main( int, char** )
 		VistaVector3D( 5, 13, 11 ), VistaVector3D( 6, 8, 11 ),  VistaVector3D( 6, 11, 13 ), VistaVector3D( 6, 13, 12 )
 	};
 	const CTriangulation* triangulation = new CTriangulation( vv3LsPos, vv3TriangulationIndices, v3CenterPos );
+	const CTriangulation* triangulation_qhull = new CTriangulation( vv3LsPos, v3CenterPos );
 
 
 	// ---------- Start Tests ----------

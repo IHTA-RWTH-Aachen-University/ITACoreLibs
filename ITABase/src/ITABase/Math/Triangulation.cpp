@@ -21,13 +21,39 @@
 #include <algorithm>
 #include <math.h>
 
-using namespace ITABase;
+#include <libqhullcpp/RboxPoints.h>
+#include <libqhullcpp/QhullError.h>
+#include <libqhullcpp/QhullQh.h>
+#include <libqhullcpp/QhullFacet.h>
+#include <libqhullcpp/QhullFacetList.h>
+#include <libqhullcpp/QhullFacetSet.h>
+#include <libqhullcpp/QhullLinkedList.h>
+#include <libqhullcpp/QhullPoint.h>
+#include <libqhullcpp/QhullUser.h>
+#include <libqhullcpp/QhullVertex.h>
+#include <libqhullcpp/QhullVertexSet.h>
+#include <libqhullcpp/Qhull.h>
+
 using namespace ITABase::Math;
 
 
 /* Constructors */
 CTriangulation::CTriangulation( const std::vector<VistaVector3D>& vv3LoudspeakerPos, const VistaVector3D& v3ReproductionCenterPos )
 {
+	const int dimension = 3;
+	const int nPoints   = vv3LoudspeakerPos.size( );
+	double* points       = new double[dimension * nPoints];
+
+	for( int i = 0; i < nPoints; i++ )
+	{
+		int p_idx = i * dimension;
+		for( int j = 0; j < dimension; j++ )
+		{
+			points[p_idx + j] = vv3LoudspeakerPos[i][j];
+		}
+	}
+	orgQhull::Qhull* qhull = new orgQhull::Qhull( "shut it", dimension, nPoints, points, "d Qu" );
+
 	ITA_EXCEPT_NOT_IMPLEMENTED;
 }
 
