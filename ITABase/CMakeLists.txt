@@ -56,7 +56,7 @@ add_subdirectory ("src")
 target_link_libraries (
 	${PROJECT_NAME}
 	PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline
-	PUBLIC vista::vista_base vista::vista_tools qhullcpp
+	PUBLIC vista::vista_base vista::vista_tools qhullcpp qhullstatic_r
 )
 
 if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
