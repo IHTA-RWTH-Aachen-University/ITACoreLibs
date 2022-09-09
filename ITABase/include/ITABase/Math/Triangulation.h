@@ -34,12 +34,7 @@ namespace ITABase
 			class CLoudspeaker;
 
 		public:
-			// Legacy Constructor
-			CTriangulation( const std::vector<VistaVector3D>& vv3Loudspeaker, const std::vector<std::string>& vsID, const std::vector<int>& viID,
-			                const std::vector<int>& viChannel, const VistaVector3D& vReproductionCenterPos = VistaVector3D( 0, 0, 0 ) );
 			CTriangulation( const std::vector<VistaVector3D>& vvLoudspeakerPos, const VistaVector3D& vReproductionCenterPos );
-			CTriangulation( const std::vector<VistaVector3D>& vvLoudspeakerPos, const std::vector<VistaVector3D>& vvTriangulationIndices,
-			                const VistaVector3D& vReproductionCenterPos = VistaVector3D( 0, 0, 0 ) );
 			~CTriangulation( );
 
 			int NumPoints( ) const;
@@ -63,24 +58,6 @@ namespace ITABase
 			VistaVector3D m_v3CenterPosition;
 			std::vector<VistaVector3D> m_vv3TriangulationIndices;
 			std::vector<VistaTriangle> m_vtTriangulation;
-
-			/* Implementation from VBAPFreeFieldRenderer */
-			// Loudspeaker
-			class CLoudspeaker
-			{
-			public:
-				std::string sIdentifier;
-				int iIdentifier;
-				int iChannel;
-				VistaVector3D pos;
-			};
-
-			std::vector<CLoudspeaker> m_voLoudspeaker; //!< List of all loudspeaker for the VBAP setup
-			// The triangulation safed as a VistaVector with each entry in the vector corresponding to the index of a speaker
-			std::vector<std::vector<CLoudspeaker> >
-			    m_voTriangulationLoudspeaker; //!< Triangulation all loudspeaker for the VBAP setup; Entries are the actual loudspeaker according to m_voLoudspeaker
-
-			void Triangulate( );
 		};
 
 		// ---------- Helper functions ----------
