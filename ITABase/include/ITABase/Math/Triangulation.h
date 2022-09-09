@@ -30,9 +30,6 @@ namespace ITABase
 	{
 		class ITA_BASE_API CTriangulation
 		{
-			class VAVec;
-			class CLoudspeaker;
-
 		public:
 			CTriangulation( const std::vector<VistaVector3D>& vvLoudspeakerPos, const VistaVector3D& vReproductionCenterPos );
 			~CTriangulation( );
