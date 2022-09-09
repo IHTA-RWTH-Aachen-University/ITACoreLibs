@@ -6,7 +6,7 @@
 #include <vector>
 
 using namespace std;
-using namespace ITABase;
+//using namespace ITABase;
 using namespace ITABase::Math;
 
 bool TestDelaunayCondition( const CTriangulation* triangulation )
@@ -23,16 +23,16 @@ bool TestDelaunayCondition( const CTriangulation* triangulation )
 	}
 }
 
-bool TestIntersectedTriangleDetection( const CTriangulation* triangulation )
+bool TestIntersectedTriangleDetection( const CTriangulation* triangulation, const VistaVector3D centerPos )
 {
 	bool passed = true;
 	// define test points
 	const vector<VistaVector3D> vv3TestPos {
-		VistaVector3D( 0, 0, -1 ),                                                                  // case node match
-		VistaVector3D( -0.088826996301291, 0.392029462242860, -0.797359488602036 ),                 // case on triangle edge
-		VistaVector3D( 0.193729508443099, 0.453823535457991, -0.631990887330380 ),                  // case inside triangle
-		VistaVector3D( 2 * 0.193729508443099, 2 * 0.453823535457991, 2 * -0.631990887330380 ),      // outside hull inside triangle
-		VistaVector3D( 0.5 * 0.193729508443099, 0.5 * 0.453823535457991, 0.5 * -0.631990887330380 ) // outside hull inside triangle
+		VistaVector3D( 0, 0, -1 ) + centerPos,                                                                  // case node match
+		VistaVector3D( -0.088826996301291, 0.392029462242860, -0.797359488602036 ) + centerPos,                 // case on triangle edge
+		VistaVector3D( 0.193729508443099, 0.453823535457991, -0.631990887330380 ) + centerPos,                  // case inside triangle
+		VistaVector3D( 2 * 0.193729508443099, 2 * 0.453823535457991, 2 * -0.631990887330380 ) + centerPos,      // outside hull inside triangle
+		VistaVector3D( 0.5 * 0.193729508443099, 0.5 * 0.453823535457991, 0.5 * -0.631990887330380 ) + centerPos // inside hull inside triangle
 	};
 
 	float ab, ac;
@@ -90,6 +90,11 @@ bool TestIntersectedTriangleDetection( const CTriangulation* triangulation )
 int main( int, char** )
 {
 	int nTests = 0, nErrors = 0;
+
+	// define center
+	const VistaVector3D v3CenterPos = VistaVector3D( 0, 0, 0 );
+	const VistaVector3D v3CenterOff = VistaVector3D( 0, 1.35, 0 );
+
 	// define points to be triangulated
 	const vector<VistaVector3D> vv3LsPos { // 4-Design, 14 points
 		                                   VistaVector3D( 0, 0, -1 ),
@@ -107,8 +112,13 @@ int main( int, char** )
 		                                   VistaVector3D( 0.75884, -0.57741, 0.30125 ),
 		                                   VistaVector3D( -1.2246e-16, 0, 1 )
 	};
-	// define center
-	const VistaVector3D v3CenterPos = VistaVector3D( 0, 0, 0 );
+
+	vector<VistaVector3D> vv3LsPosOff;
+	for( auto vec = vv3LsPos.begin( ); vec != vv3LsPos.end( ); ++vec )
+	{
+		vv3LsPosOff.push_back( *vec + v3CenterOff );
+	}
+
 	// define reference delaunay triangulation
 	const vector<VistaVector3D> vv3TriangulationIndices {
 		VistaVector3D( 0, 1, 8 ),   VistaVector3D( 0, 2, 9 ),   VistaVector3D( 0, 3, 7 ),   VistaVector3D( 0, 7, 1 ),  VistaVector3D( 0, 8, 2 ),
@@ -117,8 +127,9 @@ int main( int, char** )
 		VistaVector3D( 4, 9, 12 ),  VistaVector3D( 4, 12, 13 ), VistaVector3D( 4, 13, 10 ), VistaVector3D( 5, 7, 10 ), VistaVector3D( 5, 10, 13 ),
 		VistaVector3D( 5, 13, 11 ), VistaVector3D( 6, 8, 11 ),  VistaVector3D( 6, 11, 13 ), VistaVector3D( 6, 13, 12 )
 	};
-	const CTriangulation* triangulation = new CTriangulation( vv3LsPos, vv3TriangulationIndices, v3CenterPos );
-	const CTriangulation* triangulation_qhull = new CTriangulation( vv3LsPos, v3CenterPos );
+
+	const CTriangulation* triangulation = new CTriangulation( vv3LsPos, v3CenterPos );
+	const CTriangulation* triangulationOff = new CTriangulation( vv3LsPosOff, v3CenterOff );
 
 
 	// ---------- Start Tests ----------
@@ -127,14 +138,24 @@ int main( int, char** )
 	cout << "------------------------------------------------" << endl << endl;
 
 	cout << "------------ Test 1 ------------" << endl;
-	cout << "Check Delaunay condition function with predefined triangulation from matlab" << endl;
+	cout << "Check Delaunay condition" << endl;
+	cout << "Testing centered layout" << endl;
 	nErrors += TestDelaunayCondition( triangulation ) ? 0 : 1;
+	nTests += 1;
+	cout << endl;
+	cout << "Testing offset layout" << endl;
+	nErrors += TestDelaunayCondition( triangulationOff ) ? 0 : 1;
 	nTests += 1;
 	cout << endl;
 
 	cout << "------------ Test 2 ------------" << endl;
 	cout << "Check calculation of intersected triangles for different cases" << endl;
-	nErrors += TestIntersectedTriangleDetection( triangulation ) ? 0 : 1;
+	cout << "Testing centered layout" << endl;
+	nErrors += TestIntersectedTriangleDetection( triangulation, v3CenterPos ) ? 0 : 1;
+	nTests += 1;
+	cout << endl;
+	cout << "Testing offset layout" << endl;
+	nErrors += TestIntersectedTriangleDetection( triangulationOff, v3CenterOff ) ? 0 : 1;
 	nTests += 1;
 	cout << endl;
 
