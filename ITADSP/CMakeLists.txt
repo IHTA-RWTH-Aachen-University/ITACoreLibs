@@ -61,6 +61,7 @@ add_library (
 	include/ITASIMOVariableDelayLine.h
 	include/ITASIMOVariableDelayLineBase.h
 	include/ITAVariableDelayLine.h
+	include/ITAVariableDelayLineConfig.h
 	include/ITABiquad.h
 	include/ITAIIRFilterGenerator.h
 	include/ITAIIRFilterEngine.h
