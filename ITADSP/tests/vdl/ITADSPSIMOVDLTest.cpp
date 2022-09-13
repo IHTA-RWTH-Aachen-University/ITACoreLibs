@@ -50,8 +50,7 @@ int main( int, char** )
 
 	ITADatasource* pIntputStream = &sinesignal;
 
-	CITASIMOVariableDelayLine* pSIMOVDL =
-	    new CITASIMOVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, ITABase::InterpolationFunctions::CUBIC_SPLINE );
+	CITASIMOVariableDelayLine* pSIMOVDL = new CITASIMOVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION );
 
 
 	double dSamplerate            = dSampleRate;

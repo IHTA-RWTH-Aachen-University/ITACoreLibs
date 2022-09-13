@@ -1,3 +1,4 @@
+#include <ITAException.h>
 #include <ITAFastMath.h>
 #include <ITAInterpolation.h>
 #include <ITANumericUtils.h>
@@ -13,41 +14,50 @@
 #define MAX_RESAMPLING_FACTOR 2.5f // [0, inf) ... aber sinnvoll z.B. 1, 1.5, 2, 3 (> 1)
 
 
-CITASIMOVariableDelayLine::CITASIMOVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const int iAlgorithm )
+CITASIMOVariableDelayLine::CITASIMOVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples,
+                                                      const EVDLAlgorithm eAlgorithm )
     : CITASIMOVariableDelayLineBase( (int)ceil( fReservedMaxDelaySamples ) )
     , m_dSampleRate( dSamplerate )
     , m_iBlockLength( iBlocklength )
-    , m_iSwitchingAlgorithm( iAlgorithm )
+    , m_eSwitchingAlgorithm( eAlgorithm )
     , m_pInterpolationRoutine( nullptr )
+    , m_bBenchmark( false )
 {
 	assert( dSamplerate > 0 );
 	assert( iBlocklength > 0 );
 
 	m_iFadeLength = std::min( m_iBlockLength, 32 );
 
-	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::LINEAR )
-		m_pInterpolationRoutine = new CITASampleLinearInterpolation( );
-
-	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::CUBIC_SPLINE )
-		m_pInterpolationRoutine = new CITASampleCubicSplineInterpolation( );
-
-	if( m_iSwitchingAlgorithm == ITABase::InterpolationFunctions::WINDOWED_SINC )
-		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation( );
+	if( m_eSwitchingAlgorithm == EVDLAlgorithm::SWITCH )
+	{
+		ITA_EXCEPT_INVALID_PARAMETER( "SWITCH is not a valid algorithm for SIMO VDL." );
+	}
+	else if( m_eSwitchingAlgorithm == EVDLAlgorithm::CROSSFADE )
+		m_pInterpolationRoutine = nullptr;
+	else if( m_eSwitchingAlgorithm == EVDLAlgorithm::LINEAR_INTERPOLATION )
+		m_pInterpolationRoutine = std::make_shared<CITASampleLinearInterpolation>( );
+	else if( m_eSwitchingAlgorithm == EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION )
+		m_pInterpolationRoutine = std::make_shared<CITASampleCubicSplineInterpolation>( );
+	else if( m_eSwitchingAlgorithm == EVDLAlgorithm::WINDOWED_SINC_INTERPOLATION )
+		m_pInterpolationRoutine = std::make_shared<CITASampleWindowedSincInterpolation>( );
+	else
+		ITA_EXCEPT_INVALID_PARAMETER( "Unknown switching algorithm for SIMO VDL." );
 }
 
-CITASIMOVariableDelayLine::~CITASIMOVariableDelayLine( )
+CITASIMOVariableDelayLine::CITASIMOVariableDelayLine( const CITAVDLConfig& oConfig )
+    : CITASIMOVariableDelayLine( oConfig.dSampleRate, oConfig.iBlockSize, oConfig.fMaxDelaySamples, oConfig.eAlgorithm )
 {
-	delete m_pInterpolationRoutine;
 }
 
-int CITASIMOVariableDelayLine::GetAlgorithm( ) const
+
+EVDLAlgorithm CITASIMOVariableDelayLine::GetAlgorithm( ) const
 {
-	return m_iSwitchingAlgorithm;
+	return m_eSwitchingAlgorithm;
 }
 
-void CITASIMOVariableDelayLine::SetAlgorithm( int iAlgorithm )
+void CITASIMOVariableDelayLine::SetAlgorithm( EVDLAlgorithm iAlgorithm )
 {
-	m_iSwitchingAlgorithm = iAlgorithm;
+	m_eSwitchingAlgorithm = iAlgorithm;
 }
 
 float CITASIMOVariableDelayLine::GetReservedMaximumDelayTime( ) const
@@ -107,7 +117,7 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 
 	m_swProcess.start( );
 
-	int iAlgorithmLocalCopy = m_iSwitchingAlgorithm;
+	EVDLAlgorithm eAlgorithmLocalCopy = m_eSwitchingAlgorithm;
 
 
 	int iCurrentDelayLocalCopy = GetCurrentDelaySamples( iCursorID );
@@ -134,8 +144,8 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 	int iDeltaDelay = iNewIntDelay - iCurrentIntDelay;
 
 	// Falls Interpolation gewünscht ist, Grenzen prüfen
-	if( ( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::LINEAR ) || ( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::CUBIC_SPLINE ) ||
-	    ( iAlgorithmLocalCopy == ITABase::InterpolationFunctions::WINDOWED_SINC ) )
+	if( ( eAlgorithmLocalCopy == EVDLAlgorithm::LINEAR_INTERPOLATION ) || ( eAlgorithmLocalCopy == EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION ) ||
+	    ( eAlgorithmLocalCopy == EVDLAlgorithm::WINDOWED_SINC_INTERPOLATION ) )
 	{
 		/*
 		 * Folgendes Problem kann bei der Abstandsverkleinerung auftreten:
@@ -164,7 +174,7 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 		// Wenn Voraussetzungen verletzt werden, für diesen Bearbeitungsschritt auf weiches Umschalten wechseln
 		if( ( fResamplingFactor <= MIN_RESAMPLING_FACTOR ) || ( fResamplingFactor > MAX_RESAMPLING_FACTOR ) )
 		{
-			iAlgorithmLocalCopy = ITABase::InterpolationFunctions::NONE;
+			eAlgorithmLocalCopy = EVDLAlgorithm::CROSSFADE;
 		}
 	}
 
@@ -182,10 +192,10 @@ void CITASIMOVariableDelayLine::ReadBlock( const int iCursorID, ITASampleBuffer*
 
 	int iSize;
 	int iLeft, iRight; // Überlappung an den Grenzen
-	switch( iAlgorithmLocalCopy )
+	switch( eAlgorithmLocalCopy )
 	{
 		// o Umschalten mittels Kreuzblende
-		case ITABase::InterpolationFunctions::NONE:
+		case EVDLAlgorithm::CROSSFADE:
 		{
 			// Kreuzblende mittels temporärem Puffer
 			assert( m_iFadeLength <= m_psbTemp->length( ) ); // Zu große Blende für diesen Puffer

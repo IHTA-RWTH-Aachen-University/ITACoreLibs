@@ -55,8 +55,8 @@ int main( int, char** )
 void StressTest( )
 {
 	ITAStreamFunctionGenerator sinesignal( 1, dSampleRate, iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.9f, true );
-	int iAlgorithm              = CITAVariableDelayLine::CUBIC_SPLINE_INTERPOLATION;
-	CITAVariableDelayLine* pVDL = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples + 13, iAlgorithm );
+	EVDLAlgorithm eAlgorithm    = EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION;
+	CITAVariableDelayLine* pVDL = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples + 13, eAlgorithm );
 
 	ITASampleBuffer sbIn( iBlockLength );
 	ITASampleBuffer sbOut( iBlockLength );
@@ -108,13 +108,11 @@ void TestVDLProcessing( )
 
 	ITAStreamFunctionGenerator sinesignal( 1, dSampleRate, iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.9f, true );
 
-	CITAVariableDelayLine* pVDLSwitch = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, CITAVariableDelayLine::SWITCH );
-	CITAVariableDelayLine* pVDLCross  = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, CITAVariableDelayLine::CROSSFADE );
-	CITAVariableDelayLine* pVDLLin    = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, CITAVariableDelayLine::LINEAR_INTERPOLATION );
-	CITAVariableDelayLine* pVDLSpline =
-	    new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, CITAVariableDelayLine::CUBIC_SPLINE_INTERPOLATION );
-	CITAVariableDelayLine* pVDLSinc =
-	    new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, CITAVariableDelayLine::WINDOWED_SINC_INTERPOLATION );
+	CITAVariableDelayLine* pVDLSwitch = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, EVDLAlgorithm::SWITCH );
+	CITAVariableDelayLine* pVDLCross  = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, EVDLAlgorithm::CROSSFADE );
+	CITAVariableDelayLine* pVDLLin    = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, EVDLAlgorithm::LINEAR_INTERPOLATION );
+	CITAVariableDelayLine* pVDLSpline = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION );
+	CITAVariableDelayLine* pVDLSinc = new CITAVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, EVDLAlgorithm::WINDOWED_SINC_INTERPOLATION );
 
 	pVDLSwitch->SetDelaySamples( fInitialDelaySamples );
 	pVDLCross->SetDelaySamples( fInitialDelaySamples );
@@ -241,7 +239,7 @@ void test7_lininterp( )
 {
 	const double sr            = 44.1e3;
 	const int bs               = 128;
-	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, CITAVariableDelayLine::LINEAR_INTERPOLATION );
+	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, EVDLAlgorithm::LINEAR_INTERPOLATION );
 	vdl->SetDelaySamples( 12 );
 
 	ITASampleBuffer sbIn( bs, false );
@@ -269,7 +267,7 @@ void test6_lininterp( )
 {
 	const double sr            = 44.1e3;
 	const int bs               = 128;
-	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, CITAVariableDelayLine::LINEAR_INTERPOLATION );
+	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, EVDLAlgorithm::LINEAR_INTERPOLATION );
 	vdl->SetDelaySamples( 12 );
 
 	ITASampleBuffer sbIn( bs, false );
@@ -297,7 +295,7 @@ void test5_lininterp( )
 {
 	const double sr            = 44.1e3;
 	const int bs               = 4;
-	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, CITAVariableDelayLine::LINEAR_INTERPOLATION );
+	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, EVDLAlgorithm::LINEAR_INTERPOLATION );
 	vdl->SetDelaySamples( 12 );
 
 	ITASampleBuffer sbIn( bs, false );
@@ -325,7 +323,7 @@ void test4_lininterp( )
 {
 	const double sr            = 44.1e3;
 	const int bs               = 4;
-	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, CITAVariableDelayLine::LINEAR_INTERPOLATION );
+	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, EVDLAlgorithm::LINEAR_INTERPOLATION );
 	vdl->SetDelaySamples( 0 );
 
 	ITASampleBuffer sbIn( bs, false );
@@ -353,7 +351,7 @@ void test3_lininterp( )
 {
 	const double sr            = 44.1e3;
 	const int bs               = 4;
-	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, CITAVariableDelayLine::LINEAR_INTERPOLATION );
+	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, EVDLAlgorithm::LINEAR_INTERPOLATION );
 	vdl->SetDelaySamples( 0 );
 
 	ITASampleBuffer sbIn( bs, false );
@@ -384,7 +382,7 @@ void test2_lininterp( )
 {
 	const double sr            = 44.1e3;
 	const int bs               = 4;
-	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, CITAVariableDelayLine::LINEAR_INTERPOLATION );
+	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1, EVDLAlgorithm::LINEAR_INTERPOLATION );
 
 	ITASampleBuffer sbInit( bs * 2, true );
 	ITASampleBuffer sbIn( bs, true );
@@ -423,7 +421,7 @@ void test1_crossfade( )
 {
 	const double sr            = 44100;
 	const int bs               = 8;
-	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1.0, CITAVariableDelayLine::CROSSFADE );
+	CITAVariableDelayLine* vdl = new CITAVariableDelayLine( sr, bs, 1.0, EVDLAlgorithm::CROSSFADE );
 
 	ITASampleBuffer sbIn( bs, true );
 	ITASampleBuffer sbOut( bs, true );

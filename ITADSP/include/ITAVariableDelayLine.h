@@ -23,7 +23,9 @@
 #include <ITADSPDefinitions.h>
 #include <ITADataLog.h>
 #include <ITAStopWatch.h>
+#include <ITAVariableDelayLineConfig.h>
 #include <atomic>
+#include <memory>
 
 //! Vorwärtsdeklarationen
 class ITASampleBuffer;
@@ -71,19 +73,6 @@ class IITASampleInterpolationRoutine;
 class ITA_DSP_API CITAVariableDelayLine
 {
 public:
-	//! Umsetzung der Verzögerungsänderung
-	/**
-	 * Auflistung der Algorithmen, die zur Umsetzung einer Verzögerungsänderung
-	 * zur Verfügung stehen.
-	 */
-	enum SwitchingAlgorithm
-	{
-		SWITCH = 0,                  //!< Hartes umschalten
-		CROSSFADE,                   //!< Überblenden im Zeitbereich mittels Kreuzblende (Kosinus-Quadrat)
-		LINEAR_INTERPOLATION,        //!< Stauchen und Strecken im Zeitbereich durch lineare Interpolation (Polynominterpolation der Ordnung 1)
-		WINDOWED_SINC_INTERPOLATION, //!< Stauchen und Strecken im Zeitbereich durch Interpolation mittels gefensterter si-Funktion
-		CUBIC_SPLINE_INTERPOLATION,  //!< Stauchen und Strecken im Zeitbereich durch kubische Spline-Interpolation
-	};
 
 	//! Konstruktor der variablen Verzögerungsleitung
 	/**
@@ -93,7 +82,8 @@ public:
 	 * \param iAlgorithm				Algorithmus (siehe #SwitchingAlgorithm)
 	 */
 	CITAVariableDelayLine( const double dSampleRate, const int iBlocklength, const float fReservedMaxDelaySamples,
-	                       const int iAlgorithm = CITAVariableDelayLine::CUBIC_SPLINE_INTERPOLATION );
+	                       const EVDLAlgorithm eAlgorithm = EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION );
+	CITAVariableDelayLine( const CITAVDLConfig& oConfig );
 
 	//! Destruktor der variablen Verzögerungsleitung
 	~CITAVariableDelayLine( );
@@ -105,7 +95,7 @@ public:
 	 * \return Eine Nummer aus der Auflistung #SwitchingAlgorithm
 	 *
 	 */
-	int GetAlgorithm( ) const;
+	EVDLAlgorithm GetAlgorithm( ) const;
 
 	//! Verfahren zur Änderung der Verzögerung setzen
 	/**
@@ -114,7 +104,7 @@ public:
 	 * \param iAlgorithm Eine Nummer aus der Auflistung #SwitchingAlgorithm
 	 *
 	 */
-	void SetAlgorithm( int iAlgorithm );
+	void SetAlgorithm( EVDLAlgorithm eAlgorithm );
 
 	//! Minimal mögliche Verzögerung in Samples zurückgeben
 	int GetMinimumDelaySamples( ) const;
@@ -234,12 +224,12 @@ private:
 	ITASampleBuffer* m_psbTemp;      //!< Temporärer Puffer zum Arbeiten mit Samples (Größe: 2xBlocklänge) (das könnte evtl. knapp sein)
 	ITACriticalSection m_csBuffer;   //!< Zugriff auf Puffer schützen
 
-	int m_iWriteCursor;                 //!< Der Schreibzeiger ist immer Vielfaches der Blocklänge
-	int m_iMaxDelay;                    //!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
-	int m_iSwitchingAlgorithm;          //!< Eingestellter Algorithmus zum Umschalten der Verzögerung
-	std::atomic<float> m_fCurrentDelay; //!< Aktuelle Verzögerung in Samples
-	std::atomic<float> m_fNewDelay;     //!< Neue Verzögerung in Samples
-	bool m_bFracDelays;                 //!< Fractional Delay Filterung an/aus
+	int m_iWriteCursor;                  //!< Der Schreibzeiger ist immer Vielfaches der Blocklänge
+	int m_iMaxDelay;                     //!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
+	EVDLAlgorithm m_eSwitchingAlgorithm; //!< Eingestellter Algorithmus zum Umschalten der Verzögerung
+	std::atomic<float> m_fCurrentDelay;  //!< Aktuelle Verzögerung in Samples
+	std::atomic<float> m_fNewDelay;      //!< Neue Verzögerung in Samples
+	bool m_bFracDelays;                  //!< Fractional Delay Filterung an/aus
 
 	int m_iFadeLength; //!< Überblendlänge für das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklänge oder 32 Samples)
 
@@ -249,7 +239,7 @@ private:
 	ITAStopWatch m_swProcess;       //!< StopWatch zur Überwachung der Berechnungsschleife
 	int m_iNumberOfDropouts;        //!< Zählt die Anzahl durch die VDL verursachten Ausfälle
 
-	IITASampleInterpolationRoutine* m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
+	std::shared_ptr<IITASampleInterpolationRoutine> m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
 
 #if( ITA_DSP_VDL_DATA_LOG == 1 )
 

@@ -20,10 +20,10 @@
 // --= VDL =--
 
 CITAVariableDelayLine::CITAVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples,
-                                              const int iAlgorithm /* = cubic spline */ )
+                                              const EVDLAlgorithm eAlgorithm /* = cubic spline */ )
     : m_dSampleRate( dSamplerate )
     , m_iBlockLength( iBlocklength )
-    , m_iSwitchingAlgorithm( iAlgorithm )
+    , m_eSwitchingAlgorithm( eAlgorithm )
     , m_psbVDLBuffer( nullptr )
     , m_psbTemp( nullptr )
     , m_bFracDelays( false )
@@ -40,20 +40,27 @@ CITAVariableDelayLine::CITAVariableDelayLine( const double dSamplerate, const in
 
 	m_iFadeLength = std::min( m_iBlockLength, 32 );
 
-	if( m_iSwitchingAlgorithm == LINEAR_INTERPOLATION )
-		m_pInterpolationRoutine = new CITASampleLinearInterpolation( );
-
-	if( m_iSwitchingAlgorithm == CUBIC_SPLINE_INTERPOLATION )
-		m_pInterpolationRoutine = new CITASampleCubicSplineInterpolation( );
-
-	if( m_iSwitchingAlgorithm == WINDOWED_SINC_INTERPOLATION )
-		m_pInterpolationRoutine = new CITASampleWindowedSincInterpolation( );
+	if( m_eSwitchingAlgorithm == EVDLAlgorithm::SWITCH || m_eSwitchingAlgorithm == EVDLAlgorithm::CROSSFADE )
+		m_pInterpolationRoutine = nullptr;
+	else if( m_eSwitchingAlgorithm == EVDLAlgorithm::LINEAR_INTERPOLATION )
+		m_pInterpolationRoutine = std::make_shared<CITASampleLinearInterpolation>( );
+	else if( m_eSwitchingAlgorithm == EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION )
+		m_pInterpolationRoutine = std::make_shared < CITASampleCubicSplineInterpolation>( );
+	else if( m_eSwitchingAlgorithm == EVDLAlgorithm::WINDOWED_SINC_INTERPOLATION )
+		m_pInterpolationRoutine = std::make_shared < CITASampleWindowedSincInterpolation>( );
+	else
+		ITA_EXCEPT_INVALID_PARAMETER( "Unknown switching algorithm for VDL." );
 
 #if( ITA_DSP_VDL_DATA_LOG == 1 )
 	m_oDataLog.setOutputFile( "VDL.log" );
 #endif
 
 	Clear( );
+}
+
+CITAVariableDelayLine::CITAVariableDelayLine( const CITAVDLConfig& oConfig )
+    : CITAVariableDelayLine( oConfig.dSampleRate, oConfig.iBlockSize, oConfig.fMaxDelaySamples, oConfig.eAlgorithm )
+{
 }
 
 void CITAVariableDelayLine::Clear( )
@@ -77,14 +84,12 @@ CITAVariableDelayLine::~CITAVariableDelayLine( )
 	delete m_psbTemp;
 
 	std::string sAddition = "";
-	if( m_iSwitchingAlgorithm == SWITCH )
+	if( m_eSwitchingAlgorithm == EVDLAlgorithm::SWITCH )
 		sAddition = "(Switching)";
-	else if( m_iSwitchingAlgorithm == CROSSFADE )
+	else if( m_eSwitchingAlgorithm == EVDLAlgorithm::CROSSFADE )
 		sAddition = "(Crossfading)";
-	else
+	else if( m_pInterpolationRoutine )
 		sAddition = "(" + m_pInterpolationRoutine->GetName( ) + ")";
-
-	delete m_pInterpolationRoutine;
 
 	if( m_swProcess.cycles( ) > 0 )
 	{
@@ -93,14 +98,14 @@ CITAVariableDelayLine::~CITAVariableDelayLine( )
 	}
 }
 
-int CITAVariableDelayLine::GetAlgorithm( ) const
+EVDLAlgorithm CITAVariableDelayLine::GetAlgorithm( ) const
 {
-	return m_iSwitchingAlgorithm;
+	return m_eSwitchingAlgorithm;
 }
 
-void CITAVariableDelayLine::SetAlgorithm( int iAlgorithm )
+void CITAVariableDelayLine::SetAlgorithm( EVDLAlgorithm eAlgorithm )
 {
-	m_iSwitchingAlgorithm = iAlgorithm;
+	m_eSwitchingAlgorithm = eAlgorithm;
 }
 
 float CITAVariableDelayLine::GetReservedMaximumDelaySamples( ) const
@@ -270,7 +275,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	m_psbVDLBuffer->write( psbInput, m_iBlockLength, 0, m_iWriteCursor );
 
 	// Lokale Kopie des gew�nschten Algorithmus (Atomare Membervariable)
-	int iAlgorithm = m_iSwitchingAlgorithm;
+	EVDLAlgorithm eAlgorithm = m_eSwitchingAlgorithm;
 
 	// Lokale Kopie der neuen Verz�gerung
 	float fCurrentDelay = m_fCurrentDelay;
@@ -316,7 +321,8 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 	int iDeltaDelay = iNewIntDelay - iCurrentIntDelay;
 
 	// Falls Interpolation gew�nscht ist, Grenzen pr�fen
-	if( ( iAlgorithm == LINEAR_INTERPOLATION ) || ( iAlgorithm == WINDOWED_SINC_INTERPOLATION ) || ( iAlgorithm == CUBIC_SPLINE_INTERPOLATION ) )
+	if( ( eAlgorithm == EVDLAlgorithm::LINEAR_INTERPOLATION ) || ( eAlgorithm == EVDLAlgorithm::WINDOWED_SINC_INTERPOLATION ) ||
+	    ( eAlgorithm == EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION ) )
 	{
 		/*
 		 * Folgendes Problem kann bei der Abstandsverkleinerung auftreten:
@@ -349,7 +355,7 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 		// Wenn Voraussetzungen verletzt werden, f�r diesen Bearbeitungsschritt auf weiches Umschalten wechseln
 		if( ( fResamplingFactor <= MIN_RESAMPLING_FACTOR ) || ( fResamplingFactor > MAX_RESAMPLING_FACTOR ) )
 		{
-			iAlgorithm = CROSSFADE;
+			eAlgorithm = EVDLAlgorithm::CROSSFADE;
 			std::cout << "VariableDelayLine: Forced crossfading, because resampling factor is out of bounds: r=" << fResamplingFactor
 			          << "( min = " << MIN_RESAMPLING_FACTOR << ", max = " << MAX_RESAMPLING_FACTOR << " )" << std::endl;
 		}
@@ -372,17 +378,17 @@ void CITAVariableDelayLine::Process( const ITASampleBuffer* psbInput, ITASampleB
 
 	int iSize;
 	int iLeft, iRight; // �berlappung an den Grenzen
-	switch( iAlgorithm )
+	switch( eAlgorithm )
 	{
 			// o Hartes Umschalten
-		case SWITCH:
+		case EVDLAlgorithm::SWITCH:
 			// Direkt neue Verz�gerung nehmen. Einfach kopieren. Keine R�cksicht nehmen.
 			psbOutput->cyclic_write( m_psbVDLBuffer, m_iBlockLength, iReadCursorNew, 0 );
 
 			break;
 
 			// o Umschalten mittels Kreuzblende
-		case CROSSFADE:
+		case EVDLAlgorithm::CROSSFADE:
 			// Kreuzblende mittels tempor�rem Puffer
 			assert( m_iFadeLength <= m_psbTemp->length( ) ); // Zu gro�e Blende f�r diesen Puffer
 			m_psbTemp->cyclic_write( m_psbVDLBuffer, m_iFadeLength, iReadCursorCurrent, 0 );
