@@ -16,14 +16,13 @@
  *
  */
 
-#include <ITABase/Math/Triangulation.h>
-#include <ITAException.h>
-//#include <algorithm>
+#include "ITABase/Math/Triangulation.h"
+#include "ITAException.h"
+
 #include <libqhullcpp/Qhull.h>
 #include <libqhullcpp/QhullFacetList.h>
 #include <libqhullcpp/QhullFacet.h>
 #include <libqhullcpp/QhullVertexSet.h>
-//#include <math.h>
 
 namespace ITABase::Math
 {
@@ -34,16 +33,19 @@ namespace ITABase::Math
 		const int dimension = 3;
 		const int nPoints   = vv3LoudspeakerPos.size( );
 		double* points = new double [nPoints * dimension];
+		VistaVector3D v3ReferencedPos;
 
 		for( int i = 0; i < nPoints; i++ )
 		{
 			int p_idx = i * dimension;
+			v3ReferencedPos = vv3LoudspeakerPos[i] - m_v3CenterPosition;
+			v3ReferencedPos.Normalize( );
 			for( int j = 0; j < dimension; j++ )
 			{
 				points[p_idx + j] = ( vv3LoudspeakerPos[i] )[j];
 			}
 
-			m_vv3LoudspeakerPos.push_back( vv3LoudspeakerPos[i] - m_v3CenterPosition );
+			m_vv3LoudspeakerPos.push_back( v3ReferencedPos );
 		}
 		// Calculate Triangulation
 		orgQhull::Qhull* qhull = new orgQhull::Qhull( "", dimension, nPoints, points, "Qt" );

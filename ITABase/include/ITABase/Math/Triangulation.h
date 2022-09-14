@@ -19,7 +19,7 @@
 #ifndef IW_ITA_BASE_TRIANGULATION
 #define IW_ITA_BASE_TRIANGULATION
 
-#include <ITABaseDefinitions.h>
+#include "ITABaseDefinitions.h"
 #include <VistaBase/VistaVector3D.h>
 #include <VistaMath/VistaGeometries.h>
 #include <vector>
@@ -38,11 +38,11 @@ namespace ITABase
 			bool GetPointIndicesFromTriangle( const VistaTriangle& vtTriangle, VistaVector3D& v3PointIndices ) const;
 			bool IsDelaunayTriangulation( const float epsilon = 1.0e-4 ) const;
 			const VistaTriangle* GetTriangleIntersectedByPointDirection( const VistaVector3D& vPoint, VistaVector3D& vBarycentricCoords, int& iTriangleIndex,
-			                                                             const bool bIsReferenced = false, const float epsilon = 1.0e-4 ) const;
+			                                                             const bool bIsReferenced = false, const float epsilon = 1.0e-5 ) const;
 			const VistaTriangle* GetTriangleIntersectedByPointDirection( const VistaVector3D& vPoint, VistaVector3D& vBarycentricCoords, const bool bIsReferenced = false,
-			                                                             const float epsilon = 1.0e-4 ) const;
+			                                                             const float epsilon = 1.0e-5 ) const;
 			const VistaTriangle* GetTriangleIntersectedByPointDirection( const VistaVector3D& vPoint, const bool bIsReferenced = false,
-			                                                             const float epsilon = 1.0e-4 ) const;
+			                                                             const float epsilon = 1.0e-5 ) const;
 
 			// Operators
 			inline VistaTriangle operator[]( int i ) const { return m_vtTriangulation[i]; }
