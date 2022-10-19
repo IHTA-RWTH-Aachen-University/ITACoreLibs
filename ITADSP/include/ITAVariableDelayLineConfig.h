@@ -39,14 +39,11 @@ struct ITA_DSP_API CITAVDLConfig
 	float fMaxDelaySamples;
 	EVDLAlgorithm eAlgorithm;
 
-	CITAVDLConfig( double dSampleRate_, int iBlockSize_, float fMaxDelaySeconds_ = 3.0f, EVDLAlgorithm eSwitchingAlgorithm_ = EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION )
+	CITAVDLConfig( double dSampleRate_, int iBlockSize_, double dMaxDelaySeconds_ = 3.0, EVDLAlgorithm eSwitchingAlgorithm_ = EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION )
 	    : dSampleRate( dSampleRate_ )
 	    , iBlockSize( iBlockSize_ )
-	    , fMaxDelaySamples( 0.0f )
-	    , eAlgorithm( eSwitchingAlgorithm_ )
-	{
-		fMaxDelaySamples = fMaxDelaySeconds_ * dSampleRate_;
-	};
+	    , fMaxDelaySamples( float( dMaxDelaySeconds_* dSampleRate_ ) )
+	    , eAlgorithm( eSwitchingAlgorithm_ ) { };
 };
 
 #endif // IW_ITA_VARIABLE_DELAY_LINE_CONFIG
