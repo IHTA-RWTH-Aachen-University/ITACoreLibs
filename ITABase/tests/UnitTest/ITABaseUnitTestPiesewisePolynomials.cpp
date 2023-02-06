@@ -124,15 +124,9 @@ void LinearCubicQuadratic( const std::vector<double>& vdX, std::vector<double>& 
 		LinearCubicQuadratic( vdX[idx], vdY[idx], vdDerivedY[idx] );
 }
 
-std::vector<double> GetRandomVector( int iNumValues, double dMin, double dMax )
+std::vector<double> GetRandomVector( const int iNumValues, const double dMin, const double dMax )
 {
-	std::vector<double> vdData( iNumValues );
-	std::uniform_real_distribution<double> unif_dist_data( dMin, dMax );
-	std::default_random_engine random_engine;
-	for( int idx = 0; idx < iNumValues; idx++ )
-		vdData[idx] = unif_dist_data( random_engine );
-
-	return vdData;
+	return GENERATE_COPY( chunk( iNumValues, take( iNumValues, random( dMin, dMax ) ) ) );
 }
 
 TEST_CASE( "ITABase::PiecewisePolynomial/General", "[ITABase][PiecewisePolynomial][Recommended]" )
