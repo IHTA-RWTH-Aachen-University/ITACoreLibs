@@ -135,4 +135,5 @@ install (TARGETS TriangulationTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # ######################################################################################################################
 
+add_subdirectory (UnitTest)
 add_subdirectory (VistaTests)

@@ -34,7 +34,7 @@ namespace ITABase
 		 *
 		 * This class is inspired by the piecewise polynomials of MATLAB:
 		 * The coefficients are arranged in groups for each interval (piece) starting the coefficient of highest order. Example:
-		 * Coefficients [a0, b0, c0, d0, a1, b1, c1, d1] belong to interval 0 [x0, x1] and interval 1 [x1, x2] respectively.
+		 * Coefficients [a0, b0, c0, d0, a1, b1, c1, d1] belong to interval 0 [x0, x1) and interval 1 [x1, x2] respectively.
 		 * The coefficients for interval 1 represent the following polynomial of order 3:
 		 * f(x) = a1(x−x1)^3 + b1(x−x1)^2 + c1(x−x1) + d1
 		 *

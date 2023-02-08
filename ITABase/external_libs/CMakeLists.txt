@@ -496,3 +496,19 @@ if (eigen_ADDED)
 		PROPERTIES FOLDER external_libs/eigen
 	)
 endif ()
+
+# External libs for testing
+if (ITA_CORE_LIBS_WITH_TESTS)
+	CPMAddPackage (
+		NAME catch2
+		GITHUB_REPOSITORY catchorg/Catch2
+		VERSION 3.1.0
+		OPTIONS "CATCH_INSTALL_DOCS OFF"
+	)
+	CPMAddPackage (
+		NAME FakeIt
+		GITHUB_REPOSITORY eranpeer/FakeIt
+		GIT_TAG 2.3.0
+		DOWNLOAD_ONLY ON
+	)
+endif ()
