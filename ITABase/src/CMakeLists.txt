@@ -14,7 +14,6 @@ target_sources (
 			ITAFade.cpp
 			ITAFileSystemUtils.cpp
 			ITAISO9613.cpp
-			ITALog.cpp
 			ITAMagnitudeSpectrum.cpp
 			ITANumericUtils.cpp
 			ITASampleTypeConversion.cpp

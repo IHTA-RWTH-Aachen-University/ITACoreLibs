@@ -15,7 +15,6 @@ target_sources (
 			ITAFileSystemUtils.h
 			ITAFunctors.h
 			ITAISO9613.h
-			ITALog.h
 			ITAMagnitudeSpectrum.h
 			ITANumericUtils.h
 			ITASampleTypeConversion.h
