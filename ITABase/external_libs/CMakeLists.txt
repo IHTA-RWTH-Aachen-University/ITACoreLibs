@@ -512,3 +512,11 @@ if (ITA_CORE_LIBS_WITH_TESTS)
 		DOWNLOAD_ONLY ON
 	)
 endif ()
+
+if (NOT TARGET IHTAUtilityLibs)
+	CPMAddPackage (
+		NAME IHTAUtilityLibs
+		GIT_REPOSITORY https://git.rwth-aachen.de/ita/ihtautilitylibs
+		GIT_TAG develop
+	)
+endif ()

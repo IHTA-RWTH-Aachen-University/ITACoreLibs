@@ -4,35 +4,12 @@
 #include "ITAOps.h"
 
 #include <ITAConfigUtils.h>
-#include <ITALog.h>
 #include <ITAStringUtils.h>
 #include <algorithm>
 #include <assert.h>
 #include <cmath>
 #include <fstream>
 #include <spline.h>
-
-#ifndef ITAOPS_LOG_LEVEL
-#	define ITAOPS_LOG_LEVEL ITALOG_ERROR
-#endif
-
-#ifdef _DEBUG
-#	define ITAOPS_INFO( ... )                          \
-		{                                               \
-			if( ITAOPS_LOG_LEVEL >= ITALOG_INFO )       \
-			{                                           \
-				ITALOG_MSVC1( "[I] OPS", __VA_ARGS__ ); \
-			}                                           \
-		}
-#else
-#	define ITAOPS_INFO( ... )                            \
-		{                                                 \
-			if( ITAOPS_LOG_LEVEL >= ITALOG_INFO )         \
-			{                                             \
-				ITALOG_PRINTF1( "[I] OPS", __VA_ARGS__ ); \
-			}                                             \
-		}
-#endif
 
 
 //--------------------------------------------------------------------------------------
@@ -483,7 +460,7 @@ void determineCurrentValidPowerSetIDs( const std::list<unsigned int> &currentVal
 		sOutput += ", ";
 	}
 	sOutput += "are accessible in raven world ...";
-	ITAOPS_INFO( "%s\n", sOutput.c_str( ) );
+	ITABASE_INFO( sOutput );
 
 	sOutput = "current valid ids for primary source: image sources/room power set list are: ";
 	for( std::list<unsigned int>::const_iterator i = currentValidPowerSetIDs.begin( ); i != currentValidPowerSetIDs.end( ); i++ )
@@ -491,7 +468,7 @@ void determineCurrentValidPowerSetIDs( const std::list<unsigned int> &currentVal
 		sOutput += UIntToString( *i );
 		sOutput += ", ";
 	}
-	ITAOPS_INFO( "%s\n", sOutput.c_str( ) );
+	ITABASE_INFO( sOutput );
 #endif
 }
 

@@ -102,6 +102,8 @@ endif ()
 # Organize sources in folders
 GroupSourcesByFolder (${PROJECT_NAME})
 
+target_add_instrumentation (${PROJECT_NAME})
+
 # Install & export
 packageProject (
 	NAME ${PROJECT_NAME}
