@@ -3,6 +3,8 @@
 //--------------------------------------------------------------------------------------
 #include "ITAOps.h"
 
+#include "ITABase_instrumentation.h"
+
 #include <ITAConfigUtils.h>
 #include <ITAStringUtils.h>
 #include <algorithm>
