@@ -158,6 +158,58 @@ with section("parse"):
     },
     'groupsourcesbyfolder': {
       'spelling': 'GroupSourcesByFolder'
+    },
+    'ihta_add_library' : {
+      'pargs' : {
+        'nargs' : '*',
+        'flags' : []
+      },
+      'spelling': 'ihta_add_library',
+      'kwargs': {
+        'TEST_INTERNALS' : 0,
+        'NAMESPACE' : 1,
+        'NAME' : 1,
+        'LIBRARY_TYPE' : 1,
+        'INCLUDE_DIR' : 1,
+        'SRC_DIR' : 1,
+        'INSTALL_INCLUDE_DIR' : 1,
+        'IDE_FOLDER' : 1,
+        'OBJECT_LIB_POSTFIX' : '?',
+        'OUT_LIB' : 1,
+        'OUT_TEST' : 1,
+        'SOURCES' : '+',
+        'TEST_SOURCES' : '*',
+        'ADD_UNIT_TEST' : 1
+      }
+    },
+    'ihta_add_test' : {
+      'pargs' : {
+        'nargs' : '*',
+        'flags' : []
+      },
+      'spelling': 'ihta_add_test',
+      'kwargs': {
+        'NAME' : 1,
+        'TEST_TARGET' : 1,
+        'IDE_FOLDER' : 1,
+        'SOURCES' : '+',
+        'COV_SOURCES' : '*'
+      }
+    },
+    'build_doc' : {
+      'pargs' : { 
+        'nargs' : '*',
+        'flags' : [] 
+      },
+      'spelling': 'build_doc',
+      'kwargs': {
+        'SIDEBAR_ONLY' : 0,
+        'README_MAINPAGE' : 1,
+        'COLOR_STYLE' : 1,
+        'LOGO' : 1,
+        'ADD_DEV_SECTION' : 1,
+        'SOURCES' : '*'
+      }
     }
   }
 
