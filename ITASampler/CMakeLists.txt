@@ -1,23 +1,12 @@
 cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
+init_project ()
+
 project (
 	ITASampler
 	VERSION 2022.0
 	LANGUAGES CXX C
 )
-
-set (CMAKE_DEBUG_POSTFIX "-d")
-
-if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
-	set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/bin)
-	set (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
-	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
-endif ()
-
-# Organize targets in folders in Visual Studio
-if (CMAKE_GENERATOR MATCHES "Visual Studio")
-	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
-endif ()
 
 # Options
 option (ITA_SAMPLER_WITH_TESTS "Build the tests for the library" OFF)
