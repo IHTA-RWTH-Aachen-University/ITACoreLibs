@@ -23,59 +23,49 @@ option (ITA_CTC_WITH_TESTS "Build the tests for the library" OFF)
 add_subdirectory (external_libs)
 
 # Library
-add_library (${PROJECT_NAME} include/ITACTCDefinitions.h)
-add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES include/ITACTCDefinitions.h
+	NAMESPACE ${PROJECT_NAME}
+	INSTALL_INCLUDE_DIR ITACTC
+	IDE_FOLDER "ITACoreLibs"
+	OUT_LIB LIB_TARGET
+)
 
 # Additional source files
 if (ITA_CTC_WITH_DUAL_CTC)
 	target_sources (
-		${PROJECT_NAME} PRIVATE include/ITADualCTC.h include/ITADualCTCStreamFilter.h src/ITADualCTC.cpp
-								src/ITADualCTCStreamFilter.cpp
+		${LIB_TARGET} PRIVATE include/ITADualCTC.h include/ITADualCTCStreamFilter.h src/ITADualCTC.cpp
+							  src/ITADualCTCStreamFilter.cpp
 	)
 endif ()
 if (ITA_CTC_WITH_N_CTC)
 	target_sources (
-		${PROJECT_NAME} PRIVATE include/ITANCTC.h include/ITANCTCStreamFilter.h src/ITANCTC.cpp
-								src/ITANCTCStreamFilter.cpp
+		${LIB_TARGET} PRIVATE include/ITANCTC.h include/ITANCTCStreamFilter.h src/ITANCTC.cpp
+							  src/ITANCTCStreamFilter.cpp
 	)
 endif ()
 if (ITA_CTC_WITH_QUAD_CTC)
 	target_sources (
-		${PROJECT_NAME} PRIVATE include/ITAQuadCTC.h include/ITAQuadCTCStreamFilter.h src/ITAQuadCTC.cpp
-								src/ITAQuadCTCStreamFilter.cpp
+		${LIB_TARGET} PRIVATE include/ITAQuadCTC.h include/ITAQuadCTCStreamFilter.h src/ITAQuadCTC.cpp
+							  src/ITAQuadCTCStreamFilter.cpp
 	)
 endif ()
 
-# Set include directory for library
-target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITACTC>
-)
-
 # Linking
 target_link_libraries (
-	${PROJECT_NAME} PRIVATE ITABase::ITABase ITAFFT::ITAFFT ITADataSources::ITADataSources DAFF
-							ITAConvolution::ITAConvolution DAFF
+	${LIB_TARGET} PRIVATE ITABase::ITABase ITAFFT::ITAFFT ITADataSources::ITADataSources DAFF
+						  ITAConvolution::ITAConvolution DAFF
 )
 
 # ---Compile definitions---
 if (ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE)
-	target_compile_definitions (${PROJECT_NAME} PRIVATE NCTC_EXPORT_FILTER_TO_HARDDRIVE)
+	target_compile_definitions (${LIB_TARGET} PRIVATE NCTC_EXPORT_FILTER_TO_HARDDRIVE)
 endif ()
 
 # Definitions for Shared/Static
-target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_CTC_EXPORT,ITA_CTC_STATIC>)
-# Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
+target_compile_definitions (${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_CTC_EXPORT,ITA_CTC_STATIC>)
 # ---END: Compile definitions---
-
-# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
-if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
-endif ()
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
 
 # Install & export
 packageProject (
