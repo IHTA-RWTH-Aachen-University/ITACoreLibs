@@ -30,53 +30,43 @@ endif ()
 add_subdirectory (external_libs)
 
 # Library
-add_library (
-	${PROJECT_NAME}
-	include/ITAFFT.h
-	include/ITAFFTDefinitions.h
-	include/ITAFFTUtils.h
-	src/ITAFFT.cpp
-	src/ITAFFTBackend.h
-	src/ITAFFTFactory.h
-	src/ITAFFTRealization.h
-	src/ITAFFTUtils.cpp
-)
-add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
-
-# Set include directory for library
-target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITAFFT>
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES include/ITAFFT.h
+			include/ITAFFTDefinitions.h
+			include/ITAFFTUtils.h
+			src/ITAFFT.cpp
+			src/ITAFFTBackend.h
+			src/ITAFFTFactory.h
+			src/ITAFFTRealization.h
+			src/ITAFFTUtils.cpp
+	NAMESPACE ${PROJECT_NAME}
+	INSTALL_INCLUDE_DIR ITAFFT
+	IDE_FOLDER "ITACoreLibs"
+	OUT_LIB LIB_TARGET
 )
 
 # Linking
-target_link_libraries (${PROJECT_NAME} PUBLIC ITABase::ITABase)
+target_link_libraries (${LIB_TARGET} PUBLIC ITABase::ITABase)
 
 # ---Optional source files and linking---
 if (ITA_FFT_WITH_FFTW3)
-	target_sources (${PROJECT_NAME} PRIVATE src/FFTW3Backend.h src/FFTW3Backend.cpp)
+	target_sources (${LIB_TARGET} PRIVATE src/FFTW3Backend.h src/FFTW3Backend.cpp)
 
-	target_compile_definitions (${PROJECT_NAME} PRIVATE ITAFFT_WITH_FFTW3)
+	target_compile_definitions (${LIB_TARGET} PRIVATE ITAFFT_WITH_FFTW3)
 
-	target_link_libraries (${PROJECT_NAME} PRIVATE fftw3f)
+	target_link_libraries (${LIB_TARGET} PRIVATE fftw3f)
 endif ()
 
 if (ITA_FFT_WITH_INTEL_MKL10)
-	target_sources (${PROJECT_NAME} PRIVATE src/MKL10Backend.h src/MKL10Backend.cpp)
+	target_sources (${LIB_TARGET} PRIVATE src/MKL10Backend.h src/MKL10Backend.cpp)
 
-	target_compile_definitions (${PROJECT_NAME} PRIVATE ITAFFT_WITH_MKL10)
+	target_compile_definitions (${LIB_TARGET} PRIVATE ITAFFT_WITH_MKL10)
 endif ()
 # ---END: Optional source files and linking---
 
 # Definitions for Shared/Static
-target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_FFT_EXPORT,ITA_FFT_STATIC>)
-# Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
-
-# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
-if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set_property (TARGET ITAFFT PROPERTY FOLDER "ITACoreLibs")
-endif ()
+target_compile_definitions (${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_FFT_EXPORT,ITA_FFT_STATIC>)
 
 # Selective license
 if (ITA_FFT_WITH_FFTW3)
@@ -102,9 +92,6 @@ if (ITA_FFT_WITH_FFTW3)
 else ()
 	set (ITA_SELECTIVE_LICENSE_DEPENDENCY_GPL OFF)
 endif ()
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
 
 # Install & export
 packageProject (
