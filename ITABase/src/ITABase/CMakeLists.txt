@@ -1,7 +1,7 @@
-target_sources (${PROJECT_NAME} PRIVATE ITAProgress.cpp)
+target_sources (${LIB_TARGET} PRIVATE ITAProgress.cpp)
 
 if (ITA_BASE_WITH_JSON_SUPPORT)
-	target_sources (${PROJECT_NAME} PRIVATE UtilsJSON.cpp)
+	target_sources (${LIB_TARGET} PRIVATE UtilsJSON.cpp)
 endif ()
 
 add_subdirectory (Math)

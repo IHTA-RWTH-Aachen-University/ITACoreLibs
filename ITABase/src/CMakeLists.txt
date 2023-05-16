@@ -1,5 +1,5 @@
 target_sources (
-	${PROJECT_NAME}
+	${LIB_TARGET}
 	PRIVATE ITAAudiofileCommon.cpp
 			ITABlockMath.cpp
 			ITAClock.cpp
@@ -25,16 +25,16 @@ target_sources (
 )
 
 if (WIN32) # Win32 implementations
-	target_sources (${PROJECT_NAME} PRIVATE ITAHPT.cpp ITAMutex.cpp ITATimer.cpp)
+	target_sources (${LIB_TARGET} PRIVATE ITAHPT.cpp ITAMutex.cpp ITATimer.cpp)
 else ()
 	add_subdirectory (simpleini)
-	target_sources (${PROJECT_NAME} PRIVATE ITAPosixRealtimeClock.cpp)
-	target_compile_definitions (${PROJECT_NAME} PRIVATE USE_SIMPLEINI)
+	target_sources (${LIB_TARGET} PRIVATE ITAPosixRealtimeClock.cpp)
+	target_compile_definitions (${LIB_TARGET} PRIVATE USE_SIMPLEINI)
 endif ()
 
 if (TARGET SndFile::sndfile AND ITA_BASE_WITH_SNDFILE)
 	target_sources (
-		${PROJECT_NAME}
+		${LIB_TARGET}
 		PRIVATE ITAAudiofileReader.cpp
 				ITAAudiofileWriter.cpp
 				ITABufferedAudioFileWriter.cpp
@@ -50,46 +50,46 @@ if (TARGET SndFile::sndfile AND ITA_BASE_WITH_SNDFILE)
 				libsndfileAudiofileReader.h
 				libsndfileAudiofileWriter.h
 	)
-	target_compile_definitions (${PROJECT_NAME} PRIVATE ITABASE_WITH_SNDFILE)
+	target_compile_definitions (${LIB_TARGET} PRIVATE ITABASE_WITH_SNDFILE)
 
 	if (TARGET SampleRate::samplerate AND ITA_BASE_WITH_SAMPLERATE)
-		target_sources (${PROJECT_NAME} PRIVATE ITAAudioSample.cpp)
+		target_sources (${LIB_TARGET} PRIVATE ITAAudioSample.cpp)
 	endif ()
 endif ()
 
 if (VIPP_FOUND AND ITA_BASE_WITH_FASTMATH_IPP)
-	target_sources (${PROJECT_NAME} PRIVATE ITAFastMathImplIPP.cpp)
+	target_sources (${LIB_TARGET} PRIVATE ITAFastMathImplIPP.cpp)
 elseif (ITA_BASE_WITH_FASTMATH_ASSEMBLER) # not recommended
-	target_sources (${PROJECT_NAME} PRIVATE ITAFastMathImplAssembler.cpp)
+	target_sources (${LIB_TARGET} PRIVATE ITAFastMathImplAssembler.cpp)
 else ()
-	target_sources (${PROJECT_NAME} PRIVATE ITAFastMathImpl.cpp)
+	target_sources (${LIB_TARGET} PRIVATE ITAFastMathImpl.cpp)
 endif ()
 
 if (ITA_BASE_WITH_OLD_ATOMICS)
 	if (WIN32)
-		target_sources (${PROJECT_NAME} PRIVATE ITAAtomicOpsWin32Impl.cpp)
+		target_sources (${LIB_TARGET} PRIVATE ITAAtomicOpsWin32Impl.cpp)
 	else ()
-		target_sources (${PROJECT_NAME} PRIVATE ITAAtomicOpsGCCBuiltinsImpl.cpp)
+		target_sources (${LIB_TARGET} PRIVATE ITAAtomicOpsGCCBuiltinsImpl.cpp)
 	endif ()
 endif ()
 
 if (ITA_BASE_WITH_OLD_RAVEN_OPS)
-	target_sources (${PROJECT_NAME} PRIVATE ITAOps.cpp)
+	target_sources (${LIB_TARGET} PRIVATE ITAOps.cpp)
 endif ()
 
 if (TARGET pcre::pcrecpp AND ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	target_sources (${PROJECT_NAME} PRIVATE ITAStringUtilsPCRE.cpp ITAASCIITable.cpp)
-	target_compile_definitions (${PROJECT_NAME} PRIVATE PCRE_STATIC)
+	target_sources (${LIB_TARGET} PRIVATE ITAStringUtilsPCRE.cpp ITAASCIITable.cpp)
+	target_compile_definitions (${LIB_TARGET} PRIVATE PCRE_STATIC)
 else ()
-	target_sources (${PROJECT_NAME} PRIVATE ITAStringUtils.cpp)
+	target_sources (${LIB_TARGET} PRIVATE ITAStringUtils.cpp)
 endif ()
 
 if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)
-	target_sources (${PROJECT_NAME} PRIVATE ITAConfigUtils.cpp ITAConfigUtilsWin32Impl.cpp)
+	target_sources (${LIB_TARGET} PRIVATE ITAConfigUtils.cpp ITAConfigUtilsWin32Impl.cpp)
 else ()
 	add_subdirectory (simpleini)
-	target_sources (${PROJECT_NAME} PRIVATE ITAConfigUtilsSimpleIniImpl.cpp)
-	target_compile_definitions (${PROJECT_NAME} PRIVATE USE_SIMPLEINI)
+	target_sources (${LIB_TARGET} PRIVATE ITAConfigUtilsSimpleIniImpl.cpp)
+	target_compile_definitions (${LIB_TARGET} PRIVATE USE_SIMPLEINI)
 endif ()
 
 add_subdirectory (ITABase)
