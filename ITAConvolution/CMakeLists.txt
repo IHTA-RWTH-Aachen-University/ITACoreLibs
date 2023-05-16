@@ -33,27 +33,30 @@ endif ()
 add_subdirectory (external_libs)
 
 # Library
-add_library (
-	${PROJECT_NAME}
-	include/ITAUPConvolution.h
-	include/ITAUPFilter.h
-	include/ITAUPFilterPool.h
-	include/ITAUPTrigger.h
-	include/ITADirectConvolution.h
-	include/ITAConvolutionDefinitions.h
-	src/ITAUPConvolution.cpp
-	src/ITAUPFilter.cpp
-	src/ITAUPFilterPool.cpp
-	src/ITADirectConvolution.cpp
-	src/ITADirectConvolutionImpl.cpp
-	src/ITADirectConvolutionImpl.h
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES include/ITAUPConvolution.h
+			include/ITAUPFilter.h
+			include/ITAUPFilterPool.h
+			include/ITAUPTrigger.h
+			include/ITADirectConvolution.h
+			include/ITAConvolutionDefinitions.h
+			src/ITAUPConvolution.cpp
+			src/ITAUPFilter.cpp
+			src/ITAUPFilterPool.cpp
+			src/ITADirectConvolution.cpp
+			src/ITADirectConvolutionImpl.cpp
+			src/ITADirectConvolutionImpl.h
+	NAMESPACE ${PROJECT_NAME}
+	INSTALL_INCLUDE_DIR ITAConvolution
+	IDE_FOLDER "ITACoreLibs"
+	OUT_LIB LIB_TARGET
 )
-add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
 # Additional source files
 if (ITA_CONVOLUTION_WITH_NUPCONV)
 	target_sources (
-		${PROJECT_NAME}
+		${LIB_TARGET}
 		PRIVATE include/ITANUPConvolution.h
 				include/ITANUPFilter.h
 				src/ITADirectConvolution.cpp
@@ -100,37 +103,21 @@ if (ITA_CONVOLUTION_WITH_NUPCONV)
 	)
 
 	if (ITA_CONVOLUTION_NUPCONV_WITH_PERFORMANCE_LOGGER)
-		target_compile_definitions (${PROJECT_NAME} PRIVATE ITA_CONVOLUTION_NUPCONV_WITH_PERFORMANCE_LOGGER)
+		target_compile_definitions (${LIB_TARGET} PRIVATE ITA_CONVOLUTION_NUPCONV_WITH_PERFORMANCE_LOGGER)
 	endif ()
 
 	if (ITA_CONVOLUTION_NUPCONV_WITH_XML_READER)
-		target_compile_definitions (${PROJECT_NAME} PRIVATE ITA_CONVOLUTION_NUPCONV_WITH_XML_READER)
+		target_compile_definitions (${LIB_TARGET} PRIVATE ITA_CONVOLUTION_NUPCONV_WITH_XML_READER)
 	endif ()
 endif ()
 
-# Set include directory for library
-target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITAConvolution>
-)
-
 # Linking
-target_link_libraries (${PROJECT_NAME} PUBLIC ITABase::ITABase ITAFFT::ITAFFT TBB::tbb)
+target_link_libraries (${LIB_TARGET} PUBLIC ITABase::ITABase ITAFFT::ITAFFT TBB::tbb)
 
 # Definitions for Shared/Static
 target_compile_definitions (
-	${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_CONVOLUTION_EXPORT,ITA_CONVOLUTION_STATIC>
+	${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_CONVOLUTION_EXPORT,ITA_CONVOLUTION_STATIC>
 )
-# Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
-
-# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
-if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
-endif ()
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
 
 # Install & export
 packageProject (
