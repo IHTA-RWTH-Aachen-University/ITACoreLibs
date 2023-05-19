@@ -1,4 +1,10 @@
-﻿#include <ITAAsioInterface.h>
+﻿#include "ITAAsioInterface.h"
+
+// clang-format off
+#include <windows.h>
+// clang-format on
+
+#include "ITADataSources_instrumentation.h"
 
 #include <ITAClock.h>
 #include <ITADatasource.h>
@@ -11,8 +17,6 @@
 #include <host/asiodrivers.h>
 #include <iostream>
 #include <vector>
-#include <windows.h>
-
 
 // Puffer-Vielfachheit (Doppelpuffer, Dreifachpuffer, etc.)
 const unsigned int ASIOSOURCE_BUFFER_MULTIPLICITY = 16;
@@ -151,6 +155,7 @@ ASIOCallbacks asioCallbacks;
 
 ASIOTime *bufferSwitchTimeInfo( ASIOTime *timeInfo, long index, ASIOBool processNow )
 {
+	EASY_FUNCTION( );
 	// The actual processing callback.
 	/* Beware that this is normally in a seperate thread,
 	   hence be sure that you take care about thread synchronization.
@@ -201,6 +206,8 @@ ASIOTime *bufferSwitchTimeInfo( ASIOTime *timeInfo, long index, ASIOBool process
 	int iChannelNumber = 0;
 
 	// -= Eingabedaten lesen =-
+
+	EASY_BLOCK( "Input handling" );
 
 	/* Hinweis: Eingabedaten werden nur gelesen, falls ASIO-Stop noch
 	            nicht aufgerufen wurde, d.h. iZeroBlocks == -1 ist. */
@@ -290,8 +297,11 @@ ASIOTime *bufferSwitchTimeInfo( ASIOTime *timeInfo, long index, ASIOBool process
 		if( pasInputDatasource )
 			pasInputDatasource->IncrementWritePointer( );
 	}
+	EASY_END_BLOCK;
 
 	// -= Ausgabedaten schreiben =-
+
+	EASY_BLOCK( "Output handling" );
 
 	/* Hinweis: Falls iZeroBlocks != -1 ist wurde ASIOStop bereits ausgelöst und
 	            jetzt müssen Nullblöcke abgespielt werden.
@@ -441,6 +451,7 @@ ASIOTime *bufferSwitchTimeInfo( ASIOTime *timeInfo, long index, ASIOBool process
 			}
 		}
 	}
+	EASY_END_BLOCK;
 
 	const double dOutputProcessingTime    = g_swStreamOutputProcessing.stop( );
 	const double dAvailabelProcessingTime = double( lBuffersize ) / double( asioDriverInfo.sampleRate );
@@ -485,7 +496,10 @@ ASIOTime *bufferSwitchTimeInfo( ASIOTime *timeInfo, long index, ASIOBool process
 }
 
 void bufferSwitch( long index, ASIOBool processNow )
-{ // the actual processing callback.
+{
+	EASY_THREAD( "ASIO Thread" )
+	EASY_FUNCTION( );
+	// the actual processing callback.
 	// Beware that this is normally in a seperate thread, hence be sure that
 	// you take care about thread synchronization. This is omitted here for
 	// simplicity.
