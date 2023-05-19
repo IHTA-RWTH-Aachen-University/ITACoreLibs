@@ -138,6 +138,8 @@ if (ITA_DATA_SOURCES_NET_AUDIO_SHOW_TRAFFIC)
 endif ()
 # ---END: Compile definitions---
 
+target_add_instrumentation (${LIB_TARGET})
+
 # Install & export
 packageProject (
 	NAME ${PROJECT_NAME}
