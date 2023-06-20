@@ -6,7 +6,7 @@ It is a component of [ITACoreLibs](https://git.rwth-aachen.de/ita/ITACoreLibs), 
 
 ### License
 
-Copyright 2015-2022 Institute of Technical Acoustics, RWTH Aachen University
+Copyright 2015-2023 Institute of Technical Acoustics, RWTH Aachen University
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use files of this project except in compliance with the License.
