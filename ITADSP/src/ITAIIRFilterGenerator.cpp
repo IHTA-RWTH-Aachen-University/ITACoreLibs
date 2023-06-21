@@ -164,7 +164,9 @@ void ITADSP::IIRFilterGenerator::Burg( const ITABase::CFiniteImpulseResponse &oI
 
 		oCoeffs.vfNumerator[0] = ( 1.0f - pow( k, 2 ) ) * oCoeffs.vfNumerator[0];
 	}
-	oCoeffs.vfNumerator[0] = sqrt( oCoeffs.vfNumerator[0] * oIR.GetLength( ) );
+	if( oCoeffs.vfNumerator[0] < 0 )
+		ITA_EXCEPT_INVALID_PARAMETER( "[ITADSP::IIRFilterGenerator::Burg]: Trying to take a square-root of a negative value." );
+	oCoeffs.vfNumerator[0] = sqrt( oCoeffs.vfNumerator[0] * (float)oIR.GetLength( ) );
 }
 
 

@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2022
+ *		RWTH Aachen University, Germany, 2015-2023
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -44,6 +44,7 @@ struct ParameterSet
 	float fInitialDelaySamples;
 	int iNumCursors;
 	string sWAVOutFilePath;
+	EVDLAlgorithm eAlgorithm;
 	int iInterpolationType;
 	int iNumFrames;
 	float fDelayIncrementSample;
@@ -96,12 +97,12 @@ int main( int, char** )
 	{
 		for( auto SI: { 1, 2, 4, 8, 16, 32, 64, 128 } )
 		{
-			for( auto IT: { ITABase::InterpolationFunctions::CUBIC_SPLINE, ITABase::InterpolationFunctions::LINEAR } )
+			for( auto IT: { EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION, EVDLAlgorithm::LINEAR_INTERPOLATION } )
 			{
 				if( BL < SI * 2 )
 					continue;
 
-				string sInterp = ( IT == ITABase::InterpolationFunctions::CUBIC_SPLINE ) ? "cubicspline" : "linear";
+				string sInterp = ( IT == EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION ) ? "cubicspline" : "linear";
 
 				// Streach
 				stringstream ss;
@@ -109,7 +110,8 @@ int main( int, char** )
 				string sBMID             = ss.str( );
 				pm.iBlockLength          = BL;
 				pm.fDelayIncrementSample = SI;
-				pm.iInterpolationType    = IT;
+				pm.eAlgorithm            = IT;
+				pm.iInterpolationType    = (int)IT;
 				pm.sWAVOutFilePath       = sBMID + ".wav";
 				pm.SetSomeDependentParameters( );
 				cout << "\tStarting " << sBMID << " ";
@@ -122,7 +124,8 @@ int main( int, char** )
 				sBMID                    = ss.str( );
 				pm.iBlockLength          = BL;
 				pm.fDelayIncrementSample = ( -1.0f ) * SI;
-				pm.iInterpolationType    = IT;
+				pm.eAlgorithm            = IT;
+				pm.iInterpolationType    = (int)IT;
 				pm.sWAVOutFilePath       = sBMID + ".wav";
 				pm.SetSomeDependentParameters( );
 				cout << "\tStarting " << sBMID << " ";
@@ -144,7 +147,7 @@ void run_benchmark( const ParameterSet& pm, const std::string& sName )
 
 	ITAStreamFunctionGenerator sinesignal( 1, pm.dSampleRate, pm.iBlockLength, ITAStreamFunctionGenerator::SINE, 500.0f, 0.9f, true );
 	ITADatasource* pIntputStream        = &sinesignal;
-	CITASIMOVariableDelayLine* pSIMOVDL = new CITASIMOVariableDelayLine( pm.dSampleRate, pm.iBlockLength, pm.fMaxReservedDelaySamples, pm.iInterpolationType );
+	CITASIMOVariableDelayLine* pSIMOVDL = new CITASIMOVariableDelayLine( pm.dSampleRate, pm.iBlockLength, pm.fMaxReservedDelaySamples, pm.eAlgorithm );
 
 	std::vector<int> viCursors;
 	for( int i = 0; i < pm.iNumCursors; i++ )

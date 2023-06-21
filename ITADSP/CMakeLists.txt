@@ -1,23 +1,12 @@
 cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
+init_project ()
+
 project (
 	ITADSP
-	VERSION 2022.0
+	VERSION 2023.0
 	LANGUAGES CXX C
 )
-
-set (CMAKE_DEBUG_POSTFIX "-d")
-
-if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
-	set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/bin)
-	set (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
-	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
-endif ()
-
-# Organize targest in folders in Visual Studio
-if (CMAKE_GENERATOR MATCHES "Visual Studio")
-	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
-endif ()
 
 include (CMakeDependentOption)
 
@@ -53,69 +42,56 @@ if ("WITH_JSON_SUPPORT" IN_LIST JSON_CHECK AND NOT ITA_DSP_WITH_JSON_SUPPORT)
 endif ()
 
 # Library
-add_library (
-	${PROJECT_NAME}
-	include/ITADSP/PD/JetEngine.h
-	include/ITADSP/ThirdOctaveFilterbank/IIRBurg.h
-	include/ITADSPDefinitions.h
-	include/ITASIMOVariableDelayLine.h
-	include/ITASIMOVariableDelayLineBase.h
-	include/ITAVariableDelayLine.h
-	include/ITABiquad.h
-	include/ITAIIRFilterGenerator.h
-	include/ITAIIRFilterEngine.h
-	include/ITAIIRUtils.h
-	include/ITAIIRCoefficients.h
-	include/ITAThirdOctaveFilterbank.h
-	include/ITAThirdOctaveFilterbankFIR.h
-	include/ITAThirdOctaveFilterbankIIR.h
-	include/ITAThirdOctaveFIRFilterGenerator.h
-	src/ITADSP/PD/JetEngine.cpp
-	src/ITADSP/ThirdOctaveFilterbank/IIRBurg.cpp
-	src/ITASIMOVariableDelayLine.cpp
-	src/ITASIMOVariableDelayLineBase.cpp
-	src/ITABiquad.cpp
-	src/ITAIIRUtils.cpp
-	src/ITAIIRFilterGenerator.cpp
-	src/ITAIIRFilterEngine.cpp
-	src/ITAThirdOctaveFilterbank.cpp
-	src/ITAThirdOctaveFilterbankIIR.cpp
-	src/ITAThirdOctaveFilterbankFIR.cpp
-	src/ITAThirdOctaveFIRFilterGenerator.cpp
-	src/ITAThirdOctaveFilterbankIIRCoefficients.h
-	src/ITAVariableDelayLine.cpp
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES include/ITADSP/PD/JetEngine.h
+			include/ITADSP/ThirdOctaveFilterbank/IIRBurg.h
+			include/ITADSPDefinitions.h
+			include/ITASIMOVariableDelayLine.h
+			include/ITASIMOVariableDelayLineBase.h
+			include/ITAVariableDelayLine.h
+			include/ITAVariableDelayLineConfig.h
+			include/ITABiquad.h
+			include/ITAIIRFilterGenerator.h
+			include/ITAIIRFilterEngine.h
+			include/ITAIIRUtils.h
+			include/ITAIIRCoefficients.h
+			include/ITAThirdOctaveFilterbank.h
+			include/ITAThirdOctaveFilterbankFIR.h
+			include/ITAThirdOctaveFilterbankIIR.h
+			include/ITAThirdOctaveFIRFilterGenerator.h
+			src/ITADSP/PD/JetEngine.cpp
+			src/ITADSP/ThirdOctaveFilterbank/IIRBurg.cpp
+			src/ITASIMOVariableDelayLine.cpp
+			src/ITASIMOVariableDelayLineBase.cpp
+			src/ITABiquad.cpp
+			src/ITAIIRUtils.cpp
+			src/ITAIIRFilterGenerator.cpp
+			src/ITAIIRFilterEngine.cpp
+			src/ITAThirdOctaveFilterbank.cpp
+			src/ITAThirdOctaveFilterbankIIR.cpp
+			src/ITAThirdOctaveFilterbankFIR.cpp
+			src/ITAThirdOctaveFIRFilterGenerator.cpp
+			src/ITAThirdOctaveFilterbankIIRCoefficients.h
+			src/ITAVariableDelayLine.cpp
+	NAMESPACE ${PROJECT_NAME}
+	INSTALL_INCLUDE_DIR ITADSP
+	IDE_FOLDER "ITACoreLibs"
+	OUT_LIB LIB_TARGET
 )
-add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
-
-# Set include directory for library
-target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITADSP>
-)
-
 # Linking
 target_link_libraries (
-	${PROJECT_NAME}
+	${LIB_TARGET}
 	PUBLIC ITABase::ITABase ITAFFT::ITAFFT ITAConvolution::ITAConvolution DSPFilters
 	PRIVATE Spline::spline TBB::tbb
 )
 if (ITA_DSP_WITH_JSON_SUPPORT)
-	target_link_libraries (${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
-	target_compile_definitions (${PROJECT_NAME} PUBLIC WITH_JSON_SUPPORT)
+	target_link_libraries (${LIB_TARGET} PRIVATE nlohmann_json::nlohmann_json)
+	target_compile_definitions (${LIB_TARGET} PUBLIC WITH_JSON_SUPPORT)
 endif ()
 
 # Definitions for Shared/Static
-target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_DSP_EXPORT,ITA_DSP_STATIC>)
-# Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
-
-# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
-if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
-endif ()
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
+target_compile_definitions (${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_DSP_EXPORT,ITA_DSP_STATIC>)
 
 # Install & export
 packageProject (

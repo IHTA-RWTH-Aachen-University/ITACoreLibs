@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2022
+ *		RWTH Aachen University, Germany, 2015-2023
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -24,8 +24,10 @@
 #include <ITADataLog.h>
 #include <ITASIMOVariableDelayLineBase.h>
 #include <ITAStopWatch.h>
+#include <ITAVariableDelayLineConfig.h>
 #include <atomic>
 #include <map>
+#include <memory>
 
 //! Vorwärtsdeklarationen
 class ITASampleBuffer;
@@ -79,42 +81,23 @@ public:
 	 * \param fReservedMaxDelaySamples	Initiale maximale Verzögerung [Anzahl Samples]
 	 * \param iAlgorithm				Algorithmus (siehe #ITABase::InterpolationFunctions)
 	 */
-	CITASIMOVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const int iAlgorithm );
+	CITASIMOVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const EVDLAlgorithm eAlgorithm );
 
-	//! Destruktor der variablen Verzögerungsleitung
-	~CITASIMOVariableDelayLine( );
+	CITASIMOVariableDelayLine( const CITAVDLConfig& oConfig );
 
-	//! Verfahren zur Änderung der Verzögerung zurückgeben
-	/**
-	 * Gibt das momentan benutzte Verfahren zur Umsetzung der Verzögerungsänderung zurück
-	 *
-	 * \return Eine Nummer aus der Auflistung #SwitchingAlgorithm
-	 *
-	 */
-	int GetAlgorithm( ) const;
+	//! Returns algorithm used when changing propagation delay
+	EVDLAlgorithm GetAlgorithm( ) const;
 
-	//! Verfahren zur Änderung der Verzögerung setzen
-	/**
-	 * Setzt das momentan zu benutzende Verfahren zur Umsetzung der Verzögerungsänderung
-	 *
-	 * \param iAlgorithm Eine Nummer aus der Auflistung #SwitchingAlgorithm
-	 *
-	 */
-	void SetAlgorithm( const int iAlgorithm );
+	//! Set algorithm used when changing propagation delay (USE WITH CAUTION)
+	void SetAlgorithm( const EVDLAlgorithm iAlgorithm );
 
-	//! Minimal mögliche Verzögerung in Samples zurückgeben
+	//! Returns minimum possible delay in samples
 	int GetMinimumDelaySamples( ) const;
 
-	//! Minimal mögliche Verzögerung in Sekunden zurückgeben
+	//! Returns minimum possible delay in seconds
 	float GetMinimumDelayTime( ) const;
 
-	//! Maximal Verzögerung zurückgeben [Sekunden]
-	/**
-	 * Maximale mögliche Verzögerung auf dem momentan
-	 * reservierten Pufferspeicher in Sekunden zurückgeben
-	 *
-	 * Siehe auch: CITAVariableDelayLine::ReserveMaximumDelaySamples(), CITAVariableDelayLine::SetDelaySamples()
-	 */
+	//! Returns maximum possible delay referring to buffer size [seconds]
 	float GetReservedMaximumDelayTime( ) const;
 
 	//! Pufferspeicher reservieren für die angegebene maximale Verzögerung [Sekunden]
@@ -186,15 +169,15 @@ private:
 	double m_dSampleRate; //!< Audio-Abtastrate
 	int m_iBlockLength;   //!< Audio-Blockgröße
 
-	int m_iMaxDelay;           //!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
-	int m_iSwitchingAlgorithm; //!< Eingestellter Algorithmus zum Umschalten der Verzögerung
+	int m_iMaxDelay;                     //!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
+	EVDLAlgorithm m_eSwitchingAlgorithm; //!< Eingestellter Algorithmus zum Umschalten der Verzögerung
 
 	int m_iFadeLength; //!< Überblendlänge für das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklänge oder 32 Samples)
 
 	bool m_bBenchmark;
 	ITAStopWatch m_swProcess; //!< StopWatch zur Überwachung der Berechnungsschleife
 
-	IITASampleInterpolationRoutine* m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
+	std::shared_ptr<IITASampleInterpolationRoutine> m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
 };
 
 

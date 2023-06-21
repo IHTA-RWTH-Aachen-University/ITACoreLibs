@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2022
+ *		RWTH Aachen University, Germany, 2015-2023
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -206,8 +206,7 @@ void VDLIIRTest( )
 
 	ITADatasource* pIntputStream = &sinesignal;
 
-	CITASIMOVariableDelayLine* pSIMOVDL =
-	    new CITASIMOVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, ITABase::InterpolationFunctions::CUBIC_SPLINE );
+	CITASIMOVariableDelayLine* pSIMOVDL = new CITASIMOVariableDelayLine( dSampleRate, iBlockLength, fMaxReservedDelaySamples, EVDLAlgorithm::CUBIC_SPLINE_INTERPOLATION );
 
 
 	double dSamplerate            = dSampleRate;
