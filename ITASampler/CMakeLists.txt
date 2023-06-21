@@ -4,7 +4,7 @@ init_project ()
 
 project (
 	ITASampler
-	VERSION 2022.0
+	VERSION 2023.0
 	LANGUAGES CXX C
 )
 
