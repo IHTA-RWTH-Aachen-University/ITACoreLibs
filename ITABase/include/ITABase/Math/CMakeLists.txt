@@ -1,1 +1,1 @@
-target_sources (${PROJECT_NAME} PRIVATE LinearAlgebra.h PiecewisePolynomial.h Spline.h Triangulation.h)
+target_sources (${LIB_TARGET} PRIVATE LinearAlgebra.h PiecewisePolynomial.h Spline.h Triangulation.h)

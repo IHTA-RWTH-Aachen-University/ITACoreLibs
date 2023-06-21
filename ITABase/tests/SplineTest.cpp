@@ -24,8 +24,56 @@
 #include <ITAStopWatch.h>
 #include <fstream>
 #include <iostream>
+#include <random>
 
 using namespace ITABase::Math;
+
+bool BenchmarkPiecewisePolynomial( )
+{
+	// Create cubic spline polynomials
+	const int nSamples = 1000;
+	const double dLowerDataBound     = 0;
+	const double dUpperDataBound     = 10000;
+	std::vector<double> vdSupportingPoints( nSamples );
+	std::vector<double> vdDataPoints( nSamples );
+	std::uniform_real_distribution<double> unif_dist_data( dLowerDataBound, dUpperDataBound );
+	std::default_random_engine random_engine;
+	for( int idx = 0; idx < nSamples; idx++ )
+	{
+		vdSupportingPoints[idx] = double( idx );
+		vdDataPoints[idx]       = unif_dist_data( random_engine );
+	}
+	CPiecewisePolynomial myPoly = CubicSpline( vdSupportingPoints, vdDataPoints );
+	
+	// Evaluation points
+	const int nEvaluations = 10000;
+	std::vector<double> vdEvaluationPoints( nEvaluations );
+	std::uniform_real_distribution<double> unif_dist_eval( vdSupportingPoints.front( ), vdSupportingPoints.back( ) );
+	for( int idx = 0; idx < nEvaluations; idx++ )
+	{
+		vdEvaluationPoints[idx] = unif_dist_eval( random_engine );
+	}
+
+	//myPoly.Evaluate( 0.0, true );
+	//myPoly.Evaluate( vdSupportingPoints.back( ), true );
+	//myPoly.Evaluate( -1.0, true );
+	//myPoly.Evaluate( vdSupportingPoints.back()+1.0, true );
+	
+	// Actual benchmark
+	std::cout << std::endl << "Evaluating run-time for " << nEvaluations << " evaluations of piecewise polynomial:" << std::endl;
+	const int nRuns       = 100;
+	ITAStopWatch swPPEvaluationWatch = ITAStopWatch( );
+	for( int idx = 0; idx < nRuns; idx++ )
+	{
+		swPPEvaluationWatch.start( );
+		for( const double& dEval: vdEvaluationPoints )
+			myPoly.Evaluate( dEval );
+		swPPEvaluationWatch.stop( );
+	}
+	std::cout << swPPEvaluationWatch << std::endl;
+
+	return true;
+}
 
 bool SpeedTest( )
 {
@@ -329,6 +377,8 @@ int main( int iNumInArgs, char* pcInArgs[] )
 
 	std::cout << "The next function will write 3 .txt files that need to be imported to MATLAB with the help of SplineTest.m" << std::endl;
 	Compare2MATLAB( );
+
+	BenchmarkPiecewisePolynomial( );
 
 	return 0;
 }

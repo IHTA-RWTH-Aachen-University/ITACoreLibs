@@ -1,23 +1,12 @@
 cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
+init_project ()
+
 project (
 	ITABase
-	VERSION 2022.0
+	VERSION 2023.0
 	LANGUAGES CXX C
 )
-
-set (CMAKE_DEBUG_POSTFIX "-d")
-
-if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
-	set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/bin)
-	set (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
-	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
-endif ()
-
-# Organize targest in folders in Visual Studio
-if (CMAKE_GENERATOR MATCHES "Visual Studio")
-	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
-endif ()
 
 # ---Options---
 option (ITA_BASE_WITH_FASTMATH_IPP
@@ -47,27 +36,35 @@ add_subdirectory (external_libs)
 # https://crascit.com/2016/01/31/enhanced-source-file-handling-with-target_sources/
 
 # Library
-add_library (${PROJECT_NAME} "")
-add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES ""
+	NAMESPACE ${PROJECT_NAME}
+	IDE_FOLDER "ITACoreLibs"
+	OUT_LIB LIB_TARGET
+	OUT_TEST TEST_TARGET
+	TEST_SOURCES tests/UnitTest/ITABaseTestUtils.h tests/UnitTest/ITABaseUnitTestPiesewisePolynomials.cpp
+	ADD_UNIT_TEST ${ITA_BASE_WITH_TESTS}
+)
 add_subdirectory ("include")
 add_subdirectory ("src")
 
 # Linking
 target_link_libraries (
-	${PROJECT_NAME}
+	${LIB_TARGET}
 	PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline
 	PUBLIC vista::vista_base vista::vista_tools
 )
 
 if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	target_link_libraries (${PROJECT_NAME} PRIVATE pcrecpp)
+	target_link_libraries (${LIB_TARGET} PRIVATE pcrecpp)
 endif ()
 
 option (ITA_BASE_WITH_JSON_SUPPORT "Build ITA Base with JSON support" ON)
 
 if (ITA_BASE_WITH_JSON_SUPPORT)
-	target_compile_definitions (${PROJECT_NAME} PUBLIC WITH_JSON_SUPPORT)
-	target_link_libraries (${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
+	target_compile_definitions (${LIB_TARGET} PUBLIC WITH_JSON_SUPPORT)
+	target_link_libraries (${LIB_TARGET} PRIVATE nlohmann_json::nlohmann_json)
 endif ()
 
 # Check for targets
@@ -90,17 +87,9 @@ if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)
 endif ()
 
 # Definitions for Shared/Static
-target_compile_definitions (${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_BASE_EXPORT,ITA_BASE_STATIC>)
-# Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
+target_compile_definitions (${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_BASE_EXPORT,ITA_BASE_STATIC>)
 
-# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
-if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
-endif ()
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
+target_add_instrumentation (${LIB_TARGET})
 
 # Install & export
 packageProject (
