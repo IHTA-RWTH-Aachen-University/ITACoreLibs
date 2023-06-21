@@ -1,23 +1,12 @@
 cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
+init_project ()
+
 project (
 	ITADataSources
-	VERSION 2022.0
+	VERSION 2023.0
 	LANGUAGES CXX C
 )
-
-set (CMAKE_DEBUG_POSTFIX "-d")
-
-if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
-	set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/bin)
-	set (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
-	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
-endif ()
-
-# Organize targest in folders in Visual Studio
-if (CMAKE_GENERATOR MATCHES "Visual Studio")
-	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
-endif ()
 
 # External libs
 add_subdirectory (external_libs)
@@ -42,54 +31,51 @@ option (ITA_DATA_SOURCES_WITH_TESTS "Build the tests for the library" OFF)
 # ---END: Options---
 
 # Library
-add_library (
-	${PROJECT_NAME}
-	include/ITABufferDataSink.h
-	include/ITABufferDataSource.h
-	include/ITADataSource.h
-	include/ITADataSourceRealization.h
-	include/ITADataSourcesDefinitions.h
-	include/ITADataSourceDelegator.h
-	include/ITAFileDataSink.h
-	include/ITAFileDataSource.h
-	include/ITAStreamDetector.h
-	include/ITAStreamAmplifier.h
-	include/ITAStreamFunctionGenerator.h
-	include/ITAStreamModalSynthesizer.h
-	include/ITAStreamMultiplier1N.h
-	include/ITAStreamPatchBay.h
-	include/ITAStreamProbe.h
-	include/ITAStreamProperties.h
-	include/ITAStreamYJunction.h
-	include/ITAStreamInfo.h
-	src/ITABufferDataSink.cpp
-	src/ITABufferDataSource.cpp
-	src/ITADataSource.cpp
-	src/ITADataSourceRealization.cpp
-	src/ITAFileDataSink.cpp
-	src/ITAFileDataSource.cpp
-	src/ITAStreamDetector.cpp
-	src/ITAStreamAmplifier.cpp
-	src/ITAStreamFunctionGenerator.cpp
-	src/ITAStreamModalSynthesizer.cpp
-	src/ITAStreamMultiplier1N.cpp
-	src/ITAStreamPatchBay.cpp
-	src/ITAStreamProbe.cpp
-	src/ITAStreamProperties.cpp
-	src/ITAStreamYJunction.cpp
-	src/ITADataSourceUtils.cpp
-)
-add_library (${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
-
-# Set include directory for library
-target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITADataSources>
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES include/ITABufferDataSink.h
+			include/ITABufferDataSource.h
+			include/ITADataSource.h
+			include/ITADataSourceRealization.h
+			include/ITADataSourcesDefinitions.h
+			include/ITADataSourceDelegator.h
+			include/ITAFileDataSink.h
+			include/ITAFileDataSource.h
+			include/ITAStreamDetector.h
+			include/ITAStreamAmplifier.h
+			include/ITAStreamFunctionGenerator.h
+			include/ITAStreamModalSynthesizer.h
+			include/ITAStreamMultiplier1N.h
+			include/ITAStreamPatchBay.h
+			include/ITAStreamProbe.h
+			include/ITAStreamProperties.h
+			include/ITAStreamYJunction.h
+			include/ITAStreamInfo.h
+			src/ITABufferDataSink.cpp
+			src/ITABufferDataSource.cpp
+			src/ITADataSource.cpp
+			src/ITADataSourceRealization.cpp
+			src/ITAFileDataSink.cpp
+			src/ITAFileDataSource.cpp
+			src/ITAStreamDetector.cpp
+			src/ITAStreamAmplifier.cpp
+			src/ITAStreamFunctionGenerator.cpp
+			src/ITAStreamModalSynthesizer.cpp
+			src/ITAStreamMultiplier1N.cpp
+			src/ITAStreamPatchBay.cpp
+			src/ITAStreamProbe.cpp
+			src/ITAStreamProperties.cpp
+			src/ITAStreamYJunction.cpp
+			src/ITADataSourceUtils.cpp
+	NAMESPACE ${PROJECT_NAME}
+	INSTALL_INCLUDE_DIR ITADataSources
+	IDE_FOLDER "ITACoreLibs"
+	OUT_LIB LIB_TARGET
 )
 
 # Linking
 target_link_libraries (
-	${PROJECT_NAME}
+	${LIB_TARGET}
 	PUBLIC ITABase::ITABase
 	PRIVATE vista::vista_inter_proc_comm
 )
@@ -98,20 +84,20 @@ target_link_libraries (
 # Filter windows-only components
 if (WIN32)
 	target_sources (
-		${PROJECT_NAME} PRIVATE include/ITAStreamPump.h include/ITADataSourceUtils.h src/ITAStreamPump.cpp
-								src/ITADataSourceUtils.cpp
+		${LIB_TARGET} PRIVATE include/ITAStreamPump.h include/ITADataSourceUtils.h src/ITAStreamPump.cpp
+							  src/ITADataSourceUtils.cpp
 	)
 endif ()
 
 if (TARGET asio::asio AND ITA_DATA_SOURCES_WITH_INTEGRATED_ASIO)
-	target_sources (${PROJECT_NAME} PRIVATE include/ITAAsioInterface.h src/ITAAsioInterface.cpp)
+	target_sources (${LIB_TARGET} PRIVATE include/ITAAsioInterface.h src/ITAAsioInterface.cpp)
 	# todo: Try to make this dependency private
-	target_link_libraries (${PROJECT_NAME} PUBLIC asio::asio)
+	target_link_libraries (${LIB_TARGET} PUBLIC asio::asio)
 endif ()
 
 if (TARGET portaudio AND ITA_DATA_SOURCES_WITH_INTEGRATED_PORTAUDIO)
-	target_sources (${PROJECT_NAME} PRIVATE include/ITAPortaudioInterface.h src/ITAPortaudioInterface.cpp)
-	target_link_libraries (${PROJECT_NAME} PRIVATE portaudio)
+	target_sources (${LIB_TARGET} PRIVATE include/ITAPortaudioInterface.h src/ITAPortaudioInterface.cpp)
+	target_link_libraries (${LIB_TARGET} PRIVATE portaudio)
 endif ()
 
 if (VJACK_FOUND AND ITA_DATA_SOURCES_WITH_INTEGRATED_JACK)
@@ -122,7 +108,7 @@ endif ()
 
 if (ITA_DATA_SOURCES_WITH_NET_AUDIO)
 	target_sources (
-		${PROJECT_NAME}
+		${LIB_TARGET}
 		PRIVATE include/ITANetAudioStream.h
 				include/ITANetAudioSampleServer.h
 				include/ITANetAudioStreamingServer.h
@@ -144,23 +130,13 @@ endif ()
 # ---Compile definitions---
 # Definitions for Shared/Static
 target_compile_definitions (
-	${PROJECT_NAME} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_DATA_SOURCES_EXPORT,ITA_DATA_SOURCES_STATIC>
+	${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_DATA_SOURCES_EXPORT,ITA_DATA_SOURCES_STATIC>
 )
-# Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
 
 if (ITA_DATA_SOURCES_NET_AUDIO_SHOW_TRAFFIC)
-	target_compile_definitions (${PROJECT_NAME} PRIVATE NET_AUDIO_SHOW_TRAFFIC)
+	target_compile_definitions (${LIB_TARGET} PRIVATE NET_AUDIO_SHOW_TRAFFIC)
 endif ()
 # ---END: Compile definitions---
-
-# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
-if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "ITACoreLibs")
-endif ()
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
 
 # Install & export
 packageProject (
