@@ -2,7 +2,7 @@
 #define IW_ITA_NUP_CONV_IMPL
 
 // Fertige/Verworfene Tasks in einen "Papierkorb" um später Informationen zu sammeln?
-//#define WITH_TASK_TRASH
+// #define WITH_TASK_TRASH
 
 // Falter-interne Ereignisse mitloggen
 #define WITH_EVENT_LOGGING
@@ -11,7 +11,7 @@
 #define EVENT_XML_LOGFILE "NUPCEvents.xml"
 
 // Ausgabe aufzeichnen und im Destruktor in eine Audiodatei schreiben?
-//#define WITH_RECORDING
+// #define WITH_RECORDING
 #define RECORDING_OUTPUT_FILE   "NUPCRecording.wav"
 #define RECORDING_DURATION_SECS 60
 #define RECORDING_SCALE         1.0
@@ -40,7 +40,7 @@
 #include <map>
 #include <set>
 #include <vector>
-//#include <windows.h>
+// #include <windows.h>
 
 #ifdef WITH_EVENT_LOGGING
 #	include "ITANUPCEventLog.h"
@@ -282,9 +282,17 @@ public:
 				vpStages[i] = new CStage( &scheme->voSegments[i] );
 		};
 
-		inline ~Channel( ) { std::for_each( vpStages.begin( ), vpStages.end( ), deleteFunctor<CStage> ); };
+		inline ~Channel( )
+		{
+			throw new ITAException( ERROR_CALL_NOT_IMPLEMENTED );
+		//	std::for_each( vpStages.begin( ), vpStages.end( ), deleteFunctor<CStage> ); 
+		};
 
-		inline void reset( ) { for_each( vpStages, &CStage::Reset ); };
+		inline void reset( )
+		{
+			throw new ITAException( ERROR_CALL_NOT_IMPLEMENTED );
+			//std::for_each( vpStages.begin( ), vpStages.end( ), &CStage::Reset );
+		};
 	};
 
 	typedef std::vector<Channel*> ChannelList;

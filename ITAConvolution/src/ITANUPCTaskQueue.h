@@ -13,18 +13,15 @@
 class CStage;
 
 /* Ordnung auf Tasks, welche aufsteigend nach Deadline sortiert */
-struct TaskOrderDeadlineAsc : public std::binary_function<Task, Task, bool>
+auto task_order = []( Task T1, Task T2 ) -> bool
 {
-	bool operator( )( const Task& T1, const Task& T2 ) const
-	{
-		if( T1.tDeadline < T2.tDeadline )
-			return true;
-		if( T1.tDeadline > T2.tDeadline )
-			return false;
+	if( T1.tDeadline < T2.tDeadline )
+		return true;
+	if( T1.tDeadline > T2.tDeadline )
+		return false;
 
-		// Gleiche Deadlines
-		return T1.ID < T2.ID;
-	}
+	// Gleiche Deadlines
+	return T1.ID < T2.ID;
 };
 
 /*

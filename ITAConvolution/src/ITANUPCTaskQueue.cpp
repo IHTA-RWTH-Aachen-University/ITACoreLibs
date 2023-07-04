@@ -46,7 +46,7 @@ void TaskPriorityQueue::push( const Task& T )
 {
 	std::vector<Task>::iterator it;
 	for( it = c.begin( ); it != c.end( ); ++it )
-		if( TaskOrderDeadlineAsc( )( T, *it ) )
+		if( T.tDeadline > it->tDeadline )
 			break;
 	c.insert( it, T );
 }

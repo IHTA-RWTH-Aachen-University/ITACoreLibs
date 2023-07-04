@@ -484,7 +484,7 @@ void FSegCollection::addSegmentation( const FILTERSEGMENTATION& vSeg, double dSa
 	item.dSamplerate = dSamplerate;
 	item.vSeg        = vSeg;
 	m_vItems.push_back( item );
-	std::sort( m_vItems.begin( ), m_vItems.end( ), ItemOrder( ) );
+	//std::sort( m_vItems.begin( ), m_vItems.end( ), ItemOrder( ) );
 }
 
 void FSegCollection::removeSegmentationByIndex( int iIndex )

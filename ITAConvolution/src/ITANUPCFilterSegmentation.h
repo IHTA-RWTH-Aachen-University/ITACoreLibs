@@ -105,10 +105,17 @@ private:
 		FILTERSEGMENTATION vSeg;
 	} Item;
 
+	/*
+	bool item_order = ( Item I1, Item I2 )->operator( )
+	{
+		return I1.iLength < I2.iLength;
+	};
+
 	struct ItemOrder : public std::binary_function<Item, Item, bool>
 	{
 		bool operator( )( const Item& I1, const Item& I2 ) const { return I1.iLength < I2.iLength; }
 	};
+	*/
 
 	std::vector<Item> m_vItems;
 };

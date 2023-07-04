@@ -20,6 +20,7 @@
 #include <ITAHPT.h>
 #include <ITANumericUtils.h>
 #include <ITAStringUtils.h>
+#include <algorithm>
 #include <functional>
 #include <iostream>
 #include <iterator>
@@ -90,7 +91,7 @@ ITANUPConvolutionImpl::ITANUPConvolutionImpl( const CConvolutionParameter& oPara
 
 	// Hochgenaue Zeitmessung des ITAToolkit initialisieren
 	ITAHPT_init( );
-	iRDTSCCycleDuration = ( int64_t )( ITAHPT_frequency( ) * (double)oParams.iBlockLength / oParams.dSampleRate );
+	iRDTSCCycleDuration = (int64_t)( ITAHPT_frequency( ) * (double)oParams.iBlockLength / oParams.dSampleRate );
 
 	bError = false;
 
@@ -371,9 +372,10 @@ void ITANUPConvolutionImpl::Reset( )
 	tqTasks.clear( );
 
 	// Alle Eingabepuffer, Stufen und Ausgabepuffer zurücksetzen
-	for_each( m_vpInputs, &CNUPCInputImpl::reset );
-	for_each( m_vpChannels, &Channel::reset );
-	for_each( m_vpOutputs, &ITANUPCOutputImpl::Reset );
+
+	std::for_each( m_vpInputs.begin( ), m_vpInputs.end( ), []( CNUPCInputImpl* i ) { i->reset( ); } );
+	std::for_each( m_vpChannels.begin( ), m_vpChannels.end( ), []( Channel* i ) { i->reset( ); } );
+	std::for_each( m_vpOutputs.begin( ), m_vpOutputs.end( ), []( ITANUPCOutputImpl* i ) { i->Reset( ); } );
 
 #ifdef WITH_RECORDING
 	uiRecordCursor = 0;
@@ -1406,7 +1408,7 @@ void ITANUPConvolutionImpl::Process( )
 	//			ITANUPCFilterComponentImpl* pNewFC = (ITANUPCFilterComponentImpl*) pFilter->_ppfcUpdate[s];
 	//			/* DEBUG:
 	//			sprintf(buf, "[%s] Plaziere neue Filterkomponente 0x%08Xh im Filter 0x%08Xh (Kanal %d) ab Segments %d an.\n", __FUNCTION__, pNewFC, pFilter,
-	//pFilter->_iChannel, s); 			OutputDebugString(buf);
+	// pFilter->_iChannel, s); 			OutputDebugString(buf);
 	//			*/
 
 	//			for (unsigned int i=pNewFC->m_uiStartStage; i<pNewFC->m_uiStartStage+pNewFC->m_uiCoveredStages; i++) {
