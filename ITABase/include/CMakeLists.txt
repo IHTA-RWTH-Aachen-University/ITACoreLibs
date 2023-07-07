@@ -1,5 +1,5 @@
 target_sources (
-	${PROJECT_NAME}
+	${LIB_TARGET}
 	PRIVATE ITAAudiofileCommon.h
 			ITABaseDefinitions.h
 			ITABlockMath.h
@@ -15,7 +15,6 @@ target_sources (
 			ITAFileSystemUtils.h
 			ITAFunctors.h
 			ITAISO9613.h
-			ITALog.h
 			ITAMagnitudeSpectrum.h
 			ITANumericUtils.h
 			ITASampleTypeConversion.h
@@ -32,12 +31,12 @@ target_sources (
 )
 
 if (WIN32)
-	target_sources (${PROJECT_NAME} PRIVATE ITAHPT.h ITAMutex.h ITATimer.h)
+	target_sources (${LIB_TARGET} PRIVATE ITAHPT.h ITAMutex.h ITATimer.h)
 endif ()
 
 if (TARGET SndFile::sndfile AND ITA_BASE_WITH_SNDFILE)
 	target_sources (
-		${PROJECT_NAME}
+		${LIB_TARGET}
 		PRIVATE ITAAudiofileReader.h
 				ITAAudiofileWriter.h
 				ITABufferedAudioFileWriter.h
@@ -51,30 +50,30 @@ if (TARGET SndFile::sndfile AND ITA_BASE_WITH_SNDFILE)
 	)
 
 	if (TARGET SampleRate::samplerate AND ITA_BASE_WITH_SAMPLERATE)
-		target_sources (${PROJECT_NAME} PRIVATE ITAAudioSample.h)
+		target_sources (${LIB_TARGET} PRIVATE ITAAudioSample.h)
 	endif ()
 endif ()
 
 if (ITA_BASE_WITH_OLD_ATOMICS)
-	target_sources (${PROJECT_NAME} PRIVATE ITAAtomicOps.h ITAAtomicPrimitives.h)
+	target_sources (${LIB_TARGET} PRIVATE ITAAtomicOps.h ITAAtomicPrimitives.h)
 endif ()
 
 if (ITA_BASE_WITH_OLD_RAVEN_OPS)
-	target_sources (${PROJECT_NAME} PRIVATE ITAOps.h)
+	target_sources (${LIB_TARGET} PRIVATE ITAOps.h)
 endif ()
 
 if (VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	target_sources (${PROJECT_NAME} PRIVATE ITAASCIITable.h)
+	target_sources (${LIB_TARGET} PRIVATE ITAASCIITable.h)
 endif ()
 
 if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)
-	target_sources (${PROJECT_NAME} PRIVATE ITAConfigUtils.h)
+	target_sources (${LIB_TARGET} PRIVATE ITAConfigUtils.h)
 endif ()
 
 file (RELATIVE_PATH INCLUDE_PATH ${PROJECT_SOURCE_DIR} ${CMAKE_CURRENT_LIST_DIR})
 target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITABase>
+	${LIB_TARGET} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}>
+						 $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ITABase>
 )
 
 add_subdirectory (ITABase)

@@ -1,1 +1,1 @@
-target_sources (${PROJECT_NAME} PRIVATE ConvertUTF.c ConvertUTF.h SimpleIni.h)
+target_sources (${LIB_TARGET} PRIVATE ConvertUTF.c ConvertUTF.h SimpleIni.h)

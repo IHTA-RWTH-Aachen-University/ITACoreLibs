@@ -35,19 +35,16 @@ CPiecewisePolynomial::CPiecewisePolynomial( const std::vector<float>& vfBreakPoi
 double CPiecewisePolynomial::Evaluate( const double& xValue, bool bExtrapolate ) const
 {
 	// a(x-x0)^(n) + b(x-x0)^(n-1) + c(x-x0)^(n-2) +...
-	int iInterval = IntervalIndex( xValue, bExtrapolate );
+	const int iInterval = IntervalIndex( xValue, bExtrapolate );
 
 
 	if( iInterval == -1 )
 	{ // out of bounds
 		CPiecewisePolynomial ppDerivative = this->Derivation( );
-		if( xValue < vdBreakPoints[0] )
-			iInterval = 0;
-		else
-			iInterval = NumIntervals( );
+		const int iExtrapolInterval       = ( xValue < vdBreakPoints[0] ) ? 0 : NumIntervals( );
 
-		double fX0 = vdBreakPoints[iInterval];
-		return ppDerivative.Evaluate( fX0 ) * ( xValue - fX0 ) + this->Evaluate( fX0 ); // y=m(x-x0)+d
+		const double dX0 = vdBreakPoints[iExtrapolInterval];
+		return ppDerivative.Evaluate( dX0 ) * ( xValue - dX0 ) + this->Evaluate( dX0 ); // y=m(x-x0)+d
 	}
 
 	// inside bounds
@@ -79,16 +76,17 @@ std::vector<double> CPiecewisePolynomial::Evaluate( const std::vector<float>& vf
 int CPiecewisePolynomial::IntervalIndex( const double xValue, bool bExtrapolate ) const
 {
 	if( xValue < vdBreakPoints[0] || xValue > vdBreakPoints[NumIntervals( )] )
+	{
 		if( bExtrapolate )
 			return -1;
 		else
-			ITA_EXCEPT_INVALID_PARAMETER( "xValue is out of bounds" );
-	for( int i = 1; i < vdBreakPoints.size( ); i++ )
-	{
-		if( vdBreakPoints[i] > xValue )
-			return i - 1;
+			ITA_EXCEPT_INVALID_PARAMETER( "X-value is out of bounds" );
 	}
-	return NumIntervals( ) - 1; // last possibility is xValue == last BreakPoint --> xValue in last interval
+
+	const auto itUpperBound = std::upper_bound( vdBreakPoints.begin( ), vdBreakPoints.end( ), xValue );
+	if( itUpperBound == vdBreakPoints.end( ) ) //xValue = right border of PP => last interval
+		return NumIntervals( ) - 1;
+	return std::max( 0, (int)std::distance( vdBreakPoints.begin( ), itUpperBound ) - 1 );
 }
 int CPiecewisePolynomial::IntervalIndex( const float xValue, bool bExtrapolate ) const
 {
