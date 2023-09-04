@@ -64,11 +64,8 @@ double ISO9613::AtmosphericAbsorptionLevel( double dFrequency, double dDistance,
 
 double ISO9613::AtmosphericAbsorptionFactor( double dFrequency, double dDistance, double dTemperature, double dHumidity, double dStaticPressure /*= 101.325*/ )
 {
-	double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
-
-	// Factor of absorbed signal energy [0:1]
-	double dAirAbsorptionFactor = 1 - pow( 10, -dAirAbsorptionDecibel / 10.0 );
-
+	const double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
+	const double dAirAbsorptionFactor = 1 - pow( 10, -dAirAbsorptionDecibel / 20.0 ); //Factor to be applied to sound pressure
 	return dAirAbsorptionFactor;
 }
 
