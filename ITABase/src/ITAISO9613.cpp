@@ -69,25 +69,25 @@ double ISO9613::AtmosphericAbsorptionFactor( double dFrequency, double dDistance
 	return dAirAbsorptionFactor;
 }
 
-void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity,
+void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oAttenuationDB, double dDistance, double dTemperature, double dHumidity,
                                      double dStaticPressure /*= 101.325*/ )
 {
-	for( int i = 0; i < oA_atm_dB.GetNumBands( ); i++ )
+	for( int i = 0; i < oAttenuationDB.GetNumBands( ); i++ )
 	{
-		const double dFrequency            = (double)oA_atm_dB.GetCenterFrequencies( )[i];
+		const double dFrequency            = (double)oAttenuationDB.GetCenterFrequencies( )[i];
 		const double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
-		oA_atm_dB.SetMagnitude( i, (float)dAirAbsorptionDecibel );
+		oAttenuationDB.SetMagnitude( i, (float)dAirAbsorptionDecibel );
 	}
 }
 
-void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dHumidity,
+void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oAttenuationMagnitudes, double dDistance, double dTemperature, double dHumidity,
                                      double dStaticPressure /*= 101.325*/ )
 {
 	// loop over all frequencies and converting from decibel to a factor between 0 and 1
-	for( int i = 0; i < oA_atm_factor.GetNumBands( ); i++ )
+	for( int i = 0; i < oAttenuationMagnitudes.GetNumBands( ); i++ )
 	{
-		const double dFrequency           = (double)oA_atm_factor.GetCenterFrequencies( )[i];
+		const double dFrequency           = (double)oAttenuationMagnitudes.GetCenterFrequencies( )[i];
 		const double dAirAbsorptionFactor = AtmosphericAbsorptionFactor( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
-		oA_atm_factor.SetMagnitude( i, (float)dAirAbsorptionFactor );
+		oAttenuationMagnitudes.SetMagnitude( i, (float)dAirAbsorptionFactor );
 	}
 }

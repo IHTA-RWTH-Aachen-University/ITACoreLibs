@@ -60,26 +60,27 @@ namespace ITABase
 		/**
 		 * Standard: ISO 9613-1:1993
 		 *
-		 * \param oA_atm_dB Third-octave magnitude spectrum with atmospheric attenuation values in decibel
+		 * \param oAttenuationDB Third-octave magnitude spectrum with atmospheric attenuation values in decibel
 		 * \param fDistance Distance [m]
 		 * \param fTemperature Temperature [°C]
 		 * \param fHumidity Relative humidity [%]
 		 * \param fStaticPressure Static air pressure [kPa]
 		 */
-		ITA_BASE_API void AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity,
+		ITA_BASE_API void AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oAttenuationDB, double dDistance, double dTemperature, double dHumidity,
 		                                         double dStaticPressure = 101.325 );
 
 		//! Calculates the atmospheric absorption in linear factors (instead of decibels)
 		/**
 		 * Standard: ISO 9613-1:1993
 		 *
-		 * \param oA_atm_factor Third-octave magnitude spectrum with atmospheric attenuation values as linear factor
+		 * \param oAttenuationMagnitudes Third-octave magnitude spectrum with atmospheric attenuation values as linear factor
 		 * \param fDistance Distance [m]
 		 * \param fTemperature Temperature [°C]
 		 * \param fHumidity Relative humidity [%]
 		 * \param fStaticPressure Static air pressure [kPa]
 		 */
-		ITA_BASE_API void AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dHumidity,
+		ITA_BASE_API void AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oAttenuationMagnitudes, double dDistance, double dTemperature,
+		                                         double dHumidity,
 		                                         double dStaticPressure = 101.325 );
 
 	} // namespace ISO9613
