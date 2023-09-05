@@ -42,7 +42,7 @@ namespace ITABase
 		 */
 		ITA_BASE_API double AtmosphericAbsorptionLevel( double dFrequency, double dDistance, double dTemperature, double dHumidity, double dStaticPressure = 101.325 );
 
-		//! Calculates the atmospheric absorption after ISO 9613-1 for one frequency in linear factors (instead of decibels)
+		//! Calculates the atmospheric absorption after ISO 9613-1 for one frequency as linear factor, which can directly be applied to a signal
 		/**
 		 * Standard: ISO 9613-1:1993
 		 *
@@ -69,7 +69,7 @@ namespace ITABase
 		ITA_BASE_API void AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oAttenuationDB, double dDistance, double dTemperature, double dHumidity,
 		                                         double dStaticPressure = 101.325 );
 
-		//! Calculates the atmospheric absorption in linear factors (instead of decibels)
+		//! Calculates the atmospheric absorption after ISO 9613-1 in linear factors, which can directly be applied to a signal
 		/**
 		 * Standard: ISO 9613-1:1993
 		 *
