@@ -45,18 +45,18 @@ double ISO9613::AtmosphericAbsorptionLevel( double dFrequency, double dDistance,
 	const double f_r_n = ( p_a / p_r ) * pow( T / T_0, -1.0 / 2.0 ) * ( 9.0f + 280.0 * h * exp( -4.710 * ( pow( T / T_0, -( 1 / 3.0 ) ) - 1.0 ) ) );
 
 	// Parts of Equation (5) for the calculation of the attenuation coefficient [dB/m]
-	double dAlpha1 = 8.686 * pow( dFrequency, 2.0 );
-	double dAlpha2 = 1.84e-11 * pow( p_a / p_r, -1.0 ) * pow( T / T_0, 1.0 / 2.0 );
-	double dAlpha3 = pow( T / T_0, -5.0 / 2.0 );
-	double dAlpha4 = 0.01275f * exp( -2239.1 / T ) * pow( f_r_o + pow( dFrequency, 2.0 ) / f_r_o, -1.0 );
-	double dAlpha5 = 0.10680f * exp( -3352.0 / T ) * pow( f_r_n + pow( dFrequency, 2.0 ) / f_r_n, -1.0 );
+	const double dAlpha1 = 8.686 * pow( dFrequency, 2.0 );
+	const double dAlpha2 = 1.84e-11 * pow( p_a / p_r, -1.0 ) * pow( T / T_0, 1.0 / 2.0 );
+	const double dAlpha3 = pow( T / T_0, -5.0 / 2.0 );
+	const double dAlpha4 = 0.01275f * exp( -2239.1 / T ) * pow( f_r_o + pow( dFrequency, 2.0 ) / f_r_o, -1.0 );
+	const double dAlpha5 = 0.10680f * exp( -3352.0 / T ) * pow( f_r_n + pow( dFrequency, 2.0 ) / f_r_n, -1.0 );
 
 	// Attenuation coefficient [dB/m], ~f, as assembly of Equation (5) parts
-	double dAlpha = dAlpha1 * ( dAlpha2 + dAlpha3 * ( dAlpha4 + dAlpha5 ) );
+	const double dAlpha = dAlpha1 * ( dAlpha2 + dAlpha3 * ( dAlpha4 + dAlpha5 ) );
 
 	// Resulting atmospheric absorption [dB], ~alpha (~f)
 	// Equation (2)
-	double dAirAbsorptionDecibel = dAlpha * dDistance;
+	const double dAirAbsorptionDecibel = dAlpha * dDistance;
 
 	// Attenuation factor in decibel
 	return dAirAbsorptionDecibel;
@@ -64,34 +64,30 @@ double ISO9613::AtmosphericAbsorptionLevel( double dFrequency, double dDistance,
 
 double ISO9613::AtmosphericAbsorptionFactor( double dFrequency, double dDistance, double dTemperature, double dHumidity, double dStaticPressure /*= 101.325*/ )
 {
-	double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
-
-	// Factor of absorbed signal energy [0:1]
-	double dAirAbsorptionFactor = 1 - pow( 10, -dAirAbsorptionDecibel / 10.0 );
-
+	const double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
+	const double dAirAbsorptionFactor = pow( 10, -dAirAbsorptionDecibel / 20.0 ); //Factor to be applied to sound pressure
 	return dAirAbsorptionFactor;
 }
 
-void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oA_atm_dB, double dDistance, double dTemperature, double dHumidity,
+void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveDecibelMagnitudeSpectrum& oAttenuationDB, double dDistance, double dTemperature, double dHumidity,
                                      double dStaticPressure /*= 101.325*/ )
 {
-	// loop over all frequencies
-	for( int i = 0; i < oA_atm_dB.GetNumBands( ); i++ )
+	for( int i = 0; i < oAttenuationDB.GetNumBands( ); i++ )
 	{
-		double dFrequency            = (double)oA_atm_dB.GetCenterFrequencies( )[i];
-		double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
-		oA_atm_dB.SetMagnitude( i, (float)dAirAbsorptionDecibel );
+		const double dFrequency            = (double)oAttenuationDB.GetCenterFrequencies( )[i];
+		const double dAirAbsorptionDecibel = AtmosphericAbsorptionLevel( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
+		oAttenuationDB.SetMagnitude( i, (float)dAirAbsorptionDecibel );
 	}
 }
 
-void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oA_atm_factor, double dDistance, double dTemperature, double dHumidity,
+void ISO9613::AtmosphericAbsorption( ITABase::CThirdOctaveFactorMagnitudeSpectrum& oAttenuationMagnitudes, double dDistance, double dTemperature, double dHumidity,
                                      double dStaticPressure /*= 101.325*/ )
 {
 	// loop over all frequencies and converting from decibel to a factor between 0 and 1
-	for( int i = 0; i < oA_atm_factor.GetNumBands( ); i++ )
+	for( int i = 0; i < oAttenuationMagnitudes.GetNumBands( ); i++ )
 	{
-		double dFrequency           = (double)oA_atm_factor.GetCenterFrequencies( )[i];
-		double dAirAbsorptionFactor = AtmosphericAbsorptionFactor( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
-		oA_atm_factor.SetMagnitude( i, (float)dAirAbsorptionFactor );
+		const double dFrequency           = (double)oAttenuationMagnitudes.GetCenterFrequencies( )[i];
+		const double dAirAbsorptionFactor = AtmosphericAbsorptionFactor( dFrequency, dDistance, dTemperature, dHumidity, dStaticPressure );
+		oAttenuationMagnitudes.SetMagnitude( i, (float)dAirAbsorptionFactor );
 	}
 }

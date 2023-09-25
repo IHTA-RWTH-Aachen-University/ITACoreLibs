@@ -5,3 +5,4 @@ if (ITA_BASE_WITH_JSON_SUPPORT)
 endif ()
 
 add_subdirectory (Math)
+add_subdirectory (ISO9613)
