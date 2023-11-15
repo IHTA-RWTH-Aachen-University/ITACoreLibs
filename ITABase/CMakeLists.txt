@@ -4,7 +4,7 @@ init_project ()
 
 project (
 	ITABase
-	VERSION 2023.0
+	VERSION 2023.1
 	LANGUAGES CXX C
 )
 
