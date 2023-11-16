@@ -4,7 +4,7 @@ init_project ()
 
 project (
 	ITABase
-	VERSION 2023.0
+	VERSION 2023.1
 	LANGUAGES CXX C
 )
 
@@ -43,7 +43,7 @@ ihta_add_library (
 	IDE_FOLDER "ITACoreLibs"
 	OUT_LIB LIB_TARGET
 	OUT_TEST TEST_TARGET
-	TEST_SOURCES tests/UnitTest/ITABaseTestUtils.h tests/UnitTest/ITABaseUnitTestPiesewisePolynomials.cpp
+	TEST_SOURCES tests/UnitTest/ITABaseTestUtils.h tests/UnitTest/ITABaseUnitTestISO9613.cpp tests/UnitTest/ITABaseUnitTestPiesewisePolynomials.cpp
 	ADD_UNIT_TEST ${ITA_BASE_WITH_TESTS}
 )
 add_subdirectory ("include")
