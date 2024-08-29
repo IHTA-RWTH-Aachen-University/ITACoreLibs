@@ -49,6 +49,7 @@ ihta_add_library (
 			include/ITADSPDefinitions.h
 			include/ITASIMOVariableDelayLine.h
 			include/ITASIMOVariableDelayLineBase.h
+			include/ITAStatefulSmoothedGain.h
 			include/ITAVariableDelayLine.h
 			include/ITAVariableDelayLineConfig.h
 			include/ITABiquad.h
@@ -64,6 +65,7 @@ ihta_add_library (
 			src/ITADSP/ThirdOctaveFilterbank/IIRBurg.cpp
 			src/ITASIMOVariableDelayLine.cpp
 			src/ITASIMOVariableDelayLineBase.cpp
+			src/ITAStatefulSmoothedGain.cpp
 			src/ITABiquad.cpp
 			src/ITAIIRUtils.cpp
 			src/ITAIIRFilterGenerator.cpp

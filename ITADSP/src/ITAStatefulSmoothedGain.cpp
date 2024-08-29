@@ -1,0 +1,37 @@
+#include <ITAStatefulSmoothedGain.h>
+#include <cassert>
+#include <cstring>
+
+ITA::DSP::StatefulSmoothedGain::StatefulSmoothedGain( double initialGain ) : m_currentGain( initialGain ), m_newGain( initialGain ) {}
+
+void ITA::DSP::StatefulSmoothedGain::SetGain( double gain )
+{
+	m_newGain = gain;
+}
+
+void ITA::DSP::StatefulSmoothedGain::Process( const ITASampleBuffer& inputBlock, ITASampleBuffer& outputBlock )
+{
+	if( &inputBlock != &outputBlock )
+	{
+		assert( inputBlock.GetLength( ) == outputBlock.GetLength( ) );
+		std::memcpy( outputBlock.GetData( ), inputBlock.GetData( ), inputBlock.GetLength( ) );
+	}
+
+	if( m_newGain == m_currentGain )
+		return;
+
+	ApplyLinearInterpolatedGain( outputBlock );
+	m_currentGain = m_newGain;
+}
+
+void ITA::DSP::StatefulSmoothedGain::ApplyLinearInterpolatedGain( ITASampleBuffer& outputBlock )
+{
+	const int nSamples       = outputBlock.GetLength( );
+	const double deltaGain   = ( m_newGain - m_currentGain ) / (double)nSamples;
+	double gainCurrentSample = m_currentGain;
+	for( int idx = 0; idx < nSamples; idx++ )
+	{
+		outputBlock[idx] *= (float)gainCurrentSample;
+		gainCurrentSample += deltaGain;
+	}
+}

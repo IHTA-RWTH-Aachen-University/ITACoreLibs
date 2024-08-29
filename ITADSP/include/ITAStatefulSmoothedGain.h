@@ -1,0 +1,58 @@
+/*
+ * ----------------------------------------------------------------
+ *
+ *		ITA core libs
+ *		(c) Copyright Institute of Technical Acoustics (ITA)
+ *		RWTH Aachen University, Germany, 2015-2023
+ *
+ * ----------------------------------------------------------------
+ *				    ____  __________  _______
+ *				   //  / //__   ___/ //  _   |
+ *				  //  /    //  /    //  /_|  |
+ *				 //  /    //  /    //  ___   |
+ *				//__/    //__/    //__/   |__|
+ *
+ * ----------------------------------------------------------------
+ *
+ */
+
+#ifndef IW_ITA_STATEFUL_SMOOTHED_GAIN
+#define IW_ITA_STATEFUL_SMOOTHED_GAIN
+
+#include <ITADSPDefinitions.h>
+#include <ITASampleBuffer.h>
+
+namespace ITA
+{
+	namespace DSP
+	{
+		/// @brief This DSP element applies a gain factor in a smoothed way to avoid sudden volume jumps
+		///
+		/// This DSP element stores the gain applied to the last audio block. When applying a different gain for the next audio block, the gain factor is interpolated
+		/// between samples in order to avoid sudden volume jumps.
+		class ITA_DSP_API StatefulSmoothedGain
+		{
+		public:
+			StatefulSmoothedGain(double initialGain = 0.0);
+			/// @brief Sets the gain factor for the next processing step
+			/// @param gain 
+			void SetGain( double gain );
+
+			/// @brief Applies a smoothed / interpolated gain to given audio block
+			/// @param inputBlock Audio block with input samples
+			/// @param outputBlock Audio block with output samples, can be the same as inputBlock
+			void Process(const ITASampleBuffer& inputBlock, ITASampleBuffer& outputBlock);
+
+		private:
+			/// @brief Applies linear interpolated gain assuming input data was copied to output block.
+			void ApplyLinearInterpolatedGain( ITASampleBuffer& outputBlock );
+
+			/// @brief Gain factor which is currently active
+			double m_currentGain;
+			/// @brief Gain factor which will be active after processing the next audio block
+			double m_newGain;
+		};
+	}
+}
+
+#endif // IW_ITA_STATEFUL_SMOOTHED_GAIN
