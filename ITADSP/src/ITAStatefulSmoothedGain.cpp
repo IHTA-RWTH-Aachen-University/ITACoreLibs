@@ -4,9 +4,11 @@
 
 ITA::DSP::StatefulSmoothedGain::StatefulSmoothedGain( double initialGain ) : m_currentGain( initialGain ), m_newGain( initialGain ) {}
 
-void ITA::DSP::StatefulSmoothedGain::SetGain( double gain )
+void ITA::DSP::StatefulSmoothedGain::SetGain( double gain, bool forceInstant )
 {
 	m_newGain = gain;
+	if (forceInstant)
+		m_currentGain = m_newGain;
 }
 
 void ITA::DSP::StatefulSmoothedGain::Process( const ITASampleBuffer& inputBlock, ITASampleBuffer& outputBlock )

@@ -36,7 +36,8 @@ namespace ITA
 			StatefulSmoothedGain( double initialGain = 0.0 );
 			/// @brief Sets the gain factor for the next processing step
 			/// @param gain
-			void SetGain( double gain );
+			/// @param forceInstant Directly changes to new gain without smoothing
+			void SetGain( double gain, bool forceInstant = false );
 
 			/// @brief Applies a smoothed / interpolated gain to given audio block and writes result to new block
 			/// @param inputBlock Audio block with input samples
