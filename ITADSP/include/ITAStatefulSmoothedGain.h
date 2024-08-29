@@ -33,15 +33,15 @@ namespace ITA
 		class ITA_DSP_API StatefulSmoothedGain
 		{
 		public:
-			StatefulSmoothedGain(double initialGain = 0.0);
+			StatefulSmoothedGain( double initialGain = 0.0 );
 			/// @brief Sets the gain factor for the next processing step
-			/// @param gain 
+			/// @param gain
 			void SetGain( double gain );
 
 			/// @brief Applies a smoothed / interpolated gain to given audio block
 			/// @param inputBlock Audio block with input samples
 			/// @param outputBlock Audio block with output samples, can be the same as inputBlock
-			void Process(const ITASampleBuffer& inputBlock, ITASampleBuffer& outputBlock);
+			void Process( const ITASampleBuffer& inputBlock, ITASampleBuffer& outputBlock );
 
 		private:
 			/// @brief Applies linear interpolated gain assuming input data was copied to output block.
@@ -52,7 +52,7 @@ namespace ITA
 			/// @brief Gain factor which will be active after processing the next audio block
 			double m_newGain;
 		};
-	}
-}
+	} // namespace DSP
+} // namespace ITA
 
 #endif // IW_ITA_STATEFUL_SMOOTHED_GAIN
