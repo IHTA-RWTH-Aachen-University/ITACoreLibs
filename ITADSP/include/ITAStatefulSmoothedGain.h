@@ -38,14 +38,17 @@ namespace ITA
 			/// @param gain
 			void SetGain( double gain );
 
-			/// @brief Applies a smoothed / interpolated gain to given audio block
+			/// @brief Applies a smoothed / interpolated gain to given audio block and writes result to new block
 			/// @param inputBlock Audio block with input samples
 			/// @param outputBlock Audio block with output samples, can be the same as inputBlock
 			void Process( const ITASampleBuffer& inputBlock, ITASampleBuffer& outputBlock );
 
+			/// @brief Applies a smoothed / interpolated gain to given audio block
+			/// @param audioBlock Audio block with input samples (will be overwritten)
+			void Process( ITASampleBuffer& audioBlock );
 		private:
-			/// @brief Applies linear interpolated gain assuming input data was copied to output block.
-			void ApplyLinearInterpolatedGain( ITASampleBuffer& outputBlock );
+			/// @brief Applies linear interpolated gain to audio block.
+			void ApplyLinearInterpolatedGain( ITASampleBuffer& audioBlock );
 
 			/// @brief Gain factor which is currently active
 			double m_currentGain;

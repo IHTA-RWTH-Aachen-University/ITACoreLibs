@@ -24,14 +24,18 @@ void ITA::DSP::StatefulSmoothedGain::Process( const ITASampleBuffer& inputBlock,
 	m_currentGain = m_newGain;
 }
 
-void ITA::DSP::StatefulSmoothedGain::ApplyLinearInterpolatedGain( ITASampleBuffer& outputBlock )
+void ITA::DSP::StatefulSmoothedGain::Process( ITASampleBuffer& audioBlock )
 {
-	const int nSamples       = outputBlock.GetLength( );
+	Process( audioBlock, audioBlock );
+}
+void ITA::DSP::StatefulSmoothedGain::ApplyLinearInterpolatedGain( ITASampleBuffer& audioBlock )
+{
+	const int nSamples       = audioBlock.GetLength( );
 	const double deltaGain   = ( m_newGain - m_currentGain ) / (double)nSamples;
 	double gainCurrentSample = m_currentGain;
 	for( int idx = 0; idx < nSamples; idx++ )
 	{
-		outputBlock[idx] *= (float)gainCurrentSample;
+		audioBlock[idx] *= (float)gainCurrentSample;
 		gainCurrentSample += deltaGain;
 	}
 }
