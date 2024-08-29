@@ -46,7 +46,11 @@ namespace ITA
 			/// @brief Applies a smoothed / interpolated gain to given audio block
 			/// @param audioBlock Audio block with input samples (will be overwritten)
 			void Process( ITASampleBuffer& audioBlock );
+
 		private:
+			/// @brief Applies new gain factor to all samples of given audio block
+			void ApplyConstantGain( ITASampleBuffer& audioBlock );
+
 			/// @brief Applies linear interpolated gain to audio block.
 			void ApplyLinearInterpolatedGain( ITASampleBuffer& audioBlock );
 
