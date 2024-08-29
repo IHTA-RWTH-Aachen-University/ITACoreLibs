@@ -80,6 +80,12 @@ ihta_add_library (
 	INSTALL_INCLUDE_DIR ITADSP
 	IDE_FOLDER "ITACoreLibs"
 	OUT_LIB LIB_TARGET
+	OUT_TEST TEST_TARGET
+	TEST_SOURCES
+		tests/UnitTest/test_utils.h
+		tests/UnitTest/ita_dsp_unit_test_stateful_smoothed_gain.cpp
+	TEST_INTERNALS
+	ADD_UNIT_TEST ${ITA_DSP_WITH_TESTS}
 )
 # Linking
 target_link_libraries (
