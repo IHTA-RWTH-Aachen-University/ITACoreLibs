@@ -14,7 +14,7 @@ void ITA::DSP::StatefulSmoothedGain::Process( const ITASampleBuffer& inputBlock,
 	if( &inputBlock != &outputBlock )
 	{
 		assert( inputBlock.GetLength( ) == outputBlock.GetLength( ) );
-		std::memcpy( outputBlock.GetData( ), inputBlock.GetData( ), inputBlock.GetLength( ) );
+		std::memcpy( outputBlock.GetData( ), inputBlock.GetData( ), sizeof(float) * inputBlock.GetLength( ) );
 	}
 
 	if( m_newGain == m_currentGain )
