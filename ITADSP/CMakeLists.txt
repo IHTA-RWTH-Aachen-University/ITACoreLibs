@@ -84,7 +84,6 @@ ihta_add_library (
 	TEST_SOURCES
 		tests/UnitTest/test_utils.h
 		tests/UnitTest/ita_dsp_unit_test_stateful_smoothed_gain.cpp
-	TEST_INTERNALS
 	ADD_UNIT_TEST ${ITA_DSP_WITH_TESTS}
 )
 # Linking

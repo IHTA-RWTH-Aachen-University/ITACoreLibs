@@ -29,7 +29,7 @@ namespace ITA
 		/// @brief This DSP element applies a gain factor in a smoothed way to avoid sudden volume jumps
 		///
 		/// This DSP element stores the gain applied to the last audio block. When applying a different gain for the next audio block, the gain factor is interpolated
-		/// between samples in order to avoid sudden volume jumps.
+		/// between samples (over the duration of one audio block) in order to avoid sudden volume jumps.
 		class ITA_DSP_API StatefulSmoothedGain
 		{
 		public:
