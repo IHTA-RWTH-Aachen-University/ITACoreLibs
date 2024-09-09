@@ -80,3 +80,59 @@ TEST_CASE( "ITADSP::StatefulSmoothedGain::Process", "[ITADSP][StatefulSmoothedGa
 		RequireSameSignal( inputBlock, targetSignal );
 	}
 }
+
+TEST_CASE( "ITADSP::StatefulSmoothedGain::GainDirection", "[ITADSP][StatefulSmoothedGain]" )
+{
+	const int nSamples = 5;
+
+	ITASampleBuffer inputBlock  = GetConstantSignal( nSamples, 1.f );
+	ITASampleBuffer outputBlock = ITASampleBuffer( nSamples );
+
+	auto smoothedGain = ITA::DSP::StatefulSmoothedGain( 0.0 );
+
+	SECTION( "FadeIn" )
+	{
+		smoothedGain.SetGain( 1.0 );
+		smoothedGain.Process( inputBlock, outputBlock );
+		RequireSameSignal( outputBlock, { 0.0f, 0.30901699437494745f, 0.5877852522924731f, 0.8090169943749475f, 0.9510565162951536f } );
+	}
+
+	SECTION( "FadeIn Negative" )
+	{
+		smoothedGain.SetGain( -1.0 );
+		smoothedGain.Process( inputBlock, outputBlock );
+		RequireSameSignal( outputBlock, { 0.0f, -0.30901699437494745f, -0.5877852522924731f, -0.8090169943749475f, -0.9510565162951536f } );
+	}
+
+	SECTION( "FadeOut" )
+	{
+		smoothedGain.SetGain( 1.0, true );
+		smoothedGain.SetGain( 0.0 );
+		smoothedGain.Process( inputBlock, outputBlock );
+		RequireSameSignal( outputBlock, { 1.0f, 0.9510565162951535f, 0.8090169943749475f, 0.5877852522924731f, 0.30901699437494745f } );
+	}
+
+	SECTION( "FadeOut Negative" )
+	{
+		smoothedGain.SetGain( -1.0, true );
+		smoothedGain.SetGain( 0.0 );
+		smoothedGain.Process( inputBlock, outputBlock );
+		RequireSameSignal( outputBlock, { -1.0f, -0.9510565162951535f, -0.8090169943749475f, -0.5877852522924731f, -0.30901699437494745f } );
+	}
+
+	SECTION( "FadeBetween")
+	{
+		smoothedGain.SetGain( 1., true );
+		smoothedGain.SetGain( 0.8 );
+		smoothedGain.Process( inputBlock, outputBlock );
+		RequireSameSignal( outputBlock, { 1.0f, 0.9809016994374946f, 0.9309016994374948f, 0.8690983005625053f, 0.8190983005625054f } );
+	}
+
+	SECTION( "FadeBetween Large, Negative" )
+	{
+		smoothedGain.SetGain( 0.9, true );
+		smoothedGain.SetGain( -0.8 );
+		smoothedGain.Process( inputBlock, outputBlock );
+		RequireSameSignal( outputBlock, { 0.9f, 0.7376644452187051f, 0.31266444521870534f, -0.2126644452187053f, -0.6376644452187055f } );
+	}
+}
