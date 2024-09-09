@@ -2,10 +2,10 @@
 #include <cassert>
 #include <cstring>
 
-ITA::DSP::StatefulSmoothedGain::StatefulSmoothedGain( double initialGain, FadingFunction::FadingFunction fadingFunction )
+ITA::DSP::StatefulSmoothedGain::StatefulSmoothedGain( double initialGain, FadingMode fadingMode )
     : m_currentGain( initialGain )
     , m_newGain( initialGain )
-    , m_fadingFunction( fadingFunction )
+    , m_fadingMode( fadingMode )
 {
 }
 
@@ -47,10 +47,30 @@ void ITA::DSP::StatefulSmoothedGain::ApplyConstantGain( ITASampleBuffer& audioBl
 
 void ITA::DSP::StatefulSmoothedGain::ApplyInterpolatedGain( ITASampleBuffer& audioBlock )
 {
-	const auto fadingDirection = m_newGain > m_currentGain ? FadingFunction::FadingSign::FADE_IN : FadingFunction::FadingSign::FADE_OUT;
-	const int nSamples       = audioBlock.GetLength( );
+	FadingFunction::FadingFunction fadingFunction = FadingFunction::FadingFunction::COSINE_SQUARE;
+
+	if (m_fadingMode == FadingMode::LINEAR)
+	{
+		fadingFunction = FadingFunction::FadingFunction::LINEAR;
+	}
+	else if( m_fadingMode == FadingMode::SMART_COSINE && std::abs( m_newGain ) < 1e-6 ) // fading towards zero
+	{
+		fadingFunction = FadingFunction::FadingFunction::COSINE;
+	}
+	else if( m_fadingMode == FadingMode::SMART_COSINE && std::abs( m_currentGain ) < 1e-6 ) // fading from zero
+	{
+		fadingFunction = FadingFunction::FadingFunction::COSINE;
+	}
+
+	const int nSamples = audioBlock.GetLength( );
+
 	for( int idx = 0; idx < nSamples; idx++ )
 	{
-		audioBlock[idx] *= FadingFunction::fading_func( static_cast<float>(idx) / nSamples, fadingDirection, m_fadingFunction );
+		const auto fadingValue = static_cast<float>( idx ) / nSamples;
+		const auto currentGain = static_cast<float>( m_currentGain );
+		const auto newGain     = static_cast<float>( m_newGain );
+		const auto gainFactor  = currentGain * FadingFunction::fading_func( fadingValue, FadingFunction::FadingSign::FADE_OUT, fadingFunction ) +
+		                        newGain * FadingFunction::fading_func( fadingValue, FadingFunction::FadingSign::FADE_IN, fadingFunction );
+		audioBlock[idx] *= gainFactor;
 	}
 }

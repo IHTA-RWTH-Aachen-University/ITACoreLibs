@@ -31,13 +31,24 @@ namespace ITA
 		///
 		/// This DSP element stores the gain applied to the last audio block. When applying a different gain for the next audio block, the gain factor is interpolated
 		/// between samples (over the duration of one audio block) in order to avoid sudden volume jumps.
+		///
+		/// This class also implements a "smart" cosine fading. This means, that the gain factor interpolation is dependent on the gain factors.
+		/// - If the new gain factor or the current gain factor is smaller than 120dBFS, the gain factor is interpolated using a raised cosine function.
+		/// - If neither of the gain factors is smaller than 120dBFS, the gain factor is interpolated using a cosine function.
 		class ITA_DSP_API StatefulSmoothedGain
 		{
 		public:
+			enum class FadingMode
+			{
+				LINEAR,
+				COSINE_SQUARE,
+				SMART_COSINE
+			};
+
 			/// @brief Constructor for StatefulSmoothedGain
 			/// @param initialGain Initial gain factor
-			/// @param fadingFunction Fading function for gain interpolation
-			StatefulSmoothedGain( double initialGain = 0.0, FadingFunction::FadingFunction fadingFunction = FadingFunction::FadingFunction::LINEAR );
+			/// @param fadingMode Fading mode for gain interpolation
+			StatefulSmoothedGain( double initialGain = 0.0, FadingMode fadingMode = FadingMode::SMART_COSINE );
 
 			/// @brief Sets the gain factor for the next processing step
 			/// @param gain
@@ -65,8 +76,8 @@ namespace ITA
 			/// @brief Gain factor which will be active after processing the next audio block
 			double m_newGain;
 
-			/// @brief Fading function for gain interpolation
-			FadingFunction::FadingFunction m_fadingFunction;
+			/// @brief If true, use linear fading, otherwise "smart" cosine fading
+			FadingMode m_fadingMode;
 		};
 	} // namespace DSP
 } // namespace ITA
