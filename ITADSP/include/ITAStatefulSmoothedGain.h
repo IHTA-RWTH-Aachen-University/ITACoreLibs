@@ -21,6 +21,7 @@
 
 #include <ITADSPDefinitions.h>
 #include <ITASampleBuffer.h>
+#include "ITAFadingFunctions.hpp"
 
 namespace ITA
 {
@@ -33,7 +34,11 @@ namespace ITA
 		class ITA_DSP_API StatefulSmoothedGain
 		{
 		public:
-			StatefulSmoothedGain( double initialGain = 0.0 );
+			/// @brief Constructor for StatefulSmoothedGain
+			/// @param initialGain Initial gain factor
+			/// @param fadingFunction Fading function for gain interpolation
+			StatefulSmoothedGain( double initialGain = 0.0, FadingFunction::FadingFunction fadingFunction = FadingFunction::FadingFunction::LINEAR );
+
 			/// @brief Sets the gain factor for the next processing step
 			/// @param gain
 			/// @param forceInstant Directly changes to new gain without smoothing
@@ -52,13 +57,16 @@ namespace ITA
 			/// @brief Applies new gain factor to all samples of given audio block
 			void ApplyConstantGain( ITASampleBuffer& audioBlock );
 
-			/// @brief Applies linear interpolated gain to audio block.
-			void ApplyLinearInterpolatedGain( ITASampleBuffer& audioBlock );
+			/// @brief Applies interpolated gain to audio block.
+			void ApplyInterpolatedGain( ITASampleBuffer& audioBlock );
 
 			/// @brief Gain factor which is currently active
 			double m_currentGain;
 			/// @brief Gain factor which will be active after processing the next audio block
 			double m_newGain;
+
+			/// @brief Fading function for gain interpolation
+			FadingFunction::FadingFunction m_fadingFunction;
 		};
 	} // namespace DSP
 } // namespace ITA

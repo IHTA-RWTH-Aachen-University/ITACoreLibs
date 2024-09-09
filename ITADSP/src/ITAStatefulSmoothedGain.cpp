@@ -2,7 +2,12 @@
 #include <cassert>
 #include <cstring>
 
-ITA::DSP::StatefulSmoothedGain::StatefulSmoothedGain( double initialGain ) : m_currentGain( initialGain ), m_newGain( initialGain ) {}
+ITA::DSP::StatefulSmoothedGain::StatefulSmoothedGain( double initialGain, FadingFunction::FadingFunction fadingFunction )
+    : m_currentGain( initialGain )
+    , m_newGain( initialGain )
+    , m_fadingFunction( fadingFunction )
+{
+}
 
 void ITA::DSP::StatefulSmoothedGain::SetGain( double gain, bool forceInstant )
 {
@@ -25,7 +30,7 @@ void ITA::DSP::StatefulSmoothedGain::Process( const ITASampleBuffer& inputBlock,
 		return;
 	}
 
-	ApplyLinearInterpolatedGain( outputBlock );
+	ApplyInterpolatedGain( outputBlock );
 	m_currentGain = m_newGain;
 }
 
@@ -40,14 +45,12 @@ void ITA::DSP::StatefulSmoothedGain::ApplyConstantGain( ITASampleBuffer& audioBl
 		audioBlock[idx] *= (float)m_newGain;
 }
 
-void ITA::DSP::StatefulSmoothedGain::ApplyLinearInterpolatedGain( ITASampleBuffer& audioBlock )
+void ITA::DSP::StatefulSmoothedGain::ApplyInterpolatedGain( ITASampleBuffer& audioBlock )
 {
+	const auto fadingDirection = m_newGain > m_currentGain ? FadingFunction::FadingSign::FADE_IN : FadingFunction::FadingSign::FADE_OUT;
 	const int nSamples       = audioBlock.GetLength( );
-	const double deltaGain   = ( m_newGain - m_currentGain ) / (double)nSamples;
-	double gainCurrentSample = m_currentGain;
 	for( int idx = 0; idx < nSamples; idx++ )
 	{
-		audioBlock[idx] *= (float)gainCurrentSample;
-		gainCurrentSample += deltaGain;
+		audioBlock[idx] *= FadingFunction::fading_func( static_cast<float>(idx) / nSamples, fadingDirection, m_fadingFunction );
 	}
 }
