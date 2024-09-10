@@ -11,14 +11,14 @@ TEST_CASE( "ITADSP::FadingFunctions", "[ITADSP][FadingFunctions]" )
 
 	DYNAMIC_SECTION( "Fading function: " << static_cast<int>( function ) )
 	{
-		auto direction = GENERATE( FadingSign::FADE_IN, FadingSign::FADE_OUT );
+		auto direction = GENERATE( FadingDirection::FADE_IN, FadingDirection::FADE_OUT );
 
 		DYNAMIC_SECTION( "Direction: " << static_cast<int>( direction ) )
 		{
 			SECTION( "Correct start and end" )
 			{
-				const auto desired_start_value = direction == FadingSign::FADE_IN ? 0.0f : 1.0f;
-				const auto desired_end_value   = direction == FadingSign::FADE_IN ? 1.0f : 0.0f;
+				const auto desired_start_value = direction == FadingDirection::FADE_IN ? 0.0f : 1.0f;
+				const auto desired_end_value   = direction == FadingDirection::FADE_IN ? 1.0f : 0.0f;
 
 				const auto actual_start_value = fading_func( 0.f, direction, function );
 				const auto actual_end_value   = fading_func( 1.f, direction, function );
@@ -32,7 +32,7 @@ TEST_CASE( "ITADSP::FadingFunctions", "[ITADSP][FadingFunctions]" )
 				const auto n_Samples = 100;
 
 				float prev_value = 0.f;
-				if( direction == FadingSign::FADE_OUT )
+				if( direction == FadingDirection::FADE_OUT )
 				{
 					prev_value = 1.f;
 				}
@@ -45,7 +45,7 @@ TEST_CASE( "ITADSP::FadingFunctions", "[ITADSP][FadingFunctions]" )
 					REQUIRE( actual_value <= 1.f );
 					REQUIRE( actual_value >= 0.f );
 
-					if( direction == FadingSign::FADE_IN )
+					if( direction == FadingDirection::FADE_IN )
 					{
 						REQUIRE( actual_value >= prev_value );
 					}

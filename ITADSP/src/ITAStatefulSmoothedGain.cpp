@@ -69,8 +69,8 @@ void ITA::DSP::StatefulSmoothedGain::ApplyInterpolatedGain( ITASampleBuffer& aud
 		const auto fadingValue = static_cast<float>( idx ) / nSamples;
 		const auto currentGain = static_cast<float>( m_currentGain );
 		const auto newGain     = static_cast<float>( m_newGain );
-		const auto gainFactor  = currentGain * FadingFunction::fading_func( fadingValue, FadingFunction::FadingSign::FADE_OUT, fadingFunction ) +
-		                        newGain * FadingFunction::fading_func( fadingValue, FadingFunction::FadingSign::FADE_IN, fadingFunction );
+		const auto gainFactor  = currentGain * FadingFunction::fading_func( fadingValue, FadingFunction::FadingDirection::FADE_OUT, fadingFunction ) +
+		                        newGain * FadingFunction::fading_func( fadingValue, FadingFunction::FadingDirection::FADE_IN, fadingFunction );
 		audioBlock[idx] *= gainFactor;
 	}
 }
