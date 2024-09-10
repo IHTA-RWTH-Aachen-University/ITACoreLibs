@@ -40,9 +40,9 @@ namespace ITA
 		public:
 			enum class FadingMode
 			{
-				LINEAR,
-				COSINE_SQUARE,
-				SMART_COSINE
+				LINEAR,        ///< Linear fading
+				COSINE_SQUARE, ///< Cosine square fading
+				SMART_COSINE   ///< "Smart" cosine fading using both cosine and cosine square fading
 			};
 
 			/// @brief Constructor for StatefulSmoothedGain
