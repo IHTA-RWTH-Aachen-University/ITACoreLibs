@@ -94,14 +94,14 @@ TEST_CASE( "ITADSP::StatefulSmoothedGain::GainDirection", "[ITADSP][StatefulSmoo
 	{
 		smoothedGain.SetGain( 1.0 );
 		smoothedGain.Process( inputBlock, outputBlock );
-		RequireSameSignal( outputBlock, { 0.0f, 0.30901699437494745f, 0.5877852522924731f, 0.8090169943749475f, 0.9510565162951536f } );
+		RequireSameSignal( outputBlock, read_result_file<float>("StatefulSmoothedGain_GainDirection-FadeIn.txt") );
 	}
 
 	SECTION( "FadeIn Negative" )
 	{
 		smoothedGain.SetGain( -1.0 );
 		smoothedGain.Process( inputBlock, outputBlock );
-		RequireSameSignal( outputBlock, { 0.0f, -0.30901699437494745f, -0.5877852522924731f, -0.8090169943749475f, -0.9510565162951536f } );
+		RequireSameSignal( outputBlock, read_result_file<float>("StatefulSmoothedGain_GainDirection-FadeInNegative.txt") );
 	}
 
 	SECTION( "FadeOut" )
@@ -109,7 +109,7 @@ TEST_CASE( "ITADSP::StatefulSmoothedGain::GainDirection", "[ITADSP][StatefulSmoo
 		smoothedGain.SetGain( 1.0, true );
 		smoothedGain.SetGain( 0.0 );
 		smoothedGain.Process( inputBlock, outputBlock );
-		RequireSameSignal( outputBlock, { 1.0f, 0.9510565162951535f, 0.8090169943749475f, 0.5877852522924731f, 0.30901699437494745f } );
+		RequireSameSignal( outputBlock, read_result_file<float>("StatefulSmoothedGain_GainDirection-FadeOut.txt") );
 	}
 
 	SECTION( "FadeOut Negative" )
@@ -117,7 +117,7 @@ TEST_CASE( "ITADSP::StatefulSmoothedGain::GainDirection", "[ITADSP][StatefulSmoo
 		smoothedGain.SetGain( -1.0, true );
 		smoothedGain.SetGain( 0.0 );
 		smoothedGain.Process( inputBlock, outputBlock );
-		RequireSameSignal( outputBlock, { -1.0f, -0.9510565162951535f, -0.8090169943749475f, -0.5877852522924731f, -0.30901699437494745f } );
+		RequireSameSignal( outputBlock, read_result_file<float>("StatefulSmoothedGain_GainDirection-FadeOutNegative.txt") );
 	}
 
 	SECTION( "FadeBetween")
@@ -125,7 +125,7 @@ TEST_CASE( "ITADSP::StatefulSmoothedGain::GainDirection", "[ITADSP][StatefulSmoo
 		smoothedGain.SetGain( 1., true );
 		smoothedGain.SetGain( 0.8 );
 		smoothedGain.Process( inputBlock, outputBlock );
-		RequireSameSignal( outputBlock, { 1.0f, 0.9809016994374946f, 0.9309016994374948f, 0.8690983005625053f, 0.8190983005625054f } );
+		RequireSameSignal( outputBlock, read_result_file<float>("StatefulSmoothedGain_GainDirection-FadeBetween.txt") );
 	}
 
 	SECTION( "FadeBetween Large, Negative" )
@@ -133,6 +133,6 @@ TEST_CASE( "ITADSP::StatefulSmoothedGain::GainDirection", "[ITADSP][StatefulSmoo
 		smoothedGain.SetGain( 0.9, true );
 		smoothedGain.SetGain( -0.8 );
 		smoothedGain.Process( inputBlock, outputBlock );
-		RequireSameSignal( outputBlock, { 0.9f, 0.7376644452187051f, 0.31266444521870534f, -0.2126644452187053f, -0.6376644452187055f } );
+		RequireSameSignal( outputBlock, read_result_file<float>("StatefulSmoothedGain_GainDirection-FadeBetweenLargeNegative.txt") );
 	}
 }
