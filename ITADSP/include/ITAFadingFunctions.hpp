@@ -111,7 +111,7 @@ namespace ITA
 			{
 				float linear_fading( float fading_value, FadingSign sign )
 				{
-					return sign == FadingSign::FADE_IN ? fading_value : 1 - fading_value;
+					return sign == FadingSign::FADE_IN ? fading_value : 1.f - fading_value;
 				}
 
 				float cosine_fading( float fading_value, FadingSign sign )
