@@ -48,7 +48,7 @@ namespace ITA
 			/// @brief Constructor for StatefulSmoothedGain
 			/// @param initialGain Initial gain factor
 			/// @param fadingMode Fading mode for gain interpolation
-			StatefulSmoothedGain( double initialGain = 0.0, FadingMode fadingMode = FadingMode::SMART_COSINE );
+			StatefulSmoothedGain( double initialGain = 0.0, FadingMode fadingMode = FadingMode::COSINE_SQUARE );
 
 			/// @brief Sets the gain factor for the next processing step
 			/// @param gain
