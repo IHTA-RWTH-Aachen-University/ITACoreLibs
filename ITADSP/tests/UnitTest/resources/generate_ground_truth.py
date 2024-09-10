@@ -119,5 +119,19 @@ def generate_stateful_gain_results():
     result = signal_level * np.sum(fading_values * np.array([0.9, -0.8]), axis=1)
     np.savetxt(script_dir / f"{base_name}-{section}.txt", [result],delimiter="\n")
 
+def generate_stateful_gain_process_results():
+    num = 10
+    samples = np.arange(num) / num
+
+    signal_level = 2
+
+    fading_values = raised_cosine_cross_fade(samples)
+
+    base_name = "StatefulSmoothedGain_Process"
+
+    result = signal_level * np.sum(fading_values * np.array([0, 1]), axis=1)
+    np.savetxt(script_dir / f"{base_name}.txt", [result],delimiter="\n")
+
 if __name__ == "__main__":
     generate_stateful_gain_results()
+    generate_stateful_gain_process_results()

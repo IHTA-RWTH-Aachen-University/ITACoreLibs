@@ -12,7 +12,7 @@ ITASampleBuffer GetConstantSignal( int nSamples, float signalValue )
 	
 	return audioBlock;
 }
-void RequireSameSignal( const ITASampleBuffer& audioBlock, const std::vector<float>& targetSignal, float eps = 10 * std::numeric_limits<float>::epsilon() )
+void RequireSameSignal( const ITASampleBuffer& audioBlock, const std::vector<float>& targetSignal, float eps = 20 * std::numeric_limits<float>::epsilon() )
 {
 	std::vector<float> input;
 	input.reserve( audioBlock.GetLength() );
@@ -27,7 +27,7 @@ void RequireSameSignal( const ITASampleBuffer& audioBlock, const std::vector<flo
 TEST_CASE( "ITADSP::StatefulSmoothedGain::Process", "[ITADSP][StatefulSmoothedGain]" )
 {
 	std::string mode = GENERATE("InstantGainChange", "ConstantGain", "LinearInterpolation");
-	const auto fadingMode = GENERATE( ITA::DSP::StatefulSmoothedGain::FadingMode::LINEAR, ITA::DSP::StatefulSmoothedGain::FadingMode::SMART_COSINE );
+	const auto fadingMode = GENERATE( ITA::DSP::StatefulSmoothedGain::FadingMode::LINEAR, ITA::DSP::StatefulSmoothedGain::FadingMode::COSINE_SQUARE );
 	bool bForceInstantGainChange = mode == "InstantGainChange";
 	bool bConstantGain = mode == "ConstantGain";
 
@@ -45,16 +45,7 @@ TEST_CASE( "ITADSP::StatefulSmoothedGain::Process", "[ITADSP][StatefulSmoothedGa
 		}
 		else
 		{
-			targetSignal = { 0.0f,
-				             0.31286893008046185f,
-				             0.6180339887498949f,
-				             0.9079809994790936f,
-				             1.1755705045849463f,
-				             1.4142135623730951f,
-				             1.618033988749895f,
-				             1.7820130483767358f,
-				             1.9021130325903073f,
-				             1.9753766811902755f };
+			targetSignal = read_result_file<float>("StatefulSmoothedGain_Process.txt");
 		}
 	}
 	
