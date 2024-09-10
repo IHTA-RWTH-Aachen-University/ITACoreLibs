@@ -97,27 +97,28 @@ def generate_stateful_gain_results():
 
     section = "FadeIn"
     result = signal_level * np.sum(fading_values * np.array([0, 1]), axis=1)
-    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result],delimiter="\n")
+    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result], delimiter="\n")
 
     section = "FadeInNegative"
     result = signal_level * np.sum(fading_values * np.array([0, -1]), axis=1)
-    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result],delimiter="\n")
+    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result], delimiter="\n")
 
     section = "FadeOut"
     result = signal_level * np.sum(fading_values * np.array([1, 0]), axis=1)
-    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result],delimiter="\n")
+    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result], delimiter="\n")
 
     section = "FadeOutNegative"
     result = signal_level * np.sum(fading_values * np.array([-1, 0]), axis=1)
-    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result],delimiter="\n")
+    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result], delimiter="\n")
 
     section = "FadeBetween"
     result = signal_level * np.sum(fading_values * np.array([1, 0.8]), axis=1)
-    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result],delimiter="\n")
+    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result], delimiter="\n")
 
     section = "FadeBetweenLargeNegative"
     result = signal_level * np.sum(fading_values * np.array([0.9, -0.8]), axis=1)
-    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result],delimiter="\n")
+    np.savetxt(script_dir / f"{base_name}-{section}.txt", [result], delimiter="\n")
+
 
 def generate_stateful_gain_process_results():
     num = 10
@@ -130,7 +131,8 @@ def generate_stateful_gain_process_results():
     base_name = "StatefulSmoothedGain_Process"
 
     result = signal_level * np.sum(fading_values * np.array([0, 1]), axis=1)
-    np.savetxt(script_dir / f"{base_name}.txt", [result],delimiter="\n")
+    np.savetxt(script_dir / f"{base_name}.txt", [result], delimiter="\n")
+
 
 if __name__ == "__main__":
     generate_stateful_gain_results()
