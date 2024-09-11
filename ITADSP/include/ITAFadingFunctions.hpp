@@ -53,30 +53,30 @@ namespace ITA
 
 			namespace detail
 			{
-				inline float linear_fading( float fading_value, FadingDirection sign );
-				inline float cosine_fading( float fading_value, FadingDirection sign );
-				inline float cosine_square_fading( float fading_value, FadingDirection sign );
-				inline float quadratic_fading( float fading_value, FadingDirection sign );
-				inline float cubic_fading( float fading_value, FadingDirection sign );
-				inline float square_root_fading( float fading_value, FadingDirection sign );
-				inline float exponential_fading( float fading_value, FadingDirection sign, float exp_steepness = 4 );
-				inline float logarithmic_fading( float fading_value, FadingDirection sign, float log_steepness = 10 );
+				inline float linear_fading( float fading_fraction, FadingDirection sign );
+				inline float cosine_fading( float fading_fraction, FadingDirection sign );
+				inline float cosine_square_fading( float fading_fraction, FadingDirection sign );
+				inline float quadratic_fading( float fading_fraction, FadingDirection sign );
+				inline float cubic_fading( float fading_fraction, FadingDirection sign );
+				inline float square_root_fading( float fading_fraction, FadingDirection sign );
+				inline float exponential_fading( float fading_fraction, FadingDirection sign, float exp_steepness = 4 );
+				inline float logarithmic_fading( float fading_fraction, FadingDirection sign, float log_steepness = 10 );
 			} // namespace detail
 
 			///
 			/// \brief Fading function for fading in/out audio signals
 			///
 			/// This can also be used for crossfading audio signals.
-			/// The fading_value must be in the range [0, 1].
-			/// If the fading_value is outside this range, the function will return 0.
-			/// \param fading_value the factor for the fading process (0 = no fading, 1 = full fading)
+			/// The fading_fraction must be in the range [0, 1].
+			/// If the fading_fraction is outside this range, the function will return 0.
+			/// \param fading_fraction the factor for the fading process (0 = no fading, 1 = full fading)
 			/// \param sign the direction of the fading process
 			/// \param func the fading function to be used
 			/// \return  float the fading factor for the given fading function
 			///
-			inline float fading_func( float fading_value, FadingDirection sign, FadingFunction func = FadingFunction::LINEAR )
+			inline float fading_func( float fading_fraction, FadingDirection sign, FadingFunction func = FadingFunction::LINEAR )
 			{
-				if( fading_value < 0 || fading_value > 1 )
+				if( fading_fraction < 0 || fading_fraction > 1 )
 				{
 					return 0;
 				}
@@ -84,21 +84,21 @@ namespace ITA
 				switch( func )
 				{
 					case FadingFunction::LINEAR:
-						return detail::linear_fading( fading_value, sign );
+						return detail::linear_fading( fading_fraction, sign );
 					case FadingFunction::COSINE:
-						return detail::cosine_fading( fading_value, sign );
+						return detail::cosine_fading( fading_fraction, sign );
 					case FadingFunction::COSINE_SQUARE:
-						return detail::cosine_square_fading( fading_value, sign );
+						return detail::cosine_square_fading( fading_fraction, sign );
 					case FadingFunction::QUADRATIC:
-						return detail::quadratic_fading( fading_value, sign );
+						return detail::quadratic_fading( fading_fraction, sign );
 					case FadingFunction::CUBIC:
-						return detail::cubic_fading( fading_value, sign );
+						return detail::cubic_fading( fading_fraction, sign );
 					case FadingFunction::SQUARE_ROOT:
-						return detail::square_root_fading( fading_value, sign );
+						return detail::square_root_fading( fading_fraction, sign );
 					case FadingFunction::EXPONENTIAL:
-						return detail::exponential_fading( fading_value, sign );
+						return detail::exponential_fading( fading_fraction, sign );
 					case FadingFunction::LOGARITHMIC:
-						return detail::logarithmic_fading( fading_value, sign );
+						return detail::logarithmic_fading( fading_fraction, sign );
 				}
 
 				return 0;
@@ -109,30 +109,30 @@ namespace ITA
 			///
 			namespace detail
 			{
-				float linear_fading( float fading_value, FadingDirection sign )
+				float linear_fading( float fading_fraction, FadingDirection sign )
 				{
-					return sign == FadingDirection::FADE_IN ? fading_value : 1.f - fading_value;
+					return sign == FadingDirection::FADE_IN ? fading_fraction : 1.f - fading_fraction;
 				}
 
-				float cosine_fading( float fading_value, FadingDirection sign )
+				float cosine_fading( float fading_fraction, FadingDirection sign )
 				{
 					// This implementations requires the factor to be clamped using max to avoid negative values.
 					// The float implementation of cosf can return negative values due to floating point inaccuracies.
 					if( sign == FadingDirection::FADE_IN )
 					{
-						return std::max( std::cosf( ( 1.f - fading_value ) * ITAConstants::HALF_PI_F ), 0.f );
+						return std::max( std::cosf( ( 1.f - fading_fraction ) * ITAConstants::HALF_PI_F ), 0.f );
 					}
 					else
 					{
-						return std::max( std::cosf( fading_value * ITAConstants::HALF_PI_F ), 0.f );
+						return std::max( std::cosf( fading_fraction * ITAConstants::HALF_PI_F ), 0.f );
 					}
 				}
 
-				float cosine_square_fading( float fading_value, FadingDirection sign )
+				float cosine_square_fading( float fading_fraction, FadingDirection sign )
 				{
 					// This implementations requires the factor to be clamped using max to avoid negative values.
 					// The float implementation of cosf can return negative values due to floating point inaccuracies.
-					const auto tmp_value = std::max( std::cosf( fading_value * ITAConstants::HALF_PI_F ), 0.f );
+					const auto tmp_value = std::max( std::cosf( fading_fraction * ITAConstants::HALF_PI_F ), 0.f );
 					if( sign == FadingDirection::FADE_IN )
 					{
 						return std::max( 1.f - ( tmp_value * tmp_value ), 0.f );
@@ -143,43 +143,43 @@ namespace ITA
 					}
 				}
 
-				float quadratic_fading( float fading_value, FadingDirection sign )
+				float quadratic_fading( float fading_fraction, FadingDirection sign )
 				{
 					if( sign == FadingDirection::FADE_IN )
 					{
-						return fading_value * fading_value;
+						return fading_fraction * fading_fraction;
 					}
 					else
 					{
-						return 1.f - ( fading_value * fading_value );
+						return 1.f - ( fading_fraction * fading_fraction );
 					}
 				}
 
-				float cubic_fading( float fading_value, FadingDirection sign )
+				float cubic_fading( float fading_fraction, FadingDirection sign )
 				{
 					if( sign == FadingDirection::FADE_IN )
 					{
-						return fading_value * fading_value * fading_value;
+						return fading_fraction * fading_fraction * fading_fraction;
 					}
 					else
 					{
-						return 1.f - ( fading_value * fading_value * fading_value );
+						return 1.f - ( fading_fraction * fading_fraction * fading_fraction );
 					}
 				}
 
-				float square_root_fading( float fading_value, FadingDirection sign )
+				float square_root_fading( float fading_fraction, FadingDirection sign )
 				{
 					if( sign == FadingDirection::FADE_IN )
 					{
-						return std::sqrtf( fading_value );
+						return std::sqrtf( fading_fraction );
 					}
 					else
 					{
-						return std::sqrtf( 1 - fading_value );
+						return std::sqrtf( 1 - fading_fraction );
 					}
 				}
 
-				float exponential_fading( float fading_value, FadingDirection sign, float exp_steepness )
+				float exponential_fading( float fading_fraction, FadingDirection sign, float exp_steepness )
 				{
 					auto exp_func = [exp_steepness]( float x )
 					{
@@ -188,15 +188,15 @@ namespace ITA
 
 					if( sign == FadingDirection::FADE_IN )
 					{
-						return exp_func( fading_value );
+						return exp_func( fading_fraction );
 					}
 					else
 					{
-						return exp_func( 1 - fading_value );
+						return exp_func( 1 - fading_fraction );
 					}
 				}
 
-				float logarithmic_fading( float fading_value, FadingDirection sign, float log_steepness )
+				float logarithmic_fading( float fading_fraction, FadingDirection sign, float log_steepness )
 				{
 					auto log_func = [log_steepness]( float x )
 					{
@@ -205,11 +205,11 @@ namespace ITA
 
 					if( sign == FadingDirection::FADE_IN )
 					{
-						return log_func( fading_value );
+						return log_func( fading_fraction );
 					}
 					else
 					{
-						return log_func( 1 - fading_value );
+						return log_func( 1 - fading_fraction );
 					}
 				}
 			} // namespace detail
