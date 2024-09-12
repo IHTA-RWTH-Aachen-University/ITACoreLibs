@@ -21,6 +21,7 @@
 
 #include <ITADSPDefinitions.h>
 #include <ITASampleBuffer.h>
+#include "ITAFadingFunctions.hpp"
 
 namespace ITA
 {
@@ -30,10 +31,25 @@ namespace ITA
 		///
 		/// This DSP element stores the gain applied to the last audio block. When applying a different gain for the next audio block, the gain factor is interpolated
 		/// between samples (over the duration of one audio block) in order to avoid sudden volume jumps.
+		///
+		/// This class also implements a "smart" cosine fading. This means, that the gain factor interpolation is dependent on the gain factors.
+		/// - If the new gain factor or the current gain factor is smaller than 120dBFS, the gain factor is interpolated using a raised cosine function.
+		/// - If neither of the gain factors is smaller than 120dBFS, the gain factor is interpolated using a cosine function.
 		class ITA_DSP_API StatefulSmoothedGain
 		{
 		public:
-			StatefulSmoothedGain( double initialGain = 0.0 );
+			enum class FadingMode
+			{
+				LINEAR,        ///< Linear fading
+				COSINE_SQUARE, ///< Cosine square fading
+				SMART_COSINE   ///< "Smart" cosine fading using both cosine and cosine square fading
+			};
+
+			/// @brief Constructor for StatefulSmoothedGain
+			/// @param initialGain Initial gain factor
+			/// @param fadingMode Fading mode for gain interpolation
+			StatefulSmoothedGain( double initialGain = 0.0, FadingMode fadingMode = FadingMode::COSINE_SQUARE );
+
 			/// @brief Sets the gain factor for the next processing step
 			/// @param gain
 			/// @param forceInstant Directly changes to new gain without smoothing
@@ -52,13 +68,16 @@ namespace ITA
 			/// @brief Applies new gain factor to all samples of given audio block
 			void ApplyConstantGain( ITASampleBuffer& audioBlock );
 
-			/// @brief Applies linear interpolated gain to audio block.
-			void ApplyLinearInterpolatedGain( ITASampleBuffer& audioBlock );
+			/// @brief Applies interpolated gain to audio block.
+			void ApplyInterpolatedGain( ITASampleBuffer& audioBlock );
 
 			/// @brief Gain factor which is currently active
 			double m_currentGain;
 			/// @brief Gain factor which will be active after processing the next audio block
 			double m_newGain;
+
+			/// @brief If true, use linear fading, otherwise "smart" cosine fading
+			FadingMode m_fadingMode;
 		};
 	} // namespace DSP
 } // namespace ITA

@@ -84,6 +84,7 @@ ihta_add_library (
 	TEST_SOURCES
 		tests/UnitTest/test_utils.h
 		tests/UnitTest/ita_dsp_unit_test_stateful_smoothed_gain.cpp
+		tests/UnitTest/ita_dsp_unit_test_fading_functions.cpp
 	ADD_UNIT_TEST ${ITA_DSP_WITH_TESTS}
 )
 # Linking
@@ -99,6 +100,12 @@ endif ()
 
 # Definitions for Shared/Static
 target_compile_definitions (${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_DSP_EXPORT,ITA_DSP_STATIC>)
+
+if (ITA_DSP_WITH_TESTS)
+	target_compile_definitions (
+		${TEST_TARGET} PRIVATE ITADSP_TEST_RESOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/tests/UnitTest/resources"
+	)
+endif ()
 
 # Install & export
 packageProject (
