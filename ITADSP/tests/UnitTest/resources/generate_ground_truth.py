@@ -142,6 +142,9 @@ def generate_fading_results():
 
     for func in fading_function:
         result = globals()[func](samples)
+        # set all values to 0 that are smaller than 1e-10
+        result = np.where(result < 1e-10, 0, result)
+
         np.savetxt(script_dir / f"{base_name}-{func}-fadeout.txt", result[:,0], delimiter="\n")
         np.savetxt(script_dir / f"{base_name}-{func}-fadein.txt", result[:,1], delimiter="\n")
 
