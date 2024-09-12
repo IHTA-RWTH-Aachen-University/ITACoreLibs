@@ -31,7 +31,7 @@ def linear_cross_fade(samples):
 
 # exponential cross fade
 def exponential_cross_fade(samples):
-    B = 5
+    B = 4
     return np.vstack(
         [
             (np.exp(B * (1 - samples)) - 1) / (np.exp(B) - 1),
