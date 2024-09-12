@@ -133,7 +133,20 @@ def generate_stateful_gain_process_results():
     result = signal_level * np.sum(fading_values * np.array([0, 1]), axis=1)
     np.savetxt(script_dir / f"{base_name}.txt", [result], delimiter="\n")
 
+def generate_fading_results():
+    num = 10
+    samples = np.arange(num) / num
+    base_name = "FadingFunctions"
+
+    fading_function = ["linear_cross_fade", "exponential_cross_fade", "logarithmic_cross_fade", "square_root_cross_fade", "cubic_cross_fade", "quadratic_cross_fade", "cosine_cross_fade", "cosine_squared_cross_fade"]
+
+    for func in fading_function:
+        result = globals()[func](samples)
+        np.savetxt(script_dir / f"{base_name}-{func}-fadeout.txt", result[:,0], delimiter="\n")
+        np.savetxt(script_dir / f"{base_name}-{func}-fadein.txt", result[:,1], delimiter="\n")
+
 
 if __name__ == "__main__":
     generate_stateful_gain_results()
     generate_stateful_gain_process_results()
+    generate_fading_results()
