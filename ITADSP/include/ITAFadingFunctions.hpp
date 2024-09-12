@@ -145,26 +145,20 @@ namespace ITA
 
 				float quadratic_fading( float fading_fraction, FadingDirection sign )
 				{
-					if( sign == FadingDirection::FADE_IN )
+					if( sign == FadingDirection::FADE_OUT )
 					{
-						return fading_fraction * fading_fraction;
+						fading_fraction = 1.f - fading_fraction;
 					}
-					else
-					{
-						return 1.f - ( fading_fraction * fading_fraction );
-					}
+					return fading_fraction * fading_fraction;
 				}
 
 				float cubic_fading( float fading_fraction, FadingDirection sign )
 				{
-					if( sign == FadingDirection::FADE_IN )
+					if( sign == FadingDirection::FADE_OUT )
 					{
-						return fading_fraction * fading_fraction * fading_fraction;
+						fading_fraction = 1.f - fading_fraction;
 					}
-					else
-					{
-						return 1.f - ( fading_fraction * fading_fraction * fading_fraction );
-					}
+					return fading_fraction * fading_fraction * fading_fraction;
 				}
 
 				float square_root_fading( float fading_fraction, FadingDirection sign )
