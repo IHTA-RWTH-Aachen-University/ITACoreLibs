@@ -58,12 +58,12 @@ def square_root_cross_fade(samples):
 
 # cubic cross fade
 def cubic_cross_fade(samples):
-    return np.vstack([samples**3, (1 - samples) ** 3]).T
+    return np.vstack([(1 - samples) ** 3, samples**3]).T
 
 
 # quadratic cross fade
 def quadratic_cross_fade(samples):
-    return np.vstack([samples**2, (1 - samples) ** 2]).T
+    return np.vstack([(1 - samples) ** 2, samples**2]).T
 
 
 # cosine cross fade
