@@ -39,8 +39,6 @@ TEST_CASE( "ITAConvolution::UPConvolution/General", "[ITAConvolution][UPConvolut
 
 			convolver.Process( input_samples.data( ), output_samples.data( ) );
 
-			// CHECK_THAT( output_samples, Catch::Matchers::Approx( input_samples ).epsilon( EPSILON ) );
-
 			for( int i = 0; i < block_length; i++ )
 			{
 				CHECK_THAT( output_samples[i], Catch::Matchers::WithinAbs( input_samples[i], EPSILON ) );
@@ -58,8 +56,6 @@ TEST_CASE( "ITAConvolution::UPConvolution/General", "[ITAConvolution][UPConvolut
 			pFilter->Release( ); // Auto-release
 
 			convolver.Process( input_samples.data( ), output_samples.data( ) );
-
-			// CHECK_THAT( output_samples, Catch::Matchers::Approx( std::vector( block_length, 0.f ) ).epsilon( EPSILON ) );
 
 			for( int i = 0; i < block_length; i++ )
 			{

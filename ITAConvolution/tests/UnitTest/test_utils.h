@@ -35,4 +35,4 @@ CATCH_TRANSLATE_EXCEPTION( const ITAException& ex )
 	return ex.ToString( );
 }
 
-#endif // IW_ITA_DSP_UNIT_TEST_UTILS
+#endif // IW_ITA_CONVOLUTION_UNIT_TEST_UTILS
