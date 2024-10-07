@@ -51,6 +51,9 @@ ihta_add_library (
 	INSTALL_INCLUDE_DIR ITAConvolution
 	IDE_FOLDER "ITACoreLibs"
 	OUT_LIB LIB_TARGET
+	OUT_TEST TEST_TARGET
+	TEST_SOURCES tests/UnitTest/test_utils.h tests/UnitTest/ita_conv_unit_test_up_conv.cpp
+	ADD_UNIT_TEST ${ITA_CONVOLUTION_WITH_TESTS}
 )
 
 # Additional source files
