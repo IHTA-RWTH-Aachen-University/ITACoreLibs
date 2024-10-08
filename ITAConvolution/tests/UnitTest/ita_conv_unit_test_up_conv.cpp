@@ -7,8 +7,8 @@ constexpr float EPSILON = 1e-6f;
 
 TEST_CASE( "ITAConvolution::UPConvolution/General", "[ITAConvolution][UPConvolution][Required]" )
 {
-	const auto block_length       = 32;
-	const auto filter_taps        = 8;
+	const auto block_length       = GENERATE( 32, 64, 128, 256, 512 );
+	const auto filter_taps        = GENERATE( 8, 16, 32, 64, 128 );
 	const auto third_oct_settings = GENERATE( true, false );
 
 	ITAUPConvolution convolver( block_length, filter_taps );
