@@ -59,4 +59,18 @@ std::vector<T> read_result_file( std::string filename )
 	return result;
 }
 
+template<typename T>
+void test_vectors_equal( const std::vector<T>& actual, const std::vector<T>& expected, const float epsilon = 1e-6f )
+{
+	INFO( "Actual: " << Catch::Detail::stringify( actual ) );
+	INFO( "Expected: " << Catch::Detail::stringify( expected ) );
+
+	REQUIRE( actual.size( ) == expected.size( ) );
+
+	for( size_t i = 0; i < actual.size( ); i++ )
+	{
+		CHECK_THAT( actual[i], Catch::Matchers::WithinAbs( expected[i], epsilon ) );
+	}
+}
+
 #endif // IW_ITA_DSP_UNIT_TEST_UTILS
