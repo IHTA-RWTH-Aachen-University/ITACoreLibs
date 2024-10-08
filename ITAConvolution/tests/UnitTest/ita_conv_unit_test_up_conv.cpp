@@ -39,10 +39,7 @@ TEST_CASE( "ITAConvolution::UPConvolution/General", "[ITAConvolution][UPConvolut
 
 			convolver.Process( input_samples.data( ), output_samples.data( ) );
 
-			for( int i = 0; i < block_length; i++ )
-			{
-				CHECK_THAT( output_samples[i], Catch::Matchers::WithinAbs( input_samples[i], EPSILON ) );
-			}
+			test_vectors_equal( output_samples, input_samples, EPSILON );
 		}
 
 		SECTION( "Zero" )
@@ -57,10 +54,7 @@ TEST_CASE( "ITAConvolution::UPConvolution/General", "[ITAConvolution][UPConvolut
 
 			convolver.Process( input_samples.data( ), output_samples.data( ) );
 
-			for( int i = 0; i < block_length; i++ )
-			{
-				CHECK_THAT( output_samples[i], Catch::Matchers::WithinAbs( 0.f, EPSILON ) );
-			}
+			test_vectors_equal( output_samples, std::vector<float>( block_length, 0 ), EPSILON );
 		}
 	}
 }
