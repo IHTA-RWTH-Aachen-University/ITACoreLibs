@@ -50,7 +50,7 @@ void test_vectors_equal( const std::vector<T>& actual, const std::vector<T>& exp
 }
 
 template<>
-void test_vectors_equal( const std::vector<int>& actual, const std::vector<int>& expected, const float epsilon )
+void test_vectors_equal( const std::vector<int>& actual, const std::vector<int>& expected, const float /*unused*/ )
 {
 	INFO( "Actual: " << Catch::Detail::stringify( actual ) );
 	INFO( "Expected: " << Catch::Detail::stringify( expected ) );
