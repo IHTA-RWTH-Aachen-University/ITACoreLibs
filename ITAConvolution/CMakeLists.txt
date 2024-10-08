@@ -122,6 +122,12 @@ target_compile_definitions (
 	${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_CONVOLUTION_EXPORT,ITA_CONVOLUTION_STATIC>
 )
 
+if (ITA_CONVOLUTION_WITH_TESTS)
+	target_compile_definitions (
+		${TEST_TARGET} PRIVATE ITACONV_TEST_RESOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/tests/UnitTest/resources"
+	)
+endif ()
+
 # Install & export
 packageProject (
 	NAME ${PROJECT_NAME}

@@ -56,5 +56,23 @@ TEST_CASE( "ITAConvolution::UPConvolution/General", "[ITAConvolution][UPConvolut
 
 			test_vectors_equal( output_samples, std::vector<float>( block_length, 0 ), EPSILON );
 		}
+
+		SECTION( "Actual filter" )
+		{
+			const std::string base_filename = "UpFilter_" + std::to_string( block_length ) + "_" + std::to_string( filter_taps );
+			const auto input                = read_result_file<float>( base_filename + "_input.txt" );
+			const auto impulse_response     = read_result_file<float>( base_filename + "_impulse_response.txt" );
+			const auto expected             = read_result_file<float>( base_filename + ".txt" );
+
+			ITAUPFilter* pFilter = convolver.RequestFilter( );
+			pFilter->Load( impulse_response.data( ), filter_taps );
+
+			convolver.ExchangeFilter( pFilter, ITABase::FadingFunction::SWITCH );
+			pFilter->Release( ); // Auto-release
+
+			convolver.Process( input.data( ), output_samples.data( ) );
+
+			test_vectors_equal( output_samples, expected, EPSILON );
+		}
 	}
 }

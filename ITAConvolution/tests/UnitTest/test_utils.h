@@ -28,6 +28,7 @@
 // #include <fakeit.hpp>
 #include <ITAException.h>
 #include <exception>
+#include <fstream>
 
 
 CATCH_TRANSLATE_EXCEPTION( const ITAException& ex )
@@ -61,6 +62,28 @@ void test_vectors_equal( const std::vector<int>& actual, const std::vector<int>&
 	{
 		CHECK( actual[i] == expected[i] );
 	}
+}
+
+template<typename T>
+std::vector<T> read_result_file( std::string filename )
+{
+	filename = std::string( ITACONV_TEST_RESOURCE_DIR ) + "/" + filename;
+
+	std::vector<T> result;
+	std::ifstream file( filename, std::ios::binary );
+
+	if( !file.is_open( ) )
+	{
+		throw std::runtime_error( "Could not open file: " + std::string( filename ) );
+	}
+
+	T value;
+	while( file >> value )
+	{
+		result.push_back( value );
+	}
+
+	return result;
 }
 
 #endif // IW_ITA_CONVOLUTION_UNIT_TEST_UTILS
