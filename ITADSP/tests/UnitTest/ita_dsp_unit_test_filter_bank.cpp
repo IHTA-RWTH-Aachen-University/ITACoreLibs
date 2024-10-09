@@ -18,8 +18,7 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::Base", "[ITADSP][ThirdOctaveFilterban
 {
 	constexpr int num_samples = 1024;
 
-	auto realization =
-	    GENERATE( CITAThirdOctaveFilterbank::FIR_SPLINE_LINEAR_PHASE, CITAThirdOctaveFilterbank::IIR_BURG_ORDER4, CITAThirdOctaveFilterbank::IIR_BURG_ORDER10 );
+	auto realization = GENERATE( CITAThirdOctaveFilterbank::IIR_BURG_ORDER4, CITAThirdOctaveFilterbank::IIR_BURG_ORDER10 );
 
 	DYNAMIC_SECTION( "Realization: " << realization_map.at( realization ) )
 	{
@@ -46,7 +45,7 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::IIR", "[ITADSP][ThirdOctaveFilterbank
 {
 	constexpr int num_samples = 1024;
 
-	auto realization = CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10;
+	auto realization = GENERATE( CITAThirdOctaveFilterbank::FIR_SPLINE_LINEAR_PHASE, CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 );
 
 	auto filterbank = CITAThirdOctaveFilterbank::CreateUnique( 44100.0, num_samples, realization );
 
@@ -80,8 +79,13 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::IIR", "[ITADSP][ThirdOctaveFilterbank
 
 		std::valarray<float> output_dft_mags_sliced = output_dft_mags[std::slice( 8, 383, 1 )];
 
-		// TODO: this delta has to come down.
-		const float allowed_delta = 0.3f;
+		float allowed_delta = EPSILON;
+		if( realization == CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 )
+		{
+			// TODO: this delta has to come down.
+			allowed_delta = 0.3f;
+		}
+
 		for( int i = 0; i < output_dft_mags_sliced.size( ); i++ )
 		{
 			CHECK( output_dft_mags_sliced[i] >= 1.0f - allowed_delta );
