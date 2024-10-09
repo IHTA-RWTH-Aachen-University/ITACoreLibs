@@ -85,6 +85,7 @@ ihta_add_library (
 		tests/UnitTest/test_utils.h
 		tests/UnitTest/ita_dsp_unit_test_stateful_smoothed_gain.cpp
 		tests/UnitTest/ita_dsp_unit_test_fading_functions.cpp
+		tests/UnitTest/ita_dsp_unit_test_filter_bank.cpp
 		tests/UnitTest/ita_dsp_unit_test_biquad.cpp
 	ADD_UNIT_TEST ${ITA_DSP_WITH_TESTS}
 )
