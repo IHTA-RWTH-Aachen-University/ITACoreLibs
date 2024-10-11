@@ -10,6 +10,7 @@
 #include <valarray>
 
 constexpr float EPSILON = 1e-6f;
+constexpr float EPSILON_DB = 1.0f;
 
 const std::unordered_map<int, std::string> realization_map { { CITAThirdOctaveFilterbank::FIR_SPLINE_LINEAR_PHASE, "FIR_SPLINE_LINEAR_PHASE" },
 	                                                         { CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10, "IIR_BIQUADS_ORDER10" },
@@ -110,7 +111,6 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::Base", "[ITADSP][ThirdOctaveFilterban
 		SECTION( "Identity" )
 		{
 			filterbank->SetIdentity( false );
-
 			filterbank->Process( input_samples.data( ), output_samples.data( ) );
 
 			test_vectors_equal( output_samples, input_samples, EPSILON );
@@ -136,7 +136,6 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::IIR", "[ITADSP][ThirdOctaveFilterbank
 	SECTION( "Identity" )
 	{
 		filterbank->SetIdentity( false );
-
 		filterbank->Process( input_samples.data( ), output_samples.data( ) );
 
 		auto output_dft_mags = time_signal_to_magnitude_bins( output_samples );
@@ -155,5 +154,38 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::IIR", "[ITADSP][ThirdOctaveFilterbank
 			CHECK( output_dft_mags_sliced[i] >= 1.0f - allowed_delta );
 			CHECK( output_dft_mags_sliced[i] <= 1.0f + allowed_delta );
 		}
+	}
+}
+
+TEST_CASE( "ITADSP::ThirdOctaveFilterbank::LinDbIncrease", "[ITADSP][ThirdOctaveFilterbank][Required][IIR][FIR]" )
+{
+	constexpr int num_samples = 1024 * 16; // Leads to a frequency resolution of approx. 2.2 Hz
+	constexpr float sampling_rate = 44100.0;
+
+	std::vector<float> dirac_signal( num_samples, 0.0f );
+	dirac_signal[0] = 1.0f;
+	std::vector<float> output_samples( num_samples );
+
+	auto target_spectrum = ITABase::CThirdOctaveGainMagnitudeSpectrum( );
+	auto target_db       = std::vector<float>( target_spectrum.GetNumBands( ) );
+	for( int i = 0; i < target_db.size( ); i++ )
+	{
+		target_db[i] = 2.0f * ( i + 1 );
+		target_spectrum[i] = db_to_gain( target_db[i] );
+	}
+
+	auto realization = GENERATE( CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10, CITAThirdOctaveFilterbank::FIR_SPLINE_LINEAR_PHASE );
+	DYNAMIC_SECTION( "Realization: " << realization_map.at( realization ) )
+	{
+		auto filterbank = CITAThirdOctaveFilterbank::CreateUnique( (double)sampling_rate, num_samples, realization );
+		REQUIRE( filterbank != nullptr );
+		filterbank->SetMagnitudes( target_spectrum, false );
+		filterbank->Process( dirac_signal.data( ), output_samples.data( ) );
+		auto output_spectrum = time_signal_to_third_octave_magnitude_spectrum( output_samples, sampling_rate );
+
+		// Do not test first and last frequency bin, since IIR does not really touch those
+		std::vector<float> actual   = { output_spectrum.GetMagnitudes( ).begin( ) + 1, output_spectrum.GetMagnitudes( ).end( ) - 1 };
+		std::vector<float> expected = { target_spectrum.GetMagnitudes( ).begin( ) + 1, target_spectrum.GetMagnitudes( ).end( ) - 1 };
+		test_gain_vector_equal_db( actual, expected, EPSILON_DB );
 	}
 }
