@@ -157,7 +157,35 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::IIR", "[ITADSP][ThirdOctaveFilterbank
 	}
 }
 
-TEST_CASE( "ITADSP::ThirdOctaveFilterbank::LinDbIncrease", "[ITADSP][ThirdOctaveFilterbank][Required][IIR][FIR]" )
+ITABase::CThirdOctaveGainMagnitudeSpectrum lin_db_increase_spectrum( )
+{
+	auto target_spectrum = ITABase::CThirdOctaveGainMagnitudeSpectrum( );
+	for( int i = 0; i < target_spectrum.GetNumBands( ); i++ )
+	{
+		const float target_db = 2.0f * ( i + 1 );
+		target_spectrum[i]    = db_to_gain( target_db );
+	}
+	return target_spectrum;
+}
+ITABase::CThirdOctaveGainMagnitudeSpectrum simple_low_pass_spectrum( )
+{
+	auto target_spectrum = ITABase::CThirdOctaveGainMagnitudeSpectrum( );
+	for( int i = 0; i < target_spectrum.GetNumBands( ); i++ )
+	{
+		float target_db;
+		if( i <= 10 )
+			target_db = 0.0f;
+		else if( i <= 16 )
+			target_db = -1.0f * ( i - 10 );
+		else
+			target_db = -2.0f * ( i - 16 ) - 6.0f;
+
+		target_spectrum[i] = db_to_gain( target_db );
+	}
+	return target_spectrum;
+}
+
+TEST_CASE( "ITADSP::ThirdOctaveFilterbank::DiracInput", "[ITADSP][ThirdOctaveFilterbank][Required][IIR][FIR]" )
 {
 	constexpr int num_samples = 1024 * 16; // Leads to a frequency resolution of approx. 2.2 Hz
 	constexpr float sampling_rate = 44100.0;
@@ -166,15 +194,8 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::LinDbIncrease", "[ITADSP][ThirdOctave
 	dirac_signal[0] = 1.0f;
 	std::vector<float> output_samples( num_samples );
 
-	auto target_spectrum = ITABase::CThirdOctaveGainMagnitudeSpectrum( );
-	auto target_db       = std::vector<float>( target_spectrum.GetNumBands( ) );
-	for( int i = 0; i < target_db.size( ); i++ )
-	{
-		target_db[i] = 2.0f * ( i + 1 );
-		target_spectrum[i] = db_to_gain( target_db[i] );
-	}
-
 	auto realization = GENERATE( CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10, CITAThirdOctaveFilterbank::FIR_SPLINE_LINEAR_PHASE );
+	auto target_spectrum = GENERATE( simple_low_pass_spectrum( ), lin_db_increase_spectrum( ) );
 	DYNAMIC_SECTION( "Realization: " << realization_map.at( realization ) )
 	{
 		auto filterbank = CITAThirdOctaveFilterbank::CreateUnique( (double)sampling_rate, num_samples, realization );
