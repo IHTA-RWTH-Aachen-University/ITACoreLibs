@@ -2,6 +2,8 @@
 
 #include <ITAFFT.h>
 #include <ITAThirdOctaveFilterbank.h>
+#include <ITAThirdOctaveMagnitudeSpectrum.h>
+#include <ITAMagnitudeSpectrum.h>
 #include <chrono>
 #include <complex>
 #include <thread>
@@ -13,6 +15,81 @@ const std::unordered_map<int, std::string> realization_map { { CITAThirdOctaveFi
 	                                                         { CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10, "IIR_BIQUADS_ORDER10" },
 	                                                         { CITAThirdOctaveFilterbank::IIR_BURG_ORDER4, "IIR_BURG_ORDER4" },
 	                                                         { CITAThirdOctaveFilterbank::IIR_BURG_ORDER10, "IIR_BURG_ORDER10" } };
+
+/// Searches for nerest value in vector and returns respective index
+template<typename T>
+long int nearest_neighbor( const std::vector<T>& vector, const T value )
+{
+	auto it = std::lower_bound( vector.begin( ), vector.end( ), value );
+	long int idx_nearest;
+	if( it == vector.begin( ) )
+		idx_nearest = 0;
+	else if( it == vector.end( ) )
+		idx_nearest = vector.size( ) - 1;
+	else
+	{
+		auto dist_lower = std::abs( *( it - 1 ) - value );
+		auto dist_upper = std::abs( *it - value );
+		if( dist_lower < dist_upper )
+			idx_nearest = std::distance( vector.begin( ), it - 1 );
+		else
+			idx_nearest = std::distance( vector.begin( ), it );
+	}
+	return idx_nearest;
+}
+
+template<typename T>
+std::vector<T> time_signal_to_magnitude_bins( const std::vector<T>& time_signal )
+{
+	const int num_samples = (int)time_signal.size( );
+	std::vector<T> output_dft( 2 * num_samples, 0 );
+	ITAFFT fft( ITAFFT::FFT_R2C, num_samples, output_dft.data( ), output_dft.data( ) );
+
+	std::copy( time_signal.begin( ), time_signal.end( ), std::next( output_dft.begin( ), 0 ) );
+
+	fft.execute( output_dft.data( ), output_dft.data( ) );
+
+	output_dft.erase( std::next( output_dft.begin( ), num_samples + 3 ), output_dft.end( ) );
+
+	std::vector<T> output_dft_mags( num_samples / 2 + 1 );
+	for( int i = 0; i < output_dft_mags.size( ); i++ )
+	{
+		output_dft_mags[i] = std::abs( std::complex<T>( output_dft[2 * i], output_dft[2 * i + 1] ) );
+	}
+	return output_dft_mags;
+}
+ITABase::CGainMagnitudeSpectrum time_signal_to_magnitude_spectrum( const std::vector<float>& time_signal, const float sampling_rate = 44100.0f )
+{
+	auto dft_mags = time_signal_to_magnitude_bins( time_signal );
+
+	const int num_samples = (int)time_signal.size( );
+	const int num_bins    = (int)dft_mags.size( );
+
+	const float delta_freq = sampling_rate / (float)num_samples;
+	std::vector<float> frequency_bins( num_bins );
+	for( int i = 0; i < num_bins; i++ )
+		frequency_bins[i] = i * delta_freq;
+
+	auto magnitude_spectrum = ITABase::CGainMagnitudeSpectrum( num_bins );
+	magnitude_spectrum.SetCenterFrequencies( frequency_bins );
+	magnitude_spectrum.SetMagnitudes( dft_mags );
+	return magnitude_spectrum;
+}
+ITABase::CThirdOctaveGainMagnitudeSpectrum time_signal_to_third_octave_magnitude_spectrum( const std::vector<float>& time_signal, const float sampling_rate = 44100.0f )
+{
+	ITABase::CThirdOctaveGainMagnitudeSpectrum third_octave_spectrum;
+
+	auto magnitude_spectrum = time_signal_to_magnitude_spectrum( time_signal );
+	auto frequency_bins    = magnitude_spectrum.GetCenterFrequencies( );
+
+	for( int i = 0; i < third_octave_spectrum.GetNumBands( ); i++ )
+	{
+		const auto freq    = third_octave_spectrum.GetCenterFrequencies( )[i];
+		const auto idx_nearest_freq = nearest_neighbor( frequency_bins, freq );
+		third_octave_spectrum.SetMagnitude( i, magnitude_spectrum[idx_nearest_freq] );
+	}
+	return third_octave_spectrum;
+}
 
 TEST_CASE( "ITADSP::ThirdOctaveFilterbank::Base", "[ITADSP][ThirdOctaveFilterbank][Required]" )
 {
@@ -62,22 +139,9 @@ TEST_CASE( "ITADSP::ThirdOctaveFilterbank::IIR", "[ITADSP][ThirdOctaveFilterbank
 
 		filterbank->Process( input_samples.data( ), output_samples.data( ) );
 
-		std::vector<float> output_dft( 2 * num_samples, 0 );
-		ITAFFT fft( ITAFFT::FFT_R2C, num_samples, output_dft.data( ), output_dft.data( ) );
+		auto output_dft_mags = time_signal_to_magnitude_bins( output_samples );
 
-		std::copy( output_samples.begin( ), output_samples.end( ), std::next( output_dft.begin( ), 0 ) );
-
-		fft.execute( output_dft.data( ), output_dft.data( ) );
-
-		output_dft.erase( std::next( output_dft.begin( ), num_samples + 3 ), output_dft.end( ) );
-
-		std::valarray<float> output_dft_mags( num_samples / 2 + 1 );
-		for( int i = 0; i < output_dft_mags.size( ); i++ )
-		{
-			output_dft_mags[i] = std::abs( std::complex<float>( output_dft[2 * i], output_dft[2 * i + 1] ) );
-		}
-
-		std::valarray<float> output_dft_mags_sliced = output_dft_mags[std::slice( 8, 383, 1 )];
+		std::vector<float> output_dft_mags_sliced = { output_dft_mags.begin( ) + 8, output_dft_mags.begin( ) + 383 };
 
 		float allowed_delta = EPSILON;
 		if( realization == CITAThirdOctaveFilterbank::IIR_BIQUADS_ORDER10 )
