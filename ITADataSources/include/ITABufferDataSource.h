@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2023
+ *		RWTH Aachen University, Germany, 2015-2024
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
