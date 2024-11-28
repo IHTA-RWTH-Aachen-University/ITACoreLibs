@@ -4,7 +4,7 @@ init_project ()
 
 project (
 	ITADSP
-	VERSION 2023.1
+	VERSION 2024.0
 	LANGUAGES CXX C
 )
 
@@ -49,6 +49,7 @@ ihta_add_library (
 			include/ITADSPDefinitions.h
 			include/ITASIMOVariableDelayLine.h
 			include/ITASIMOVariableDelayLineBase.h
+			include/ITAStatefulSmoothedGain.h
 			include/ITAVariableDelayLine.h
 			include/ITAVariableDelayLineConfig.h
 			include/ITABiquad.h
@@ -64,6 +65,7 @@ ihta_add_library (
 			src/ITADSP/ThirdOctaveFilterbank/IIRBurg.cpp
 			src/ITASIMOVariableDelayLine.cpp
 			src/ITASIMOVariableDelayLineBase.cpp
+			src/ITAStatefulSmoothedGain.cpp
 			src/ITABiquad.cpp
 			src/ITAIIRUtils.cpp
 			src/ITAIIRFilterGenerator.cpp
@@ -78,6 +80,12 @@ ihta_add_library (
 	INSTALL_INCLUDE_DIR ITADSP
 	IDE_FOLDER "ITACoreLibs"
 	OUT_LIB LIB_TARGET
+	OUT_TEST TEST_TARGET
+	TEST_SOURCES
+		tests/UnitTest/test_utils.h
+		tests/UnitTest/ita_dsp_unit_test_stateful_smoothed_gain.cpp
+		tests/UnitTest/ita_dsp_unit_test_fading_functions.cpp
+	ADD_UNIT_TEST ${ITA_DSP_WITH_TESTS}
 )
 # Linking
 target_link_libraries (
@@ -92,6 +100,12 @@ endif ()
 
 # Definitions for Shared/Static
 target_compile_definitions (${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_DSP_EXPORT,ITA_DSP_STATIC>)
+
+if (ITA_DSP_WITH_TESTS)
+	target_compile_definitions (
+		${TEST_TARGET} PRIVATE ITADSP_TEST_RESOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/tests/UnitTest/resources"
+	)
+endif ()
 
 # Install & export
 packageProject (
