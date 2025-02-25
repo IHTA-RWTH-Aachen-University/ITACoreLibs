@@ -110,25 +110,10 @@ CPMAddPackage (
 	GIT_REPOSITORY https://git.rwth-aachen.de/ita/ViSTA
 	GIT_TAG feature/ita
 	DOWNLOAD_ONLY YES
+	PATCHES ${CMAKE_CURRENT_LIST_DIR}/patches/vista.patch
 )
 
 if (vista_ADDED)
-	find_package (Git 2.29 REQUIRED)
-	execute_process (
-		COMMAND ${GIT_EXECUTABLE} apply --check "${CMAKE_CURRENT_LIST_DIR}/patches/remove_unary_function.patch"
-		RESULT_VARIABLE patch_ok
-		WORKING_DIRECTORY ${vista_SOURCE_DIR}
-		ERROR_QUIET
-	)
-
-	if (${patch_ok} STREQUAL "0")
-		execute_process (
-			COMMAND ${GIT_EXECUTABLE} apply --whitespace=fix
-					"${CMAKE_CURRENT_LIST_DIR}/patches/remove_unary_function.patch"
-			RESULT_VARIABLE patch_ok
-			WORKING_DIRECTORY ${vista_SOURCE_DIR}
-		)
-	endif ()
 
 	# ##################################################################################################################
 	# vista_base
