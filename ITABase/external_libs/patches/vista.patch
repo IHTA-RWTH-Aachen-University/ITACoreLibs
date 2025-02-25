@@ -173,3 +173,111 @@ index 9d0bef75..7041bafc 100644
  	{
  	public:
  		void operator()( std::pair< std::string, IVistaDeviceDriver*> driver ) const
+diff --git a/VistaCoreLibs/VistaInterProcComm/Concurrency/Imp/VistaWin32ProcessImp.cpp b/VistaCoreLibs/VistaInterProcComm/Concurrency/Imp/VistaWin32ProcessImp.cpp
+index 52219b4c..80d8f5bf 100644
+--- a/VistaCoreLibs/VistaInterProcComm/Concurrency/Imp/VistaWin32ProcessImp.cpp
++++ b/VistaCoreLibs/VistaInterProcComm/Concurrency/Imp/VistaWin32ProcessImp.cpp
+@@ -52,7 +52,7 @@ VistaWin32ProcessImp::~VistaWin32ProcessImp()
+ /// start a process
+ bool     VistaWin32ProcessImp::Run( const string & inCommand )
+ {
+-	if(win32Handle>0)
++	if(win32Handle != nullptr)
+ 		return false;
+ 
+ 	STARTUPINFO          si;
+@@ -84,7 +84,7 @@ bool     VistaWin32ProcessImp::Run( const string & inCommand )
+ 
+ bool     VistaWin32ProcessImp::Suspend()
+ {
+-	if (win32Handle <= 0)
++	if( win32Handle != nullptr )
+ 		return false;
+ 
+ 		SuspendThread(win32Handle);
+@@ -95,7 +95,7 @@ bool     VistaWin32ProcessImp::Suspend()
+ 
+ bool     VistaWin32ProcessImp::Resume()
+ {
+-	if (win32Handle <= 0)
++	if( win32Handle != nullptr )
+ 		return false;
+ 
+ 		ResumeThread(win32Handle);
+@@ -106,7 +106,7 @@ bool     VistaWin32ProcessImp::Resume()
+ 
+ bool     VistaWin32ProcessImp::Join()
+ {
+-	if (win32Handle <= 0)
++	if( win32Handle != nullptr )
+ 		return false;
+ 
+ 	// Wait until child process exits.
+@@ -125,7 +125,7 @@ bool     VistaWin32ProcessImp::Join()
+ bool     VistaWin32ProcessImp::Abort()
+ {
+ //    unsigned long exitCode  = 0;
+-	if (win32Handle <= 0)
++	if( win32Handle != nullptr )
+ 		return false;
+ 
+ 	if (TerminateProcess(win32Handle,0))
+@@ -137,7 +137,7 @@ bool     VistaWin32ProcessImp::Abort()
+ 
+ bool     VistaWin32ProcessImp::SetPriority( const VistaPriority & )
+ {
+-	if (win32Handle <= 0)
++	if( win32Handle != nullptr )
+ 		return false;
+ 
+ 	SetThreadPriority(win32Handle,THREAD_PRIORITY_IDLE);
+@@ -154,7 +154,7 @@ void VistaWin32ProcessImp::GetPriority( VistaPriority & ) const
+ 
+ void VistaWin32ProcessImp::CleanupProcess()
+ {
+-	if(win32Handle<=0)
++	if( win32Handle != nullptr )
+ 		return;
+ 	// Close process and thread handles. 
+ 	CloseHandle( win32Handle );
+diff --git a/VistaCoreLibs/VistaInterProcComm/IPNet/VistaSocket.cpp b/VistaCoreLibs/VistaInterProcComm/IPNet/VistaSocket.cpp
+index b85395a1..79b5a1ac 100644
+--- a/VistaCoreLibs/VistaInterProcComm/IPNet/VistaSocket.cpp
++++ b/VistaCoreLibs/VistaInterProcComm/IPNet/VistaSocket.cpp
+@@ -167,7 +167,7 @@ bool IVistaSocket::OpenSocket()
+ {
+ 	if( m_iSocketID != HANDLE( ~0 ) )
+ 		return false;
+-	if((m_iSocketID = HANDLE(socket (m_iDomain, m_iType, m_iProtocol))) <= 0)
++	if((m_iSocketID = HANDLE(socket (m_iDomain, m_iType, m_iProtocol))) != nullptr)
+ 	{
+ 		// error
+ 		m_iSocketID = HANDLE(~0);
+diff --git a/VistaCoreLibs/VistaMath/VistaMatrix.h b/VistaCoreLibs/VistaMath/VistaMatrix.h
+index 5022abba..1943cfe9 100644
+--- a/VistaCoreLibs/VistaMath/VistaMatrix.h
++++ b/VistaCoreLibs/VistaMath/VistaMatrix.h
+@@ -645,7 +645,7 @@ Type VistaMatrix<Type>::GetAbsMaxComponent ()
+ 	Type curAbs   = 0.0;
+ 	for (int row=0; row < m_nRowDimension; ++row)
+ 	{
+-		for (int col=0; col < m_nColDimension(); ++col)
++		for (int col=0; col < m_nColDimension; ++col)
+ 		{
+ 			curAbs = std::abs(m_pMat[row][col]);
+ 			if (curAbs > infNorm)
+diff --git a/VistaCoreLibs/VistaTools/VistaEnvironment.cpp b/VistaCoreLibs/VistaTools/VistaEnvironment.cpp
+index ebcbb124..b48ad93b 100644
+--- a/VistaCoreLibs/VistaTools/VistaEnvironment.cpp
++++ b/VistaCoreLibs/VistaTools/VistaEnvironment.cpp
+@@ -125,7 +125,9 @@ std::string VistaEnvironment::GetNumberOfProcessors()
+ std::string VistaEnvironment::GetMemory()
+ {
+ #ifdef WIN32
+-	return CheckedReturn((getenv("REALMEM")==0)?("No entry"):(getenv("REALMEM")));
++	char test[9];
++		std::memcmp(test, "No entry", 9);
++	return CheckedReturn((getenv("REALMEM")==0)?(test):(getenv("REALMEM")));
+ #else
+ 	return CheckedReturn(getenv("R_HW_REALMEM"));
+ #endif
