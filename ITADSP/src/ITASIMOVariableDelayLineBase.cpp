@@ -52,9 +52,9 @@ void CITASIMOVariableDelayLineBase::ReserveMaximumDelaySamples( int iMaxDelaySam
 {
 	// Festlegung: Die Methode darf nicht parallel betreten werden (non-reentrant)
 
-	assert( iMaxDelaySamples >= 0 ); // Verzögerung immer positiv
+	assert( iMaxDelaySamples >= 0 ); // Verzï¿½gerung immer positiv
 
-	// Anzahl Pufferblöcke bestimmen
+	// Anzahl Pufferblï¿½cke bestimmen
 	int iNewBufferSize = iMaxDelaySamples;
 	if( !m_psbVDLBuffer )
 	{
@@ -73,12 +73,12 @@ void CITASIMOVariableDelayLineBase::ReserveMaximumDelaySamples( int iMaxDelaySam
 		if( m_psbVDLBuffer->GetLength( ) >= iNewBufferSize )
 			return;
 
-		assert( m_psbVDLBuffer->GetLength( ) >= 0 ); // VDL-Pufferlänge muss eine Größe haben
+		assert( m_psbVDLBuffer->GetLength( ) >= 0 ); // VDL-Pufferlï¿½nge muss eine Grï¿½ï¿½e haben
 
 		m_csBuffer.enter( );
 
 
-		// Alte Puffergröße sichern
+		// Alte Puffergrï¿½ï¿½e sichern
 		int iOldBufferSize = m_psbVDLBuffer->length( );
 
 		// Vorhandene Daten zyklisch Kopieren (aktuelle Schreibposition => Anfang abrollen)
@@ -89,7 +89,7 @@ void CITASIMOVariableDelayLineBase::ReserveMaximumDelaySamples( int iMaxDelaySam
 		delete m_psbVDLBuffer;
 		m_psbVDLBuffer   = psbNewBuffer;
 		m_iVDLBufferSize = iNewBufferSize;
-		m_iWriteCursor   = iOldBufferSize; // Hinten anhängend weiterschreiben
+		m_iWriteCursor   = iOldBufferSize; // Hinten anhï¿½ngend weiterschreiben
 
 		m_csBuffer.leave( );
 	}
@@ -122,6 +122,19 @@ void CITASIMOVariableDelayLineBase::SetOverlapSamples( const int iCursorID, cons
 
 	oReadCursor.iOverlapSamplesLeft  = iLeft;
 	oReadCursor.iOverlapSamplesRight = iRight;
+}
+
+void CITASIMOVariableDelayLineBase::UninitializeCursor( const int iCursorID )
+{
+	if( !CursorExists( iCursorID ) )
+		ITA_EXCEPT1( INVALID_PARAMETER, "Invalid read cursor id" );
+
+	std::map<int, CITAVDLReadCursor>::iterator it = m_lUserCursors.find( iCursorID );
+	CITAVDLReadCursor& oReadCursor( it->second );
+
+	oReadCursor.bInitialized = false;
+	oReadCursor.iNewReadCursorSamples = -1;
+	oReadCursor.iOldReadCursorSamples = -1;
 }
 
 int CITASIMOVariableDelayLineBase::GetEffectiveReadLength( const int iCursorID, const int iLength ) const
@@ -198,10 +211,10 @@ int CITASIMOVariableDelayLineBase::GetCurrentDelaySamples( const int iCursorID )
 		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
 
 	// Um Konsistenz zu wahren geben wir immer den
-	// neuen Verzögerungswert zurück, da es sein kann,
-	// dass Getter und Setter für den Delay mehrmals benutzt werden,
+	// neuen Verzï¿½gerungswert zurï¿½ck, da es sein kann,
+	// dass Getter und Setter fï¿½r den Delay mehrmals benutzt werden,
 	// ohne dass im Process() Schritt der neue Wert als Aktueller
-	// übernommen wurde.
+	// ï¿½bernommen wurde.
 
 	std::map<int, CITAVDLReadCursor>::const_iterator cit = m_lUserCursors.find( iCursorID );
 	const CITAVDLReadCursor& oReadCursor( cit->second );
@@ -215,10 +228,10 @@ int CITASIMOVariableDelayLineBase::GetNewDelaySamples( const int iCursorID ) con
 		ITA_EXCEPT1( INVALID_PARAMETER, "Could not find requested read cursor" );
 
 	// Um Konsistenz zu wahren geben wir immer den
-	// neuen Verzögerungswert zurück, da es sein kann,
-	// dass Getter und Setter für den Delay mehrmals benutzt werden,
+	// neuen Verzï¿½gerungswert zurï¿½ck, da es sein kann,
+	// dass Getter und Setter fï¿½r den Delay mehrmals benutzt werden,
 	// ohne dass im Process() Schritt der neue Wert als Aktueller
-	// übernommen wurde.
+	// ï¿½bernommen wurde.
 
 	std::map<int, CITAVDLReadCursor>::const_iterator cit = m_lUserCursors.find( iCursorID );
 	const CITAVDLReadCursor& oReadCursor( cit->second );
@@ -228,13 +241,17 @@ int CITASIMOVariableDelayLineBase::GetNewDelaySamples( const int iCursorID ) con
 
 void CITASIMOVariableDelayLineBase::SetDelaySamples( const int iID, const int iDelaySamples )
 {
-	assert( iDelaySamples >= 0 ); // Verzögerung immer positiv
+	if( iDelaySamples < 0 )
+	{
+		UninitializeCursor( iID );
+		return;
+	}
 
-	// Internen Puffer vergrößern
-	/* Erfordert die neuen Verzögerung auch eine Puffer-Vergrößerung,
-	 * ist es wahrscheinlich, dass bald erneut eine Vergrößerung nötig ist.
+	// Internen Puffer vergrï¿½ï¿½ern
+	/* Erfordert die neuen Verzï¿½gerung auch eine Puffer-Vergrï¿½ï¿½erung,
+	 * ist es wahrscheinlich, dass bald erneut eine Vergrï¿½ï¿½erung nï¿½tig ist.
 	 * Dies ist teuer, deshalb erzwingen wird hier direkt eine deutliche
-	 * Vergrößerung.
+	 * Vergrï¿½ï¿½erung.
 	 */
 	if( m_iVDLBufferSize < iDelaySamples )
 		ReserveMaximumDelaySamples( iDelaySamples * 2 );
@@ -247,7 +264,10 @@ void CITASIMOVariableDelayLineBase::SetDelaySamples( const int iID, const int iD
 
 	// If not started, set both to avoid artifact on first block
 	if( !m_bStarted || !oReadCursor.bInitialized )
+	{
 		oReadCursor.iOldReadCursorSamples = iDelaySamples;
+		oReadCursor.bInitialized          = true;
+	}
 }
 
 void CITASIMOVariableDelayLineBase::Write( const int iNumSamples, const float* pfInput )
@@ -271,6 +291,13 @@ void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSam
 	auto cit = m_lUserCursors.find( iCursorID );
 	auto& oReadCursor( m_lUserCursors[iCursorID] );
 
+	if( !oReadCursor.bInitialized )
+	{
+		// fill pfOutput with zeros
+		std::fill( pfOutput, pfOutput + iNumSamples, 0.0f );
+		return;
+	}
+
 	int iCurrentDelayLocalCopy = oReadCursor.iOldReadCursorSamples;
 	int iNewDelayLocalCopy     = oReadCursor.iNewReadCursorSamples;
 
@@ -284,7 +311,4 @@ void CITASIMOVariableDelayLineBase::Read( const int iCursorID, const int iNumSam
 	{
 		m_lUserCursors[iCursorID].iOldReadCursorSamples = iNewDelayLocalCopy;
 	}
-
-	if( !oReadCursor.bInitialized )
-		oReadCursor.bInitialized = true;
 }
