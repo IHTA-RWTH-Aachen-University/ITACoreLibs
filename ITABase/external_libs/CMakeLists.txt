@@ -127,7 +127,7 @@ if (vista_ADDED)
 	add_library (vista::vista_base ALIAS vista_base)
 
 	set_target_properties (vista_base PROPERTIES PUBLIC_HEADER "${vista_base_headers}")
-	target_compile_features (vista_base PUBLIC cxx_std_17)
+	target_compile_features (vista_base PUBLIC cxx_std_20)
 
 	target_include_directories (
 		vista_base PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
@@ -163,7 +163,7 @@ if (vista_ADDED)
 	add_library (vista::vista_aspects ALIAS vista_aspects)
 
 	set_target_properties (vista_aspects PROPERTIES PUBLIC_HEADER "${vista_aspects_headers}")
-	target_compile_features (vista_aspects PUBLIC cxx_std_17)
+	target_compile_features (vista_aspects PUBLIC cxx_std_20)
 
 	target_include_directories (
 		vista_aspects PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
@@ -205,7 +205,7 @@ if (vista_ADDED)
 	add_library (vista::vista_inter_proc_comm ALIAS vista_inter_proc_comm)
 
 	set_target_properties (vista_inter_proc_comm PROPERTIES PUBLIC_HEADER "${vista_inter_proc_comm_headers}")
-	target_compile_features (vista_inter_proc_comm PUBLIC cxx_std_17)
+	target_compile_features (vista_inter_proc_comm PUBLIC cxx_std_20)
 	target_compile_definitions (vista_inter_proc_comm PRIVATE _HAS_STD_BYTE=0)
 
 	target_include_directories (
@@ -257,7 +257,7 @@ if (vista_ADDED)
 	add_library (vista::vista_math ALIAS vista_math)
 
 	set_target_properties (vista_math PROPERTIES PUBLIC_HEADER "${vista_math_headers}")
-	target_compile_features (vista_math PUBLIC cxx_std_17)
+	target_compile_features (vista_math PUBLIC cxx_std_20)
 
 	target_include_directories (
 		vista_math PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
@@ -295,7 +295,7 @@ if (vista_ADDED)
 	add_library (vista::vista_tools ALIAS vista_tools)
 
 	set_target_properties (vista_tools PROPERTIES PUBLIC_HEADER "${vista_tools_headers}")
-	target_compile_features (vista_tools PUBLIC cxx_std_17)
+	target_compile_features (vista_tools PUBLIC cxx_std_20)
 
 	target_include_directories (
 		vista_tools PUBLIC $<BUILD_INTERFACE:${vista_SOURCE_DIR}/VistaCoreLibs>
