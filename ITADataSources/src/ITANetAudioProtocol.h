@@ -103,7 +103,7 @@ public:
 			iRingBufferSize = 0;
 		};
 
-		inline bool operator==( const StreamingParameters& rhs )
+		inline bool operator==( const StreamingParameters& rhs ) const
 		{
 			if( ( iChannels == rhs.iChannels ) && ( dSampleRate == rhs.dSampleRate ) && ( iBlockSize == rhs.iBlockSize ) && ( iRingBufferSize == rhs.iRingBufferSize ) )
 				return true;
