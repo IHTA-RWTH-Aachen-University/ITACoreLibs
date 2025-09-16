@@ -12,7 +12,7 @@ init_project ()
 
 project (
 	ITACoreLibs
-	VERSION 2024.0
+	VERSION 2025.0
 	LANGUAGES CXX C
 )
 
