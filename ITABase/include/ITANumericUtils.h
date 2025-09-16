@@ -23,6 +23,15 @@
 #include <VistaBase/VistaQuaternion.h>
 #include <VistaBase/VistaTransformMatrix.h>
 #include <VistaBase/VistaVector3D.h>
+
+// Prevent Windows min/max macros from interfering with std::min/std::max
+#ifdef min
+#	undef min
+#endif
+#ifdef max
+#	undef max
+#endif
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
