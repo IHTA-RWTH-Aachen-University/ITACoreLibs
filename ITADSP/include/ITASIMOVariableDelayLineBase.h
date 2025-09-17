@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2024
+ *		RWTH Aachen University, Germany, 2015-2025
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -26,7 +26,7 @@
 #include <map>
 #include <vector>
 
-//! Vorwärtsdeklarationen
+//! Vorwï¿½rtsdeklarationen
 class ITASampleBuffer;
 class ITASampleFrame;
 
@@ -36,35 +36,35 @@ class ITASampleFrame;
  * for multiple cursors without interpolating read-out.
  * @sa CITASIMOVariableDelayLine
  *
- * Die maximale Verzögerung wird durch den internen Pufferspeicher voralloziert.
+ * Die maximale Verzï¿½gerung wird durch den internen Pufferspeicher voralloziert.
  * Da das Reservieren von Speicherplatz zur Laufzeit teuer sein kann, ist es ratsam,
- * eine grobe Schätzung vor Ausführung einer Szene zu vollziehen und dem entsprechend
- * eine Verzögerung zu setzen.
+ * eine grobe Schï¿½tzung vor Ausfï¿½hrung einer Szene zu vollziehen und dem entsprechend
+ * eine Verzï¿½gerung zu setzen.
  *
  * Berechnungsvorschrift: Samples = ( Distance / SpeedOfSound ) * SampleRate
  *
  * Beispiel:
  * - Raumakustik, Ausbreitungspfade maximal rund 100 m: 13000 = 13e3 Samples
- * - Fluglärm, Ausbreitungspfade bis zu 10 km: 1300000 = 13e5 Samples
+ * - Fluglï¿½rm, Ausbreitungspfade bis zu 10 km: 1300000 = 13e5 Samples
  *
  * Mittels der Methode ReserveMaximumDelaySamples() oder
  * ReserveMaximumDelayTime() kann dieser Speicher den
- * benötigten Verzögerungen zur Laufzeit angepasst werden.
+ * benï¿½tigten Verzï¿½gerungen zur Laufzeit angepasst werden.
  *
- * Dieses Modul erzeugt nur dann Latenz, wenn für den aktuellen Switching-Algorithmus
- * nicht genügend Stützstellen zur Verfügung stehen. Diese Latenz tritt nur dann auf,
- * wenn die Gesamtverzögerung der VDL unter die Latenz der Interpolationsroutine
- * fällt. Die VDL Implementierung erzwingt dann diese Latenz, um auf weitere Stützwerte
- * zu warten. Anders interpretiert funktioniert die Verzögerung durch die VDL nur bis
+ * Dieses Modul erzeugt nur dann Latenz, wenn fï¿½r den aktuellen Switching-Algorithmus
+ * nicht genï¿½gend Stï¿½tzstellen zur Verfï¿½gung stehen. Diese Latenz tritt nur dann auf,
+ * wenn die Gesamtverzï¿½gerung der VDL unter die Latenz der Interpolationsroutine
+ * fï¿½llt. Die VDL Implementierung erzwingt dann diese Latenz, um auf weitere Stï¿½tzwerte
+ * zu warten. Anders interpretiert funktioniert die Verzï¿½gerung durch die VDL nur bis
  * zu einem Minimalabstand, welcher durch die Interpolationsroutine begrenzt wird. Unterhalb
  * dieser Grenze kommt es zu keiner zeitlich korrekten Wiedergabe der Samples.
  *
  * Beispiel:
- * - lineare Interpolation: 1 Sample Latenz, d.h. VDL Verzögerung 0 = t < 1 Sample => 1 - t = 1 Sample Latenz
- * - sinc-Interpolation: z.B. 12 Sample Latenz, d.h. VDL Verzögerung t < 12 Sample => 12 - t Samples Latenz
+ * - lineare Interpolation: 1 Sample Latenz, d.h. VDL Verzï¿½gerung 0 = t < 1 Sample => 1 - t = 1 Sample Latenz
+ * - sinc-Interpolation: z.B. 12 Sample Latenz, d.h. VDL Verzï¿½gerung t < 12 Sample => 12 - t Samples Latenz
  * *
- * TODO: Doku, Synchronität
- * - Wächst automatisch mit Setzen der Verzögerung
+ * TODO: Doku, Synchronitï¿½t
+ * - Wï¿½chst automatisch mit Setzen der Verzï¿½gerung
  */
 
 class ITA_DSP_API CITASIMOVariableDelayLineBase
@@ -111,25 +111,25 @@ public:
 		};
 	};
 
-	//! Konstruktor der variablen Verzögerungsleitung
+	//! Konstruktor der variablen Verzï¿½gerungsleitung
 	/**
-	 * @param iReservedMaxDelaySamples	Initiale maximale Verzögerung [Anzahl Samples]
+	 * @param iReservedMaxDelaySamples	Initiale maximale Verzï¿½gerung [Anzahl Samples]
 	 */
 	CITASIMOVariableDelayLineBase( const int iReservedMaxDelaySamples );
 	CITASIMOVariableDelayLineBase( );
 
-	//! Destruktor der variablen Verzögerungsleitung
+	//! Destruktor der variablen Verzï¿½gerungsleitung
 	~CITASIMOVariableDelayLineBase( );
 
 	void Initialise( const int iReservedMaxDelaySamples );
-	//! Maximal Verzögerung zurückgeben [Samples]
+	//! Maximal Verzï¿½gerung zurï¿½ckgeben [Samples]
 	/**
-	 * Maximale mögliche Verzögerung auf dem momentan
-	 *	reservierten Pufferspeicher in Samples zurückgeben
+	 * Maximale mï¿½gliche Verzï¿½gerung auf dem momentan
+	 *	reservierten Pufferspeicher in Samples zurï¿½ckgeben
 	 */
 	int GetReservedMaximumDelaySamples( ) const;
 
-	//! Pufferspeicher reservieren für die angegebene maximale Verzögerung [Samples]
+	//! Pufferspeicher reservieren fï¿½r die angegebene maximale Verzï¿½gerung [Samples]
 	/**
 	 * \note Die vorhandenen Daten bleiben erhalten
 	 * \note Nicht vor parallelem Einstieg sicher
@@ -185,14 +185,23 @@ public:
 	 */
 	int GetNewDelaySamples( const int iCursorID ) const;
 
-	//! Verzögerung setzen [Samples]
+	//! Uninitialized cursor ID
 	/**
-	 * Setzt die Verzögerung der VDL. Die Verzögerungsanpassung wird
+	 * This method uninitializes the given cursor ID. This can be useful if the next time a cursor shall be used, the set delay is used immediately.
+	 */
+	void UninitializeCursor( const int iCursorID );
+
+	//! Verzï¿½gerung setzen [Samples]
+	/**
+	 * Setzt die Verzï¿½gerung der VDL. Die Verzï¿½gerungsanpassung wird
 	 * sofort auf den aktuellen Leseblock angewendet.
+	 * Wenn ein negativer Wert Ã¼bergeben wird, wird der Cursor auf uninitialisiert gesetzt.
+	 * Dies kann von Nutzen sein, wenn der Pfad zu dem der Cursor gehÃ¶rt temporÃ¤r nicht mehr benÃ¶tigt wird.
+	 * Wenn der Cursor wieder benÃ¶tigt wird, muss der Delay neu gesetzt werden und darf nicht mehr den vorherigen Wert haben.
 	 *
-	 * \note	Vergrößert gegebenenfalls den internen Puffer auf das Doppelte der aktuellen Größe.
-	 *			Dies kann unter Umständen zu einem Blockausfall führen, da die Operation teuer ist.
-	 *			Es empfiehlt sich bereits bei der Initialisierung für ausreichend Speicher zu sorgen,
+	 * \note	Vergrï¿½ï¿½ert gegebenenfalls den internen Puffer auf das Doppelte der aktuellen Grï¿½ï¿½e.
+	 *			Dies kann unter Umstï¿½nden zu einem Blockausfall fï¿½hren, da die Operation teuer ist.
+	 *			Es empfiehlt sich bereits bei der Initialisierung fï¿½r ausreichend Speicher zu sorgen,
 	 *			siehe ReserveMaximumDelaySamples().
 	 *
 	 * \note	Die Funktion darf nicht parallel betreten werden (non-reentrant)
@@ -219,7 +228,7 @@ public:
 
 	inline int GetOverlappingSamples( const int iCursorID ) const { return GetOverlappingSamplesLeft( iCursorID ) + GetOverlappingSamplesRight( iCursorID ); };
 
-	//! Löscht alle internen gespeicherten Samples und setzt die Distanz auf 0
+	//! Lï¿½scht alle internen gespeicherten Samples und setzt die Distanz auf 0
 	void Clear( );
 
 	//! Pushes a block of samples at front of delay line
@@ -248,13 +257,13 @@ public:
 	void Increment( const int iNumSamples );
 
 protected:
-	int m_iVDLBufferSize;            //!< Größe des Puffers zum Speichern verzögerter Samples
+	int m_iVDLBufferSize;            //!< Grï¿½ï¿½e des Puffers zum Speichern verzï¿½gerter Samples
 	ITASampleBuffer* m_psbVDLBuffer; //!< Buffer for samples (variable size at multiples of block leng, but minimum is 2 blocks)
 	ITASampleBuffer* m_psbTemp;      //!< Temp buffer used during data read-out
-	ITACriticalSection m_csBuffer;   //!< Zugriff auf Puffer schützen
+	ITACriticalSection m_csBuffer;   //!< Zugriff auf Puffer schï¿½tzen
 
-	int m_iWriteCursor; //!< Der Schreibzeiger ist immer Vielfaches der Blocklänge
-	int m_iMaxDelay;    //!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
+	int m_iWriteCursor; //!< Der Schreibzeiger ist immer Vielfaches der Blocklï¿½nge
+	int m_iMaxDelay;    //!< Maximal einstellbare Verzï¿½gerung (hï¿½ngt von Puffergrï¿½ï¿½e ab)
 
 	std::map<int, CITAVDLReadCursor> m_lUserCursors;     //!< List of read cursors (managed by user) @todo maybe enforced thread-safe access required
 	std::map<int, CITAVDLReadCursor> m_lInternalCursors; //!< List of read cursors (synced for processing)

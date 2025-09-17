@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2024
+ *		RWTH Aachen University, Germany, 2015-2025
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -29,56 +29,56 @@
 #include <map>
 #include <memory>
 
-//! Vorwärtsdeklarationen
+//! Vorwï¿½rtsdeklarationen
 class ITASampleBuffer;
 class ITASampleFrame;
 class IITASampleInterpolationRoutine;
 
 //! Single-input multiple-output block-based variable delay line
 /**
- * Diese Klasse realisiert Verzögerungsglieder (variable delay-lines, VDLs)
- * mit frei einstellbarer und zur Laufzeit veränderbarer Verzögerung.
+ * Diese Klasse realisiert Verzï¿½gerungsglieder (variable delay-lines, VDLs)
+ * mit frei einstellbarer und zur Laufzeit verï¿½nderbarer Verzï¿½gerung.
  * Hierbei wird nur ein Kanal betrachtet.
  *
- * Die maximale Verzögerung wird durch den internen Pufferspeicher voralloziert.
+ * Die maximale Verzï¿½gerung wird durch den internen Pufferspeicher voralloziert.
  * Da das Reservieren von Speicherplatz zur Laufzeit teuer sein kann, ist es ratsam,
- * eine grobe Schätzung vor Ausführung einer Szene zu vollziehen und dem entsprechend
- * eine Verzögerung zu setzen.
+ * eine grobe Schï¿½tzung vor Ausfï¿½hrung einer Szene zu vollziehen und dem entsprechend
+ * eine Verzï¿½gerung zu setzen.
  *
  * Berechnungsvorschrift: Samples = ( Distance / SpeedOfSound ) * SampleRate
  *
  * Beispiel:
  * - Raumakustik, Ausbreitungspfade maximal rund 100 m: 13000 = 13e3 Samples
- * - Fluglärm, Ausbreitungspfade bis zu 10 km: 1300000 = 13e5 Samples
+ * - Fluglï¿½rm, Ausbreitungspfade bis zu 10 km: 1300000 = 13e5 Samples
  *
  * Mittels der Methode ReserveMaximumDelaySamples() oder
  * ReserveMaximumDelayTime() kann dieser Speicher den
- * benötigten Verzögerungen zur Laufzeit angepasst werden.
+ * benï¿½tigten Verzï¿½gerungen zur Laufzeit angepasst werden.
  *
- * Dieses Modul erzeugt nur dann Latenz, wenn für den aktuellen Switching-Algorithmus
- * nicht genügend Stützstellen zur Verfügung stehen. Diese Latenz tritt nur dann auf,
- * wenn die Gesamtverzögerung der VDL unter die Latenz der Interpolationsroutine
- * fällt. Die VDL Implementierung erzwingt dann diese Latenz, um auf weitere Stützwerte
- * zu warten. Anders interpretiert funktioniert die Verzögerung durch die VDL nur bis
+ * Dieses Modul erzeugt nur dann Latenz, wenn fï¿½r den aktuellen Switching-Algorithmus
+ * nicht genï¿½gend Stï¿½tzstellen zur Verfï¿½gung stehen. Diese Latenz tritt nur dann auf,
+ * wenn die Gesamtverzï¿½gerung der VDL unter die Latenz der Interpolationsroutine
+ * fï¿½llt. Die VDL Implementierung erzwingt dann diese Latenz, um auf weitere Stï¿½tzwerte
+ * zu warten. Anders interpretiert funktioniert die Verzï¿½gerung durch die VDL nur bis
  * zu einem Minimalabstand, welcher durch die Interpolationsroutine begrenzt wird. Unterhalb
  * dieser Grenze kommt es zu keiner zeitlich korrekten Wiedergabe der Samples.
  *
  * Beispiel:
- * - lineare Interpolation: 1 Sample Latenz, d.h. VDL Verzögerung 0 = t < 1 Sample => 1 - t = 1 Sample Latenz
- * - sinc-Interpolation: z.B. 12 Sample Latenz, d.h. VDL Verzögerung t < 12 Sample => 12 - t Samples Latenz
+ * - lineare Interpolation: 1 Sample Latenz, d.h. VDL Verzï¿½gerung 0 = t < 1 Sample => 1 - t = 1 Sample Latenz
+ * - sinc-Interpolation: z.B. 12 Sample Latenz, d.h. VDL Verzï¿½gerung t < 12 Sample => 12 - t Samples Latenz
  * *
- * TODO: Doku, Synchronität
- * - Wächst automatisch mit Setzen der Verzögerung
+ * TODO: Doku, Synchronitï¿½t
+ * - Wï¿½chst automatisch mit Setzen der Verzï¿½gerung
  */
 
 class ITA_DSP_API CITASIMOVariableDelayLine : public CITASIMOVariableDelayLineBase
 {
 public:
-	//! Konstruktor der variablen Verzögerungsleitung
+	//! Konstruktor der variablen Verzï¿½gerungsleitung
 	/**
 	 * \param dSamplerate				Abtastrate [Hz]
-	 * \param iBlocklength				Streaming-Blocklänge [Anzahl Samples]
-	 * \param fReservedMaxDelaySamples	Initiale maximale Verzögerung [Anzahl Samples]
+	 * \param iBlocklength				Streaming-Blocklï¿½nge [Anzahl Samples]
+	 * \param fReservedMaxDelaySamples	Initiale maximale Verzï¿½gerung [Anzahl Samples]
 	 * \param iAlgorithm				Algorithmus (siehe #ITABase::InterpolationFunctions)
 	 */
 	CITASIMOVariableDelayLine( const double dSamplerate, const int iBlocklength, const float fReservedMaxDelaySamples, const EVDLAlgorithm eAlgorithm );
@@ -100,9 +100,9 @@ public:
 	//! Returns maximum possible delay referring to buffer size [seconds]
 	float GetReservedMaximumDelayTime( ) const;
 
-	//! Pufferspeicher reservieren für die angegebene maximale Verzögerung [Sekunden]
+	//! Pufferspeicher reservieren fï¿½r die angegebene maximale Verzï¿½gerung [Sekunden]
 	/**
-	 * Wie ReserveMaximumDelaySamples(), nur für Zeit in Sekunden
+	 * Wie ReserveMaximumDelaySamples(), nur fï¿½r Zeit in Sekunden
 	 */
 	void ReserveMaximumDelayTime( const float fMaxDelaySecs );
 
@@ -116,15 +116,17 @@ public:
 
 	//! Overall new latency of a cursor in seconds
 	/**
-	 * Gibt die neu eingestellte (und möglicherweise noch nicht übernommene) Gesamtverzögerung der VDL als Zusammensetzung der Ganzzahl und des Sub-Sample zurück
+	 * Gibt die neu eingestellte (und mï¿½glicherweise noch nicht ï¿½bernommene) Gesamtverzï¿½gerung der VDL als Zusammensetzung der Ganzzahl und des Sub-Sample zurï¿½ck
 	 *
 	 * \note Raises ITAException if cursor not valid
 	 */
 	float GetNewDelayTime( const int iCursorID ) const;
 
-	//! Verzögerung setzen [Sekunden]
+	//! Verzï¿½gerung setzen [Sekunden]
 	/**
-	 * Wie SetDelaySamples(), aber für Zeit in Sekunden.
+	 * Wie SetDelaySamples(), aber fï¿½r Zeit in Sekunden.
+	 * ZusÃ¤tzlich zu negativen Werten wird auch NaN und Inf behandelt.
+	 * In allen FÃ¤llen wird der Cursor auf uninitialisiert gesetzt.
 	 */
 	void SetDelayTime( const int iID, const float fDelaySecs );
 
@@ -167,15 +169,15 @@ public:
 
 private:
 	double m_dSampleRate; //!< Audio-Abtastrate
-	int m_iBlockLength;   //!< Audio-Blockgröße
+	int m_iBlockLength;   //!< Audio-Blockgrï¿½ï¿½e
 
-	int m_iMaxDelay;                     //!< Maximal einstellbare Verzögerung (hängt von Puffergröße ab)
-	EVDLAlgorithm m_eSwitchingAlgorithm; //!< Eingestellter Algorithmus zum Umschalten der Verzögerung
+	int m_iMaxDelay;                     //!< Maximal einstellbare Verzï¿½gerung (hï¿½ngt von Puffergrï¿½ï¿½e ab)
+	EVDLAlgorithm m_eSwitchingAlgorithm; //!< Eingestellter Algorithmus zum Umschalten der Verzï¿½gerung
 
-	int m_iFadeLength; //!< Überblendlänge für das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklänge oder 32 Samples)
+	int m_iFadeLength; //!< ï¿½berblendlï¿½nge fï¿½r das Umschaltverfahren mittels Kreuzblende (Minimum von Blocklï¿½nge oder 32 Samples)
 
 	bool m_bBenchmark;
-	ITAStopWatch m_swProcess; //!< StopWatch zur Überwachung der Berechnungsschleife
+	ITAStopWatch m_swProcess; //!< StopWatch zur ï¿½berwachung der Berechnungsschleife
 
 	std::shared_ptr<IITASampleInterpolationRoutine> m_pInterpolationRoutine; //!< Zeiger auf Interpolationsroutine
 };
