@@ -271,7 +271,7 @@ void ITAUPConvolution::Process( const float* pfInputData, const int iInputLength
 
 	memcpy( m_pfTimeInputBuffer, m_pfTimeInputBuffer + m_iBlocklength, m_iBlocklength * sizeof( float ) );
 
-	if( pfInputData > 0 && pfInputData != nullptr )
+	if( pfInputData != nullptr )
 	{
 		if( iInputLength >= m_iBlocklength )
 		{
