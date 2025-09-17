@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2024
+ *		RWTH Aachen University, Germany, 2015-2025
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -23,6 +23,15 @@
 #include <VistaBase/VistaQuaternion.h>
 #include <VistaBase/VistaTransformMatrix.h>
 #include <VistaBase/VistaVector3D.h>
+
+// Prevent Windows min/max macros from interfering with std::min/std::max
+#ifdef min
+#	undef min
+#endif
+#ifdef max
+#	undef max
+#endif
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
