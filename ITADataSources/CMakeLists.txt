@@ -4,7 +4,7 @@ init_project ()
 
 project (
 	ITADataSources
-	VERSION 2024.0
+	VERSION 2025.0
 	LANGUAGES CXX C
 )
 

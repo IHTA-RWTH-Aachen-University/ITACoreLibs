@@ -3,7 +3,7 @@
  *
  *		ITA core libs
  *		(c) Copyright Institute of Technical Acoustics (ITA)
- *		RWTH Aachen University, Germany, 2015-2024
+ *		RWTH Aachen University, Germany, 2015-2025
  *
  * ----------------------------------------------------------------
  *				    ____  __________  _______
@@ -103,7 +103,7 @@ public:
 			iRingBufferSize = 0;
 		};
 
-		inline bool operator==( const StreamingParameters& rhs )
+		inline bool operator==( const StreamingParameters& rhs ) const
 		{
 			if( ( iChannels == rhs.iChannels ) && ( dSampleRate == rhs.dSampleRate ) && ( iBlockSize == rhs.iBlockSize ) && ( iRingBufferSize == rhs.iRingBufferSize ) )
 				return true;
