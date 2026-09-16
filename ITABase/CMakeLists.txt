@@ -53,7 +53,6 @@ add_subdirectory ("src")
 target_link_libraries (
 	${LIB_TARGET}
 	PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline
-	PUBLIC vista::vista_base vista::vista_tools
 )
 
 if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
@@ -99,7 +98,7 @@ packageProject (
 	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
 	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ITABase
 	DEPENDENCIES
-		"sndfile;samplerate;spline;vista_base;vista_tools;$<IF:$<BOOL:${ITA_BASE_WITH_REGULAR_EXPRESSIONS}>,pcrecpp>"
+		"sndfile;samplerate;spline;$<IF:$<BOOL:${ITA_BASE_WITH_REGULAR_EXPRESSIONS}>,pcrecpp>"
 	COMPATIBILITY ExactVersion
 	NAMESPACE ${PROJECT_NAME}
 	DISABLE_VERSION_SUFFIX YES
