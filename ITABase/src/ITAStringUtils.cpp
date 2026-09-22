@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <iomanip>
 #include <sstream>
+#include <type_traits>
 
 #ifdef WIN32
 #	include <ITAHPT.h>
@@ -19,6 +20,30 @@
 
 
 // --------------------------------------------------------------------------
+
+namespace
+{
+	template <typename T>
+	T ParseNumber( const std::string& s )
+	{
+		std::istringstream stream( s );
+		stream >> std::ws;
+		if( std::is_unsigned<T>::value && stream.peek( ) == '-' )
+			ITA_EXCEPT1( PARSE_ERROR, "Cannot interpret \"" + s + "\" as an unsigned number." );
+		T value { };
+		if( !( stream >> value ) )
+			ITA_EXCEPT1( PARSE_ERROR, "Cannot interpret \"" + s + "\" as a number." );
+		stream >> std::ws;
+		if( !stream.eof( ) )
+			ITA_EXCEPT1( PARSE_ERROR, "Unexpected characters in number \"" + s + "\"." );
+		return value;
+	}
+}
+
+int StringToInt( const std::string& s ) { return ParseNumber<int>( s ); }
+unsigned int StringToUInt( const std::string& s ) { return ParseNumber<unsigned int>( s ); }
+float StringToFloat( const std::string& s ) { return ParseNumber<float>( s ); }
+double StringToDouble( const std::string& s ) { return ParseNumber<double>( s ); }
 
 std::string nTimes( std::string s, unsigned int n )
 {

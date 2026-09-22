@@ -27,9 +27,7 @@ target_sources (
 if (WIN32) # Win32 implementations
 	target_sources (${LIB_TARGET} PRIVATE ITAHPT.cpp ITAMutex.cpp ITATimer.cpp)
 else ()
-	add_subdirectory (simpleini)
 	target_sources (${LIB_TARGET} PRIVATE ITAPosixRealtimeClock.cpp)
-	target_compile_definitions (${LIB_TARGET} PRIVATE USE_SIMPLEINI)
 endif ()
 
 if (TARGET SndFile::sndfile AND ITA_BASE_WITH_SNDFILE)
