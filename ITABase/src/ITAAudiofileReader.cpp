@@ -2,13 +2,12 @@
 
 #include <ITAAudiofileReader.h>
 #include <ITAException.h>
-#include <VistaTools/VistaFileSystemFile.h>
+#include <ITAFileSystemUtils.h>
 
 ITAAudiofileReader* ITAAudiofileReader::create( const std::string& sFilePath )
 {
-	VistaFileSystemFile oFile( sFilePath );
 	// Check if the file exists
-	if( oFile.Exists( ) == false )
+	if( !doesFileExist( sFilePath ) )
 		ITA_EXCEPT1( FILE_NOT_FOUND, std::string( "Audiofile \"" ) + sFilePath + std::string( "\" not found" ) );
 
 	return new libsndfileAudiofileReader( sFilePath );

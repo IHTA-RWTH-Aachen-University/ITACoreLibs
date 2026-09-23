@@ -2,9 +2,6 @@
 
 #include <ITAConstants.h>
 #include <ITAException.h>
-#include <VistaBase/VistaQuaternion.h>
-#include <VistaBase/VistaTransformMatrix.h>
-#include <VistaBase/VistaVector3D.h>
 #include <cassert>
 #include <numeric>
 
@@ -438,9 +435,9 @@ void convertVU2YPR( const double vx, const double vy, const double vz, const dou
 }
 
 
-void calculateYPRAnglesFromQuaternion( VistaQuaternion q, double& dRoll, double& dPitch, double& dYaw )
+void calculateYPRAnglesFromQuaternion( IHTA::N3DMath::IhtaQuaternion q, double& dRoll, double& dPitch, double& dYaw )
 {
-	// Quaternion: [qx, qy, qz, qw] as described/defined in VistaQuaternion
+	// Quaternion: [qx, qy, qz, qw] as described/defined in IHTA::N3DMath::IhtaQuaternion
 	//			  [0,   1,  2,  3]
 	// Taken from http://www.tu-berlin.de/fileadmin/fg169/miscellaneous/Quaternions.pdf
 	// First convert Quaternion to a DCM, then transform DCM to euler

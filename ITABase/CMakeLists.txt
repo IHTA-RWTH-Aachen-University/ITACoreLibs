@@ -52,6 +52,7 @@ add_subdirectory ("src")
 # Linking
 target_link_libraries (
 	${LIB_TARGET}
+	PUBLIC IHTA::IHTA3DMath
 	PRIVATE SndFile::sndfile SampleRate::samplerate
 			$<$<BOOL:${ITA_BASE_WITH_OLD_RAVEN_OPS}>:Spline::spline>
 )
@@ -99,7 +100,7 @@ packageProject (
 	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
 	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ITABase
 	DEPENDENCIES
-		"sndfile;samplerate;$<$<BOOL:${ITA_BASE_WITH_OLD_RAVEN_OPS}>:spline>;$<IF:$<BOOL:${ITA_BASE_WITH_REGULAR_EXPRESSIONS}>,pcrecpp>"
+		"IHTA3DMath;sndfile;samplerate;$<$<BOOL:${ITA_BASE_WITH_OLD_RAVEN_OPS}>:spline>;$<IF:$<BOOL:${ITA_BASE_WITH_REGULAR_EXPRESSIONS}>,pcrecpp>"
 	COMPATIBILITY ExactVersion
 	NAMESPACE ${PROJECT_NAME}
 	DISABLE_VERSION_SUFFIX YES

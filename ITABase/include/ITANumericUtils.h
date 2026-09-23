@@ -20,9 +20,7 @@
 #define INCLUDE_WATCHER_ITA_NUMERIC_UTILS
 
 #include <ITABaseDefinitions.h>
-#include <VistaBase/VistaQuaternion.h>
-#include <VistaBase/VistaTransformMatrix.h>
-#include <VistaBase/VistaVector3D.h>
+#include <IHTA/3DMath/quaternion.h>
 
 // Prevent Windows min/max macros from interfering with std::min/std::max
 #ifdef min
@@ -341,7 +339,7 @@ ITA_BASE_API void convertVU2YPR( const float vx, const float vy, const float vz,
 
 
 //! Orientation in Quaternion: calculate Yaw-Pitch-Roll angles (all angles in radian)
-ITA_BASE_API void calculateYPRAnglesFromQuaternion( VistaQuaternion q, double& dRoll, double& dPitch, double& dYaw );
+ITA_BASE_API void calculateYPRAnglesFromQuaternion( IHTA::N3DMath::IhtaQuaternion q, double& dRoll, double& dPitch, double& dYaw );
 
 
 //! Datenklasse für Fehlerwerte

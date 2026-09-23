@@ -82,13 +82,10 @@ if (ITA_BASE_WITH_OLD_RAVEN_OPS)
 	if (EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h
 		AND EXISTS ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c
 	)
-		file (READ ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h spline_code)
-		string (REPLACE double float spline_code "${spline_code}")
-		file (WRITE ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h "${spline_code}")
-
-		file (READ ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c spline_code)
-		string (REPLACE double float spline_code "${spline_code}")
-		file (WRITE ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c "${spline_code}")
+		foreach (spline_file include/spline.h src/spline.c)
+			set (spline_path "${CMAKE_CURRENT_BINARY_DIR}/_external/spline/${spline_file}")
+			include ("${CMAKE_CURRENT_LIST_DIR}/PatchSpline.cmake")
+		endforeach ()
 
 		add_library (
 			spline STATIC ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/include/spline.h
@@ -220,6 +217,13 @@ if (NOT TARGET IHTAUtilityLibs)
 	CPMAddPackage (
 		NAME IHTAUtilityLibs
 		GIT_REPOSITORY https://git.rwth-aachen.de/ita/ihtautilitylibs
-		GIT_TAG develop
+		GIT_TAG feature/3D-math
+		OPTIONS "WITH_IHTA_3D_MATH ON"
 	)
+endif ()
+#TODO: remove this check when 3D_MATH stuff gets merged into main branch of IHTAUtilityLibs
+if (NOT TARGET IHTA::IHTA3DMath)
+	message (FATAL_ERROR
+		"ITABase requires IHTA3DMath. Use the feature/3D-math branch of IHTAUtilityLibs "
+		"and enable WITH_IHTA_3D_MATH. Check CPM_IHTAUtilityLibs_SOURCE if using a local checkout.")
 endif ()

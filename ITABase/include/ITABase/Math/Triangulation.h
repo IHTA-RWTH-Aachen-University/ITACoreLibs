@@ -20,7 +20,7 @@
 #define IW_ITA_BASE_TRIANGULATION
 
 #include <ITABaseDefinitions.h>
-#include <VistaBase/VistaVector3D.h>
+#include <IHTA/3DMath/vector.h>
 #include <VistaMath/VistaGeometries.h>
 #include <vector>
 
@@ -35,33 +35,33 @@ namespace ITABase
 
 		public:
 			// Legacy Constructor
-			CTriangulation( const std::vector<VistaVector3D>& vv3Loudspeaker, const std::vector<std::string>& vsID, const std::vector<int>& viID,
-			                const std::vector<int>& viChannel, const VistaVector3D& vReproductionCenterPos = VistaVector3D( 0, 0, 0 ) );
-			CTriangulation( const std::vector<VistaVector3D>& vvLoudspeakerPos, const VistaVector3D& vReproductionCenterPos );
-			CTriangulation( const std::vector<VistaVector3D>& vvLoudspeakerPos, const std::vector<VistaVector3D>& vvTriangulationIndices,
-			                const VistaVector3D& vReproductionCenterPos = VistaVector3D( 0, 0, 0 ) );
+			CTriangulation( const std::vector<IHTA::N3DMath::IhtaVector>& vv3Loudspeaker, const std::vector<std::string>& vsID, const std::vector<int>& viID,
+			                const std::vector<int>& viChannel, const IHTA::N3DMath::IhtaVector& vReproductionCenterPos = IHTA::N3DMath::IhtaVector( 0, 0, 0 ) );
+			CTriangulation( const std::vector<IHTA::N3DMath::IhtaVector>& vvLoudspeakerPos, const IHTA::N3DMath::IhtaVector& vReproductionCenterPos );
+			CTriangulation( const std::vector<IHTA::N3DMath::IhtaVector>& vvLoudspeakerPos, const std::vector<IHTA::N3DMath::IhtaVector>& vvTriangulationIndices,
+			                const IHTA::N3DMath::IhtaVector& vReproductionCenterPos = IHTA::N3DMath::IhtaVector( 0, 0, 0 ) );
 			~CTriangulation( );
 
 			int NumPoints( ) const;
-			bool GetPointIndicesFromTriangle( const VistaTriangle& vtTriangle, VistaVector3D& v3PointIndices ) const;
+			bool GetPointIndicesFromTriangle( const VistaTriangle& vtTriangle, IHTA::N3DMath::IhtaVector& v3PointIndices ) const;
 			bool IsDelaunayTriangulation( const float epsilon = 1.0e-4 ) const;
-			const VistaTriangle* GetTriangleIntersectedByPointDirection( const VistaVector3D& vPoint, VistaVector3D& vBarycentricCoords, int& iTriangleIndex,
+			const VistaTriangle* GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, IHTA::N3DMath::IhtaVector& vBarycentricCoords, int& iTriangleIndex,
 			                                                             const bool bIsReferenced = false, const float epsilon = 1.0e-4 ) const;
-			const VistaTriangle* GetTriangleIntersectedByPointDirection( const VistaVector3D& vPoint, VistaVector3D& vBarycentricCoords, const bool bIsReferenced = false,
+			const VistaTriangle* GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, IHTA::N3DMath::IhtaVector& vBarycentricCoords, const bool bIsReferenced = false,
 			                                                             const float epsilon = 1.0e-4 ) const;
-			const VistaTriangle* GetTriangleIntersectedByPointDirection( const VistaVector3D& vPoint, const bool bIsReferenced = false,
+			const VistaTriangle* GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, const bool bIsReferenced = false,
 			                                                             const float epsilon = 1.0e-4 ) const;
 
 			// Operators
 			inline VistaTriangle operator[]( int i ) const { return m_vtTriangulation[i]; }
 
-			inline VistaVector3D operator( )( int i ) const { return m_vv3TriangulationIndices[i]; }
+			inline IHTA::N3DMath::IhtaVector operator( )( int i ) const { return m_vv3TriangulationIndices[i]; }
 
 		private:
 			/* new Implementation @LVO */
-			std::vector<VistaVector3D> m_vv3LoudspeakerPos;
-			VistaVector3D m_v3CenterPosition;
-			std::vector<VistaVector3D> m_vv3TriangulationIndices;
+			std::vector<IHTA::N3DMath::IhtaVector> m_vv3LoudspeakerPos;
+			IHTA::N3DMath::IhtaVector m_v3CenterPosition;
+			std::vector<IHTA::N3DMath::IhtaVector> m_vv3TriangulationIndices;
 			std::vector<VistaTriangle> m_vtTriangulation;
 
 			/* Implementation from VBAPFreeFieldRenderer */
@@ -89,8 +89,8 @@ namespace ITABase
 		};
 
 		// ---------- Helper functions ----------
-		float calculateCircumcenter3D( const VistaTriangle& tTriangle, VistaVector3D& vCenter );
-		float sphereEquation( const VistaVector3D& vCenter, const VistaVector3D& vPoint );
+		float calculateCircumcenter3D( const VistaTriangle& tTriangle, IHTA::N3DMath::IhtaVector& vCenter );
+		float sphereEquation( const IHTA::N3DMath::IhtaVector& vCenter, const IHTA::N3DMath::IhtaVector& vPoint );
 	} // namespace Math
 } // namespace ITABase
 
