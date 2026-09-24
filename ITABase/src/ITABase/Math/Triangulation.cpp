@@ -20,6 +20,7 @@
 #include <ITAException.h>
 #include <IHTA/3DMath/quaternion.h>
 #include <algorithm>
+#include <array>
 #include <math.h>
 
 using namespace ITABase;
@@ -194,9 +195,9 @@ std::vector<IHTA::N3DMath::IhtaVector> projection3Dto2D( std::vector<IHTA::N3DMa
 
 // returns array with [0] = max x value and [1] with max y value
 // searches the max of the absolute value
-double* calculateMaximumXandY( std::vector<IHTA::N3DMath::IhtaVector> points, int iAmountOfPoints )
+std::array<double, 2> calculateMaximumXandY( std::vector<IHTA::N3DMath::IhtaVector> points, int iAmountOfPoints )
 {
-	double max[2];
+	std::array<double, 2> max {};
 	max[0] = 0; // x Value
 	max[1] = 0; // y Value
 
@@ -313,12 +314,13 @@ bool isSameTriangle( ITABase::Math::IhtaTriangle triangle1, ITABase::Math::IhtaT
 		else
 			return false;
 	}
+	return false;
 }
 
-// returns 0 if there are no two triangles which are the same
-IHTA::N3DMath::IhtaVector* whichPointIsDifferent( ITABase::Math::IhtaTriangle vtA, ITABase::Math::IhtaTriangle vtB )
+// Returns the non-shared vertex of each triangle.
+std::array<IHTA::N3DMath::IhtaVector, 2> whichPointIsDifferent( ITABase::Math::IhtaTriangle vtA, ITABase::Math::IhtaTriangle vtB )
 {
-	IHTA::N3DMath::IhtaVector vvDifferingPoint[2];
+	std::array<IHTA::N3DMath::IhtaVector, 2> vvDifferingPoint {};
 
 	if( !( vtA.GetA( ) == vtB.GetA( ) || vtA.GetA( ) == vtB.GetB( ) || vtA.GetA( ) == vtB.GetC( ) ) )
 	{

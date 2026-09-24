@@ -23,6 +23,9 @@ CPMAddPackage (
 )
 
 if (sndfile_ADDED)
+	if(UNIX)
+		set_property (TARGET sndfile PROPERTY POSITION_INDEPENDENT_CODE ON)
+	endif()
 	set_property (TARGET sndfile PROPERTY FOLDER "external_libs")
 
 	set_target_properties (
@@ -92,6 +95,7 @@ if (ITA_BASE_WITH_OLD_RAVEN_OPS)
 						  ${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c
 		)
 		add_library (Spline::spline ALIAS spline)
+		set_property (TARGET spline PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 		set_source_files_properties (${CMAKE_CURRENT_BINARY_DIR}/_external/spline/src/spline.c PROPERTIES LANGUAGE CXX)
 
@@ -128,6 +132,8 @@ if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
 	)
 
 	if (pcre_ADDED)
+		# Static PCRE libraries are linked into the shared ITABase library.
+		set_target_properties (pcre pcrecpp pcreposix PROPERTIES POSITION_INDEPENDENT_CODE ON)
 		set_property (TARGET pcre PROPERTY FOLDER "external_libs")
 		set_property (TARGET pcrecpp PROPERTY FOLDER "external_libs")
 		set_property (TARGET pcreposix PROPERTY FOLDER "external_libs")
