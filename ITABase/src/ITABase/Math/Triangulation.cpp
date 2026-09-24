@@ -25,21 +25,6 @@
 using namespace ITABase;
 using namespace ITABase::Math;
 
-namespace
-{
-	// The remaining ViSTA geometry API requires a ViSTA output vector.
-	// Keep that conversion at the boundary until the geometry types are migrated.
-	bool intersectTriangle( const VistaLineSegment& line, const VistaTriangle& triangle, IHTA::N3DMath::IhtaVector& contact )
-	{
-		VistaVector3D vistaContact;
-		const bool intersects = line.IntersectionTriangle( triangle.GetA( ), triangle.GetB( ), triangle.GetC( ), vistaContact );
-		if( intersects )
-			contact = IHTA::N3DMath::IhtaVector( vistaContact );
-		return intersects;
-	}
-}
-
-
 /* Constructors */
 CTriangulation::CTriangulation( const std::vector<IHTA::N3DMath::IhtaVector>& vv3LoudspeakerPos, const IHTA::N3DMath::IhtaVector& v3ReproductionCenterPos )
 {
@@ -65,7 +50,7 @@ CTriangulation::CTriangulation( const std::vector<IHTA::N3DMath::IhtaVector>& vv
 	{
 		currentTriangle = m_vv3TriangulationIndices[i];
 		m_vtTriangulation.push_back(
-		    VistaTriangle( m_vv3LoudspeakerPos[currentTriangle[0]], m_vv3LoudspeakerPos[currentTriangle[1]], m_vv3LoudspeakerPos[currentTriangle[2]] ) );
+		    ITABase::Math::IhtaTriangle( m_vv3LoudspeakerPos[currentTriangle[0]], m_vv3LoudspeakerPos[currentTriangle[1]], m_vv3LoudspeakerPos[currentTriangle[2]] ) );
 	}
 }
 
@@ -93,7 +78,7 @@ int CTriangulation::NumPoints( ) const
 	return (int)m_vv3LoudspeakerPos.size( );
 }
 
-bool CTriangulation::GetPointIndicesFromTriangle( const VistaTriangle& vtTriangle, IHTA::N3DMath::IhtaVector& v3PointIndices ) const
+bool CTriangulation::GetPointIndicesFromTriangle( const ITABase::Math::IhtaTriangle& vtTriangle, IHTA::N3DMath::IhtaVector& v3PointIndices ) const
 {
 	for( size_t i = 0; i < m_vtTriangulation.size( ); i++ )
 	{
@@ -124,7 +109,7 @@ bool CTriangulation::IsDelaunayTriangulation( const float epsilon ) const
 	return true;
 }
 
-const VistaTriangle* CTriangulation::GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, IHTA::N3DMath::IhtaVector& vBarycentricCoords, int& iTriangleIndex,
+const ITABase::Math::IhtaTriangle* CTriangulation::GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, IHTA::N3DMath::IhtaVector& vBarycentricCoords, int& iTriangleIndex,
                                                                              const bool bIsReferenced, const float epsilon ) const
 {
 	// Reference point to center position
@@ -145,7 +130,7 @@ const VistaTriangle* CTriangulation::GetTriangleIntersectedByPointDirection( con
 	}
 
 	// Get triangles that contain closest speaker
-	VistaTriangle* vtIntersectedTriangle;
+	ITABase::Math::IhtaTriangle* vtIntersectedTriangle;
 	IHTA::N3DMath::IhtaVector vTriangleNormal;
 	for( size_t i = 0; i < m_vtTriangulation.size( ); i++ )
 	{
@@ -180,14 +165,14 @@ const VistaTriangle* CTriangulation::GetTriangleIntersectedByPointDirection( con
 	return nullptr;
 }
 
-const VistaTriangle* CTriangulation::GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, IHTA::N3DMath::IhtaVector& vBarycentricCoords, const bool bIsReferenced,
+const ITABase::Math::IhtaTriangle* CTriangulation::GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, IHTA::N3DMath::IhtaVector& vBarycentricCoords, const bool bIsReferenced,
                                                                              const float epsilon ) const
 {
 	int iTriangleIndex;
 	return GetTriangleIntersectedByPointDirection( vPoint, vBarycentricCoords, iTriangleIndex, bIsReferenced, epsilon );
 }
 
-const VistaTriangle* CTriangulation::GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, const bool bIsReferenced, const float epsilon ) const
+const ITABase::Math::IhtaTriangle* CTriangulation::GetTriangleIntersectedByPointDirection( const IHTA::N3DMath::IhtaVector& vPoint, const bool bIsReferenced, const float epsilon ) const
 {
 	IHTA::N3DMath::IhtaVector vBarycentricCoords;
 	return GetTriangleIntersectedByPointDirection( vPoint, vBarycentricCoords, bIsReferenced, epsilon );
@@ -255,7 +240,7 @@ bool isPointInLineSegment( IHTA::N3DMath::IhtaVector point, IHTA::N3DMath::IhtaV
 	return true;
 }
 
-bool isSameTriangle( VistaTriangle triangle1, VistaTriangle triangle2 )
+bool isSameTriangle( ITABase::Math::IhtaTriangle triangle1, ITABase::Math::IhtaTriangle triangle2 )
 {
 	if( triangle1.GetA( ) == triangle2.GetA( ) )
 	{
@@ -331,7 +316,7 @@ bool isSameTriangle( VistaTriangle triangle1, VistaTriangle triangle2 )
 }
 
 // returns 0 if there are no two triangles which are the same
-IHTA::N3DMath::IhtaVector* whichPointIsDifferent( VistaTriangle vtA, VistaTriangle vtB )
+IHTA::N3DMath::IhtaVector* whichPointIsDifferent( ITABase::Math::IhtaTriangle vtA, ITABase::Math::IhtaTriangle vtB )
 {
 	IHTA::N3DMath::IhtaVector vvDifferingPoint[2];
 
@@ -394,15 +379,15 @@ IHTA::N3DMath::IhtaVector* whichPointIsDifferent( VistaTriangle vtA, VistaTriang
 	*/
 }
 
-double calculateRadiusOfTriangle( VistaTriangle triangle )
+double calculateRadiusOfTriangle( ITABase::Math::IhtaTriangle triangle )
 {
 	IHTA::N3DMath::IhtaVector a = triangle.GetA( );
 	IHTA::N3DMath::IhtaVector b = triangle.GetB( );
 	IHTA::N3DMath::IhtaVector c = triangle.GetC( );
 
-	VistaLineSegment lsAB = VistaLineSegment( a, b );
-	VistaLineSegment lsAC = VistaLineSegment( a, c );
-	VistaLineSegment lsBC = VistaLineSegment( b, c );
+	ITABase::Math::IhtaLineSegment lsAB = ITABase::Math::IhtaLineSegment( a, b );
+	ITABase::Math::IhtaLineSegment lsAC = ITABase::Math::IhtaLineSegment( a, c );
+	ITABase::Math::IhtaLineSegment lsBC = ITABase::Math::IhtaLineSegment( b, c );
 
 	double dLengthAB = lsAB.GetLength( );
 	double dLengthAC = lsAC.GetLength( );
@@ -419,7 +404,7 @@ double calculateRadiusOfTriangle( VistaTriangle triangle )
 // https://de.wikipedia.org/wiki/Umkreis
 // Umkreismittelpunkt
 // Circumcenter
-IHTA::N3DMath::IhtaVector calculateCenterOfTriangle( VistaTriangle triangle )
+IHTA::N3DMath::IhtaVector calculateCenterOfTriangle( ITABase::Math::IhtaTriangle triangle )
 {
 	IHTA::N3DMath::IhtaVector a = triangle.GetA( );
 	IHTA::N3DMath::IhtaVector b = triangle.GetB( );
@@ -441,7 +426,7 @@ IHTA::N3DMath::IhtaVector calculateCenterOfTriangle( VistaTriangle triangle )
 	return IHTA::N3DMath::IhtaVector( fXvalue, fYvalue, 0 );
 }
 
-std::vector<VistaTriangle> restoreDelaunay( std::vector<VistaTriangle> triangulation, int iRecentTriangle, std::vector<IHTA::N3DMath::IhtaVector> points, int iViolatingPoint )
+std::vector<ITABase::Math::IhtaTriangle> restoreDelaunay( std::vector<ITABase::Math::IhtaTriangle> triangulation, int iRecentTriangle, std::vector<IHTA::N3DMath::IhtaVector> points, int iViolatingPoint )
 {
 	if( triangulation[iRecentTriangle].GetA( ) == points[iViolatingPoint] || triangulation[iRecentTriangle].GetB( ) == points[iViolatingPoint] ||
 	    triangulation[iRecentTriangle].GetC( ) == points[iViolatingPoint] )
@@ -471,7 +456,7 @@ std::vector<VistaTriangle> restoreDelaunay( std::vector<VistaTriangle> triangula
 */
 	for( int i = 0; i < triangulation.size( ); i++ )
 	{
-		if( isSameTriangle( VistaTriangle( triangulation[iRecentTriangle].GetA( ), triangulation[iRecentTriangle].GetB( ), points[iViolatingPoint] ), triangulation[i] ) )
+		if( isSameTriangle( ITABase::Math::IhtaTriangle( triangulation[iRecentTriangle].GetA( ), triangulation[iRecentTriangle].GetB( ), points[iViolatingPoint] ), triangulation[i] ) )
 		{
 			// the found triangle has to be changed now
 			triangulation[i].SetA( triangulation[iRecentTriangle].GetA( ) );
@@ -486,7 +471,7 @@ std::vector<VistaTriangle> restoreDelaunay( std::vector<VistaTriangle> triangula
 
 			break; // triangle found. For-loop can be ended and altered triangulation is returned
 		}
-		else if( isSameTriangle( VistaTriangle( triangulation[iRecentTriangle].GetA( ), triangulation[iRecentTriangle].GetC( ), points[iViolatingPoint] ),
+		else if( isSameTriangle( ITABase::Math::IhtaTriangle( triangulation[iRecentTriangle].GetA( ), triangulation[iRecentTriangle].GetC( ), points[iViolatingPoint] ),
 		                         triangulation[i] ) )
 		{
 			// the found triangle has to be changed now
@@ -502,7 +487,7 @@ std::vector<VistaTriangle> restoreDelaunay( std::vector<VistaTriangle> triangula
 
 			break; // triangle found. For-loop can be ended and altered triangulation is returned
 		}
-		else if( isSameTriangle( VistaTriangle( triangulation[iRecentTriangle].GetC( ), triangulation[iRecentTriangle].GetB( ), points[iViolatingPoint] ),
+		else if( isSameTriangle( ITABase::Math::IhtaTriangle( triangulation[iRecentTriangle].GetC( ), triangulation[iRecentTriangle].GetB( ), points[iViolatingPoint] ),
 		                         triangulation[i] ) )
 		{
 			// the found triangle has to be changed now
@@ -523,7 +508,7 @@ std::vector<VistaTriangle> restoreDelaunay( std::vector<VistaTriangle> triangula
 	return triangulation;
 }
 
-std::vector<VistaTriangle> removeDuplicateTriangles( std::vector<VistaTriangle> triangulation )
+std::vector<ITABase::Math::IhtaTriangle> removeDuplicateTriangles( std::vector<ITABase::Math::IhtaTriangle> triangulation )
 {
 	// check for duplicate triangles.
 	for( int q = 0; q < triangulation.size( ); q++ )
@@ -540,12 +525,12 @@ std::vector<VistaTriangle> removeDuplicateTriangles( std::vector<VistaTriangle> 
 
 	} // end for (check all triangles)
 
-	std::vector<VistaTriangle> triangulationClean;
+	std::vector<ITABase::Math::IhtaTriangle> triangulationClean;
 	triangulationClean.reserve( triangulation.size( ) );
 	// Shrink list to only contain legit triangles not (0,0,0); --> without nodes of bounding triangle
 	for( int r = 0; r < triangulation.size( ); r++ )
 	{
-		if( isSameTriangle( triangulation[r], VistaTriangle( IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ) ) ) )
+		if( isSameTriangle( triangulation[r], ITABase::Math::IhtaTriangle( IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ) ) ) )
 		{
 			continue;
 		}
@@ -558,7 +543,7 @@ std::vector<VistaTriangle> removeDuplicateTriangles( std::vector<VistaTriangle> 
 }
 
 // BE CAREFUL TO SET THIRD COORDINATE OF POINTS = 0 IN 2D
-std::vector<VistaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVector> points )
+std::vector<ITABase::Math::IhtaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVector> points )
 {
 	int iAmountOfPoints = points.size( );
 
@@ -575,11 +560,11 @@ std::vector<VistaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVec
 	IHTA::N3DMath::IhtaVector vP_y = IHTA::N3DMath::IhtaVector( 0, 3 * iMax, 0 );
 	IHTA::N3DMath::IhtaVector vP_z = IHTA::N3DMath::IhtaVector( -3 * iMax, -3 * iMax, 0 );
 
-	VistaTriangle vBoundingTriangle = VistaTriangle( vP_x, vP_y, vP_z );
+	ITABase::Math::IhtaTriangle vBoundingTriangle = ITABase::Math::IhtaTriangle( vP_x, vP_y, vP_z );
 
 
 	// Datastructure for all traingles of the triangulation
-	std::vector<VistaTriangle> triangulation;
+	std::vector<ITABase::Math::IhtaTriangle> triangulation;
 	triangulation.reserve( 9 * iAmountOfPoints + 1 );
 	triangulation.insert( triangulation.begin( ), vBoundingTriangle );
 
@@ -593,10 +578,10 @@ std::vector<VistaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVec
 			IHTA::N3DMath::IhtaVector ContactPoint; // Will be defined/necessary  in IntersectionTriangle
 
 			// Intersection between point and triangle has to be made with a upwards facing lineSegment.
-			VistaLineSegment point = VistaLineSegment( IHTA::N3DMath::IhtaVector( points[i][0], points[i][1], 1 ), IHTA::N3DMath::IhtaVector( points[i][0], points[i][1], -1 ) );
+			ITABase::Math::IhtaLineSegment point = ITABase::Math::IhtaLineSegment( IHTA::N3DMath::IhtaVector( points[i][0], points[i][1], 1 ), IHTA::N3DMath::IhtaVector( points[i][0], points[i][1], -1 ) );
 
 
-			if( intersectTriangle( point, triangulation[j], ContactPoint ) )
+			if( point.IntersectionTriangle( triangulation[j].GetA( ), triangulation[j].GetB( ), triangulation[j].GetC( ), ContactPoint ) )
 			{
 				// if the new point lies exactly on the edge between two nodes
 				// Then it would be correct to not split into three, but four triangles
@@ -615,36 +600,36 @@ std::vector<VistaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVec
 						{
 							continue;
 						}
-						if( intersectTriangle( point, triangulation[indexSecondTriangle], ContactPoint2 ) )
+						if( point.IntersectionTriangle( triangulation[indexSecondTriangle].GetA( ), triangulation[indexSecondTriangle].GetB( ), triangulation[indexSecondTriangle].GetC( ), ContactPoint2 ) )
 						{
 							IHTA::N3DMath::IhtaVector vvDifferingPointFirstTriangle  = whichPointIsDifferent( triangulation[j], triangulation[indexSecondTriangle] )[0];
 							IHTA::N3DMath::IhtaVector vvDifferingPointSecondTriangle = whichPointIsDifferent( triangulation[j], triangulation[indexSecondTriangle] )[1];
 							if( isPointInLineSegment( ContactPoint, triangulation[j].GetA( ), triangulation[j].GetB( ) ) )
 							{
 								// Add two new triangles
-								triangulation.insert( triangulation.end( ), VistaTriangle( points[i], triangulation[j].GetA( ), vvDifferingPointFirstTriangle ) );
-								triangulation.insert( triangulation.end( ), VistaTriangle( points[i], triangulation[j].GetB( ), vvDifferingPointFirstTriangle ) );
+								triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetA( ), vvDifferingPointFirstTriangle ) );
+								triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetB( ), vvDifferingPointFirstTriangle ) );
 								// Change existing
-								triangulation[indexSecondTriangle] = VistaTriangle( points[i], triangulation[j].GetA( ), vvDifferingPointSecondTriangle );
-								triangulation[j]                   = VistaTriangle( points[i], triangulation[j].GetB( ), vvDifferingPointSecondTriangle );
+								triangulation[indexSecondTriangle] = ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetA( ), vvDifferingPointSecondTriangle );
+								triangulation[j]                   = ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetB( ), vvDifferingPointSecondTriangle );
 							}
 							else if( isPointInLineSegment( ContactPoint, triangulation[j].GetA( ), triangulation[j].GetC( ) ) )
 							{
 								// Add two new triangles
-								triangulation.insert( triangulation.end( ), VistaTriangle( points[i], triangulation[j].GetA( ), vvDifferingPointFirstTriangle ) );
-								triangulation.insert( triangulation.end( ), VistaTriangle( points[i], triangulation[j].GetC( ), vvDifferingPointFirstTriangle ) );
+								triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetA( ), vvDifferingPointFirstTriangle ) );
+								triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetC( ), vvDifferingPointFirstTriangle ) );
 								// Change existing
-								triangulation[indexSecondTriangle] = VistaTriangle( points[i], triangulation[j].GetA( ), vvDifferingPointSecondTriangle );
-								triangulation[j]                   = VistaTriangle( points[i], triangulation[j].GetC( ), vvDifferingPointSecondTriangle );
+								triangulation[indexSecondTriangle] = ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetA( ), vvDifferingPointSecondTriangle );
+								triangulation[j]                   = ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetC( ), vvDifferingPointSecondTriangle );
 							}
 							else if( isPointInLineSegment( ContactPoint, triangulation[j].GetB( ), triangulation[j].GetC( ) ) )
 							{
 								// Add two new triangles
-								triangulation.insert( triangulation.end( ), VistaTriangle( points[i], triangulation[j].GetC( ), vvDifferingPointFirstTriangle ) );
-								triangulation.insert( triangulation.end( ), VistaTriangle( points[i], triangulation[j].GetB( ), vvDifferingPointFirstTriangle ) );
+								triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetC( ), vvDifferingPointFirstTriangle ) );
+								triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetB( ), vvDifferingPointFirstTriangle ) );
 								// Change existing
-								triangulation[indexSecondTriangle] = VistaTriangle( points[i], triangulation[j].GetC( ), vvDifferingPointSecondTriangle );
-								triangulation[j]                   = VistaTriangle( points[i], triangulation[j].GetB( ), vvDifferingPointSecondTriangle );
+								triangulation[indexSecondTriangle] = ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetC( ), vvDifferingPointSecondTriangle );
+								triangulation[j]                   = ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetB( ), vvDifferingPointSecondTriangle );
 							}
 
 
@@ -655,9 +640,9 @@ std::vector<VistaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVec
 				else
 				{
 					// connect point with every outer node of the intersected triangle
-					triangulation.insert( triangulation.end( ), VistaTriangle( points[i], triangulation[j].GetA( ), triangulation[j].GetB( ) ) );
-					triangulation.insert( triangulation.end( ), VistaTriangle( points[i], triangulation[j].GetA( ), triangulation[j].GetC( ) ) );
-					triangulation[j] = VistaTriangle( points[i], triangulation[j].GetB( ), triangulation[j].GetC( ) );
+					triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetA( ), triangulation[j].GetB( ) ) );
+					triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetA( ), triangulation[j].GetC( ) ) );
+					triangulation[j] = ITABase::Math::IhtaTriangle( points[i], triangulation[j].GetB( ), triangulation[j].GetC( ) );
 				}
 
 				//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -749,7 +734,7 @@ std::vector<VistaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVec
 							vvCenterOfTriangle    = calculateCenterOfTriangle( triangulation[n] );
 
 							vvCenterOfTriangle[3]          = 0;
-							VistaLineSegment centerToPoint = VistaLineSegment( vvCenterOfTriangle, points[p] );
+							ITABase::Math::IhtaLineSegment centerToPoint = ITABase::Math::IhtaLineSegment( vvCenterOfTriangle, points[p] );
 							double dDistanceToPoint        = centerToPoint.GetLength( );
 
 							// Check if delaunay property is violated
@@ -789,11 +774,11 @@ std::vector<VistaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVec
 
 
 	/*
-	std::vector<VistaTriangle> triangulationClean;
+	std::vector<ITABase::Math::IhtaTriangle> triangulationClean;
 	triangulationClean.reserve(triangulation.size());
 	//Shrink list to only contain legit triangles not (0,0,0); --> without nodes of bounding triangle
 	for (int r = 0; r < triangulation.size(); r++) {
-	    if (isSameTriangle(triangulation[r], VistaTriangle(IHTA::N3DMath::IhtaVector(0, 0, 0), IHTA::N3DMath::IhtaVector(0, 0, 0), IHTA::N3DMath::IhtaVector(0, 0, 0)))) {
+	    if (isSameTriangle(triangulation[r], ITABase::Math::IhtaTriangle(IHTA::N3DMath::IhtaVector(0, 0, 0), IHTA::N3DMath::IhtaVector(0, 0, 0), IHTA::N3DMath::IhtaVector(0, 0, 0)))) {
 	        continue;
 	    }
 
@@ -812,8 +797,8 @@ std::vector<VistaTriangle> calculateDelaunay( std::vector<IHTA::N3DMath::IhtaVec
 // Input: triangulation with speakerpos as coordinates in a triangle <vec>
 //		speakerPos as <vec> sorted as speaker 0 = speaker[0]; speaker 1 = speaker[1] etc.
 //		IMPORTANT: SpeakerPos still needs to be projected to 2D to match the triangulation's list
-// Output: <vec> with VistaVectors. Each vector represents a triangle in the triangulation; stored are the indicies of speakers
-std::vector<IHTA::N3DMath::IhtaVector> transformTriangulationToSpeakerList( std::vector<IHTA::N3DMath::IhtaVector> speaker, std::vector<VistaTriangle> triangulation )
+// Output: vectors of speaker indices, one vector per triangle
+std::vector<IHTA::N3DMath::IhtaVector> transformTriangulationToSpeakerList( std::vector<IHTA::N3DMath::IhtaVector> speaker, std::vector<ITABase::Math::IhtaTriangle> triangulation )
 {
 	// Datastructure for transformed triangulation
 	std::vector<IHTA::N3DMath::IhtaVector> speakerTriangulation;
@@ -858,7 +843,7 @@ std::vector<IHTA::N3DMath::IhtaVector> transformTriangulationToSpeakerList( std:
 }
 
 // hole in Triangulation is at the north pole in a sphere. Seach the four points furthest north (greatest z value). They build two triangles
-std::vector<VistaTriangle> fillHole( std::vector<VistaTriangle> triangulation, std::vector<IHTA::N3DMath::IhtaVector> points )
+std::vector<ITABase::Math::IhtaTriangle> fillHole( std::vector<ITABase::Math::IhtaTriangle> triangulation, std::vector<IHTA::N3DMath::IhtaVector> points )
 {
 	if( points.size( ) < 5 )
 	{
@@ -909,9 +894,9 @@ std::vector<VistaTriangle> fillHole( std::vector<VistaTriangle> triangulation, s
 	}
 
 
-	VistaLineSegment vlNode2to3 = VistaLineSegment( node2, node3 );
-	VistaLineSegment vlNode2to4 = VistaLineSegment( node2, node4 );
-	VistaLineSegment vlNode2to5 = VistaLineSegment( node2, node5 );
+	ITABase::Math::IhtaLineSegment vlNode2to3 = ITABase::Math::IhtaLineSegment( node2, node3 );
+	ITABase::Math::IhtaLineSegment vlNode2to4 = ITABase::Math::IhtaLineSegment( node2, node4 );
+	ITABase::Math::IhtaLineSegment vlNode2to5 = ITABase::Math::IhtaLineSegment( node2, node5 );
 	double dDistanceNode2to3    = vlNode2to3.GetLength( );
 	double dDistanceNode2to4    = vlNode2to4.GetLength( );
 	double dDistanceNode2to5    = vlNode2to5.GetLength( );
@@ -919,27 +904,27 @@ std::vector<VistaTriangle> fillHole( std::vector<VistaTriangle> triangulation, s
 	// Check if delaunay property is violated
 	if( dDistanceNode2to3 >= dDistanceNode2to4 && dDistanceNode2to3 >= dDistanceNode2to5 )
 	{
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node2, node4 ) );
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node2, node5 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node2, node4 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node2, node5 ) );
 
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node3, node4 ) );
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node3, node5 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node3, node4 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node3, node5 ) );
 	}
 	else if( dDistanceNode2to4 >= dDistanceNode2to3 && dDistanceNode2to4 >= dDistanceNode2to5 )
 	{
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node2, node3 ) );
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node2, node5 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node2, node3 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node2, node5 ) );
 
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node4, node3 ) );
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node4, node5 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node4, node3 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node4, node5 ) );
 	}
 	else if( dDistanceNode2to5 >= dDistanceNode2to3 && dDistanceNode2to5 >= dDistanceNode2to4 )
 	{
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node2, node3 ) );
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node2, node4 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node2, node3 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node2, node4 ) );
 
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node5, node3 ) );
-		triangulation.insert( triangulation.end( ), VistaTriangle( node1, node5, node4 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node5, node3 ) );
+		triangulation.insert( triangulation.end( ), ITABase::Math::IhtaTriangle( node1, node5, node4 ) );
 	}
 
 	/*
@@ -956,11 +941,11 @@ std::vector<VistaTriangle> fillHole( std::vector<VistaTriangle> triangulation, s
 
 	} //end for (check all triangles)
 
-	std::vector<VistaTriangle> triangulationClean;
+	std::vector<ITABase::Math::IhtaTriangle> triangulationClean;
 	triangulationClean.reserve(triangulation.size());
 	//Shrink list to only contain legit triangles not (0,0,0); --> without nodes of bounding triangle
 	for (int r = 0; r < triangulation.size(); r++) {
-	    if (isSameTriangle(triangulation[r], VistaTriangle(IHTA::N3DMath::IhtaVector(0, 0, 0), IHTA::N3DMath::IhtaVector(0, 0, 0), IHTA::N3DMath::IhtaVector(0, 0, 0)))) {
+	    if (isSameTriangle(triangulation[r], ITABase::Math::IhtaTriangle(IHTA::N3DMath::IhtaVector(0, 0, 0), IHTA::N3DMath::IhtaVector(0, 0, 0), IHTA::N3DMath::IhtaVector(0, 0, 0)))) {
 	        continue;
 	    }
 	    triangulationClean.insert(triangulationClean.end(), triangulation[r]);
@@ -1010,17 +995,17 @@ void CTriangulation::Triangulate( )
 
 
 	// perform triangulation of points
-	std::vector<VistaTriangle> triangulation = calculateDelaunay( vvPositionSpeaker2D );
+	std::vector<ITABase::Math::IhtaTriangle> triangulation = calculateDelaunay( vvPositionSpeaker2D );
 
 
 	// create triangulation based on speaker id; There will be a hole in the sphere in the north pole
 	m_vv3TriangulationIndices = transformTriangulationToSpeakerList( vvPositionSpeaker2D, triangulation );
 
 	// map triangulation to the corresponding speakers
-	std::vector<VistaTriangle> projectionTriangulation;
+	std::vector<ITABase::Math::IhtaTriangle> projectionTriangulation;
 	for( int l = 0; l < m_vv3TriangulationIndices.size( ); l++ )
 	{
-		projectionTriangulation.insert( projectionTriangulation.end( ), VistaTriangle( IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ) ) );
+		projectionTriangulation.insert( projectionTriangulation.end( ), ITABase::Math::IhtaTriangle( IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ) ) );
 
 		projectionTriangulation[l].SetA( vvSpeakerList[m_vv3TriangulationIndices[l][0]] );
 		projectionTriangulation[l].SetB( vvSpeakerList[m_vv3TriangulationIndices[l][1]] );
@@ -1037,7 +1022,7 @@ void CTriangulation::Triangulate( )
 	for( int l = 0; l < m_vv3TriangulationIndices.size( ); l++ )
 	{
 		// create a template for new triangle
-		m_vtTriangulation.insert( m_vtTriangulation.end( ), VistaTriangle( IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ) ) );
+		m_vtTriangulation.insert( m_vtTriangulation.end( ), ITABase::Math::IhtaTriangle( IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ), IHTA::N3DMath::IhtaVector( 0, 0, 0 ) ) );
 
 		m_vtTriangulation[l].SetA( vvSpeakerList[m_vv3TriangulationIndices[l][0]] );
 		m_vtTriangulation[l].SetB( vvSpeakerList[m_vv3TriangulationIndices[l][1]] );
@@ -1066,7 +1051,7 @@ void CTriangulation::Triangulate( )
 // //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ---------- Helper functions ----------
-float ITABase::Math::calculateCircumcenter3D( const VistaTriangle& tTriangle, IHTA::N3DMath::IhtaVector& vCenter )
+float ITABase::Math::calculateCircumcenter3D( const ITABase::Math::IhtaTriangle& tTriangle, IHTA::N3DMath::IhtaVector& vCenter )
 {
 	// Taken from https://gamedev.stackexchange.com/questions/60630/how-do-i-find-the-circumcenter-of-a-triangle-in-3d
 	/*

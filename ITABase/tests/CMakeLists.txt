@@ -2,6 +2,11 @@ cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
 project (ITABaseTests)
 
+add_executable (ITABaseGeometryTest GeometryTest.cpp)
+target_link_libraries (ITABaseGeometryTest PRIVATE ITABase::ITABase)
+add_test (NAME ITABaseGeometryTest COMMAND ITABaseGeometryTest)
+set_property (TARGET ITABaseGeometryTest PROPERTY FOLDER "Tests/ITABase")
+
 # ######################################################################################################################
 
 add_executable (ITAStringUtilsTest ITAStringUtilsTest.cpp)

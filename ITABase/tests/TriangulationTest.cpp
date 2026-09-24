@@ -41,7 +41,7 @@ bool TestIntersectedTriangleDetection( const CTriangulation* triangulation )
 	for( size_t i = 0; i < vv3TestPos.size( ); i++ )
 	{
 		// function under test
-		const VistaTriangle* pTriangle = triangulation->GetTriangleIntersectedByPointDirection( vv3TestPos[i], v3BarycentricCoords );
+		const ITABase::Math::IhtaTriangle* pTriangle = triangulation->GetTriangleIntersectedByPointDirection( vv3TestPos[i], v3BarycentricCoords );
 
 		bool bInside = v3BarycentricCoords[0] > -1.0e-5 && v3BarycentricCoords[1] > -1.0e-5 && v3BarycentricCoords[2] > -1.0e-5;
 
