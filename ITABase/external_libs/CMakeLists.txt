@@ -204,13 +204,16 @@ if (eigen_ADDED)
 endif ()
 
 # External libs for testing
-if (ITA_CORE_LIBS_WITH_TESTS)
+if (NOT TARGET Catch2)
 	CPMAddPackage (
 		NAME catch2
 		GITHUB_REPOSITORY catchorg/Catch2
-		VERSION 3.1.0
+		VERSION 3.3.0
 		OPTIONS "CATCH_INSTALL_DOCS OFF"
 	)
+endif ()
+
+if (ITA_CORE_LIBS_WITH_TESTS)
 	CPMAddPackage (
 		NAME FakeIt
 		GITHUB_REPOSITORY eranpeer/FakeIt
