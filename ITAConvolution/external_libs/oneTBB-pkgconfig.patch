@@ -1,0 +1,6 @@
+diff --git a/src/tbb/CMakeLists.txt b/src/tbb/CMakeLists.txt
+--- a/src/tbb/CMakeLists.txt
++++ b/src/tbb/CMakeLists.txt
+@@ -140,1 +140,1 @@
+-    configure_file(${CMAKE_SOURCE_DIR}/integration/pkg-config/tbb.pc.in ${CMAKE_CURRENT_BINARY_DIR}/${TBB_LIB_NAME}.pc @ONLY)
++    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../../integration/pkg-config/tbb.pc.in ${CMAKE_CURRENT_BINARY_DIR}/${TBB_LIB_NAME}.pc @ONLY)
