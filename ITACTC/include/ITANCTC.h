@@ -24,8 +24,7 @@
 #include <ITAHDFTSpectra.h>
 #include <ITASampleFrame.h>
 #include <ITAStopWatch.h>
-#include <VistaBase/VistaVector3D.h>
-#include <VistaMath/VistaGeometries.h>
+#include <IHTA/3DMath/vector.h>
 #include <atomic>
 #include <string>
 #include <vector>
@@ -72,10 +71,10 @@ public:
 	public:
 		inline Pose( ) { };
 
-		VistaVector3D vPos; //!< Position vector
+		IhtaVector vPos; //!< Position vector
 		// VistaQuaternion qOrient;	//!< Orientation
-		VistaVector3D vView; //!< View direction (OpenGL convention)
-		VistaVector3D vUp;   //!< Up direction (OpenGL convention)
+		IhtaVector vView; //!< View direction (OpenGL convention)
+		IhtaVector vUp;   //!< Up direction (OpenGL convention)
 
 		Pose& operator=( const Pose& );
 

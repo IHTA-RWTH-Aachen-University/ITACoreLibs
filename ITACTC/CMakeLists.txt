@@ -54,7 +54,8 @@ endif ()
 
 # Linking
 target_link_libraries (
-	${LIB_TARGET} PRIVATE ITABase::ITABase ITAFFT::ITAFFT ITADataSources::ITADataSources DAFF
+	${LIB_TARGET} PUBLIC ITABase::ITABase ITAFFT::ITAFFT
+	PRIVATE ITADataSources::ITADataSources DAFF
 						  ITAConvolution::ITAConvolution DAFF
 )
 
