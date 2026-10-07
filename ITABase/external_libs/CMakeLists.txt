@@ -228,6 +228,9 @@ if (NOT TARGET IHTAUtilityLibs)
 		GIT_REPOSITORY https://git.rwth-aachen.de/ita/ihtautilitylibs
 		GIT_TAG feature/3D-math
 		OPTIONS "WITH_IHTA_3D_MATH ON"
+		# Build required utility libraries through their consumers; keep unrelated
+		# dependency tests and applications out of the default ITACoreLibs build.
+		EXCLUDE_FROM_ALL TRUE
 	)
 endif ()
 #TODO: remove this check when 3D_MATH stuff gets merged into main branch of IHTAUtilityLibs
