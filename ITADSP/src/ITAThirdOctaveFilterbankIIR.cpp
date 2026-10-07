@@ -5,6 +5,7 @@
 #include <ITAStopWatch.h>
 #include <ITAThirdOctaveFilterbankIIR.h>
 #include <cassert>
+#include <cstring>
 
 CITAThirdOctaveFilterbankIIR::CITAThirdOctaveFilterbankIIR( const double dSampleRate, const int iBlockLength )
     : m_dSampleRate( dSampleRate )
@@ -145,5 +146,5 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 	}
 
 	// Ausgabe bereitstellen
-	memcpy( pfOutputSamples, m_pfTempOutputBuf, m_iBlockLength * sizeof( float ) );
+	std::memcpy( pfOutputSamples, m_pfTempOutputBuf, m_iBlockLength * sizeof( float ) );
 }
