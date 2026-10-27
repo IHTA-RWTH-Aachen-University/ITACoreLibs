@@ -227,7 +227,9 @@ if (NOT TARGET IHTAUtilityLibs)
 		NAME IHTAUtilityLibs
 		GIT_REPOSITORY https://git.rwth-aachen.de/ita/ihtautilitylibs
 		GIT_TAG feature/3D-math
-		OPTIONS "WITH_IHTA_3D_MATH ON"
+		# ITACoreLibs does not use directivity. Configuring it also pulls in
+		# HDF5/NetCDF and their patch steps, even with EXCLUDE_FROM_ALL.
+		OPTIONS "WITH_IHTA_3D_MATH ON" "WITH_IHTA_DIRECTIVITY OFF"
 		# Build required utility libraries through their consumers; keep unrelated
 		# dependency tests and applications out of the default ITACoreLibs build.
 		EXCLUDE_FROM_ALL TRUE
