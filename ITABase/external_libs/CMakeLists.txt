@@ -1,7 +1,5 @@
-CPMAddPackage (
-	NAME Format.cmake
-	VERSION 1.7.2
-	GITHUB_REPOSITORY TheLartians/Format.cmake
+IHTAGetPackage (
+	Format.cmake
 	OPTIONS "FORMAT_SKIP_CMAKE NO"
 )
 
@@ -392,10 +390,8 @@ CPMAddPackage (
 	OPTIONS "JSON_BuildTests OFF" "JSON_Install ON"
 )
 
-CPMAddPackage (
-	NAME eigen
-	GIT_REPOSITORY https://gitlab.com/libeigen/eigen
-	GIT_TAG 3.4.0
+IHTAGetPackage (
+	eigen
 	OPTIONS "EIGEN_BUILD_DOC OFF" "BUILD_TESTING OFF"
 )
 
@@ -415,10 +411,8 @@ endif ()
 
 # External libs for testing
 if (ITA_CORE_LIBS_WITH_TESTS)
-	CPMAddPackage (
-		NAME catch2
-		GITHUB_REPOSITORY catchorg/Catch2
-		VERSION 3.1.0
+	IHTAGetPackage (
+		catch2
 		OPTIONS "CATCH_INSTALL_DOCS OFF"
 	)
 	CPMAddPackage (
