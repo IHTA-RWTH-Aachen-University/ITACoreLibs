@@ -19,6 +19,10 @@ option (ITA_CTC_NCTC_EXPORT_FILTER_TO_HARDDRIVE
 option (ITA_CTC_WITH_TESTS "Build the tests for the library" OFF)
 # ---END: Options---
 
+if (ITA_CTC_WITH_DUAL_CTC OR ITA_CTC_WITH_QUAD_CTC)
+	message(SEND_ERROR "DUAL_CTC and QUAD_CTC still depend on vista and are not supported currently. Please use N_CTC instead.")
+endif ()
+
 # External libs
 add_subdirectory (external_libs)
 
