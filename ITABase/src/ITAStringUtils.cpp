@@ -24,14 +24,14 @@
 
 namespace
 {
-	template <typename T>
+	template<typename T>
 	T ParseNumber( const std::string& s )
 	{
 		std::istringstream stream( s );
 		stream >> std::ws;
 		if( std::is_unsigned<T>::value && stream.peek( ) == '-' )
 			ITA_EXCEPT1( PARSE_ERROR, "Cannot interpret \"" + s + "\" as an unsigned number." );
-		T value { };
+		T value {};
 		if( !( stream >> value ) )
 			ITA_EXCEPT1( PARSE_ERROR, "Cannot interpret \"" + s + "\" as a number." );
 		stream >> std::ws;
@@ -39,12 +39,24 @@ namespace
 			ITA_EXCEPT1( PARSE_ERROR, "Unexpected characters in number \"" + s + "\"." );
 		return value;
 	}
-}
+} // namespace
 
-int StringToInt( const std::string& s ) { return ParseNumber<int>( s ); }
-unsigned int StringToUInt( const std::string& s ) { return ParseNumber<unsigned int>( s ); }
-float StringToFloat( const std::string& s ) { return ParseNumber<float>( s ); }
-double StringToDouble( const std::string& s ) { return ParseNumber<double>( s ); }
+int StringToInt( const std::string& s )
+{
+	return ParseNumber<int>( s );
+}
+unsigned int StringToUInt( const std::string& s )
+{
+	return ParseNumber<unsigned int>( s );
+}
+float StringToFloat( const std::string& s )
+{
+	return ParseNumber<float>( s );
+}
+double StringToDouble( const std::string& s )
+{
+	return ParseNumber<double>( s );
+}
 
 std::string nTimes( std::string s, unsigned int n )
 {
