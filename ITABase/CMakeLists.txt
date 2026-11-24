@@ -29,6 +29,10 @@ option (
 option (ITA_BASE_WITH_TESTS "Build the tests for the library" OFF)
 # ---END: Options---
 
+if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
+	message(SEND_ERROR "ITABase: Old regular expressions were removed. Consider using std::regex")
+endif()
+
 # External libs
 add_subdirectory (external_libs)
 
@@ -56,10 +60,6 @@ target_link_libraries (
 	PRIVATE SndFile::sndfile SampleRate::samplerate
 			$<$<BOOL:${ITA_BASE_WITH_OLD_RAVEN_OPS}>:Spline::spline>
 )
-
-if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	target_link_libraries (${LIB_TARGET} PRIVATE pcrecpp)
-endif ()
 
 option (ITA_BASE_WITH_JSON_SUPPORT "Build ITA Base with JSON support" ON)
 
