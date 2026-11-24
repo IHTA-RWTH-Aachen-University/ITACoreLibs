@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <iomanip>
+#include <regex>
 #include <sstream>
 #include <type_traits>
 
@@ -465,4 +466,20 @@ std::string SubstituteMacro( const std::string& sInput, const std::string& sMacr
 	}
 
 	return sOutput;
+}
+
+std::vector<int> StringToIntVec( const std::string& s, std::string sSeparatorRegex, bool bMatchCase )
+{
+	std::vector<int> viValues;
+	if( s.empty( ) )
+		return viValues;
+
+	const std::regex_constants::syntax_option_type options =
+	    std::regex_constants::ECMAScript | ( bMatchCase ? std::regex_constants::syntax_option_type( 0 ) : std::regex_constants::icase );
+	const std::regex separator( sSeparatorRegex, options );
+	const std::sregex_token_iterator end;
+	for( std::sregex_token_iterator it( s.begin( ), s.end( ), separator, -1 ); it != end; ++it )
+		viValues.push_back( StringToInt( it->str( ) ) );
+
+	return viValues;
 }
