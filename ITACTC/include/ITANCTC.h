@@ -28,7 +28,6 @@
 #include <atomic>
 #include <string>
 #include <vector>
-//#include <VistaBase/VistaQuaternion.h>
 
 class ITANCTCStreamFilter;
 class DAFFContentIR;
