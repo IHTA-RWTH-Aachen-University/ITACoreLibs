@@ -47,7 +47,11 @@ ihta_add_library (
 	IDE_FOLDER "ITACoreLibs"
 	OUT_LIB LIB_TARGET
 	OUT_TEST TEST_TARGET
-	TEST_SOURCES tests/UnitTest/ITABaseTestUtils.h tests/UnitTest/ITABaseUnitTestISO9613.cpp tests/UnitTest/ITABaseUnitTestPiesewisePolynomials.cpp
+	TEST_SOURCES
+		tests/UnitTest/ITABaseTestUtils.h
+		tests/UnitTest/ITABaseUnitTestHPT.cpp
+		tests/UnitTest/ITABaseUnitTestISO9613.cpp
+		tests/UnitTest/ITABaseUnitTestPiesewisePolynomials.cpp
 	ADD_UNIT_TEST ${ITA_BASE_WITH_TESTS}
 )
 add_subdirectory ("include")

@@ -22,10 +22,11 @@ target_sources (
 			ITAStopWatch.cpp
 			ITATypes.cpp
 			ITAWinPCClock.cpp
+			ITAHPT.cpp
 )
 
 if (WIN32) # Win32 implementations
-	target_sources (${LIB_TARGET} PRIVATE ITAHPT.cpp ITAMutex.cpp ITATimer.cpp)
+	target_sources (${LIB_TARGET} PRIVATE  ITAMutex.cpp ITATimer.cpp)
 else ()
 	target_sources (${LIB_TARGET} PRIVATE ITAPosixRealtimeClock.cpp)
 endif ()
