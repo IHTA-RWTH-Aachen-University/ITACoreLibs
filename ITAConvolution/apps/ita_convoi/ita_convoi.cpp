@@ -30,15 +30,13 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <filesystem>
 
 #ifdef WIN32
 #	include <conio.h>
 #else
 #	include <ncurses.h>
 #endif
-
-#include <VistaTools/VistaFileSystemFile.h>
-
 
 class ITAStreamConvolver
     : public ITADatasourceRealizationEventHandler
@@ -88,17 +86,17 @@ int main( int argc, char* argv[] )
 
 	// Input wav file
 	std::string sInputFilePath = std::string( argv[1] );
-	VistaFileSystemFile oInputFile( sInputFilePath );
-	if( !oInputFile.Exists( ) || !oInputFile.IsFile( ) )
+	std::filesystem::path oInputFile( sInputFilePath );
+	if( !std::filesystem::exists( oInputFile ) || !std::filesystem::is_regular_file( oInputFile ) )
 	{
-		std::cerr << "Input file '" << oInputFile.GetName( ) << "' not found or invalid" << std::endl;
+		std::cerr << "Input file '" << oInputFile.filename( ).string( ) << "' not found or invalid" << std::endl;
 		return 255;
 	}
 
 	ITAAudiofileReader* pSample = NULL;
 	try
 	{
-		pSample = ITAAudiofileReader::create( oInputFile.GetName( ) );
+		pSample = ITAAudiofileReader::create( oInputFile.filename( ).string( ) );
 	}
 	catch( ITAException& e )
 	{
@@ -111,17 +109,17 @@ int main( int argc, char* argv[] )
 
 	// IR filter file
 	std::string sIRFilePath = std::string( argv[2] );
-	VistaFileSystemFile oIRFile( sIRFilePath );
-	if( !oIRFile.Exists( ) || !oIRFile.IsFile( ) )
+	std::filesystem::path oIRFile( sIRFilePath );
+	if( !std::filesystem::exists( oIRFile ) || !std::filesystem::is_regular_file( oIRFile ) )
 	{
-		std::cerr << "IR filter file '" << oIRFile.GetName( ) << "' not found or invalid" << std::endl;
+		std::cerr << "IR filter file '" << oIRFile.filename( ).string( ) << "' not found or invalid" << std::endl;
 		return 255;
 	}
 
 	ITAAudiofileReader* pIRAudioFile = NULL;
 	try
 	{
-		pIRAudioFile = ITAAudiofileReader::create( oIRFile.GetName( ) );
+		pIRAudioFile = ITAAudiofileReader::create( oIRFile.filename( ).string( ) );
 	}
 	catch( ITAException& e )
 	{
