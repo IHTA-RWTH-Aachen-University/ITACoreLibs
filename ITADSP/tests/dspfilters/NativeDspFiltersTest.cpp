@@ -18,8 +18,6 @@
  *
  */
 
-#include "VistaTools/VistaRandomNumberGenerator.h"
-
 #include <DspFilters/Butterworth.h>
 #include <ITAAudioSample.h>
 #include <ITAConstants.h>
@@ -28,6 +26,7 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <random>
 #include <vector>
 
 using namespace std;
@@ -212,10 +211,14 @@ void live_coeff_change_test( )
 
 	CITAAudioSample sbCoeffChangeTest( 3, int( fSampleRate * 10 ), fSampleRate );
 
+	std::random_device rd;
+	std::mt19937 gen( rd( ) );
+	std::uniform_real_distribution<float> dis( -1.0f, 1.0f );
+
 	ITAStopWatch sw;
 	for( int n = 0; n < sbCoeffChangeTest.GetLength( ); n++ )
 	{
-		float fRandomSample     = VistaRandomNumberGenerator::GetStandardRNG( )->GenerateFloat( -1.0f, 1.0f );
+		float fRandomSample     = dis( gen );
 		sbCoeffChangeTest[0][n] = fRandomSample;
 		sbCoeffChangeTest[1][n] = fRandomSample;
 

@@ -5,10 +5,10 @@
 #include <ITAStreamInfo.h>
 #include <ITAStringUtils.h>
 #include <ITAVariableDelayLine.h>
-#include <VistaTools/VistaRandomNumberGenerator.h>
 #include <iostream>
 #include <math.h>
 #include <vector>
+#include <random>
 
 using namespace std;
 
@@ -61,9 +61,13 @@ void StressTest( )
 	ITASampleBuffer sbIn( iBlockLength );
 	ITASampleBuffer sbOut( iBlockLength );
 
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	std::uniform_real_distribution<float> dis(-0.5f, 0.5f);
+
 	for( int i = 0; i < 10e6; i++ )
 	{
-		float fRandomResamplingFactor = VistaRandomNumberGenerator::GetStandardRNG( )->GenerateFloat( -0.5, 0.5f );
+		float fRandomResamplingFactor = dis(gen);
 		float fDelaySamples           = float( iBlockLength ) + float( iBlockLength * fRandomResamplingFactor );
 		pVDL->SetDelaySamples( fDelaySamples );
 

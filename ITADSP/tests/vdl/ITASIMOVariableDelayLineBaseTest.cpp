@@ -20,8 +20,6 @@
  *
  */
 
-#include "VistaTools\VistaRandomNumberGenerator.h"
-
 #include <ITAAudiofileWriter.h>
 #include <ITAFileDataSource.h>
 #include <ITASIMOVariableDelayLineBase.h>
