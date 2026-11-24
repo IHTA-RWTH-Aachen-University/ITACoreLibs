@@ -1,9 +1,11 @@
 #include <ITABase/Math/Geometry.h>
+#include <IHTA/3DMath/line_segment.h>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
 
 using namespace ITABase::Math;
+using namespace IHTA::N3DMath;
 
 namespace
 {

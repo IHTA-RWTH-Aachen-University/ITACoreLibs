@@ -55,40 +55,6 @@ private:
 	IhtaVector m_A, m_B, m_C;
 };
 
-class IhtaLineSegment
-{
-public:
-	IhtaLineSegment(const IhtaVector& start, const IhtaVector& end) : m_Start(start), m_End(end) {}
-	float GetLength() const { return (m_End - m_Start).GetLength(); }
 
-	/** Contact is only modified on success. Parallel, coplanar and zero-length
-	 * segments return false. Epsilon follows ViSTA's determinant, barycentric
-	 * and distance tests; it must be nonnegative.
-	 */
-	bool IntersectionTriangle(const IhtaVector& a, const IhtaVector& b, const IhtaVector& c,
-	                          IhtaVector& contact, float epsilon = 0.00001f) const
-	{
-		const float length = GetLength();
-		if(length == 0.0f) return false;
-		const IhtaVector direction = (m_End - m_Start) / length;
-		const IhtaVector e1 = b - a, e2 = c - a;
-		const IhtaVector p = direction.Cross(e2);
-		const float determinant = e1.Dot(p);
-		if(determinant == 0.0f || std::abs(determinant) < epsilon) return false;
-		const IhtaVector s = m_Start - a;
-		const float inverse = 1.0f / determinant;
-		const float u = inverse * s.Dot(p);
-		if(u < -epsilon || u > 1.0f + epsilon) return false;
-		const IhtaVector q = s.Cross(e1);
-		const float v = inverse * direction.Dot(q);
-		if(v < -epsilon || u + v > 1.0f + epsilon) return false;
-		const float distance = inverse * e2.Dot(q);
-		if(distance < -epsilon || distance > length + epsilon) return false;
-		contact = distance * direction + m_Start;
-		return true;
-	}
-private:
-	IhtaVector m_Start, m_End;
-};
 }
 #endif
