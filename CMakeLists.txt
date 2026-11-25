@@ -35,7 +35,6 @@ option (ITA_CORE_LIBS_LEGACY_SUPPORT "Enable legacy code support for some submod
 # ---Overwrite the settings in the subprojects---
 # cmake-format: off
 set (ITA_BASE_WITH_OLD_ATOMICS ${ITA_CORE_LIBS_LEGACY_SUPPORT} CACHE BOOL "Build with old atomic code for non-C++11 compatible compilers")
-set (ITA_BASE_WITH_REGULAR_EXPRESSIONS ${ITA_CORE_LIBS_LEGACY_SUPPORT} CACHE BOOL "Build with old regular expressions code for string manipulation")
 set (ITA_BASE_WITH_CONFIG_OLD_IMPL ${ITA_CORE_LIBS_LEGACY_SUPPORT} CACHE BOOL "Build with old INI file configuration implementation (uses legacy regular expressions)")
 set (ITA_BASE_WITH_OLD_RAVEN_OPS ${ITA_CORE_LIBS_LEGACY_SUPPORT} CACHE BOOL "Build with old RavenOps helper functions implementation (legacy code for RAVEN compatibility)")
 
