@@ -495,3 +495,158 @@ std::vector<int> StringToIntVec( const std::string& s, std::string sSeparatorReg
 
 	return viValues;
 }
+
+
+std::vector<double> StringToDoubleVec( const std::string& s )
+{
+	std::vector<double> values;
+	if( s.empty( ) )
+		return values;
+
+	const std::regex separator( "[,;\\s]+", std::regex_constants::ECMAScript );
+	const std::sregex_token_iterator end;
+	for( std::sregex_token_iterator it( s.begin( ), s.end( ), separator, -1 ); it != end; ++it )
+		values.push_back( StringToDouble( it->str( ) ) );
+	return values;
+}
+
+std::vector<std::string> StringToStringVec( const std::string& s, std::string sSeparatorRegex, bool bMatchCase )
+{
+	std::vector<std::string> values;
+	regexSplitString( s, values, sSeparatorRegex, bMatchCase );
+	return values;
+}
+
+void regexSplitString( const std::string& src, std::vector<std::string>& dest, const std::string& regex, bool bMatchCase )
+{
+	dest.clear( );
+	if( src.empty( ) )
+		return;
+
+	const std::regex_constants::syntax_option_type options = std::regex_constants::ECMAScript |
+	    ( bMatchCase ? std::regex_constants::syntax_option_type( 0 ) : std::regex_constants::icase );
+	const std::regex separator( regex, options );
+	const std::sregex_token_iterator end;
+	for( std::sregex_token_iterator it( src.begin( ), src.end( ), separator, -1 ); it != end; ++it )
+		dest.push_back( it->str( ) );
+}
+
+namespace
+{
+	template<typename T, typename Parse>
+	bool StringToVector( const std::string& s, std::vector<T>& values, const std::string& separatorRegex, bool matchCase, Parse parse )
+	{
+		try
+		{
+			std::vector<std::string> tokens;
+			regexSplitString( s, tokens, separatorRegex, matchCase );
+			std::vector<T> parsed;
+			parsed.reserve( tokens.size( ) );
+			for( const auto& token : tokens )
+				parsed.push_back( parse( token ) );
+			values.swap( parsed );
+			return true;
+		}
+		catch( ... )
+		{
+			return false;
+		}
+	}
+
+	template<typename T>
+	bool ParseNumericString( const std::string& s, T& value, const std::string& pattern )
+	{
+		try
+		{
+			static const std::regex whitespace( "^\\s*([^\\s].*?)\\s*$", std::regex_constants::ECMAScript );
+			std::smatch match;
+			if( !std::regex_match( s, match, whitespace ) ||
+			    !std::regex_match( match[1].str( ), std::regex( pattern, std::regex_constants::ECMAScript ) ) )
+				return false;
+			value = ParseNumber<T>( match[1].str( ) );
+			return true;
+		}
+		catch( ... )
+		{
+			return false;
+		}
+	}
+} // namespace
+
+bool ITAConversion::StringToBool( const std::string& s, bool& b )
+{
+	try
+	{
+		const std::regex boolean( "^\\s*(true|false|1|0)\\s*$", std::regex_constants::ECMAScript | std::regex_constants::icase );
+		if( !std::regex_match( s, boolean ) )
+			return false;
+		const std::string normalized = toLowercase( stripSpaces( s ) );
+		b = normalized == "true" || normalized == "1";
+		return true;
+	}
+	catch( ... )
+	{
+		return false;
+	}
+}
+bool ITAConversion::StringToInt( const std::string& s, int& i )
+{
+	return ParseNumericString( s, i, "[+-]?[0-9]+" );
+}
+bool ITAConversion::StringToUInt( const std::string& s, unsigned int& i )
+{
+	return ParseNumericString( s, i, "[+]?[0-9]+" );
+}
+bool ITAConversion::StringToInt64( const std::string& s, int64_t& i )
+{
+	return ParseNumericString( s, i, "[+-]?[0-9]+" );
+}
+bool ITAConversion::StringToUInt64( const std::string& s, uint64_t& i )
+{
+	return ParseNumericString( s, i, "[+]?[0-9]+" );
+}
+bool ITAConversion::StringToFloat( const std::string& s, float& f )
+{
+	return ParseNumericString( s, f, "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?" );
+}
+bool ITAConversion::StringToDouble( const std::string& s, double& d )
+{
+	return ParseNumericString( s, d, "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?" );
+}
+
+bool ITAConversion::StringToIntVec( const std::string& s, std::vector<int>& v, std::string sSeparatorRegex, bool bMatchCase )
+{
+	return StringToVector( s, v, sSeparatorRegex, bMatchCase, []( const std::string& token ) { return ParseNumber<int>( token ); } );
+}
+bool ITAConversion::StringToUIntVec( const std::string& s, std::vector<unsigned int>& v, std::string sSeparatorRegex, bool bMatchCase )
+{
+	return StringToVector( s, v, sSeparatorRegex, bMatchCase, []( const std::string& token ) { return ParseNumber<unsigned int>( token ); } );
+}
+bool ITAConversion::StringToFloatVec( const std::string& s, std::vector<float>& v, std::string sSeparatorRegex, bool bMatchCase )
+{
+	return StringToVector( s, v, sSeparatorRegex, bMatchCase, []( const std::string& token ) { return ParseNumber<float>( token ); } );
+}
+bool ITAConversion::StringToDoubleVec( const std::string& s, std::vector<double>& v, std::string sSeparatorRegex, bool bMatchCase )
+{
+	return StringToVector( s, v, sSeparatorRegex, bMatchCase, []( const std::string& token ) { return ParseNumber<double>( token ); } );
+}
+bool ITAConversion::StringToStringVec( const std::string& s, std::vector<std::string>& v, std::string sSeparatorRegex, bool bMatchCase )
+{
+	try
+	{
+		regexSplitString( s, v, sSeparatorRegex, bMatchCase );
+		return true;
+	}
+	catch( ... )
+	{
+		return false;
+	}
+}
+void ITAConversion::StringToDoubleVecNoRegex( const std::string& s, std::vector<double>& v )
+{
+	v.clear( );
+	std::istringstream stream( s );
+	double value;
+	while( stream >> value )
+		v.push_back( value );
+}
