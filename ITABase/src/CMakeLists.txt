@@ -23,6 +23,8 @@ target_sources (
 			ITATypes.cpp
 			ITAWinPCClock.cpp
 			ITAHPT.cpp
+			ITAASCIITable.cpp
+			ITAStringUtils.cpp
 )
 
 if (WIN32) # Win32 implementations
@@ -74,13 +76,6 @@ endif ()
 
 if (ITA_BASE_WITH_OLD_RAVEN_OPS)
 	target_sources (${LIB_TARGET} PRIVATE ITAOps.cpp)
-endif ()
-
-if (TARGET pcre::pcrecpp AND ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	target_sources (${LIB_TARGET} PRIVATE ITAStringUtilsPCRE.cpp ITAASCIITable.cpp)
-	target_compile_definitions (${LIB_TARGET} PRIVATE PCRE_STATIC)
-else ()
-	target_sources (${LIB_TARGET} PRIVATE ITAStringUtils.cpp)
 endif ()
 
 if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)
