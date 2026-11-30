@@ -28,13 +28,11 @@ if (WIN32)
 						$<BUILD_INTERFACE:${asio_SOURCE_DIR}/host> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/asio>
 		)
 
-		if (WIN32)
-			target_include_directories (
-				asio PUBLIC $<BUILD_INTERFACE:${asio_SOURCE_DIR}/host/pc> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/asio>
-			)
-			target_sources (asio PRIVATE ${asio_SOURCE_DIR}/host/pc/asiolist.h ${asio_SOURCE_DIR}/host/pc/asiolist.cpp)
-			target_compile_definitions (asio PUBLIC IEEE754_64FLOAT)
-		endif ()
+		target_include_directories (
+			asio PUBLIC $<BUILD_INTERFACE:${asio_SOURCE_DIR}/host/pc> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/asio>
+		)
+		target_sources (asio PRIVATE ${asio_SOURCE_DIR}/host/pc/asiolist.h ${asio_SOURCE_DIR}/host/pc/asiolist.cpp)
+		target_compile_definitions (asio PUBLIC IEEE754_64FLOAT)
 
 		set_property (TARGET asio PROPERTY FOLDER "external_libs")
 
