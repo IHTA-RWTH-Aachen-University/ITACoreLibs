@@ -30,6 +30,8 @@ if (DSPFilters_ADDED)
 	add_library (DSPFilters STATIC ${DSPFilters_sources})
 	add_library (DSPFilters::DSPFilters ALIAS DSPFilters)
 
+	set_property (TARGET DSPFilters PROPERTY POSITION_INDEPENDENT_CODE ON)
+
 	target_include_directories (
 		DSPFilters PUBLIC $<BUILD_INTERFACE:${DSPFilters_SOURCE_DIR}/shared/DSPFilters/include>
 						  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/DspFilters>

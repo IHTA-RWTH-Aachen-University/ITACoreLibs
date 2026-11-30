@@ -22,9 +22,9 @@
 #include <DspFilters/Butterworth.h>
 #include <ITADSPDefinitions.h>
 #include <ITAThirdOctaveFilterbank.h>
-#include <VistaTools/VistaRandomNumberGenerator.h>
 #include <algorithm>
 #include <atomic>
+#include <random>
 #include <tbb/concurrent_queue.h>
 #include <vector>
 
@@ -62,7 +62,8 @@ namespace ITADSP
 			float GetRPMNormalized( float fRPM ) const;
 
 		private:
-			VistaRandomNumberGenerator oRNG;
+			std::mt19937 oRNG;
+			std::uniform_real_distribution<float> m_oNoiseDistribution { -1.0f, 1.0f };
 			Dsp::SimpleFilter<Dsp::Butterworth::BandPass<1>, 1> m_oForcedFlameBP1, m_oForcedFlameBP2, m_oForcedFlameBP3;
 			Dsp::SimpleFilter<Dsp::Butterworth::HighPass<1>, 1> m_oForcedFlameHP1;
 			Dsp::SimpleFilter<Dsp::Butterworth::LowPass<1>, 1> m_oJetEngineLP1, m_oJetEngineLP2;

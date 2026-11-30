@@ -1,5 +1,8 @@
 #include <ITADSP/PD/JetEngine.h>
 
+#include <cassert>
+#include <cmath>
+
 ITADSP::PD::CJetEngine::CJetEngine( double dSampleRate, float fRPMInit, bool bColdStart ) : m_dSampleRate( dSampleRate )
 {
 	m_vfTurbineBaseModeFrequencies = { 3097.0f, 4495.0f, 5588.0f, 7414.0f, 11000.0f };
@@ -97,7 +100,7 @@ void ITADSP::PD::CJetEngine::Process( float* pfOutputBuffer, int iNumSamples )
 
 		// Forced flame
 
-		m_fTempSample = oRNG.GenerateFloat( -1.0f, 1.0f ); // noise~
+		m_fTempSample = m_oNoiseDistribution( oRNG ); // noise~
 
 		m_oForcedFlameBP1.process( 1, &pfTempSampleAlias ); // bd~ 8000 0.5
 

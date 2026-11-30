@@ -1,4 +1,4 @@
-/*
+﻿/*
  * ----------------------------------------------------------------
  *
  *		ITA core libs
@@ -20,6 +20,9 @@
 #define IW_ITA_FADING_FUNCTIONS
 
 #include <ITAConstants.h>
+
+#include <algorithm>
+#include <cmath>
 
 namespace ITA
 {
@@ -120,11 +123,11 @@ namespace ITA
 					// The float implementation of cosf can return negative values due to floating point inaccuracies.
 					if( sign == FadingDirection::FADE_IN )
 					{
-						return std::max( std::cosf( ( 1.f - fading_fraction ) * ITAConstants::HALF_PI_F ), 0.f );
+						return std::max( std::cos( ( 1.f - fading_fraction ) * ITAConstants::HALF_PI_F ), 0.f );
 					}
 					else
 					{
-						return std::max( std::cosf( fading_fraction * ITAConstants::HALF_PI_F ), 0.f );
+						return std::max( std::cos( fading_fraction * ITAConstants::HALF_PI_F ), 0.f );
 					}
 				}
 
@@ -132,7 +135,7 @@ namespace ITA
 				{
 					// This implementations requires the factor to be clamped using max to avoid negative values.
 					// The float implementation of cosf can return negative values due to floating point inaccuracies.
-					const auto tmp_value = std::max( std::cosf( fading_fraction * ITAConstants::HALF_PI_F ), 0.f );
+					const auto tmp_value = std::max( std::cos( fading_fraction * ITAConstants::HALF_PI_F ), 0.f );
 					if( sign == FadingDirection::FADE_IN )
 					{
 						return std::max( 1.f - ( tmp_value * tmp_value ), 0.f );
@@ -165,11 +168,11 @@ namespace ITA
 				{
 					if( sign == FadingDirection::FADE_IN )
 					{
-						return std::sqrtf( fading_fraction );
+						return std::sqrt( fading_fraction );
 					}
 					else
 					{
-						return std::sqrtf( 1 - fading_fraction );
+						return std::sqrt( 1 - fading_fraction );
 					}
 				}
 
@@ -177,7 +180,7 @@ namespace ITA
 				{
 					auto exp_func = [exp_steepness]( float x )
 					{
-						return ( std::expf( exp_steepness * x ) - 1 ) / ( std::expf( exp_steepness ) - 1 );
+						return ( std::exp( exp_steepness * x ) - 1 ) / ( std::exp( exp_steepness ) - 1 );
 					};
 
 					if( sign == FadingDirection::FADE_IN )
@@ -194,7 +197,7 @@ namespace ITA
 				{
 					auto log_func = [log_steepness]( float x )
 					{
-						return std::logf( log_steepness * x + 1 ) / std::logf( log_steepness + 1 );
+						return std::log( log_steepness * x + 1 ) / std::log( log_steepness + 1 );
 					};
 
 					if( sign == FadingDirection::FADE_IN )
