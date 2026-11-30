@@ -1,0 +1,1 @@
+bin\ita_convoi.exe data\lang_short.wav data\rir_train_30s.wav 1 256
