@@ -1,0 +1,15 @@
+{
+	"order" : 4,
+	"numerator" : {
+		"b0" : 0.009467
+	},
+	"denominator" : {
+		"a1" : 1,
+		"a2" : -1.222275,
+		"a3" : 0.082224,
+		"a4" : 0.06884,
+		"a5" : 0.079527
+	},
+	"design_algorithm" : 1,
+	"is_ARMA" : false
+}
