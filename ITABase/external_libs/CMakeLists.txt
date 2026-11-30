@@ -167,19 +167,28 @@ if (ITA_CORE_LIBS_WITH_TESTS)
 endif ()
 
 if (NOT TARGET IHTAUtilityLibs)
+	set (UTILS_LIBS_BRANCH "master")
+	find_package (Git)
+	if (GIT_FOUND)
+		execute_process (
+			COMMAND ${GIT_EXECUTABLE} rev-parse --abbrev-ref HEAD
+			WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+			OUTPUT_VARIABLE GIT_BRANCH
+			OUTPUT_STRIP_TRAILING_WHITESPACE
+		)
+		if (NOT GIT_BRANCH STREQUAL "master")
+			set (UTILS_LIBS_BRANCH "develop")
+		endif ()
+	endif ()
 	CPMAddPackage (
 		NAME IHTAUtilityLibs
 		GIT_REPOSITORY https://git.rwth-aachen.de/ita/ihtautilitylibs
-		GIT_TAG feature/3D-math
-		# ITACoreLibs does not use directivity. Configuring it also pulls in
-		# HDF5/NetCDF and their patch steps, even with EXCLUDE_FROM_ALL.
+		GIT_TAG ${UTILS_LIBS_BRANCH}
 		OPTIONS "WITH_IHTA_3D_MATH ON" "WITH_IHTA_DIRECTIVITY OFF"
-		# Build required utility libraries through their consumers; keep unrelated
-		# dependency tests and applications out of the default ITACoreLibs build.
 		EXCLUDE_FROM_ALL TRUE
 	)
 endif ()
-#TODO: remove this check when 3D_MATH stuff gets merged into main branch of IHTAUtilityLibs
+
 if (NOT TARGET IHTA::IHTA3DMath)
 	message (FATAL_ERROR
 		"ITABase requires IHTA3DMath. Use the feature/3D-math branch of IHTAUtilityLibs "
