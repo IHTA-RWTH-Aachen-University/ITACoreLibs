@@ -95,6 +95,8 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 		{
 			for( int i = 0; i < iMaxBand; i++ )
 			{
+				const int iGain = i + 1; //First Biquad refers to 25 Hz instead of 20Hz, which is the first considered on-third octave band.
+
 				// Erster Biquad in der Sequenz: input => tmp
 				m_vBiquads[i * m_nBiquadsPerBand + 0].Process( pfInputSamples, m_pfTempFilterBuf, m_iBlockLength );
 
@@ -103,7 +105,7 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 					m_vBiquads[i * m_nBiquadsPerBand + j].Process( m_pfTempFilterBuf, m_pfTempFilterBuf, m_iBlockLength );
 
 				// Letztes Biquad mit Gain: tmp => output
-				m_vBiquads[i * m_nBiquadsPerBand + k].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, oUpdate.oGains[i],
+				m_vBiquads[i * m_nBiquadsPerBand + k].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, oUpdate.oGains[iGain],
 				                                               ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
 			}
 		}
@@ -112,6 +114,8 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 			// Smooth gain changeover
 			for( int i = 0; i < iMaxBand; i++ )
 			{
+				const int iGain = i + 1; //First Biquad refers to 25 Hz instead of 20Hz, which is the first considered on-third octave band.
+
 				// Erster Biquad in der Sequenz: input => tmp
 				m_vBiquads[i * m_nBiquadsPerBand + 0].Process( pfInputSamples, m_pfTempFilterBuf, m_iBlockLength );
 
@@ -120,7 +124,7 @@ void CITAThirdOctaveFilterbankIIR::Process( const float* pfInputSamples, float* 
 					m_vBiquads[i * m_nBiquadsPerBand + j].Process( m_pfTempFilterBuf, m_pfTempFilterBuf, m_iBlockLength );
 
 				// Letztes Biquad mit Gain: tmp => output
-				m_vBiquads[i * m_nBiquadsPerBand + k].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, m_oGainsInternal[i], oUpdate.oGains[i],
+				m_vBiquads[i * m_nBiquadsPerBand + k].Process( m_pfTempFilterBuf, m_pfTempOutputBuf, m_iBlockLength, m_oGainsInternal[i], oUpdate.oGains[iGain],
 				                                               ( i == 0 ? ITABase::MixingMethod::OVERWRITE : ITABase::MixingMethod::ADD ) );
 			}
 		}
