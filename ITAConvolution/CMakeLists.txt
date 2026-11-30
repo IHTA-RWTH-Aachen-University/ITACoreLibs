@@ -51,6 +51,9 @@ ihta_add_library (
 	INSTALL_INCLUDE_DIR ITAConvolution
 	IDE_FOLDER "ITACoreLibs"
 	OUT_LIB LIB_TARGET
+	OUT_TEST TEST_TARGET
+	TEST_SOURCES tests/UnitTest/test_utils.h tests/UnitTest/ita_conv_unit_test_up_conv.cpp
+	ADD_UNIT_TEST ${ITA_CONVOLUTION_WITH_TESTS}
 )
 
 # Additional source files
@@ -118,6 +121,12 @@ target_link_libraries (${LIB_TARGET} PUBLIC ITABase::ITABase ITAFFT::ITAFFT TBB:
 target_compile_definitions (
 	${LIB_TARGET} PUBLIC $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,ITA_CONVOLUTION_EXPORT,ITA_CONVOLUTION_STATIC>
 )
+
+if (ITA_CONVOLUTION_WITH_TESTS)
+	target_compile_definitions (
+		${TEST_TARGET} PRIVATE ITACONV_TEST_RESOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/tests/UnitTest/resources"
+	)
+endif ()
 
 # Install & export
 packageProject (
