@@ -23,7 +23,12 @@ cmake_dependent_option (
 option (ITA_DATA_SOURCES_WITH_INTEGRATED_JACK
 		"Build with JACK2 support (May require some addition to this CMake build)" OFF
 )
-option (ITA_DATA_SOURCES_WITH_NET_AUDIO "Build with NetAudio support" ON)
+cmake_dependent_option (
+	ITA_DATA_SOURCES_WITH_NET_AUDIO "Build with NetAudio support" ON "TARGET vista::vista_inter_proc_comm" OFF
+)
+if (NOT TARGET vista::vista_inter_proc_comm)
+	message (STATUS "ITADataSources: NetAudio disabled because vista::vista_inter_proc_comm is unavailable")
+endif ()
 option (ITA_DATA_SOURCES_NET_AUDIO_SHOW_TRAFFIC "Show a lot of traffic information with NetAudio (debugging only)" OFF)
 mark_as_advanced (ITA_DATA_SOURCES_NET_AUDIO_SHOW_TRAFFIC)
 option (ITA_DATA_SOURCES_WITH_APPS "Build the applications of the library" OFF)
@@ -74,11 +79,8 @@ ihta_add_library (
 )
 
 # Linking
-target_link_libraries (
-	${LIB_TARGET}
-	PUBLIC ITABase::ITABase
-	PRIVATE vista::vista_inter_proc_comm
-)
+target_link_libraries (${LIB_TARGET} PUBLIC ITABase::ITABase)
+set (ITA_DATA_SOURCES_DEPENDENCIES "ITABase")
 
 # ---Additional source files---
 # Filter windows-only components
@@ -107,6 +109,9 @@ if (VJACK_FOUND AND ITA_DATA_SOURCES_WITH_INTEGRATED_JACK)
 endif ()
 
 if (ITA_DATA_SOURCES_WITH_NET_AUDIO)
+	# Public NetAudio headers expose ViSTA types.
+	target_link_libraries (${LIB_TARGET} PUBLIC vista::vista_inter_proc_comm)
+	list (APPEND ITA_DATA_SOURCES_DEPENDENCIES vista_inter_proc_comm)
 	target_sources (
 		${LIB_TARGET}
 		PRIVATE include/ITANetAudioStream.h
@@ -145,7 +150,7 @@ packageProject (
 	BINARY_DIR ${PROJECT_BINARY_DIR}
 	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
 	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ITADataSources
-	DEPENDENCIES "ITABase;vista_inter_proc_comm"
+	DEPENDENCIES "${ITA_DATA_SOURCES_DEPENDENCIES}"
 	COMPATIBILITY ExactVersion
 	NAMESPACE ${PROJECT_NAME}
 	DISABLE_VERSION_SUFFIX YES
