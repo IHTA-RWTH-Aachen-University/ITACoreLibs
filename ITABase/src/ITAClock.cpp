@@ -1,31 +1,24 @@
 #include "ITAClock.h"
 
-#ifndef WIN32
-#	define HAVE_POSIX
-#endif
+#include <chrono>
 
-#include <ITAException.h>
-#include <ITAPosixRealtimeClock.h>
-#include <ITAWinPCClock.h>
+namespace
+{
+	class ChronoClock final : public ITAClock
+	{
+		using Clock                      = std::chrono::steady_clock;
+		const Clock::time_point m_origin = Clock::now( );
 
-static ITAClock* pDefaultClock = NULL;
+	public:
+		std::string getName( ) const override { return "std::chrono::steady_clock"; }
+		double getResolution( ) const override { return static_cast<double>( Clock::period::num ) / Clock::period::den; }
+		double getFrequency( ) const override { return 1.0 / getResolution( ); }
+		double getTime( ) override { return std::chrono::duration<double>( Clock::now( ) - m_origin ).count( ); }
+	};
+} // namespace
 
 ITAClock* ITAClock::getDefaultClock( )
 {
-	if( !pDefaultClock )
-	{
-#ifdef WIN32
-		// Standard auf Windows-Systemen: Windows Performance Counters
-		pDefaultClock = ITAWinPCClock::getInstance( );
-#endif
-#ifdef HAVE_POSIX
-		// Standard on Posix systems: Real-time clock
-		pDefaultClock = ITAPosixRealtimeClock::getInstance( );
-#endif
-		// Kein Standard-Zeitgeber für diese Plattform -> Ausnahme!
-		if( !pDefaultClock )
-			ITA_EXCEPT1( NOT_IMPLEMENTED, "Could not create a default clock instance (activate HAVE_POSIX if available)" );
-	}
-
-	return pDefaultClock;
+	static ChronoClock clock;
+	return &clock;
 }

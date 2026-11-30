@@ -29,6 +29,10 @@ option (
 option (ITA_BASE_WITH_TESTS "Build the tests for the library" OFF)
 # ---END: Options---
 
+if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
+	message(SEND_ERROR "ITABase: Old regular expressions were removed. Consider using std::regex")
+endif()
+
 # External libs
 add_subdirectory (external_libs)
 
@@ -43,7 +47,11 @@ ihta_add_library (
 	IDE_FOLDER "ITACoreLibs"
 	OUT_LIB LIB_TARGET
 	OUT_TEST TEST_TARGET
-	TEST_SOURCES tests/UnitTest/ITABaseTestUtils.h tests/UnitTest/ITABaseUnitTestISO9613.cpp tests/UnitTest/ITABaseUnitTestPiesewisePolynomials.cpp
+	TEST_SOURCES
+		tests/UnitTest/ITABaseTestUtils.h
+		tests/UnitTest/ITABaseUnitTestHPT.cpp
+		tests/UnitTest/ITABaseUnitTestISO9613.cpp
+		tests/UnitTest/ITABaseUnitTestPiesewisePolynomials.cpp
 	ADD_UNIT_TEST ${ITA_BASE_WITH_TESTS}
 )
 add_subdirectory ("include")
@@ -52,13 +60,10 @@ add_subdirectory ("src")
 # Linking
 target_link_libraries (
 	${LIB_TARGET}
-	PRIVATE SndFile::sndfile SampleRate::samplerate Spline::spline
-	PUBLIC vista::vista_base vista::vista_tools
+	PUBLIC IHTA::IHTA3DMath
+	PRIVATE SndFile::sndfile SampleRate::samplerate
+			$<$<BOOL:${ITA_BASE_WITH_OLD_RAVEN_OPS}>:Spline::spline>
 )
-
-if (ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	target_link_libraries (${LIB_TARGET} PRIVATE pcrecpp)
-endif ()
 
 option (ITA_BASE_WITH_JSON_SUPPORT "Build ITA Base with JSON support" ON)
 
@@ -99,7 +104,7 @@ packageProject (
 	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
 	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ITABase
 	DEPENDENCIES
-		"sndfile;samplerate;spline;vista_base;vista_tools;$<IF:$<BOOL:${ITA_BASE_WITH_REGULAR_EXPRESSIONS}>,pcrecpp>"
+		"IHTA3DMath;sndfile;samplerate;$<$<BOOL:${ITA_BASE_WITH_OLD_RAVEN_OPS}>:spline>;$<IF:$<BOOL:${ITA_BASE_WITH_REGULAR_EXPRESSIONS}>,pcrecpp>"
 	COMPATIBILITY ExactVersion
 	NAMESPACE ${PROJECT_NAME}
 	DISABLE_VERSION_SUFFIX YES

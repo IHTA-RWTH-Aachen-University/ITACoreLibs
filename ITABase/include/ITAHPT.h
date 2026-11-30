@@ -20,20 +20,11 @@
 #define INCLUDE_WATCHER_ITA_HPT
 
 #include <ITABaseDefinitions.h>
+#include <cstdint>
 #include <string>
-#ifdef WIN32
-#	ifndef _WIN32_WINNT // @todo: remove
-#		define _WIN32_WINNT 0x0501
-#	endif
-#	include <windows.h>
-#else
-#	include <linux/types.h>
-#	include <stdio.h>
-#	define __int64 int64_t
-#endif
 
 // Definition des Datentyps für Timerticks
-typedef __int64 ITATimerTicks;
+typedef std::int64_t ITATimerTicks;
 
 //! Timerfunktionalität initialisieren
 /**

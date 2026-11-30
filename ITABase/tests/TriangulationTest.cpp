@@ -1,9 +1,11 @@
 #include <ITABase/Math/Triangulation.h>
 #include <ITAConstants.h>
-#include <VistaBase/VistaVector3D.h>
+#include <IHTA/3DMath/vector.h>
 #include <math.h>
 #include <stdio.h>
 #include <vector>
+#include <iostream>
+#include <iomanip>
 
 using namespace std;
 using namespace ITABase;
@@ -27,21 +29,21 @@ bool TestIntersectedTriangleDetection( const CTriangulation* triangulation )
 {
 	bool passed = true;
 	// define test points
-	const vector<VistaVector3D> vv3TestPos {
-		VistaVector3D( 0, 0, -1 ),                                                                  // case node match
-		VistaVector3D( -0.088826996301291, 0.392029462242860, -0.797359488602036 ),                 // case on triangle edge
-		VistaVector3D( 0.193729508443099, 0.453823535457991, -0.631990887330380 ),                  // case inside triangle
-		VistaVector3D( 2 * 0.193729508443099, 2 * 0.453823535457991, 2 * -0.631990887330380 ),      // outside hull inside triangle
-		VistaVector3D( 0.5 * 0.193729508443099, 0.5 * 0.453823535457991, 0.5 * -0.631990887330380 ) // outside hull inside triangle
+	const vector<IHTA::N3DMath::IhtaVector> vv3TestPos {
+		IHTA::N3DMath::IhtaVector( 0, 0, -1 ),                                                                  // case node match
+		IHTA::N3DMath::IhtaVector( -0.088826996301291, 0.392029462242860, -0.797359488602036 ),                 // case on triangle edge
+		IHTA::N3DMath::IhtaVector( 0.193729508443099, 0.453823535457991, -0.631990887330380 ),                  // case inside triangle
+		IHTA::N3DMath::IhtaVector( 2 * 0.193729508443099, 2 * 0.453823535457991, 2 * -0.631990887330380 ),      // outside hull inside triangle
+		IHTA::N3DMath::IhtaVector( 0.5 * 0.193729508443099, 0.5 * 0.453823535457991, 0.5 * -0.631990887330380 ) // outside hull inside triangle
 	};
 
 	float ab, ac;
-	VistaVector3D v3BarycentricCoords( 0, 0, 0 ), v3ReconstructedFromBary( 0, 0, 0 );
+	IHTA::N3DMath::IhtaVector v3BarycentricCoords( 0, 0, 0 ), v3ReconstructedFromBary( 0, 0, 0 );
 
 	for( size_t i = 0; i < vv3TestPos.size( ); i++ )
 	{
 		// function under test
-		const VistaTriangle* pTriangle = triangulation->GetTriangleIntersectedByPointDirection( vv3TestPos[i], v3BarycentricCoords );
+		const ITABase::Math::IhtaTriangle* pTriangle = triangulation->GetTriangleIntersectedByPointDirection( vv3TestPos[i], v3BarycentricCoords );
 
 		bool bInside = v3BarycentricCoords[0] > -1.0e-5 && v3BarycentricCoords[1] > -1.0e-5 && v3BarycentricCoords[2] > -1.0e-5;
 
@@ -91,31 +93,31 @@ int main( int, char** )
 {
 	int nTests = 0, nErrors = 0;
 	// define points to be triangulated
-	const vector<VistaVector3D> vv3LsPos { // 4-Design, 14 points
-		                                   VistaVector3D( 0, 0, -1 ),
-		                                   VistaVector3D( -0.17765, 0.78406, -0.59472 ),
-		                                   VistaVector3D( 0.76784, -0.23818, -0.59472 ),
-		                                   VistaVector3D( -0.59019, -0.54588, -0.59472 ),
-		                                   VistaVector3D( -0.17765, -0.78406, 0.59472 ),
-		                                   VistaVector3D( -0.59019, 0.54588, 0.59472 ),
-		                                   VistaVector3D( 0.76784, 0.23818, 0.59472 ),
-		                                   VistaVector3D( -0.87947, 0.36847, -0.30125 ),
-		                                   VistaVector3D( 0.75884, 0.57741, -0.30125 ),
-		                                   VistaVector3D( 0.12063, -0.94588, -0.30125 ),
-		                                   VistaVector3D( -0.87947, -0.36847, 0.30125 ),
-		                                   VistaVector3D( 0.12063, 0.94588, 0.30125 ),
-		                                   VistaVector3D( 0.75884, -0.57741, 0.30125 ),
-		                                   VistaVector3D( -1.2246e-16, 0, 1 )
+	const vector<IHTA::N3DMath::IhtaVector> vv3LsPos { // 4-Design, 14 points
+		                                   IHTA::N3DMath::IhtaVector( 0, 0, -1 ),
+		                                   IHTA::N3DMath::IhtaVector( -0.17765, 0.78406, -0.59472 ),
+		                                   IHTA::N3DMath::IhtaVector( 0.76784, -0.23818, -0.59472 ),
+		                                   IHTA::N3DMath::IhtaVector( -0.59019, -0.54588, -0.59472 ),
+		                                   IHTA::N3DMath::IhtaVector( -0.17765, -0.78406, 0.59472 ),
+		                                   IHTA::N3DMath::IhtaVector( -0.59019, 0.54588, 0.59472 ),
+		                                   IHTA::N3DMath::IhtaVector( 0.76784, 0.23818, 0.59472 ),
+		                                   IHTA::N3DMath::IhtaVector( -0.87947, 0.36847, -0.30125 ),
+		                                   IHTA::N3DMath::IhtaVector( 0.75884, 0.57741, -0.30125 ),
+		                                   IHTA::N3DMath::IhtaVector( 0.12063, -0.94588, -0.30125 ),
+		                                   IHTA::N3DMath::IhtaVector( -0.87947, -0.36847, 0.30125 ),
+		                                   IHTA::N3DMath::IhtaVector( 0.12063, 0.94588, 0.30125 ),
+		                                   IHTA::N3DMath::IhtaVector( 0.75884, -0.57741, 0.30125 ),
+		                                   IHTA::N3DMath::IhtaVector( -1.2246e-16, 0, 1 )
 	};
 	// define center
-	const VistaVector3D v3CenterPos = VistaVector3D( 0, 0, 0 );
+	const IHTA::N3DMath::IhtaVector v3CenterPos = IHTA::N3DMath::IhtaVector( 0, 0, 0 );
 	// define reference delaunay triangulation
-	const vector<VistaVector3D> vv3TriangulationIndices {
-		VistaVector3D( 0, 1, 8 ),   VistaVector3D( 0, 2, 9 ),   VistaVector3D( 0, 3, 7 ),   VistaVector3D( 0, 7, 1 ),  VistaVector3D( 0, 8, 2 ),
-		VistaVector3D( 0, 9, 3 ),   VistaVector3D( 1, 5, 11 ),  VistaVector3D( 1, 7, 5 ),   VistaVector3D( 1, 11, 8 ), VistaVector3D( 2, 6, 12 ),
-		VistaVector3D( 2, 8, 6 ),   VistaVector3D( 2, 12, 9 ),  VistaVector3D( 3, 4, 10 ),  VistaVector3D( 3, 9, 4 ),  VistaVector3D( 3, 10, 7 ),
-		VistaVector3D( 4, 9, 12 ),  VistaVector3D( 4, 12, 13 ), VistaVector3D( 4, 13, 10 ), VistaVector3D( 5, 7, 10 ), VistaVector3D( 5, 10, 13 ),
-		VistaVector3D( 5, 13, 11 ), VistaVector3D( 6, 8, 11 ),  VistaVector3D( 6, 11, 13 ), VistaVector3D( 6, 13, 12 )
+	const vector<IHTA::N3DMath::IhtaVector> vv3TriangulationIndices {
+		IHTA::N3DMath::IhtaVector( 0, 1, 8 ),   IHTA::N3DMath::IhtaVector( 0, 2, 9 ),   IHTA::N3DMath::IhtaVector( 0, 3, 7 ),   IHTA::N3DMath::IhtaVector( 0, 7, 1 ),  IHTA::N3DMath::IhtaVector( 0, 8, 2 ),
+		IHTA::N3DMath::IhtaVector( 0, 9, 3 ),   IHTA::N3DMath::IhtaVector( 1, 5, 11 ),  IHTA::N3DMath::IhtaVector( 1, 7, 5 ),   IHTA::N3DMath::IhtaVector( 1, 11, 8 ), IHTA::N3DMath::IhtaVector( 2, 6, 12 ),
+		IHTA::N3DMath::IhtaVector( 2, 8, 6 ),   IHTA::N3DMath::IhtaVector( 2, 12, 9 ),  IHTA::N3DMath::IhtaVector( 3, 4, 10 ),  IHTA::N3DMath::IhtaVector( 3, 9, 4 ),  IHTA::N3DMath::IhtaVector( 3, 10, 7 ),
+		IHTA::N3DMath::IhtaVector( 4, 9, 12 ),  IHTA::N3DMath::IhtaVector( 4, 12, 13 ), IHTA::N3DMath::IhtaVector( 4, 13, 10 ), IHTA::N3DMath::IhtaVector( 5, 7, 10 ), IHTA::N3DMath::IhtaVector( 5, 10, 13 ),
+		IHTA::N3DMath::IhtaVector( 5, 13, 11 ), IHTA::N3DMath::IhtaVector( 6, 8, 11 ),  IHTA::N3DMath::IhtaVector( 6, 11, 13 ), IHTA::N3DMath::IhtaVector( 6, 13, 12 )
 	};
 	const CTriangulation* triangulation = new CTriangulation( vv3LsPos, vv3TriangulationIndices, v3CenterPos );
 

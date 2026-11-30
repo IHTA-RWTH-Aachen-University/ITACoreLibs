@@ -22,14 +22,15 @@ target_sources (
 			ITAStopWatch.cpp
 			ITATypes.cpp
 			ITAWinPCClock.cpp
+			ITAHPT.cpp
+			ITAASCIITable.cpp
+			ITAStringUtils.cpp
 )
 
 if (WIN32) # Win32 implementations
-	target_sources (${LIB_TARGET} PRIVATE ITAHPT.cpp ITAMutex.cpp ITATimer.cpp)
+	target_sources (${LIB_TARGET} PRIVATE  ITAMutex.cpp ITATimer.cpp)
 else ()
-	add_subdirectory (simpleini)
 	target_sources (${LIB_TARGET} PRIVATE ITAPosixRealtimeClock.cpp)
-	target_compile_definitions (${LIB_TARGET} PRIVATE USE_SIMPLEINI)
 endif ()
 
 if (TARGET SndFile::sndfile AND ITA_BASE_WITH_SNDFILE)
@@ -75,13 +76,6 @@ endif ()
 
 if (ITA_BASE_WITH_OLD_RAVEN_OPS)
 	target_sources (${LIB_TARGET} PRIVATE ITAOps.cpp)
-endif ()
-
-if (TARGET pcre::pcrecpp AND ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	target_sources (${LIB_TARGET} PRIVATE ITAStringUtilsPCRE.cpp ITAASCIITable.cpp)
-	target_compile_definitions (${LIB_TARGET} PRIVATE PCRE_STATIC)
-else ()
-	target_sources (${LIB_TARGET} PRIVATE ITAStringUtils.cpp)
 endif ()
 
 if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)

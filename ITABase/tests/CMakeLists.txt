@@ -2,6 +2,11 @@ cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
 project (ITABaseTests)
 
+add_executable (ITABaseGeometryTest GeometryTest.cpp)
+target_link_libraries (ITABaseGeometryTest PRIVATE ITABase::ITABase)
+add_test (NAME ITABaseGeometryTest COMMAND ITABaseGeometryTest)
+set_property (TARGET ITABaseGeometryTest PROPERTY FOLDER "Tests/ITABase")
+
 # ######################################################################################################################
 
 add_executable (ITAStringUtilsTest ITAStringUtilsTest.cpp)
@@ -31,13 +36,15 @@ install (FILES ${CMAKE_CURRENT_LIST_DIR}/ConfigUtilsTest.ini TYPE BIN)
 
 # ######################################################################################################################
 
-add_executable (AttenuationISO9613Test AttenuationISO9613Test.cpp)
-target_link_libraries (AttenuationISO9613Test PUBLIC ITABase::ITABase)
+# This test depends too much on vista, so it is disabled for now.
 
-set_property (TARGET AttenuationISO9613Test PROPERTY FOLDER "Tests/ITABase")
-set_property (TARGET AttenuationISO9613Test PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+# add_executable (AttenuationISO9613Test AttenuationISO9613Test.cpp)
+# target_link_libraries (AttenuationISO9613Test PUBLIC ITABase::ITABase)
 
-install (TARGETS AttenuationISO9613Test RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+# set_property (TARGET AttenuationISO9613Test PROPERTY FOLDER "Tests/ITABase")
+# set_property (TARGET AttenuationISO9613Test PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+
+# install (TARGETS AttenuationISO9613Test RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # ######################################################################################################################
 
@@ -115,13 +122,15 @@ endif ()
 
 # ######################################################################################################################
 
-add_executable (NumericUtilsTest NumericUtilsTest.cpp)
-target_link_libraries (NumericUtilsTest PUBLIC ITABase::ITABase Eigen3::Eigen)
+# This test depends too much on vista, so it is disabled for now.
 
-set_property (TARGET NumericUtilsTest PROPERTY FOLDER "Tests/ITABase")
-set_property (TARGET NumericUtilsTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+# add_executable (NumericUtilsTest NumericUtilsTest.cpp)
+# target_link_libraries (NumericUtilsTest PUBLIC ITABase::ITABase Eigen3::Eigen)
 
-install (TARGETS NumericUtilsTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+# set_property (TARGET NumericUtilsTest PROPERTY FOLDER "Tests/ITABase")
+# set_property (TARGET NumericUtilsTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+
+# install (TARGETS NumericUtilsTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # ######################################################################################################################
 
@@ -134,5 +143,3 @@ set_property (TARGET TriangulationTest PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${
 install (TARGETS TriangulationTest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # ######################################################################################################################
-
-add_subdirectory (VistaTests)

@@ -28,6 +28,7 @@ target_sources (
 			ITAUncopyable.h
 			ITAWholeOctaveMagnitudeSpectrum.h
 			ITAWinPCClock.h
+			ITAASCIITable.h
 )
 
 if (WIN32)
@@ -60,10 +61,6 @@ endif ()
 
 if (ITA_BASE_WITH_OLD_RAVEN_OPS)
 	target_sources (${LIB_TARGET} PRIVATE ITAOps.h)
-endif ()
-
-if (VPCRE_FOUND AND ITA_BASE_WITH_REGULAR_EXPRESSIONS)
-	target_sources (${LIB_TARGET} PRIVATE ITAASCIITable.h)
 endif ()
 
 if (ITA_BASE_WITH_CONFIG_OLD_IMPL AND NOT ITA_BASE_WITH_CONFIG_SIMPLE_INI)
