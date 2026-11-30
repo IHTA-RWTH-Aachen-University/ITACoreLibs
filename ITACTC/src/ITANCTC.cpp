@@ -83,10 +83,10 @@ int ITANCTC::GetLoudspeakerSide( const int iNumLoudspeaker ) const
 
 	double dPhiDeg, dThetaDeg;
 
-	VistaVector3D vDir = oDest.vPos - m_oHeadPose.vPos;
+	IhtaVector vDir = oDest.vPos - m_oHeadPose.vPos;
 	vDir.Normalize( );
-	VistaVector3D vViewMinusZ     = m_oHeadPose.vView * ( -1.0f );        // local z axis
-	const VistaVector3D vRight    = vViewMinusZ.Cross( m_oHeadPose.vUp ); // local x axis
+	IhtaVector vViewMinusZ     = m_oHeadPose.vView * ( -1.0f );        // local z axis
+	const IhtaVector vRight    = vViewMinusZ.Cross( m_oHeadPose.vUp ); // local x axis
 	const double dAzimuthAngleDeg = atan2( vDir.Dot( vRight ), vDir.Dot( m_oHeadPose.vView ) ) * 180.0f / ITAConstants::PI_D;
 	dPhiDeg                       = ( ( dAzimuthAngleDeg < 0.0f ) ? ( dAzimuthAngleDeg + 360.0f ) : dAzimuthAngleDeg );
 	dThetaDeg                     = asin( vDir.Dot( m_oHeadPose.vUp ) ) * 180.0f / ITAConstants::PI_D;
@@ -109,7 +109,7 @@ void ITANCTC::AddHRIR( const Pose& oDest, ITASampleFrame& sfDestHRIR, bool& bOut
 		ITA_EXCEPT1( MODAL_EXCEPTION, "HRIR missing" );
 
 	// Calculate sample delay of HRIR insertion position
-	VistaVector3D v3Conn   = oDest.vPos - m_oHeadPose.vPos;
+	IhtaVector v3Conn   = oDest.vPos - m_oHeadPose.vPos;
 	double dDistanceMeters = double( v3Conn.GetLength( ) );
 
 	// 1/r attenuation due to distance law
@@ -118,9 +118,9 @@ void ITANCTC::AddHRIR( const Pose& oDest, ITASampleFrame& sfDestHRIR, bool& bOut
 
 	double dPhiDeg, dThetaDeg;
 
-	VistaVector3D vDir            = v3Conn.GetNormalized( );
-	VistaVector3D vViewMinusZ     = m_oHeadPose.vView * ( -1.0f );        // local z axis
-	const VistaVector3D vRight    = vViewMinusZ.Cross( m_oHeadPose.vUp ); // local x axis
+	IhtaVector vDir            = v3Conn.GetNormalized( );
+	IhtaVector vViewMinusZ     = m_oHeadPose.vView * ( -1.0f );        // local z axis
+	const IhtaVector vRight    = vViewMinusZ.Cross( m_oHeadPose.vUp ); // local x axis
 	const double dAzimuthAngleDeg = atan2( vDir.Dot( vRight ), vDir.Dot( m_oHeadPose.vView ) ) * 180.0f / ITAConstants::PI_D;
 	dPhiDeg                       = ( ( dAzimuthAngleDeg < 0.0f ) ? ( dAzimuthAngleDeg + 360.0f ) : dAzimuthAngleDeg );
 	dThetaDeg                     = asin( vDir.Dot( m_oHeadPose.vUp ) ) * 180.0f / ITAConstants::PI_D;
