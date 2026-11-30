@@ -1,0 +1,28 @@
+ Time     Delta   Cycle  Location      Description                                                                                                                             
+ [ms]     [ms]                                                                                                                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+   0.000   0.000      0  CalcThread-0  Waiting for new tasks                                                                                                                   
+   2.473   2.473      0  UserThread    Entering process method                                                                                                                 
+   2.751   0.278      1  UserThread    Leaving process method                                                                                                                  
+   2.841   0.090      1  UserThread    Entering process method                                                                                                                 
+   3.164   0.324      2  UserThread    [createTasks] Created 1 news tasks                                                                                                      
+                                                                                                                                                                               
+                                       Queue status:                                                                                                                           
+                                       8-Tasks:                                                                                                                                
+                                                                                                                                                                               
+                                       #3 (L = 8, DL = 2, SSP Main = 0, CDI = 0, EMQ = 0.000 us)                                                                               
+                                                                                                                                                                               
+   3.296   0.132      2  UserThread    [createTasks] Pulsed start event                                                                                                        
+   3.376   0.080      2  CalcThread-0  Waiting for new tasks - Released! (Pulse->Release: 0.005ms)                                                                             
+   3.498   0.122      2  UserThread    Synchronous mode - Waiting for finish                                                                                                   
+                                       8-Tasks:                                                                                                                                
+                                                                                                                                                                               
+                                       #3 (L = 8, DL = 2, SSP Main = 0, CDI = 0, EMQ = 0.000 us)                                                                               
+                                                                                                                                                                               
+   3.669   0.171      2  CalcThread-0  Starting  task #3 (L = 8, DL = 2, SSP Main = 0, CDI = 0, EMQ = 0.158 us)(Assigned quantum: 3.6438e+018 us, Est. min. quantum: 0.158022) 
+   5.061   1.391      2  CalcThread-0  Finished task #3                                                                                                                        
+   7.226   2.165      2  CalcThread-0  Waiting for new tasks                                                                                                                   
+ 103.813  96.587      2  UserThread    Leaving process method                                                                                                                  
+ 104.083   0.270      2  UserThread    Entering process method                                                                                                                 
+ 111.735   7.652      3  UserThread    Leaving process method                                                                                                                  
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
