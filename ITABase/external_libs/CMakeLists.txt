@@ -182,7 +182,7 @@ if (NOT TARGET IHTAUtilityLibs)
 	endif ()
 	CPMAddPackage (
 		NAME IHTAUtilityLibs
-		GIT_REPOSITORY https://git.rwth-aachen.de/ita/ihtautilitylibs
+		GIT_REPOSITORY https://github.com/IHTA-RWTH-Aachen-University/IHTAUtilityLibs
 		GIT_TAG ${UTILS_LIBS_BRANCH}
 		OPTIONS "WITH_IHTA_3D_MATH ON" "WITH_IHTA_DIRECTIVITY OFF"
 		EXCLUDE_FROM_ALL TRUE
