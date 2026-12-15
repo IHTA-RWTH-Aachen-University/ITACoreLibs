@@ -91,10 +91,10 @@ if (WIN32)
 	)
 endif ()
 
-if (TARGET asio::asio AND ITA_DATA_SOURCES_WITH_INTEGRATED_ASIO)
+if (TARGET asiocommon AND ITA_DATA_SOURCES_WITH_INTEGRATED_ASIO)
 	target_sources (${LIB_TARGET} PRIVATE include/ITAAsioInterface.h src/ITAAsioInterface.cpp)
 	# todo: Try to make this dependency private
-	target_link_libraries (${LIB_TARGET} PUBLIC asio::asio)
+	target_link_libraries (${LIB_TARGET} PUBLIC asiocommon)
 endif ()
 
 if (TARGET portaudio AND ITA_DATA_SOURCES_WITH_INTEGRATED_PORTAUDIO)
